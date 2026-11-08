@@ -17,6 +17,11 @@ class FloatingNavItem extends StatelessWidget {
   final VoidCallback onTap;
   final Key? itemKey;
 
+  /// Right padding of the ACTIVE pill. The capsule adds its own trailing
+  /// padding after the last item — without a tighter value here the two
+  /// stack into a wide cream tail after the label.
+  final double activePaddingRight;
+
   const FloatingNavItem({
     super.key,
     required this.index,
@@ -25,6 +30,7 @@ class FloatingNavItem extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.itemKey,
+    this.activePaddingRight = 18,
   });
 
   @override
@@ -39,9 +45,9 @@ class FloatingNavItem extends StatelessWidget {
         child: isSelected
             ? Container(
                 height: 58,
-                padding: const EdgeInsets.only(
+                padding: EdgeInsets.only(
                   left: 19,
-                  right: 18,
+                  right: activePaddingRight,
                   top: 18,
                   bottom: 16,
                 ),

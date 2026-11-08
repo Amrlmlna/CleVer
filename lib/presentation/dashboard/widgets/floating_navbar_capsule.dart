@@ -59,6 +59,7 @@ class FloatingNavbarCapsule extends StatelessWidget {
             currentIndex: currentIndex,
             onTap: () => onTabTap(3),
             itemKey: profileKey,
+            activePaddingRight: 4,
           ),
         ],
       ),
