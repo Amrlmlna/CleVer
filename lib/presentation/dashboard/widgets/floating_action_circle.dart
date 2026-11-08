@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -27,40 +26,11 @@ class FloatingActionCircle extends ConsumerStatefulWidget {
       _FloatingActionCircleState();
 }
 
-class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _rotationAnimation;
-
+class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
   bool _isOpen = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _rotationAnimation = Tween<double>(begin: 0, end: math.pi / 4).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   void _toggleMenu() {
-    setState(() {
-      _isOpen = !_isOpen;
-      if (!_isOpen) {
-        _controller.reverse();
-      } else {
-        _controller.forward();
-      }
-    });
+    setState(() => _isOpen = !_isOpen);
   }
 
   void _handleSectionClick(SectionType type) {
@@ -74,48 +44,56 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.bottomRight,
-      children: [
-        // Blur scrim: covers the whole shell while the menu is open.
-        if (_isOpen)
-          Positioned(
-            top: -2000,
-            left: -1000,
-            right: -1000,
-            bottom: -1000,
-            child: GestureDetector(
-              onTap: _toggleMenu,
-              behavior: HitTestBehavior.opaque,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: Container(color: CleverColors.scrim),
+    // Sibling of the shell Scaffold — no Material ancestor otherwise, which
+    // renders menu Text with the yellow double-underline.
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomRight,
+        children: [
+          // Blur scrim: covers the whole shell while the menu is open.
+          if (_isOpen)
+            Positioned(
+              top: -2000,
+              left: -1000,
+              right: -1000,
+              bottom: -1000,
+              child: GestureDetector(
+                onTap: _toggleMenu,
+                behavior: HitTestBehavior.opaque,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: Container(color: CleverColors.scrim),
+                ),
               ),
             ),
-          ),
 
-        // Section menu above the FAB.
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
-              child: child,
+          // Section menu — padded above the 58px toggle (Stack children
+          // overlap; they do not stack vertically).
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                child: child,
+              ),
             ),
+            child: _isOpen
+                ? Padding(
+                    key: const ValueKey('fab_menu'),
+                    padding: const EdgeInsets.only(bottom: 70),
+                    child: _SectionMenu(onSelected: _handleSectionClick),
+                  )
+                : const SizedBox.shrink(key: ValueKey('fab_closed')),
           ),
-          child: _isOpen
-              ? Padding(
-                  key: const ValueKey('fab_menu'),
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _SectionMenu(onSelected: _handleSectionClick),
-                )
-              : const SizedBox.shrink(key: ValueKey('fab_closed')),
-        ),
 
-        _buildToggle(),
-      ],
+          _buildToggle(),
+        ],
+      ),
     );
   }
 
@@ -131,24 +109,30 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
             color: CleverColors.surfaceSelected,
             borderRadius: BorderRadius.circular(29),
           ),
-          child: AnimatedBuilder(
-            animation: _rotationAnimation,
-            builder: (context, child) {
-              return Transform.rotate(
-                angle: _rotationAnimation.value,
-                child: _isOpen
-                    ? const TintedAssetIcon(
-                        asset: 'assets/images/home/ic_close.png',
-                        color: CleverColors.textPrimary,
-                        size: 24,
-                      )
-                    : const TintedAssetIcon(
-                        asset: 'assets/images/home/ic_add_fab.png',
-                        color: CleverColors.textPrimary,
-                        size: 33,
-                      ),
-              );
-            },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.6, end: 1).animate(animation),
+                child: child,
+              ),
+            ),
+            child: _isOpen
+                ? const TintedAssetIcon(
+                    key: ValueKey('fab_close'),
+                    asset: 'assets/images/home/ic_close.png',
+                    color: CleverColors.textPrimary,
+                    size: 24,
+                  )
+                : const TintedAssetIcon(
+                    key: ValueKey('fab_add'),
+                    asset: 'assets/images/home/ic_add_fab.png',
+                    color: CleverColors.textPrimary,
+                    size: 33,
+                  ),
           ),
         ),
       ),

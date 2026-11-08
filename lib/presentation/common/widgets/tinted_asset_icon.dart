@@ -19,13 +19,14 @@ class TintedAssetIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColorFiltered(
-      // ColorFilter.matrix channels run 0–255, so the coefficients are the
-      // plain 0–1 color components — multiplying them by 255 white-clamps
-      // every tinted icon.
+      // Channels run 0–255. Multiplying can only darken (a vanilla→midnight
+      // tint is fine, midnight→vanilla is impossible), so force the color
+      // CONSTANT per channel instead: zero coefficients + the target color
+      // in the translation column, alpha preserved.
       colorFilter: ColorFilter.matrix([
-        color.r, 0, 0, 0, 0, //
-        0, color.g, 0, 0, 0, //
-        0, 0, color.b, 0, 0, //
+        0, 0, 0, 0, color.r * 255, //
+        0, 0, 0, 0, color.g * 255, //
+        0, 0, 0, 0, color.b * 255, //
         0, 0, 0, 1, 0, //
       ]),
       child: Opacity(
