@@ -27,7 +27,15 @@ class TintedAssetIcon extends StatelessWidget {
       ]),
       child: Opacity(
         opacity: color.a,
-        child: Image.asset(asset, width: size, height: size),
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          // A failed asset must fail at the icon's footprint — the default
+          // error widget is text-sized and blows out surrounding Rows.
+          errorBuilder: (_, __, ___) =>
+              SizedBox(width: size, height: size),
+        ),
       ),
     );
   }

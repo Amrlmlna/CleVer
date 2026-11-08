@@ -116,6 +116,7 @@ flutter:
     - .env
     - assets/icon/
     - assets/images/
+    - assets/images/home/
     - assets/Lottie/
     - assets/ComplexShape/
 
