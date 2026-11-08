@@ -114,7 +114,7 @@ class _QuickActionPill extends StatelessWidget {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
                     Flexible(
@@ -127,7 +127,7 @@ class _QuickActionPill extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     TintedAssetIcon(
                       asset: iconAsset,
                       color: CleverColors.textOnInverse,
