@@ -127,8 +127,8 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
-                    // The capsule fills the space up to the FAB so page
-                    // content never bleeds through between them.
+                    // The capsule runs all the way to the FAB circle — no
+                    // transparent gap for page content to bleed through.
                     Expanded(
                       child: FloatingNavbarCapsule(
                         currentIndex: widget.navigationShell.currentIndex,
@@ -137,7 +137,6 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                         profileKey: _profileKey,
                       ),
                     ),
-                    const SizedBox(width: 12),
                     const SizedBox(width: 58, height: 58),
                   ],
                 ),

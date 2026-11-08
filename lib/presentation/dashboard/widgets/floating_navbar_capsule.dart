@@ -25,13 +25,13 @@ class FloatingNavbarCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    // Fills the width between the left gutter and the FAB (the wrapper in
-    // MainWrapperPage expands it) so no page content bleeds through the
-    // seam regardless of which tab is active. Items hug the left; the
-    // FittedBox only scales down if the active pill overflows.
+    // Fills the width from the left gutter to the FAB circle (the wrapper
+    // in MainWrapperPage expands it); the 27px trailing padding is the
+    // capsule-to-FAB breathing room (15 design + 12 former gap). Items hug
+    // the left; the FittedBox only scales down on real overflow.
     return Container(
       height: 58,
-      padding: const EdgeInsets.only(right: 15),
+      padding: const EdgeInsets.only(right: 27),
       decoration: BoxDecoration(
         color: CleverColors.surfaceSelected,
         borderRadius: BorderRadius.circular(CleverRadius.button),
