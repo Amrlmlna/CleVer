@@ -118,6 +118,21 @@ class AnalyticsService {
     );
   }
 
+  Future<void> trackRecentPdfCardTapped({required String cvId}) async {
+    await trackEvent(
+      'recent_pdf_card_tapped',
+      properties: {'cv_id': cvId},
+    );
+  }
+
+  Future<void> trackRecentPdfViewAll() async {
+    await trackEvent('recent_pdf_view_all');
+  }
+
+  Future<void> trackProfileSettingsOpened() async {
+    await trackEvent('profile_settings_opened');
+  }
+
   Future<void> trackTutorialViewed(String target) async {
     await trackEvent(
       'homepage_tutorial_viewed',

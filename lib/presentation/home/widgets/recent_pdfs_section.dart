@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
@@ -41,7 +42,10 @@ class RecentPdfsSection extends ConsumerWidget {
               ),
               TapFeedback.scale(
                 child: GestureDetector(
-                  onTap: () => context.go(AppRoutes.drafts),
+                  onTap: () {
+                    AnalyticsService().trackRecentPdfViewAll();
+                    context.go(AppRoutes.drafts);
+                  },
                   child: Text(
                     l10n.viewAll,
                     style: CleverTypography.bodyStrong.copyWith(

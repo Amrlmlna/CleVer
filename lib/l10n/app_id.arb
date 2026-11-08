@@ -203,6 +203,7 @@
   "contactOptional": "email / whatsapp (opsional)",
   "degree": "gelar / jurusan",
   "descriptionHint": "jelaskan tanggung jawab utama dan pencapaianmu...",
+  "education": "pendidikan",
   "educationHistory": "riwayat pendidikan",
   "educationTitle": "riwayat pendidikan",
   "endDate": "lulus",

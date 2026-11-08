@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'explain your main responsibilities and achievements...'**
   String get descriptionHint;
 
+  /// No description provided for @education.
+  ///
+  /// In en, this message translates to:
+  /// **'education'**
+  String get education;
+
   /// No description provided for @educationHistory.
   ///
   /// In en, this message translates to:

@@ -203,6 +203,7 @@
   "contactOptional": "email / whatsapp (optional)",
   "degree": "degree / major",
   "descriptionHint": "explain your main responsibilities and achievements...",
+  "education": "education",
   "educationHistory": "education history",
   "educationTitle": "education history",
   "endDate": "end date",

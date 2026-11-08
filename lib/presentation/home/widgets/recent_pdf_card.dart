@@ -8,6 +8,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/utils/relative_time_formatter.dart';
 import '../../../domain/entities/completed_cv.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
@@ -30,7 +31,10 @@ class RecentPdfCard extends ConsumerWidget {
 
     return TapFeedback.scale(
       child: GestureDetector(
-        onTap: () => handleCompletedCVTap(context, ref, cv),
+        onTap: () {
+          AnalyticsService().trackRecentPdfCardTapped(cvId: cv.id);
+          handleCompletedCVTap(context, ref, cv);
+        },
         child: Container(
           width: 205,
           height: 264,

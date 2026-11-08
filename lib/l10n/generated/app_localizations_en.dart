@@ -503,6 +503,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'explain your main responsibilities and achievements...';
 
   @override
+  String get education => 'education';
+
+  @override
   String get educationHistory => 'education history';
 
   @override

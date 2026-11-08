@@ -2,6 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../profile_settings/pages/profile_settings_page.dart';
@@ -26,7 +27,10 @@ class HomeAvatar extends ConsumerWidget {
       openBuilder: (context, closeContainer) =>
           ProfileSettingsPage(onClose: closeContainer),
       closedBuilder: (context, openContainer) => GestureDetector(
-        onTap: openContainer,
+        onTap: () {
+          AnalyticsService().trackProfileSettingsOpened();
+          openContainer();
+        },
         child: _AvatarImage(photoUrl: photoUrl, size: 38),
       ),
     );

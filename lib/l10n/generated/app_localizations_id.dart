@@ -499,6 +499,9 @@ class AppLocalizationsId extends AppLocalizations {
       'jelaskan tanggung jawab utama dan pencapaianmu...';
 
   @override
+  String get education => 'pendidikan';
+
+  @override
   String get educationHistory => 'riwayat pendidikan';
 
   @override
