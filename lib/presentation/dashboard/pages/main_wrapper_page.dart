@@ -127,17 +127,14 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
-                    // The career-bank pill makes the capsule wide; scale it
-                    // down on narrow screens instead of overflowing.
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: FloatingNavbarCapsule(
-                          currentIndex: widget.navigationShell.currentIndex,
-                          onTabTap: _onTabTap,
-                          draftsKey: _draftsKey,
-                          profileKey: _profileKey,
-                        ),
+                    // The capsule fills the space up to the FAB so page
+                    // content never bleeds through between them.
+                    Expanded(
+                      child: FloatingNavbarCapsule(
+                        currentIndex: widget.navigationShell.currentIndex,
+                        onTabTap: _onTabTap,
+                        draftsKey: _draftsKey,
+                        profileKey: _profileKey,
                       ),
                     ),
                     const SizedBox(width: 12),
