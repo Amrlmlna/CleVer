@@ -2412,6 +2412,36 @@ abstract class AppLocalizations {
   /// **'no notifications yet'**
   String get noNotifications;
 
+  /// No description provided for @notifChipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'all'**
+  String get notifChipAll;
+
+  /// No description provided for @notifChipUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get notifChipUnread;
+
+  /// No description provided for @notifEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'your latest notifications will appear here.'**
+  String get notifEmptySubtitle;
+
+  /// No description provided for @notifEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'no new notifications'**
+  String get notifEmptyTitle;
+
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'mark all read'**
+  String get notifMarkAllRead;
+
   /// No description provided for @notificationChannelCVDesc.
   ///
   /// In en, this message translates to:

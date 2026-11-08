@@ -13,6 +13,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/utils/account_actions.dart';
+import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../profile/providers/profile_sync_provider.dart';
 import '../../templates/providers/template_provider.dart';
@@ -178,7 +179,10 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Header(title: l10n.profileSettingsTitle, onClose: widget.onClose),
+            CleverPageHeader(
+              title: l10n.profileSettingsTitle,
+              onClose: widget.onClose,
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: CleverSpacing.space16,
@@ -427,63 +431,4 @@ class _AccountCard extends StatelessWidget {
         'assets/images/home/avatar_fallback.png',
         fit: BoxFit.cover,
       );
-}
-
-class _Header extends StatelessWidget {
-  final String title;
-  final VoidCallback onClose;
-
-  const _Header({required this.title, required this.onClose});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 170,
-      decoration: const BoxDecoration(
-        color: CleverColors.surfaceInverse,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(CleverRadius.sheet),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 22, right: 22, bottom: 23),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: Row(
-              children: [
-                TapFeedback.scale(
-                  child: GestureDetector(
-                    onTap: onClose,
-                    behavior: HitTestBehavior.opaque,
-                    child: const SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        color: CleverColors.textOnInverse,
-                        size: 28,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 24),
-                Flexible(
-                  child: Text(
-                    title,
-                    style: CleverTypography.h1.copyWith(
-                      color: CleverColors.textOnInverse,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

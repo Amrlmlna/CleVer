@@ -1325,6 +1325,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotifications => 'no notifications yet';
 
   @override
+  String get notifChipAll => 'all';
+
+  @override
+  String get notifChipUnread => 'unread';
+
+  @override
+  String get notifEmptySubtitle =>
+      'your latest notifications will appear here.';
+
+  @override
+  String get notifEmptyTitle => 'no new notifications';
+
+  @override
+  String get notifMarkAllRead => 'mark all read';
+
+  @override
   String get notificationChannelCVDesc =>
       'notifications for cv generation updates';
 

@@ -1,114 +1,276 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeago/timeago.dart' as timeago;
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../../core/providers/notification_provider.dart';
-import '../../common/widgets/custom_app_bar.dart';
 
-class NotificationPage extends ConsumerWidget {
+import '../../../core/providers/notification_provider.dart';
+import '../../../domain/entities/notification_entity.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/relative_time_formatter.dart';
+import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/tinted_asset_icon.dart';
+
+/// Notifications page (Figma 738:1215): band header, semua/belum dibaca
+/// chips, unread/read cards, "baca semua". Data stays the existing local
+/// FCM history (SharedPreferences) — pushes keep arriving as today.
+class NotificationPage extends ConsumerStatefulWidget {
   const NotificationPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationPage> createState() => _NotificationPageState();
+}
+
+class _NotificationPageState extends ConsumerState<NotificationPage> {
+  bool _showUnreadOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final notifications = ref.watch(notificationProvider);
+    final filtered = _showUnreadOnly
+        ? notifications.where((n) => !n.isRead).toList()
+        : notifications;
+    final unreadCount =
+        notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
-      appBar: CustomAppBar(title: AppLocalizations.of(context)!.notifications),
-      body: notifications.isEmpty
-          ? _buildEmptyState(context)
-          : _buildNotificationList(context, ref, notifications),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.notifications_none_outlined,
-            size: 64,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context)!.noNotifications,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+      backgroundColor: CleverColors.bgCanvas,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CleverPageHeader(title: l10n.notifications),
+            const SizedBox(height: CleverSpacing.space24),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 27),
+              child: Row(
+                children: [
+                  _Chip(
+                    label: l10n.notifChipAll,
+                    selected: !_showUnreadOnly,
+                    onTap: () => setState(() => _showUnreadOnly = false),
+                  ),
+                  const SizedBox(width: 14),
+                  _Chip(
+                    label: l10n.notifChipUnread,
+                    selected: _showUnreadOnly,
+                    onTap: () => setState(() => _showUnreadOnly = true),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            if (unreadCount > 0 && !_showUnreadOnly)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: CleverSpacing.space24,
+                  right: 27,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TapFeedback.scale(
+                    child: GestureDetector(
+                      onTap: () => ref
+                          .read(notificationProvider.notifier)
+                          .markAllAsRead(),
+                      child: Text(
+                        l10n.notifMarkAllRead,
+                        style: CleverTypography.bodyStrong.copyWith(
+                          color: CleverColors.textPrimary,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: CleverSpacing.space24),
+            if (filtered.isEmpty)
+              const _EmptyState()
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 27),
+                child: Column(
+                  children: [
+                    for (final notification in filtered)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _NotificationCard(notification: notification),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 120),
+          ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildNotificationList(
-    BuildContext context,
-    WidgetRef ref,
-    List notifications,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+class _Chip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-    return ListView.builder(
-      itemCount: notifications.length,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      itemBuilder: (context, index) {
-        final notification = notifications[index];
-        return ListTile(
-          leading: Container(
-            padding: const EdgeInsets.all(8),
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TapFeedback.scale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.only(
+            left: 23,
+            right: 24,
+            top: 9,
+            bottom: 8,
+          ),
+          decoration: BoxDecoration(
+            color: selected
+                ? CleverColors.surfaceInverse
+                : CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(CleverRadius.chip),
+          ),
+          child: Text(
+            label,
+            style: CleverTypography.h4.copyWith(
+              color: selected
+                  ? CleverColors.textOnInverse
+                  : CleverColors.textPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationCard extends ConsumerWidget {
+  final NotificationEntity notification;
+
+  const _NotificationCard({required this.notification});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final isRead = notification.isRead;
+
+    return Opacity(
+      opacity: isRead ? 0.6 : 1,
+      child: TapFeedback.scale(
+        child: GestureDetector(
+          onTap: () => ref
+              .read(notificationProvider.notifier)
+              .markAsRead(notification.id),
+          child: Container(
+            padding: const EdgeInsets.only(
+              left: 27,
+              right: 14,
+              top: 20,
+              bottom: 20,
+            ),
             decoration: BoxDecoration(
-              color: notification.isRead
-                  ? colorScheme.surfaceContainerHighest
-                  : colorScheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
+              color: CleverColors.surfaceSelected,
+              borderRadius: BorderRadius.circular(CleverRadius.card),
             ),
-            child: Icon(
-              Icons.notifications_active_outlined,
-              color: notification.isRead
-                  ? colorScheme.onSurfaceVariant
-                  : colorScheme.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            (notification.title == null || notification.title!.isEmpty)
-                ? AppLocalizations.of(context)!.notificationNew
-                : notification.title!,
-            style: textTheme.bodyLarge?.copyWith(
-              fontWeight: notification.isRead
-                  ? FontWeight.normal
-                  : FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                notification.body,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TintedAssetIcon(
+                  asset: isRead
+                      ? 'assets/images/home/ic_bell_plain.png'
+                      : 'assets/images/home/ic_bell_ringing.png',
+                  color: CleverColors.textPrimary,
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                timeago.format(notification.timestamp),
-                style: textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                const SizedBox(width: 23),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (notification.title == null ||
+                                notification.title!.isEmpty)
+                            ? l10n.notificationNew
+                            : notification.title!,
+                        style: CleverTypography.bodyStrong.copyWith(
+                          color: CleverColors.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 9),
+                      if (notification.body.isNotEmpty)
+                        Opacity(
+                          opacity: 0.8,
+                          child: Text(
+                            notification.body,
+                            style: CleverTypography.label.copyWith(
+                              color: CleverColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Opacity(
+                  opacity: 0.62,
+                  child: Text(
+                    formatRelativeTime(notification.timestamp, l10n),
+                    style: CleverTypography.label.copyWith(
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          onTap: () {
-            ref.read(notificationProvider.notifier).markAsRead(notification.id);
-          },
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 27),
+      child: Column(
+        children: [
+          Image.asset(
+            'assets/images/home/empty_notifications.png',
+            width: 190,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.notifEmptyTitle,
+            style: CleverTypography.h4.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.notifEmptySubtitle,
+            style: CleverTypography.label.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }

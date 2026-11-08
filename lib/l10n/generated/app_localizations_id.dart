@@ -1327,6 +1327,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get noNotifications => 'belum ada notifikasi';
 
   @override
+  String get notifChipAll => 'semua';
+
+  @override
+  String get notifChipUnread => 'belum dibaca';
+
+  @override
+  String get notifEmptySubtitle =>
+      'notifikasi terbaru kamu akan muncul di sini.';
+
+  @override
+  String get notifEmptyTitle => 'belum ada notif terbaru';
+
+  @override
+  String get notifMarkAllRead => 'baca semua';
+
+  @override
   String get notificationChannelCVDesc =>
       'notifikasi untuk update pembuatan cv';
 

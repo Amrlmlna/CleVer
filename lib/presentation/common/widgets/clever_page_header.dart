@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+
+/// Shared page header band (Figma 729:1034 / 738:1227): midnight sheet with
+/// the brush doodles, back arrow, and h1 title. Used by Profile Settings and
+/// the Notifications page.
+class CleverPageHeader extends StatelessWidget {
+  final String title;
+
+  /// Close callback — Profile Settings passes the OpenContainer collapse;
+  /// plain pushed pages may omit it to use the router.
+  final VoidCallback? onClose;
+
+  const CleverPageHeader({super.key, required this.title, this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        bottom: Radius.circular(CleverRadius.sheet),
+      ),
+      child: Container(
+        height: 170,
+        color: CleverColors.surfaceInverse,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              right: -37,
+              bottom: -181,
+              child: Opacity(
+                opacity: 0.35,
+                child: Image.asset(
+                  'assets/images/home/header_doodle_blob.png',
+                  width: 172,
+                ),
+              ),
+            ),
+            Positioned(
+              left: -17,
+              top: 35,
+              child: Opacity(
+                opacity: 0.27,
+                child: Image.asset(
+                  'assets/images/home/header_doodle_sketch.png',
+                  width: 224,
+                ),
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 22, right: 22, bottom: 23),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Row(
+                    children: [
+                      TapFeedback.scale(
+                        child: GestureDetector(
+                          onTap: onClose ?? () => _defaultBack(context),
+                          behavior: HitTestBehavior.opaque,
+                          child: const SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: Icon(
+                              Icons.arrow_back_rounded,
+                              color: CleverColors.textOnInverse,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: CleverTypography.h1.copyWith(
+                            color: CleverColors.textOnInverse,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _defaultBack(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/');
+    }
+  }
+}
