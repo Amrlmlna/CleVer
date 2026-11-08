@@ -37,4 +37,12 @@ abstract final class CleverTypography {
   /// static font family ("Inter SemiBold"), so the copied style keeps
   /// rendering the original face. A different weight must be rebuilt here.
   static TextStyle h4Weight(FontWeight weight) => _style(20, 24, weight, -0.4);
+
+  /// label (14/20) with an explicit weight — see [h4Weight] for why.
+  static TextStyle labelWeight(FontWeight weight) =>
+      _style(14, 20, weight, 0);
+
+  /// micro (11/14) with an explicit weight — see [h4Weight] for why.
+  static TextStyle microWeight(FontWeight weight) =>
+      _style(11, 14, weight, 0);
 }

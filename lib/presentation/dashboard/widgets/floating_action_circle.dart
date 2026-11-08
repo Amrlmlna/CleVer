@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
 
 import '../../auth/utils/auth_guard.dart';
+import '../../common/widgets/tinted_asset_icon.dart';
 import '../../profile/widgets/profile_stacked_sections.dart';
 import '../utils/power_plus_navigation_handler.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/clever/clever_colors.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class FloatingActionCircle extends ConsumerStatefulWidget {
@@ -90,18 +92,11 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
         AnimatedContainer(
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeOutBack,
-          width: 64,
-          height: _isOpen ? (_showSections ? 420 : 240) : 64,
+          width: 58,
+          height: _isOpen ? (_showSections ? 420 : 240) : 58,
           decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
+            color: CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(29),
           ),
           child: _isOpen
               ? Column(
@@ -129,18 +124,18 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
     return GestureDetector(
       onTap: _toggleMenu,
       child: Container(
-        width: 64,
-        height: 64,
+        width: 58,
+        height: 58,
         alignment: Alignment.center,
         child: AnimatedBuilder(
           animation: _rotationAnimation,
           builder: (context, child) {
             return Transform.rotate(
               angle: _rotationAnimation.value,
-              child: const Icon(
-                Icons.add_rounded,
-                color: Colors.white,
-                size: 32,
+              child: const TintedAssetIcon(
+                asset: 'assets/images/home/ic_add_fab.png',
+                color: CleverColors.textPrimary,
+                size: 33,
               ),
             );
           },

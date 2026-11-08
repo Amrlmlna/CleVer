@@ -422,6 +422,7 @@
   "loadingTemplatesBadge": "loading templates",
   "myCVs": "my cvs",
   "myDrafts": "my drafts",
+  "navCareerBank": "career bank",
   "noDrafts": "no drafts yet.",
   "noMatchingPdfs": "no pdfs match your search.",
   "searchGeneratedCvs": "search generated cvs...",
@@ -470,10 +471,56 @@
   "feedbackSubtitle": "share your experience or report an issue.",
   "message": "message",
   "recentTransactions": "recent transactions",
+  "recentPdfsEmptySubtitle": "your recent cvs will appear here.",
+  "recentPdfsEmptyTitle": "no recent cvs yet",
+  "recentPdfsError": "couldn't load recent cvs.",
+  "recentPdfsTitle": "recent pdfs",
+  "relTimeDaysAgo": "{count, plural, other{{count} days ago}}",
+  "@relTimeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeHoursAgo": "{count, plural, other{{count} hours ago}}",
+  "@relTimeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeJustNow": "just now",
+  "relTimeMinutesAgo": "{count, plural, other{{count} min ago}}",
+  "@relTimeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeWeeksAgo": "{count, plural, other{{count} weeks ago}}",
+  "@relTimeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedbackThanksMessage": "your feedback is valuable for cv master development.",
   "frequentQuestions": "common questions",
   "helpSupport": "help & support",
   "home": "home",
+  "homeGreeting": "hello, {userName}",
+  "@homeGreeting": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "hello",
   "howCanWeHelp": "how can we help you?",
   "logOut": "log out",
   "masterProfileUpdated": "master profile updated successfully",
@@ -497,7 +544,23 @@
   "photoUpdateSuccess": "profile photo updated successfully!",
   "profilePhotoExportTooltip": "this photo will be used for every pdf export that includes a photo.",
   "privacyPolicy": "privacy policy",
+  "proBadge": "pro",
   "profile": "profile",
+  "profileEditNameSaved": "name updated",
+  "profileEditNameTitle": "edit name",
+  "profileLanguageName": "english",
+  "profilePasswordResetSent": "reset link sent to your email",
+  "profileRowFeedback": "feedback",
+  "profileRowHelpCenter": "help center",
+  "profileRowLanguage": "language",
+  "profileRowPassword": "password",
+  "profileRowSubscription": "subscription",
+  "profileRowTermsPrivacy": "privacy & terms",
+  "profileSectionHelp": "help",
+  "profileSectionOthers": "others",
+  "profileSectionPreferences": "preferences",
+  "profileSectionSubscriptionAndSecurity": "subscription & security",
+  "profileSettingsTitle": "settings",
   "profileSavedSuccess": "profile saved! will be used for your next cv.",
   "saveChangesMessage": "You have unsaved changes. Would you like to save them before leaving?",
   "saveChangesTitle": "Unsaved Changes",

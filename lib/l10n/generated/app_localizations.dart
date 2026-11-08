@@ -1998,6 +1998,12 @@ abstract class AppLocalizations {
   /// **'my drafts'**
   String get myDrafts;
 
+  /// No description provided for @navCareerBank.
+  ///
+  /// In en, this message translates to:
+  /// **'career bank'**
+  String get navCareerBank;
+
   /// No description provided for @noDrafts.
   ///
   /// In en, this message translates to:
@@ -2280,6 +2286,60 @@ abstract class AppLocalizations {
   /// **'recent transactions'**
   String get recentTransactions;
 
+  /// No description provided for @recentPdfsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'your recent cvs will appear here.'**
+  String get recentPdfsEmptySubtitle;
+
+  /// No description provided for @recentPdfsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'no recent cvs yet'**
+  String get recentPdfsEmptyTitle;
+
+  /// No description provided for @recentPdfsError.
+  ///
+  /// In en, this message translates to:
+  /// **'couldn\'t load recent cvs.'**
+  String get recentPdfsError;
+
+  /// No description provided for @recentPdfsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'recent pdfs'**
+  String get recentPdfsTitle;
+
+  /// No description provided for @relTimeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} days ago}}'**
+  String relTimeDaysAgo(int count);
+
+  /// No description provided for @relTimeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} hours ago}}'**
+  String relTimeHoursAgo(int count);
+
+  /// No description provided for @relTimeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get relTimeJustNow;
+
+  /// No description provided for @relTimeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} min ago}}'**
+  String relTimeMinutesAgo(int count);
+
+  /// No description provided for @relTimeWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} weeks ago}}'**
+  String relTimeWeeksAgo(int count);
+
   /// No description provided for @feedbackThanksMessage.
   ///
   /// In en, this message translates to:
@@ -2303,6 +2363,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'home'**
   String get home;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'hello, {userName}'**
+  String homeGreeting(String userName);
+
+  /// No description provided for @homeGreetingFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'hello'**
+  String get homeGreetingFallback;
 
   /// No description provided for @howCanWeHelp.
   ///
@@ -2400,11 +2472,107 @@ abstract class AppLocalizations {
   /// **'privacy policy'**
   String get privacyPolicy;
 
+  /// No description provided for @proBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'pro'**
+  String get proBadge;
+
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
   /// **'profile'**
   String get profile;
+
+  /// No description provided for @profileEditNameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'name updated'**
+  String get profileEditNameSaved;
+
+  /// No description provided for @profileEditNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'edit name'**
+  String get profileEditNameTitle;
+
+  /// No description provided for @profileLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'english'**
+  String get profileLanguageName;
+
+  /// No description provided for @profilePasswordResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'reset link sent to your email'**
+  String get profilePasswordResetSent;
+
+  /// No description provided for @profileRowFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'feedback'**
+  String get profileRowFeedback;
+
+  /// No description provided for @profileRowHelpCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'help center'**
+  String get profileRowHelpCenter;
+
+  /// No description provided for @profileRowLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'language'**
+  String get profileRowLanguage;
+
+  /// No description provided for @profileRowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'password'**
+  String get profileRowPassword;
+
+  /// No description provided for @profileRowSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'subscription'**
+  String get profileRowSubscription;
+
+  /// No description provided for @profileRowTermsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy & terms'**
+  String get profileRowTermsPrivacy;
+
+  /// No description provided for @profileSectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'help'**
+  String get profileSectionHelp;
+
+  /// No description provided for @profileSectionOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'others'**
+  String get profileSectionOthers;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'preferences'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileSectionSubscriptionAndSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'subscription & security'**
+  String get profileSectionSubscriptionAndSecurity;
+
+  /// No description provided for @profileSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'settings'**
+  String get profileSettingsTitle;
 
   /// No description provided for @profileSavedSuccess.
   ///

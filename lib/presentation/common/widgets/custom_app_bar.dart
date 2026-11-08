@@ -4,14 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../profile/providers/profile_sync_provider.dart';
-import '../../templates/providers/template_provider.dart';
 import '../../common/widgets/language_selector.dart';
-import '../../profile/providers/profile_provider.dart';
-import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/router/app_routes.dart';
-import '../../auth/widgets/email_verification_bottom_sheet.dart';
-import '../../auth/widgets/delete_account_verification_content.dart';
+import '../utils/account_actions.dart';
 
 class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final String? title;
@@ -53,7 +49,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 } else if (value == 'logout') {
                   await ref.read(authRepositoryProvider).signOut();
                 } else if (value == 'delete') {
-                  _handleAccountDeletion(context, ref);
+                  AccountActions.showDeleteAccountFlow(context, ref);
                 }
               },
               offset: const Offset(0, 48),
@@ -204,61 +200,6 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Future<void> _handleAccountDeletion(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    bool keepData = true;
-
-    // Force fresh fetch — never use stale cache for destructive actions
-    final templates = await ref.refresh(templatesProvider.future);
-    final isSubscribed = templates.any((t) => t.isSubscribed);
-
-    if (!context.mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-
-    final description = isSubscribed
-        ? "${l10n.subscriptionWarning}\n\n${l10n.deleteAccountWarning}"
-        : l10n.deleteAccountWarning;
-
-    await EmailVerificationBottomSheet.show(
-      context,
-      title: l10n.deleteAccountQuestion,
-      description: description,
-      icon: isSubscribed
-          ? Icons.warning_amber_rounded
-          : Icons.delete_sweep_rounded,
-      extensionContent: StatefulBuilder(
-        builder: (context, setInternalState) =>
-            DeleteAccountVerificationContent(
-              keepLocalData: keepData,
-              onRetentionChanged: (val) {
-                setInternalState(() => keepData = val);
-              },
-            ),
-      ),
-      onVerified: () async {
-        try {
-          await ref
-              .read(profileControllerProvider.notifier)
-              .deleteAccount(
-                keepLocalData: keepData,
-                confirmSubscriptionLoss: isSubscribed,
-              );
-          if (!context.mounted) return;
-          CustomSnackBar.showSuccess(context, l10n.accountDeletedGoodbye);
-          context.go('/signup');
-        } catch (e) {
-          if (!context.mounted) return;
-          CustomSnackBar.showError(
-            context,
-            l10n.accountDeleteError(e.toString()),
-          );
-        }
-      },
     );
   }
 

@@ -1074,6 +1074,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myDrafts => 'my drafts';
 
   @override
+  String get navCareerBank => 'career bank';
+
+  @override
   String get noDrafts => 'no drafts yet.';
 
   @override
@@ -1228,6 +1231,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentTransactions => 'recent transactions';
 
   @override
+  String get recentPdfsEmptySubtitle => 'your recent cvs will appear here.';
+
+  @override
+  String get recentPdfsEmptyTitle => 'no recent cvs yet';
+
+  @override
+  String get recentPdfsError => 'couldn\'t load recent cvs.';
+
+  @override
+  String get recentPdfsTitle => 'recent pdfs';
+
+  @override
+  String relTimeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relTimeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get relTimeJustNow => 'just now';
+
+  @override
+  String relTimeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relTimeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get feedbackThanksMessage =>
       'your feedback is valuable for cv master development.';
 
@@ -1239,6 +1297,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home => 'home';
+
+  @override
+  String homeGreeting(String userName) {
+    return 'hello, $userName';
+  }
+
+  @override
+  String get homeGreetingFallback => 'hello';
 
   @override
   String get howCanWeHelp => 'how can we help you?';
@@ -1293,7 +1359,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'privacy policy';
 
   @override
+  String get proBadge => 'pro';
+
+  @override
   String get profile => 'profile';
+
+  @override
+  String get profileEditNameSaved => 'name updated';
+
+  @override
+  String get profileEditNameTitle => 'edit name';
+
+  @override
+  String get profileLanguageName => 'english';
+
+  @override
+  String get profilePasswordResetSent => 'reset link sent to your email';
+
+  @override
+  String get profileRowFeedback => 'feedback';
+
+  @override
+  String get profileRowHelpCenter => 'help center';
+
+  @override
+  String get profileRowLanguage => 'language';
+
+  @override
+  String get profileRowPassword => 'password';
+
+  @override
+  String get profileRowSubscription => 'subscription';
+
+  @override
+  String get profileRowTermsPrivacy => 'privacy & terms';
+
+  @override
+  String get profileSectionHelp => 'help';
+
+  @override
+  String get profileSectionOthers => 'others';
+
+  @override
+  String get profileSectionPreferences => 'preferences';
+
+  @override
+  String get profileSectionSubscriptionAndSecurity => 'subscription & security';
+
+  @override
+  String get profileSettingsTitle => 'settings';
 
   @override
   String get profileSavedSuccess =>

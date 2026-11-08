@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+
+/// Renders an asset icon in an arbitrary color by replacing every non-
+/// transparent pixel with the target color (keeps the glyph's alpha).
+/// Lets one exported PNG per glyph serve both color variants (e.g. vanilla
+/// on the active nav pill, midnight on the inactive one).
+class TintedAssetIcon extends StatelessWidget {
+  final String asset;
+  final Color color;
+  final double size;
+
+  const TintedAssetIcon({
+    super.key,
+    required this.asset,
+    required this.color,
+    this.size = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix([
+        color.r * 255, 0, 0, 0, 0, //
+        0, color.g * 255, 0, 0, 0, //
+        0, 0, color.b * 255, 0, 0, //
+        0, 0, 0, 1, 0, //
+      ]),
+      child: Opacity(
+        opacity: color.a,
+        child: Image.asset(asset, width: size, height: size),
+      ),
+    );
+  }
+}

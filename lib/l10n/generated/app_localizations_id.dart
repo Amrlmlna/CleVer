@@ -1074,6 +1074,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get myDrafts => 'draft saya';
 
   @override
+  String get navCareerBank => 'career bank';
+
+  @override
   String get noDrafts => 'belum ada draft.';
 
   @override
@@ -1230,6 +1233,61 @@ class AppLocalizationsId extends AppLocalizations {
   String get recentTransactions => 'transaksi terakhir';
 
   @override
+  String get recentPdfsEmptySubtitle => 'cv terbaru kamu akan muncul di sini.';
+
+  @override
+  String get recentPdfsEmptyTitle => 'belum ada cv terbaru';
+
+  @override
+  String get recentPdfsError => 'gagal memuat cv terbaru.';
+
+  @override
+  String get recentPdfsTitle => 'pdf terbaru';
+
+  @override
+  String relTimeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari lalu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relTimeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jam lalu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get relTimeJustNow => 'baru saja';
+
+  @override
+  String relTimeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menit lalu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relTimeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minggu lalu',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get feedbackThanksMessage =>
       'masukan anda sangat berharga buat pengembangan clever.';
 
@@ -1241,6 +1299,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get home => 'beranda';
+
+  @override
+  String homeGreeting(String userName) {
+    return 'halo, $userName';
+  }
+
+  @override
+  String get homeGreetingFallback => 'halo';
 
   @override
   String get howCanWeHelp => 'apa yang bisa kami bantu?';
@@ -1295,7 +1361,55 @@ class AppLocalizationsId extends AppLocalizations {
   String get privacyPolicy => 'kebijakan privasi';
 
   @override
+  String get proBadge => 'pro';
+
+  @override
   String get profile => 'profil';
+
+  @override
+  String get profileEditNameSaved => 'nama diperbarui';
+
+  @override
+  String get profileEditNameTitle => 'edit nama';
+
+  @override
+  String get profileLanguageName => 'indonesia';
+
+  @override
+  String get profilePasswordResetSent => 'tautan reset dikirim ke email kamu';
+
+  @override
+  String get profileRowFeedback => 'umpan balik';
+
+  @override
+  String get profileRowHelpCenter => 'pusat bantuan';
+
+  @override
+  String get profileRowLanguage => 'bahasa';
+
+  @override
+  String get profileRowPassword => 'password';
+
+  @override
+  String get profileRowSubscription => 'langganan';
+
+  @override
+  String get profileRowTermsPrivacy => 'privasi dan ketentuan';
+
+  @override
+  String get profileSectionHelp => 'bantuan';
+
+  @override
+  String get profileSectionOthers => 'lainnya';
+
+  @override
+  String get profileSectionPreferences => 'preferensi';
+
+  @override
+  String get profileSectionSubscriptionAndSecurity => 'langganan dan keamanan';
+
+  @override
+  String get profileSettingsTitle => 'pengaturan';
 
   @override
   String get profileSavedSuccess =>

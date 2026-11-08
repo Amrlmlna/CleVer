@@ -106,7 +106,11 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
     return Stack(
       children: [
         Scaffold(
-          appBar: const CustomAppBar(),
+          // The home tab renders its own hero TopNav (bell + avatar); the
+          // shared app bar stays for the other tabs until they are redesigned.
+          appBar: widget.navigationShell.currentIndex == 0
+              ? null
+              : const CustomAppBar(),
           extendBodyBehindAppBar: true,
           extendBody: true,
           body: widget.navigationShell,
@@ -129,8 +133,8 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                       draftsKey: _draftsKey,
                       profileKey: _profileKey,
                     ),
-                    const SizedBox(width: 12),
-                    const SizedBox(width: 64, height: 64),
+                    const Spacer(),
+                    const SizedBox(width: 58, height: 58),
                   ],
                 ),
               ),

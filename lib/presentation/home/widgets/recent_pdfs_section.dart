@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:go_router/go_router.dart';
+import 'package:clever/l10n/generated/app_localizations.dart';
+
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../drafts/providers/completed_cv_provider.dart';
+import 'recent_pdf_card.dart';
+
+/// "pdf terbaru" — horizontal carousel of recently GENERATED documents
+/// (CompletedCV records, newest first, capped at 10), with loading, empty,
+/// and error states. Not drafts.
+class RecentPdfsSection extends ConsumerWidget {
+  /// How many records the carousel shows — bounds Firestore/API reads.
+  static const int maxCards = 10;
+
+  const RecentPdfsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final cvsAsync = ref.watch(completedCVProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.recentPdfsTitle,
+                style: CleverTypography.h4.copyWith(
+                  color: CleverColors.textPrimary,
+                ),
+              ),
+              TapFeedback.scale(
+                child: GestureDetector(
+                  onTap: () => context.go(AppRoutes.drafts),
+                  child: Text(
+                    l10n.viewAll,
+                    style: CleverTypography.bodyStrong.copyWith(
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        cvsAsync.when(
+          loading: () => const _RecentPdfsSkeleton(),
+          error: (error, stackTrace) => _RecentPdfsError(ref: ref),
+          data: (cvs) {
+            if (cvs.isEmpty) return const _RecentPdfsEmpty();
+            final shown = cvs.length > maxCards ? cvs.sublist(0, maxCards) : cvs;
+            return SizedBox(
+              height: 264,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                scrollDirection: Axis.horizontal,
+                itemCount: shown.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 9),
+                itemBuilder: (context, index) => RecentPdfCard(cv: shown[index]),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _RecentPdfsEmpty extends StatelessWidget {
+  const _RecentPdfsEmpty();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        children: [
+          Image.asset(
+            'assets/images/home/empty_recent_pdfs.png',
+            width: 190,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.recentPdfsEmptyTitle,
+            style: CleverTypography.h4.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.recentPdfsEmptySubtitle,
+            style: CleverTypography.label.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentPdfsSkeleton extends StatelessWidget {
+  const _RecentPdfsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 264,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 3,
+        separatorBuilder: (_, __) => const SizedBox(width: 9),
+        itemBuilder: (_, __) => Container(
+          width: 205,
+          height: 264,
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceInverse.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(CleverRadius.card),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentPdfsError extends StatelessWidget {
+  final WidgetRef ref;
+
+  const _RecentPdfsError({required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          Text(
+            l10n.recentPdfsError,
+            style: CleverTypography.label.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const Spacer(),
+          TapFeedback.scale(
+            child: GestureDetector(
+              onTap: () => ref.invalidate(completedCVProvider),
+              child: Text(
+                l10n.retry,
+                style: CleverTypography.bodyStrong.copyWith(
+                  color: CleverColors.textLink,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

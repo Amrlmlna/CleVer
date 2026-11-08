@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/review_service.dart';
 import '../../../core/services/tutorial_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../providers/paywall_provider.dart';
 import '../providers/review_check_provider.dart';
 import '../../../core/services/payment_service.dart';
@@ -9,9 +13,9 @@ import '../../dashboard/providers/dashboard_tutorial_provider.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 
-import '../widgets/huge_profile_header.dart';
-import '../widgets/bento_quick_actions.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../widgets/home_hero.dart';
+import '../widgets/quick_action_pills.dart';
+import '../widgets/recent_pdfs_section.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -101,35 +105,50 @@ class _HomePageState extends ConsumerState<HomePage>
       }
     });
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
+    // Vertical composition, fixed-fraction anchoring: the navy hero ends
+    // where the cream sheet begins; the quick-action pills straddle the
+    // boundary (27 px of a 53 px pill sits in the hero), per the Figma frame
+    // (hero 380 of 874 ≈ 0.435).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final heroHeight = math.max(340.0, constraints.maxHeight * 0.435);
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HugeProfileHeader(),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                l10n.quickActions.toUpperCase(),
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
+        return Scaffold(
+          backgroundColor: CleverColors.surfaceInverse,
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHero(height: heroHeight),
+                Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: CleverColors.textOnInverse,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(CleverRadius.card),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Pills pulled up over the hero edge; the leftover
+                      // 53 - 27 px box is compensated below.
+                      Transform.translate(
+                        offset: const Offset(0, -27),
+                        child: const QuickActionPills(),
+                      ),
+                      const SizedBox(height: 13),
+                      const RecentPdfsSection(),
+                      // Floating nav + FAB clearance.
+                      const SizedBox(height: 120 + CleverSpacing.space24),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 20),
-            const BentoQuickActions(),
-            const SizedBox(height: 100),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

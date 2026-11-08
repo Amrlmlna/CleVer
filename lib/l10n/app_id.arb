@@ -408,6 +408,7 @@
   "loadingTemplatesBadge": "memuat template",
   "myCVs": "cv saya",
   "myDrafts": "draft saya",
+  "navCareerBank": "career bank",
   "noDrafts": "belum ada draft.",
   "noMatchingPdfs": "ga ada pdf yang cocok.",
   "searchGeneratedCvs": "cari cv yang dihasilkan...",
@@ -456,10 +457,56 @@
   "feedbackSubtitle": "ceritakan pengalamanmu atau laporkan masalah.",
   "message": "pesan",
   "recentTransactions": "transaksi terakhir",
+  "recentPdfsEmptySubtitle": "cv terbaru kamu akan muncul di sini.",
+  "recentPdfsEmptyTitle": "belum ada cv terbaru",
+  "recentPdfsError": "gagal memuat cv terbaru.",
+  "recentPdfsTitle": "pdf terbaru",
+  "relTimeDaysAgo": "{count, plural, other{{count} hari lalu}}",
+  "@relTimeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeHoursAgo": "{count, plural, other{{count} jam lalu}}",
+  "@relTimeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeJustNow": "baru saja",
+  "relTimeMinutesAgo": "{count, plural, other{{count} menit lalu}}",
+  "@relTimeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relTimeWeeksAgo": "{count, plural, other{{count} minggu lalu}}",
+  "@relTimeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedbackThanksMessage": "masukan anda sangat berharga buat pengembangan clever.",
   "frequentQuestions": "pertanyaan umum",
   "helpSupport": "bantuan & dukungan",
   "home": "beranda",
+  "homeGreeting": "halo, {userName}",
+  "@homeGreeting": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "halo",
   "howCanWeHelp": "apa yang bisa kami bantu?",
   "logOut": "keluar",
   "masterProfileUpdated": "master profile berhasil diperbarui",
@@ -483,7 +530,23 @@
   "photoUpdateSuccess": "foto profil berhasil diperbarui!",
   "profilePhotoExportTooltip": "foto ini akan digunakan untuk setiap ekspor pdf yang menyertakan foto.",
   "privacyPolicy": "kebijakan privasi",
+  "proBadge": "pro",
   "profile": "profil",
+  "profileEditNameSaved": "nama diperbarui",
+  "profileEditNameTitle": "edit nama",
+  "profileLanguageName": "indonesia",
+  "profilePasswordResetSent": "tautan reset dikirim ke email kamu",
+  "profileRowFeedback": "umpan balik",
+  "profileRowHelpCenter": "pusat bantuan",
+  "profileRowLanguage": "bahasa",
+  "profileRowPassword": "password",
+  "profileRowSubscription": "langganan",
+  "profileRowTermsPrivacy": "privasi dan ketentuan",
+  "profileSectionHelp": "bantuan",
+  "profileSectionOthers": "lainnya",
+  "profileSectionPreferences": "preferensi",
+  "profileSectionSubscriptionAndSecurity": "langganan dan keamanan",
+  "profileSettingsTitle": "pengaturan",
   "profileSavedSuccess": "profil disimpan! bakal dipake buat cv-mu selanjutnya.",
   "saveChangesMessage": "Ada perubahan yang belum disimpan. Ingin simpan dulu sebelum keluar?",
   "saveChangesTitle": "Perubahan Belum Tersimpan",
