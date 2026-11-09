@@ -1,13 +1,17 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:timeago/timeago.dart' as timeago;
 import 'package:clever/l10n/generated/app_localizations.dart';
+
 import '../../../domain/entities/completed_cv.dart';
 import '../providers/completed_cv_provider.dart';
 import '../utils/completed_cv_tap_handler.dart';
+import '../../common/widgets/clever_cv_card.dart';
 
+/// Drafts-grid card: the shared [CleverCvCard] visual plus the grid-only
+/// interactions (download-in-progress overlay, long-press options sheet).
 class CompletedCVCard extends ConsumerWidget {
   final CompletedCV cv;
 
@@ -17,188 +21,34 @@ class CompletedCVCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDownloading = ref.watch(downloadingCVsProvider).contains(cv.id);
     final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _handleTap(context, ref),
-        onLongPress: () => _showOptions(context, ref),
-        child: Container(
-          decoration: BoxDecoration(
-            color: colorScheme.onSurface.withValues(alpha: 0.05),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: _buildThumbnail(context)),
-                    if (isDownloading)
-                      Positioned.fill(
-                        child: Container(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          child: Center(
-                            child: SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(
-                                  colorScheme.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    Positioned(
-                      top: 12,
-                      left: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.onSurface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          l10n.finalStatus.toUpperCase(),
-                          style: TextStyle(
-                            color: colorScheme.surface,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
+    return GestureDetector(
+      onTap: () => handleCompletedCVTap(context, ref, cv),
+      onLongPress: () => _showOptions(context, ref),
+      child: Stack(
+        children: [
+          CleverCvCard(cv: cv),
+          if (isDownloading)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.4),
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(
+                        colorScheme.onPrimary,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(24),
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (cv.jobTitle.isNotEmpty ? cv.jobTitle : l10n.untitled)
-                          .toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: colorScheme.onSurface,
-                        letterSpacing: 0.5,
-                        height: 1.2,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      timeago.format(cv.generatedAt).toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 8,
-                        color: colorScheme.onSurface.withValues(alpha: 0.3),
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.onSurface.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            cv.templateId.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 9,
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: colorScheme.onSurface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.arrow_outward_rounded,
-                            color: colorScheme.surface,
-                            size: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
-  }
-
-  Widget _buildThumbnail(BuildContext context) {
-    if (cv.thumbnailPath != null) {
-      final file = File(cv.thumbnailPath!);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _placeholderThumbnail(context),
-        );
-      }
-    }
-    return _placeholderThumbnail(context);
-  }
-
-  Widget _placeholderThumbnail(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final bool isCloudOnly =
-        !File(cv.pdfPath).existsSync() && cv.remotePdfUrl != null;
-
-    return Container(
-      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-      child: Center(
-        child: Icon(
-          isCloudOnly
-              ? Icons.cloud_download_outlined
-              : Icons.picture_as_pdf_rounded,
-          size: 36,
-          color: isCloudOnly
-              ? colorScheme.primary
-              : colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-
-  void _handleTap(BuildContext context, WidgetRef ref) {
-    handleCompletedCVTap(context, ref, cv);
   }
 
   void _openPDF() async {

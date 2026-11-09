@@ -141,7 +141,9 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
                             crossAxisCount: 2,
                             crossAxisSpacing: 16,
                             mainAxisSpacing: 16,
-                            childAspectRatio: 0.72,
+                            // Matches the new card's proportions (preview +
+                            // two-line title + relative time).
+                            childAspectRatio: 0.63,
                           ),
                       itemCount: filteredCvs.length,
                       itemBuilder: (context, index) {
