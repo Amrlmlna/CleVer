@@ -12,6 +12,8 @@ import '../../../core/utils/subscription_formatter.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/notification_bell_button.dart';
+import '../../common/widgets/profile_avatar.dart';
 import 'package:go_router/go_router.dart';
 
 class WalletPage extends ConsumerWidget {
@@ -33,13 +35,12 @@ class WalletPage extends ConsumerWidget {
           // --- HEADER BAND (shared Clever design) ---
           CleverPageHeader(
             title: l10n.wallet,
-            trailing: IconButton(
-              onPressed: () => context.push('/wallet/history'),
-              icon: const Icon(
-                Icons.history_rounded,
-                color: CleverColors.textOnInverse,
-                size: 24,
-              ),
+            trailing: const Row(
+              children: [
+                NotificationBellButton(),
+                SizedBox(width: 8),
+                ProfileAvatar(),
+              ],
             ),
           ),
           Padding(

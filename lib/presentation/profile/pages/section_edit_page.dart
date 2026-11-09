@@ -6,6 +6,7 @@ import '../../common/widgets/unsaved_changes_dialog.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/tinted_asset_icon.dart';
 import '../widgets/profile_stacked_sections.dart';
 import '../widgets/personal_info_form.dart';
 import '../widgets/experience_list_form.dart';
@@ -268,6 +269,7 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                 type: MaterialType.transparency,
                 child: Container(
                   width: double.infinity,
+                  height: MediaQuery.of(context).padding.top + 140,
                   decoration: BoxDecoration(
                     color: widget.bgColor,
                     borderRadius: const BorderRadius.only(
@@ -275,72 +277,83 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                       bottomRight: Radius.circular(40),
                     ),
                   ),
-                  padding: EdgeInsets.fromLTRB(
-                    24,
-                    MediaQuery.of(context).padding.top + 20,
-                    24,
-                    32,
-                  ),
                   child: ClipRRect(
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(40),
                       bottomRight: Radius.circular(40),
                     ),
+                    // Brush texture bleeding off the band's bottom-right
+                    // corner (same bleed as the page-band doodles), tinted
+                    // with the section's text color so it reads on every
+                    // band color.
                     child: Stack(
+                      fit: StackFit.expand,
                       children: [
                         Positioned(
-                          top: -40,
-                          right: -20,
+                          right: -30,
+                          bottom: -60,
                           child: Opacity(
                             opacity: 0.1,
-                            child: Image.asset(
-                              'assets/images/home/brush_create_cv.png',
-                              width: 220,
+                            child: TintedAssetIcon(
+                              asset: 'assets/images/home/brush_create_cv.png',
+                              color: widget.textColor,
+                              size: 220,
                               fit: BoxFit.contain,
                             ),
                           ),
                         ),
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: _handlePop,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                  color: CleverColors.textOnInverse,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_back_rounded,
-                                  color: CleverColors.textPrimary,
-                                  size: 20,
-                                ),
-                              ),
+                        Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              24,
+                              0,
+                              24,
+                              28,
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                widget.title,
-                                style: CleverTypography.h4.copyWith(
-                                  color: widget.textColor,
+                            child: Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: _handlePop,
+                                  child: Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: const BoxDecoration(
+                                      color: CleverColors.textOnInverse,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: CleverColors.textPrimary,
+                                      size: 20,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    widget.title,
+                                    style: CleverTypography.h4.copyWith(
+                                      color: widget.textColor,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: widget.iconBgColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    widget.icon,
+                                    color: widget.iconColor,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: widget.iconBgColor,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                widget.icon,
-                                color: widget.iconColor,
-                                size: 20,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ],
                     ),

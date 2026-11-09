@@ -45,73 +45,52 @@ class ProfileSectionCard extends StatelessWidget {
               ),
             ),
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(40),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: -30,
-                    right: -20,
-                    child: Opacity(
-                      opacity: 0.1,
-                      child: Image.asset(
-                        'assets/images/home/brush_create_cv.png',
-                        width: 200,
-                        fit: BoxFit.contain,
+            child: Column(
+              mainAxisSize:
+                  bottomContent != null
+                      ? MainAxisSize.max
+                      : MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: iconBgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: iconColor, size: 20),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: CleverTypography.h4.copyWith(
+                          color: textColor,
+                        ),
                       ),
                     ),
-                  ),
-                  Column(
-                    mainAxisSize:
-                        bottomContent != null
-                            ? MainAxisSize.max
-                            : MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: iconBgColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, color: iconColor, size: 20),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: CleverTypography.h4.copyWith(
-                                color: textColor,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: const BoxDecoration(
-                              color: CleverColors.textOnInverse,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.arrow_outward_rounded,
-                              color: CleverColors.textPrimary,
-                              size: 18,
-                            ),
-                          ),
-                        ],
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: CleverColors.textOnInverse,
+                        shape: BoxShape.circle,
                       ),
-                      if (bottomContent != null)
-                        Expanded(child: bottomContent!)
-                      else if (bottomOverlap > 0)
-                        SizedBox(height: bottomOverlap, width: double.infinity),
-                    ],
-                  ),
-                ],
-              ),
+                      child: const Icon(
+                        Icons.arrow_outward_rounded,
+                        color: CleverColors.textPrimary,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                ),
+                if (bottomContent != null)
+                  Expanded(child: bottomContent!)
+                else if (bottomOverlap > 0)
+                  SizedBox(height: bottomOverlap, width: double.infinity),
+              ],
             ),
           ),
         ),

@@ -9,9 +9,10 @@ import '../../profile_settings/pages/profile_settings_page.dart';
 
 /// Header avatar and the entry point to Profile Settings. Tapping morphs the
 /// avatar into the full-screen page (Material container transform: the avatar
-/// physically expands into the page and collapses back on close).
-class HomeAvatar extends ConsumerWidget {
-  const HomeAvatar({super.key});
+/// physically expands into the page and collapses back on close). Used by the
+/// home hero TopNav and every tab page header band.
+class ProfileAvatar extends ConsumerWidget {
+  const ProfileAvatar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

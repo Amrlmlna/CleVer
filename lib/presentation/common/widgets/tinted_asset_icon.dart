@@ -9,11 +9,15 @@ class TintedAssetIcon extends StatelessWidget {
   final Color color;
   final double size;
 
+  /// Defaults to [BoxFit.scaleDown]; decorative textures pass their own.
+  final BoxFit? fit;
+
   const TintedAssetIcon({
     super.key,
     required this.asset,
     required this.color,
     this.size = 24,
+    this.fit,
   });
 
   @override
@@ -35,6 +39,7 @@ class TintedAssetIcon extends StatelessWidget {
           asset,
           width: size,
           height: size,
+          fit: fit,
           // A failed asset must fail at the icon's footprint — the default
           // error widget is text-sized and blows out surrounding Rows.
           errorBuilder: (_, __, ___) =>

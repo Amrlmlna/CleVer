@@ -8,6 +8,7 @@ import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/notification_bell_button.dart';
+import '../../common/widgets/profile_avatar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
@@ -115,7 +116,13 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
                 _selectedFolder != null
                     ? () => setState(() => _selectedFolder = null)
                     : null,
-            trailing: const NotificationBellButton(),
+            trailing: const Row(
+              children: [
+                NotificationBellButton(),
+                SizedBox(width: 8),
+                ProfileAvatar(),
+              ],
+            ),
           ),
 
           // --- TAB BAR SECTION ---

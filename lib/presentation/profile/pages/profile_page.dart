@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/user_profile.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../common/widgets/notification_bell_button.dart';
+import '../../common/widgets/profile_avatar.dart';
 import '../providers/profile_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../widgets/import_cv_button.dart';
@@ -98,7 +100,21 @@ class ProfilePage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 8),
+                      // TopNav replacement: bell + avatar (the old shell bar
+                      // is retired; Profile Settings owns account actions).
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            NotificationBellButton(
+                              color: CleverColors.textPrimary,
+                            ),
+                            ProfileAvatar(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0),
                         child: ImportCVButton(

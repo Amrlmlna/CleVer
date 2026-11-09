@@ -7,7 +7,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/notification_bell_button.dart';
-import 'home_avatar.dart';
+import '../../common/widgets/profile_avatar.dart';
 
 /// Navy hero: bell + avatar on top, greeting, and the mascot face (the same
 /// Lottie animation the sign-in screens use, played face-only).
@@ -57,7 +57,7 @@ class HomeHero extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const NotificationBellButton(),
-                      const HomeAvatar(),
+                      const ProfileAvatar(),
                     ],
                   ),
                   const SizedBox(height: 26),

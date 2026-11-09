@@ -8,9 +8,12 @@ import '../../../core/theme/clever/clever_colors.dart';
 import 'tinted_asset_icon.dart';
 
 /// Notification bell with unread badge, pushing the notifications page.
-/// Vanilla glyph — meant for dark surfaces (home hero, page-header bands).
+/// [color] picks the glyph tint: vanilla on dark surfaces (home hero,
+/// page-header bands), midnight on the vanilla canvas.
 class NotificationBellButton extends ConsumerWidget {
-  const NotificationBellButton({super.key});
+  final Color color;
+
+  const NotificationBellButton({super.key, this.color = CleverColors.textOnInverse});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,9 +26,9 @@ class NotificationBellButton extends ConsumerWidget {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const TintedAssetIcon(
+          TintedAssetIcon(
             asset: 'assets/images/home/ic_bell.png',
-            color: CleverColors.textOnInverse,
+            color: color,
           ),
           if (unreadCount > 0)
             Positioned(
