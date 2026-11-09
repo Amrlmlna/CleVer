@@ -44,7 +44,7 @@ class FloatingNavbarCapsule extends StatelessWidget {
             currentIndex: currentIndex,
             onTap: () => onTabTap(0),
           ),
-          const SizedBox(width: CleverSpacing.space12),
+          const SizedBox(width: 8),
           FloatingNavItem(
             index: 1,
             iconAsset: 'assets/images/home/ic_nav_draft.png',
@@ -53,7 +53,7 @@ class FloatingNavbarCapsule extends StatelessWidget {
             onTap: () => onTabTap(1),
             itemKey: draftsKey,
           ),
-          const SizedBox(width: CleverSpacing.space12),
+          const SizedBox(width: 8),
           if (careerBankActive)
             Expanded(
               child: FloatingNavItem(
@@ -63,6 +63,12 @@ class FloatingNavbarCapsule extends StatelessWidget {
                 currentIndex: currentIndex,
                 onTap: () => onTabTap(3),
                 itemKey: profileKey,
+                activePadding: const EdgeInsets.only(
+                  left: 14,
+                  right: 14,
+                  top: 18,
+                  bottom: 16,
+                ),
               ),
             )
           else

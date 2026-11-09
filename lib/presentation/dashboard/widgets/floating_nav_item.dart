@@ -17,6 +17,10 @@ class FloatingNavItem extends StatelessWidget {
   final VoidCallback onTap;
   final Key? itemKey;
 
+  /// Padding of the ACTIVE pill. The expanding (last-item) pill uses
+  /// tighter horizontal padding so the label fits on narrow screens.
+  final EdgeInsetsGeometry activePadding;
+
   const FloatingNavItem({
     super.key,
     required this.index,
@@ -25,6 +29,12 @@ class FloatingNavItem extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.itemKey,
+    this.activePadding = const EdgeInsets.only(
+      left: 19,
+      right: 18,
+      top: 18,
+      bottom: 16,
+    ),
   });
 
   @override
@@ -39,12 +49,7 @@ class FloatingNavItem extends StatelessWidget {
         child: isSelected
             ? Container(
                 height: 58,
-                padding: const EdgeInsets.only(
-                  left: 19,
-                  right: 18,
-                  top: 18,
-                  bottom: 16,
-                ),
+                padding: activePadding,
                 decoration: BoxDecoration(
                   color: CleverColors.surfaceInverse,
                   borderRadius: BorderRadius.circular(CleverRadius.button),

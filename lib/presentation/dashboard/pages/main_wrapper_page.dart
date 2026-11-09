@@ -138,6 +138,7 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                         profileKey: _profileKey,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     const SizedBox(width: 58, height: 58),
                   ],
                 ),
