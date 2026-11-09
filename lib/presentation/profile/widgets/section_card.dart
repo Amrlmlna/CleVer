@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:clever/core/theme/clever/clever_colors.dart';
+import 'package:clever/core/theme/clever/clever_typography.dart';
 
+/// Career Bank section card: the colored stacked layer with the brush
+/// texture at 10% opacity (the same treatment as the home quick-action
+/// pills). Top corners only — the card overlaps the one below it.
 class ProfileSectionCard extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -40,54 +45,73 @@ class ProfileSectionCard extends StatelessWidget {
               ),
             ),
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-            child: Column(
-              mainAxisSize: bottomContent != null
-                  ? MainAxisSize.max
-                  : MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: iconBgColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(icon, color: iconColor, size: 20),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                          letterSpacing: -0.3,
-                        ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(40),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -30,
+                    right: -20,
+                    child: Opacity(
+                      opacity: 0.1,
+                      child: Image.asset(
+                        'assets/images/home/brush_create_cv.png',
+                        width: 200,
+                        fit: BoxFit.contain,
                       ),
                     ),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
+                  ),
+                  Column(
+                    mainAxisSize:
+                        bottomContent != null
+                            ? MainAxisSize.max
+                            : MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: iconBgColor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(icon, color: iconColor, size: 20),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: CleverTypography.h4.copyWith(
+                                color: textColor,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: const BoxDecoration(
+                              color: CleverColors.textOnInverse,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_outward_rounded,
+                              color: CleverColors.textPrimary,
+                              size: 18,
+                            ),
+                          ),
+                        ],
                       ),
-                      child: const Icon(
-                        Icons.arrow_outward_rounded,
-                        color: Colors.black,
-                        size: 18,
-                      ),
-                    ),
-                  ],
-                ),
-                if (bottomContent != null)
-                  Expanded(child: bottomContent!)
-                else if (bottomOverlap > 0)
-                  SizedBox(height: bottomOverlap, width: double.infinity),
-              ],
+                      if (bottomContent != null)
+                        Expanded(child: bottomContent!)
+                      else if (bottomOverlap > 0)
+                        SizedBox(height: bottomOverlap, width: double.infinity),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -92,9 +92,7 @@ class ProfileStackedSections extends StatelessWidget {
                             ? Icons.work_outline
                             : Icons.code_rounded,
                         size: 160,
-                        color: sectionType == SectionType.experience
-                            ? Colors.black.withValues(alpha: 0.1)
-                            : Colors.white.withValues(alpha: 0.15),
+                        color: section.textColor.withValues(alpha: 0.12),
                       ),
                     ),
                     Align(
@@ -112,9 +110,7 @@ class ProfileStackedSections extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 64,
                                 fontWeight: FontWeight.w800,
-                                color: sectionType == SectionType.experience
-                                    ? Colors.black
-                                    : Colors.white,
+                                color: section.textColor,
                                 height: 1.0,
                                 letterSpacing: -2.0,
                               ),
@@ -128,11 +124,7 @@ class ProfileStackedSections extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color:
-                                    (sectionType == SectionType.experience
-                                            ? Colors.black
-                                            : Colors.white)
-                                        .withValues(alpha: 0.8),
+                                color: section.textColor.withValues(alpha: 0.8),
                                 letterSpacing: 0.5,
                               ),
                             ),

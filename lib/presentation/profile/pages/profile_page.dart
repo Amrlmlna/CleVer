@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/user_profile.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
 import '../providers/profile_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../widgets/import_cv_button.dart';
@@ -40,52 +40,52 @@ class ProfilePage extends ConsumerWidget {
       ProfileSectionData(
         title: l10n.personalInfo,
         icon: Icons.person_outline,
-        bgColor: AppColors.vibrantPurple,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
+        bgColor: CleverColors.surfaceInverse,
+        textColor: CleverColors.textOnInverse,
+        iconBgColor: CleverColors.textOnInverse,
+        iconColor: CleverColors.textPrimary,
         child: const SizedBox.shrink(),
       ),
       ProfileSectionData(
         title: l10n.skills,
         icon: Icons.code,
-        bgColor: AppColors.vibrantBlue,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
+        bgColor: CleverColors.surfaceSuccess,
+        textColor: CleverColors.textSuccess,
+        iconBgColor: CleverColors.textOnInverse,
+        iconColor: CleverColors.textPrimary,
         child: const SizedBox.shrink(),
       ),
       ProfileSectionData(
         title: l10n.educationHistory,
         icon: Icons.school_outlined,
-        bgColor: AppColors.vibrantBlack,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
+        bgColor: CleverColors.bgOnboarding,
+        textColor: CleverColors.textOnInverse,
+        iconBgColor: CleverColors.textOnInverse,
+        iconColor: CleverColors.textPrimary,
         child: const SizedBox.shrink(),
       ),
       ProfileSectionData(
         title: l10n.certifications,
         icon: Icons.card_membership,
-        bgColor: AppColors.vibrantGreen,
-        textColor: Colors.black,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
+        bgColor: CleverColors.bgAction,
+        textColor: CleverColors.textOnAction,
+        iconBgColor: CleverColors.textOnInverse,
+        iconColor: CleverColors.textPrimary,
         child: const SizedBox.shrink(),
       ),
       ProfileSectionData(
         title: l10n.experience,
         icon: Icons.work_outline,
-        bgColor: AppColors.vibrantYellow,
-        textColor: Colors.black,
-        iconBgColor: Colors.black,
-        iconColor: Colors.white,
+        bgColor: CleverColors.surfaceRaised,
+        textColor: CleverColors.textPrimary,
+        iconBgColor: CleverColors.surfaceInverse,
+        iconColor: CleverColors.textOnInverse,
         child: const SizedBox.shrink(),
       ),
     ];
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(
