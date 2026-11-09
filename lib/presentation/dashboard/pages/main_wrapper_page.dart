@@ -127,8 +127,9 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
-                    // The capsule runs all the way to the FAB circle — no
-                    // transparent gap for page content to bleed through.
+                    // The capsule runs to the FAB circle so the career-bank
+                    // pill (which expands to the capsule's right edge when
+                    // active) has no untoggled capsule color after it.
                     Expanded(
                       child: FloatingNavbarCapsule(
                         currentIndex: widget.navigationShell.currentIndex,
