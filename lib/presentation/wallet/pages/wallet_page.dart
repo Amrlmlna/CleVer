@@ -10,7 +10,8 @@ import '../providers/transaction_provider.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/utils/subscription_formatter.dart';
 import '../../auth/utils/auth_guard.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../common/widgets/clever_page_header.dart';
 import 'package:go_router/go_router.dart';
 
 class WalletPage extends ConsumerWidget {
@@ -24,52 +25,28 @@ class WalletPage extends ConsumerWidget {
     final cardHolder = profile?.fullName.toUpperCase() ?? "CLEVER MEMBER";
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: Column(
         children: [
-          // --- TOP ACCENT SECTION ---
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.accentPeach,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(48),
+          // --- HEADER BAND (shared Clever design) ---
+          CleverPageHeader(
+            title: l10n.wallet,
+            trailing: IconButton(
+              onPressed: () => context.push('/wallet/history'),
+              icon: const Icon(
+                Icons.history_rounded,
+                color: CleverColors.textOnInverse,
+                size: 24,
               ),
             ),
-            padding: const EdgeInsets.fromLTRB(32, 80, 32, 40),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.wallet,
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.accentPeachDark,
-                        fontSize: 32,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => context.push('/wallet/history'),
-                      icon: const Icon(
-                        Icons.history_rounded,
-                        color: AppColors.accentPeachDark,
-                        size: 24,
-                      ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.accentPeachDark.withValues(
-                          alpha: 0.1,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 32),
                 templatesAsync.when(
                   data: (templates) {
                     final isSubscribed = templates.any((t) => t.isSubscribed);

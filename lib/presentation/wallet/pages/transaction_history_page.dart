@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:go_router/go_router.dart';
-import 'package:clever/core/theme/app_colors.dart';
+import 'package:clever/core/theme/clever/clever_colors.dart';
 import 'package:clever/core/utils/subscription_formatter.dart';
 import '../providers/transaction_provider.dart';
 import '../utils/product_name_resolver.dart';
+import '../../common/widgets/clever_page_header.dart';
 import '../../templates/providers/template_provider.dart';
 
 class TransactionHistoryPage extends ConsumerStatefulWidget {
@@ -27,47 +27,11 @@ class _TransactionHistoryPageState
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: Column(
         children: [
-          // --- TOP ACCENT HEADER ---
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.accentPeach,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(48),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 80, 24, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconButton(
-                  onPressed: () => context.pop(),
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.accentPeachDark,
-                    size: 20,
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.accentPeachDark.withValues(
-                      alpha: 0.1,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.transactionHistory.toUpperCase(),
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.accentPeachDark,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          // --- HEADER BAND (shared Clever design) ---
+          CleverPageHeader(title: l10n.transactionHistory),
 
           Expanded(
             child: transactionAsync.when(

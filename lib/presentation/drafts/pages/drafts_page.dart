@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:clever/core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
+import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/notification_bell_button.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
@@ -102,49 +104,18 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     final draftsAsync = ref.watch(draftsProvider);
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: Column(
         children: [
-          // --- TOP ACCENT HEADER ---
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.accentPeach,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(48),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 80, 24, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_selectedFolder != null) ...[
-                  IconButton(
-                    onPressed: () => setState(() => _selectedFolder = null),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.black,
-                      size: 20,
-                    ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black.withValues(alpha: 0.1),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                Text(
-                  (_selectedFolder ?? AppLocalizations.of(context)!.myCVs)
-                      .toUpperCase(),
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: Colors.black,
-                    letterSpacing: 1.0,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+          // --- HEADER BAND (shared Clever design) ---
+          CleverPageHeader(
+            // Folder mode: back arrow clears the selection instead of popping.
+            title: _selectedFolder ?? AppLocalizations.of(context)!.myCVs,
+            onClose:
+                _selectedFolder != null
+                    ? () => setState(() => _selectedFolder = null)
+                    : null,
+            trailing: const NotificationBellButton(),
           ),
 
           // --- TAB BAR SECTION ---

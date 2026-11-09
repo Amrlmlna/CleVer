@@ -7,8 +7,8 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 
 /// Shared page header band (Figma 729:1034 / 738:1227): midnight sheet with
-/// the brush doodles, back arrow, and h1 title. Used by Profile Settings and
-/// the Notifications page.
+/// the brush doodles, back arrow, and h1 title. Used by Profile Settings,
+/// the Notifications page, and the tab pages' own headers.
 class CleverPageHeader extends StatelessWidget {
   final String title;
 
@@ -16,10 +16,26 @@ class CleverPageHeader extends StatelessWidget {
   /// plain pushed pages may omit it to use the router.
   final VoidCallback? onClose;
 
-  const CleverPageHeader({super.key, required this.title, this.onClose});
+  /// Whether to render the back arrow. Defaults to true when [onClose] is
+  /// given; tab pages pass false.
+  final bool? showBack;
+
+  /// Optional right-side action (e.g. the notification bell on tab pages,
+  /// the history button on the wallet band).
+  final Widget? trailing;
+
+  const CleverPageHeader({
+    super.key,
+    required this.title,
+    this.onClose,
+    this.showBack,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final showBackArrow = showBack ?? onClose != null;
+
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(
         bottom: Radius.circular(CleverRadius.sheet),
@@ -60,22 +76,24 @@ class CleverPageHeader extends StatelessWidget {
                   alignment: Alignment.bottomLeft,
                   child: Row(
                     children: [
-                      TapFeedback.scale(
-                        child: GestureDetector(
-                          onTap: onClose ?? () => _defaultBack(context),
-                          behavior: HitTestBehavior.opaque,
-                          child: const SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              color: CleverColors.textOnInverse,
-                              size: 28,
+                      if (showBackArrow) ...[
+                        TapFeedback.scale(
+                          child: GestureDetector(
+                            onTap: onClose ?? () => _defaultBack(context),
+                            behavior: HitTestBehavior.opaque,
+                            child: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                color: CleverColors.textOnInverse,
+                                size: 28,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 24),
+                        const SizedBox(width: 24),
+                      ],
                       Flexible(
                         child: Text(
                           title,
@@ -86,6 +104,10 @@ class CleverPageHeader extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      if (trailing != null) ...[
+                        const Spacer(),
+                        trailing!,
+                      ],
                     ],
                   ),
                 ),

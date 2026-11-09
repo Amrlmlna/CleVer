@@ -6,7 +6,6 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import '../../../core/services/notification_controller.dart';
 import '../../auth/providers/auth_state_provider.dart';
-import '../../common/widgets/custom_app_bar.dart';
 import '../../common/widgets/in_app_notification.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 import '../providers/dashboard_tutorial_provider.dart';
@@ -106,11 +105,11 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
     return Stack(
       children: [
         Scaffold(
-          // The home tab renders its own hero TopNav (bell + avatar); the
-          // shared app bar stays for the other tabs until they are redesigned.
-          appBar: widget.navigationShell.currentIndex == 0
-              ? null
-              : const CustomAppBar(),
+          // Every tab renders its own header now: home has its hero TopNav,
+          // drafts/wallet/career-bank use the shared CleverPageHeader band
+          // (bell, language and account actions live there / in Profile
+          // Settings). The legacy app bar is retired.
+          appBar: null,
           extendBodyBehindAppBar: true,
           extendBody: true,
           body: widget.navigationShell,
