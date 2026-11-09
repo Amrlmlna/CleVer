@@ -135,12 +135,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get downloading => 'mengunduh...';
-
-  @override
-  String get finalStatus => 'final';
-
-  @override
   String get untitled => 'tanpa judul';
 
   @override
@@ -229,9 +223,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get processingData => 'memproses data...';
-
-  @override
-  String get ready => 'siap!';
 
   @override
   String get rephrasing => 'menyusun ulang...';
@@ -629,27 +620,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get workExperience => 'pengalaman kerja';
 
   @override
-  String get mascotWelcome => 'tetap update ya';
-
-  @override
-  String get mascotWelcomeSub =>
-      'jangan lupa update profil master kamu setiap kali ada pengalaman baru!';
-
-  @override
-  String get mascotEncourage => 'mari kita mulai';
-
-  @override
-  String get mascotEncourageSub =>
-      'perjalanan karir yang lebih baik dimulai dari sini.';
-
-  @override
-  String get mascotExciting => 'wih, keren!';
-
-  @override
-  String get mascotExcitingSub =>
-      'kamu baru saja membuat cv pertama! yuk, lanjut terus semangatnya.';
-
-  @override
   String get cleverWelcomePersonaTitle => 'Kamu tim yang mana?';
 
   @override
@@ -1043,9 +1013,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get generateCVFirst => 'buat cv pertama anda untuk melihatnya di sini';
 
   @override
-  String get cvs => 'cv';
-
-  @override
   String get drafts => 'draf';
 
   @override
@@ -1133,9 +1100,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get exports => 'ekspor';
-
-  @override
   String get templateRequiresPhoto => 'template ini membutuhkan gambar';
 
   @override
@@ -1152,9 +1116,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get accountDeletedGoodbye => 'akun berhasil dihapus. sampai jumpa!';
-
-  @override
-  String get quickActions => 'aksi cepat';
 
   @override
   String get cleverUser => 'pengguna clever';
@@ -1322,9 +1283,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noMatchingJobs => 'ga ada lowongan yang cocok.';
-
-  @override
-  String get noNotifications => 'belum ada notifikasi';
 
   @override
   String get notifChipAll => 'semua';
@@ -1604,12 +1562,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get upgradeNow => 'upgrade';
-
-  @override
-  String get weekly => 'mingguan';
-
-  @override
-  String get yearly => 'tahunan';
 
   @override
   String get deviceLimitReached =>

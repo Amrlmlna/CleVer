@@ -141,12 +141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get downloading => 'downloading...';
-
-  @override
-  String get finalStatus => 'final';
-
-  @override
   String get untitled => 'untitled';
 
   @override
@@ -235,9 +229,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get processingData => 'processing data...';
-
-  @override
-  String get ready => 'ready!';
 
   @override
   String get rephrasing => 'rephrasing...';
@@ -631,27 +622,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workExperience => 'work experience';
 
   @override
-  String get mascotWelcome => 'here we go';
-
-  @override
-  String get mascotWelcomeSub =>
-      'your journey to a happier, healthier life starts now.';
-
-  @override
-  String get mascotEncourage => 'keep it fresh';
-
-  @override
-  String get mascotEncourageSub =>
-      'don\'t forget to update your master profile every time you get new experience!';
-
-  @override
-  String get mascotExciting => 'wih, amazing!';
-
-  @override
-  String get mascotExcitingSub =>
-      'you just created your first cv! let\'s keep the momentum going.';
-
-  @override
   String get cleverWelcomePersonaTitle => 'which team are you on?';
 
   @override
@@ -1043,9 +1013,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get generateCVFirst => 'generate your first cv to see it here';
 
   @override
-  String get cvs => 'cvs';
-
-  @override
   String get drafts => 'drafts';
 
   @override
@@ -1133,9 +1100,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exports => 'exports';
-
-  @override
   String get templateRequiresPhoto => 'this template needs a photo';
 
   @override
@@ -1152,9 +1116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeletedGoodbye => 'account successfully deleted. goodbye!';
-
-  @override
-  String get quickActions => 'quick actions';
 
   @override
   String get cleverUser => 'clever user';
@@ -1320,9 +1281,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMatchingJobs => 'no matching jobs found.';
-
-  @override
-  String get noNotifications => 'no notifications yet';
 
   @override
   String get notifChipAll => 'all';
@@ -1602,12 +1560,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upgradeNow => 'upgrade now';
-
-  @override
-  String get weekly => 'weekly';
-
-  @override
-  String get yearly => 'yearly';
 
   @override
   String get deviceLimitReached =>

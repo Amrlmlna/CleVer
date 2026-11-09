@@ -260,18 +260,6 @@ abstract class AppLocalizations {
   /// **'download failed: {error}'**
   String downloadFailed(String error);
 
-  /// No description provided for @downloading.
-  ///
-  /// In en, this message translates to:
-  /// **'downloading...'**
-  String get downloading;
-
-  /// No description provided for @finalStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'final'**
-  String get finalStatus;
-
   /// No description provided for @untitled.
   ///
   /// In en, this message translates to:
@@ -451,12 +439,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'processing data...'**
   String get processingData;
-
-  /// No description provided for @ready.
-  ///
-  /// In en, this message translates to:
-  /// **'ready!'**
-  String get ready;
 
   /// No description provided for @rephrasing.
   ///
@@ -1214,42 +1196,6 @@ abstract class AppLocalizations {
   /// **'work experience'**
   String get workExperience;
 
-  /// No description provided for @mascotWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'here we go'**
-  String get mascotWelcome;
-
-  /// No description provided for @mascotWelcomeSub.
-  ///
-  /// In en, this message translates to:
-  /// **'your journey to a happier, healthier life starts now.'**
-  String get mascotWelcomeSub;
-
-  /// No description provided for @mascotEncourage.
-  ///
-  /// In en, this message translates to:
-  /// **'keep it fresh'**
-  String get mascotEncourage;
-
-  /// No description provided for @mascotEncourageSub.
-  ///
-  /// In en, this message translates to:
-  /// **'don\'t forget to update your master profile every time you get new experience!'**
-  String get mascotEncourageSub;
-
-  /// No description provided for @mascotExciting.
-  ///
-  /// In en, this message translates to:
-  /// **'wih, amazing!'**
-  String get mascotExciting;
-
-  /// No description provided for @mascotExcitingSub.
-  ///
-  /// In en, this message translates to:
-  /// **'you just created your first cv! let\'s keep the momentum going.'**
-  String get mascotExcitingSub;
-
   /// No description provided for @cleverWelcomePersonaTitle.
   ///
   /// In en, this message translates to:
@@ -1938,12 +1884,6 @@ abstract class AppLocalizations {
   /// **'generate your first cv to see it here'**
   String get generateCVFirst;
 
-  /// No description provided for @cvs.
-  ///
-  /// In en, this message translates to:
-  /// **'cvs'**
-  String get cvs;
-
   /// No description provided for @drafts.
   ///
   /// In en, this message translates to:
@@ -2106,12 +2046,6 @@ abstract class AppLocalizations {
   /// **'{count} free exports left'**
   String freeExportsLeft(Object count);
 
-  /// No description provided for @exports.
-  ///
-  /// In en, this message translates to:
-  /// **'exports'**
-  String get exports;
-
   /// No description provided for @templateRequiresPhoto.
   ///
   /// In en, this message translates to:
@@ -2141,12 +2075,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'account successfully deleted. goodbye!'**
   String get accountDeletedGoodbye;
-
-  /// No description provided for @quickActions.
-  ///
-  /// In en, this message translates to:
-  /// **'quick actions'**
-  String get quickActions;
 
   /// No description provided for @cleverUser.
   ///
@@ -2405,12 +2333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'no matching jobs found.'**
   String get noMatchingJobs;
-
-  /// No description provided for @noNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'no notifications yet'**
-  String get noNotifications;
 
   /// No description provided for @notifChipAll.
   ///
@@ -2927,18 +2849,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'upgrade now'**
   String get upgradeNow;
-
-  /// No description provided for @weekly.
-  ///
-  /// In en, this message translates to:
-  /// **'weekly'**
-  String get weekly;
-
-  /// No description provided for @yearly.
-  ///
-  /// In en, this message translates to:
-  /// **'yearly'**
-  String get yearly;
 
   /// No description provided for @deviceLimitReached.
   ///
