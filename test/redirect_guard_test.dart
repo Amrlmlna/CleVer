@@ -53,6 +53,25 @@ void main() {
       );
     });
 
+    test('unauthenticated user cannot reach the panel (intro) — AI needs auth', () {
+      expect(
+        resolveRedirect(
+          location: AppRoutes.onboardingIntro,
+          onboardingCompleted: false,
+          isAuthenticated: false,
+        ),
+        AppRoutes.onboarding,
+      );
+      expect(
+        resolveRedirect(
+          location: AppRoutes.onboardingIntro,
+          onboardingCompleted: false,
+          isAuthenticated: true,
+        ),
+        isNull,
+      );
+    });
+
     test('authenticated new user: auth routes never shown again', () {
       expect(
         resolveRedirect(

@@ -58,8 +58,8 @@ CustomTransitionPage<void> _buildPage(Widget child, GoRouterState state) {
 }
 
 /// Navigation guard rules. Auth is a one-way checkpoint: authenticated
-/// users are never sent to an auth route, and the questionnaire/loading
-/// steps are unreachable without authentication.
+/// users are never sent to an auth route, and the questionnaire, loading,
+/// and panel (intro) steps are unreachable without authentication.
 String? resolveRedirect({
   required String location,
   required bool onboardingCompleted,
@@ -70,7 +70,17 @@ String? resolveRedirect({
       location == AppRoutes.signup || location == AppRoutes.login;
   final requiresAuth =
       location == AppRoutes.onboardingSteps ||
-      location == AppRoutes.onboardingLoading;
+      location == AppRoutes.onboardingLoading ||
+      // The intro hosts the data-input panel, whose scans and dictation call
+      // the AI routes that now require a Firebase ID token (Phase F).
+      location == AppRoutes.onboardingIntro;
+
+  // Finished onboarding never renders an onboarding route — deep links
+  // included. Checked first so the requiresAuth gate below cannot bounce a
+  // completed user through /onboarding on the way home.
+  if (onboardingCompleted && isOnboarding) {
+    return AppRoutes.home;
+  }
 
   if (isAuthenticated && isAuthRoute) {
     return onboardingCompleted ? AppRoutes.home : AppRoutes.onboardingSteps;
@@ -90,10 +100,6 @@ String? resolveRedirect({
 
   if (!onboardingCompleted && !isOnboarding && !isAuthRoute) {
     return AppRoutes.onboarding;
-  }
-
-  if (onboardingCompleted && isOnboarding) {
-    return AppRoutes.home;
   }
 
   return null;
