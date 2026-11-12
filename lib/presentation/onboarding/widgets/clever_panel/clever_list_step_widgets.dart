@@ -66,7 +66,9 @@ class CleverListEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(illustration, width: 229),
+          // Flexible so a taller illustration (or a short viewport) scales the
+          // picture down instead of overflowing the step.
+          Flexible(child: SvgPicture.asset(illustration, width: 229)),
           const SizedBox(height: CleverSpacing.space24),
           Text(
             l10n.cleverEmptyTitle,

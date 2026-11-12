@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
@@ -61,7 +60,7 @@ class CleverExperienceStep extends ConsumerWidget {
           const SizedBox(height: CleverSpacing.space32),
           Expanded(
             child: experiences.isEmpty
-                ? _EmptyState(
+                ? CleverListEmptyState(
                     illustration: 'assets/images/EmptyStateImage.svg',
                     prompt: l10n.cleverEmptyExperiencePrompt,
                     onTap: () => _addExperience(
@@ -268,49 +267,6 @@ class _EntryRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.illustration,
-    required this.prompt,
-    required this.onTap,
-  });
-
-  final String illustration;
-  final String prompt;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SvgPicture.asset(illustration, width: 229),
-          const SizedBox(height: CleverSpacing.space24),
-          Text(
-            l10n.cleverEmptyTitle,
-            style: CleverTypography.h2.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          GestureDetector(
-            onTap: onTap,
-            child: Text(
-              prompt,
-              style: CleverTypography.bodySm.copyWith(
-                color: CleverColors.textOnInverse.withValues(alpha: 0.62),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
