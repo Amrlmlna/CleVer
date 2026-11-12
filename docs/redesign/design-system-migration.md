@@ -24,17 +24,18 @@ onboarding until the app-wide reface, then gets removed entirely.
 
 - [ ] `AppTheme.darkTheme` + its wiring in `main.dart` (unused today; safe batch with reface cleanup)
 - [x] Old welcome questionnaire widgets (`onboarding_welcome_page.dart` steps: wall-of-pain, selection list, time scroll, comparison, final reveal, carousel screen, tweet cards, `OnboardingSelectionCard`, `onboarding_morph_painter.dart`) — deleted 2026-10-31 (B3); `/onboarding` now serves `CleverGetStartedPage`
-- [ ] `/onboarding/form` standalone route (folded into the new flow)
-- [ ] `onboardingAuthCaptureProvider` + `DashboardNavigationHandler.handleOnboardingSuccess` forced auth-wall path (dead once auth happens at Welcome)
-- [ ] `onboarding_discovery_selected` analytics event (defined, never fired — wire it or remove it during Phase E)
+- [x] `/onboarding/form` standalone route — removed with the redesign; the form lives inside the intro panel sheet
+- [ ] `onboardingAuthCaptureProvider` + `DashboardNavigationHandler.handleOnboardingSuccess` forced auth-wall path — the forced wall is gone (Phase G/ad244b1); the flag now only carries the panel→create-job navigation signal, so the remaining cleanup is a rename/removal during the reface
+- [x] `onboarding_discovery_selected` analytics event — removed with the redesign (not defined or fired anywhere)
 - [ ] `AppColors`, `AppTextStyles`, `AppTheme` — final deletion after app-wide reface
 
 ## Deferred removal checklist (backend, `backend-express`)
 
-- [x] The five AI routes (`/cv/rewrite`, `/cv/parse`, `/cv/parse-entity`, `/education/parse-study-card`, `/job/extract`) now REQUIRE auth like every other endpoint — owner decision 2026-11-05 (no env gate, no anonymous tier; `aiLimiterAnonymous` + the dynamic limiter switch deleted). backend-express `staging` commit `34ab6db`/gate-removal follow-up. Deploy note: pre-auth-first app versions still in production lose these endpoints until they update.
+- [x] The five AI routes (`/cv/rewrite`, `/cv/parse`, `/cv/parse-entity`, `/education/parse-study-card`, `/job/extract`) now REQUIRE auth like every other endpoint — owner decision 2026-11-05 (no env gate, no anonymous tier; `aiLimiterAnonymous` + the dynamic limiter switch deleted). backend-express `staging` commits `34ab6db` + `e467bf3` (final gate removal). Deploy note: pre-auth-first app versions still in production lose these endpoints until they update; the Flutter guard now also requires auth for `/onboarding/intro`, where the panel calls these routes.
 - [x] Identity-free AI cache binding — all AI cache keys + the `/cv/generate` PDF cache key are uid-scoped (`scopedKey` helper)
 - [x] `templateId` path-traversal allowlist on `/cv/generate` (templateMetadata check + PDFService path-containment guard)
 - [x] `maxOutputTokens` cap (2048) on the JSON generation path
+- [x] Sealed-library reads fixed — `/cv/drafts` sorts after decryption (a sealed draft has no `createdAt` field, so Firestore `orderBy` would drop every sealed draft); completed-CV writes replace the whole record so legacy plaintext fields cannot survive beside `{_enc,...}`
 
 ## Migration status
 

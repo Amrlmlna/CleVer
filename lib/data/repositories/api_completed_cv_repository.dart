@@ -5,9 +5,11 @@ import '../utils/data_error_mapper.dart';
 /// Stage 0: the completed-CV library is served by the backend API instead of
 /// direct Firestore writes (docs/2026-10-31-encryption-architecture.md §3) so
 /// server-side encryption can cover it. Same method signatures as the old
-/// Firestore repository — the sync providers swap without changes. Records
-/// for generations made through /cv/generate are written server-side; this
-/// repository only deletes and re-reads them.
+/// Firestore repository — the sync providers swap without changes. The record
+/// is written by this app through `PUT /cv/completed/:cvId` (the backend also
+/// supports an opt-in server-written record via `serverRecord: true` on
+/// `/cv/generate`, which this build does not send — that path is reserved for
+/// a future client that consumes the returned `completedCv`).
 class ApiCompletedCVRepository {
   final RemoteLibraryDataSource dataSource;
 
