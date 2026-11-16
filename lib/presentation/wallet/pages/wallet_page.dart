@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
 import '../../templates/providers/template_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../widgets/subscription_status_card.dart';
+import '../widgets/wallet_empty_state.dart';
 import '../utils/product_name_resolver.dart';
 import '../providers/transaction_provider.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/utils/subscription_formatter.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
@@ -26,7 +30,6 @@ class WalletPage extends ConsumerWidget {
     final transactionAsync = ref.watch(transactionHistoryProvider);
     final cardHolder = profile?.fullName.toUpperCase() ?? "CLEVER MEMBER";
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -100,30 +103,26 @@ class WalletPage extends ConsumerWidget {
             ),
           ),
 
-          // --- BOTTOM LIST SECTION ---
+          // --- RECENT TRANSACTIONS SECTION (home "pdf terbaru" pattern) ---
           Padding(
-            padding: const EdgeInsets.fromLTRB(32, 40, 32, 24),
+            padding: const EdgeInsets.fromLTRB(24, 40, 24, 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  l10n.recentTransactions.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
-                    letterSpacing: 1.0,
+                  l10n.recentTransactions,
+                  style: CleverTypography.h4.copyWith(
+                    color: CleverColors.textPrimary,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => context.push('/wallet/history'),
-                  child: Text(
-                    l10n.viewAll.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: colorScheme.onSurface.withValues(alpha: 0.4),
-                      letterSpacing: 0.5,
+                TapFeedback.scale(
+                  child: GestureDetector(
+                    onTap: () => context.push('/wallet/history'),
+                    child: Text(
+                      l10n.viewAll,
+                      style: CleverTypography.bodyStrong.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -142,147 +141,130 @@ class WalletPage extends ConsumerWidget {
                   if (transactions.isEmpty) {
                     return ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.receipt_long_rounded,
-                                size: 40,
-                                color: colorScheme.onSurface.withValues(
-                                  alpha: 0.1,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.noTransactionsYet.toUpperCase(),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      children: const [WalletEmptyState()],
                     );
                   }
 
                   final latestTransactions = transactions.take(3).toList();
 
-                  return ListView.builder(
+                  return ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: latestTransactions.length,
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(height: CleverSpacing.space16),
                     itemBuilder: (context, index) {
                       final txn = latestTransactions[index];
                       final isAdd = txn.isAddition;
+                      final isSubUpdate = txn.type == 'subscription_update';
 
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: InkWell(
+                      return TapFeedback.scale(
+                        child: GestureDetector(
                           onTap: () => context.push('/wallet/history'),
-                          borderRadius: BorderRadius.circular(16),
                           child: Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: colorScheme.onSurface.withValues(
-                                alpha: 0.03,
+                              color: CleverColors.surfaceSelected,
+                              borderRadius: BorderRadius.circular(
+                                CleverRadius.button,
                               ),
-                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
                               children: [
                                 Container(
-                                  width: 56,
-                                  height: 56,
+                                  width: 48,
+                                  height: 48,
                                   decoration: BoxDecoration(
-                                    color: colorScheme.onSurface,
-                                    borderRadius: BorderRadius.circular(18),
+                                    color: CleverColors.surfaceInverse,
+                                    borderRadius: BorderRadius.circular(
+                                      CleverRadius.field,
+                                    ),
                                   ),
                                   child: Icon(
-                                    txn.type == 'subscription_update'
+                                    isSubUpdate
                                         ? Icons.verified_user_rounded
                                         : (isAdd
                                               ? Icons.add_rounded
                                               : Icons.file_upload_outlined),
-                                    color: colorScheme.surface,
-                                    size: 24,
+                                    color: CleverColors.textOnDark,
+                                    size: 20,
                                   ),
                                 ),
-                                const SizedBox(width: 16),
+                                const SizedBox(width: CleverSpacing.space16),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        (txn.type == 'subscription_update'
-                                                ? ProductNameResolver.getDisplayName(
-                                                    txn.productDisplayName,
-                                                    l10n,
-                                                  )
-                                                : (isAdd
-                                                      ? l10n.unlockFeatures
-                                                      : l10n.cvExport))
-                                            .toUpperCase(),
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 15,
-                                          color: colorScheme.onSurface,
-                                          letterSpacing: -0.2,
+                                        isSubUpdate
+                                            ? ProductNameResolver
+                                                  .getDisplayName(
+                                                txn.productDisplayName,
+                                                l10n,
+                                              )
+                                            : (isAdd
+                                                  ? l10n.unlockFeatures
+                                                  : l10n.cvExport),
+                                        style: CleverTypography.bodyStrong
+                                            .copyWith(
+                                          color: CleverColors.textPrimary,
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(
+                                        height: CleverSpacing.space4,
+                                      ),
                                       Text(
                                         DateFormat(
                                           'MMM d, h:mm a',
                                         ).format(txn.timestamp),
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: colorScheme.onSurface
-                                              .withValues(alpha: 0.4),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        txn.type == 'subscription_update'
-                                            ? SubscriptionFormatter.formatTransactionStatus(
-                                                txn,
-                                                l10n,
-                                              )
-                                            : '${isAdd ? '+' : '-'}${txn.amount} ${l10n.cv.toUpperCase()}',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
-                                          color: colorScheme.onSurface
-                                              .withValues(alpha: 0.6),
+                                        style: CleverTypography.micro.copyWith(
+                                          color: CleverColors.textSecondary,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.onSurface.withValues(
-                                      alpha: 0.1,
+                                const SizedBox(width: CleverSpacing.space12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      isSubUpdate
+                                          ? SubscriptionFormatter
+                                                .formatTransactionStatus(
+                                                txn,
+                                                l10n,
+                                              )
+                                          : '${isAdd ? '+' : '-'}${txn.amount} ${l10n.cv}',
+                                      style: CleverTypography.microWeight(
+                                        FontWeight.w600,
+                                      ).copyWith(
+                                        color: isAdd && !isSubUpdate
+                                            ? CleverColors.textSuccess
+                                            : CleverColors.textPrimary,
+                                      ),
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: colorScheme.onSurface,
-                                    size: 16,
-                                  ),
+                                    const SizedBox(
+                                      height: CleverSpacing.space4,
+                                    ),
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: CleverColors.surfaceInverse,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.arrow_outward_rounded,
+                                        color: CleverColors.textOnDark,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -302,11 +284,9 @@ class WalletPage extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(32.0),
                     child: Text(
-                      l10n.failedToLoadTransactions.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: colorScheme.error,
+                      l10n.failedToLoadTransactions,
+                      style: CleverTypography.label.copyWith(
+                        color: CleverColors.textDanger,
                       ),
                     ),
                   ),

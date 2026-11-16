@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/core/utils/subscription_formatter.dart';
+import 'package:clever/core/theme/clever/clever_colors.dart';
 import 'dart:math' as math;
 
 class SubscriptionStatusCard extends StatefulWidget {
@@ -77,7 +78,6 @@ class _SubscriptionStatusCardState extends State<SubscriptionStatusCard>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     final isLifetime =
@@ -85,14 +85,13 @@ class _SubscriptionStatusCardState extends State<SubscriptionStatusCard>
         widget.expiryDate != null &&
         widget.expiryDate!.difference(DateTime.now()).inDays > 365 * 10;
 
-    // Use theme aware colors - STRICTLY NO HARDCODED COLORS
-    // Gold for Premium (from tertiary), OnSurface/Surface for Monochrome
-    final premiumGold = colorScheme.tertiary;
+    // Clever tokens: midnight ticket like the CV cards; leaf accent while
+    // active, orange (the action color) for the activate CTA.
     final accentColor = widget.isSubscribed
-        ? premiumGold
-        : colorScheme.onSurface;
-    final backgroundColor = colorScheme.surface;
-    final onBackgroundColor = colorScheme.onSurface;
+        ? CleverColors.surfaceSuccess
+        : CleverColors.bgAction;
+    final backgroundColor = CleverColors.surfaceInverse;
+    final onBackgroundColor = CleverColors.textOnInverse;
 
     return GestureDetector(
       onTap: widget.onAction,
@@ -172,7 +171,7 @@ class _SubscriptionStatusCardState extends State<SubscriptionStatusCard>
                                       Icon(
                                         Icons.all_inclusive_rounded,
                                         size: 16,
-                                        color: premiumGold,
+                                        color: accentColor,
                                       ),
                                     ],
                                   ),

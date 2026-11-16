@@ -2586,6 +2586,12 @@ abstract class AppLocalizations {
   /// **'no transactions yet'**
   String get noTransactionsYet;
 
+  /// No description provided for @walletEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'your transactions will show up here once you buy or use credits'**
+  String get walletEmptySubtitle;
+
   /// No description provided for @failedToLoadTransactions.
   ///
   /// In en, this message translates to:

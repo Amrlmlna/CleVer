@@ -549,6 +549,7 @@
   "termsOfService": "syarat & ketentuan",
   "wallet": "premium",
   "noTransactionsYet": "belum ada transaksi",
+  "walletEmptySubtitle": "transaksimu akan muncul di sini setelah kamu membeli atau menggunakan kredit",
   "failedToLoadTransactions": "gagal memuat transaksi",
   "transactionHistory": "riwayat transaksi",
   "reviewPromptTitle": "suka dengan CV barumu?",

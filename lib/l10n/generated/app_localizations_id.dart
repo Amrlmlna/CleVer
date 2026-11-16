@@ -1418,6 +1418,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get noTransactionsYet => 'belum ada transaksi';
 
   @override
+  String get walletEmptySubtitle =>
+      'transaksimu akan muncul di sini setelah kamu membeli atau menggunakan kredit';
+
+  @override
   String get failedToLoadTransactions => 'gagal memuat transaksi';
 
   @override

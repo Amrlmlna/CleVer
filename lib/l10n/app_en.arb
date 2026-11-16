@@ -563,6 +563,7 @@
   "termsOfService": "terms of service",
   "wallet": "wallet",
   "noTransactionsYet": "no transactions yet",
+  "walletEmptySubtitle": "your transactions will show up here once you buy or use credits",
   "failedToLoadTransactions": "failed to load transactions",
   "transactionHistory": "transaction history",
   "reviewPromptTitle": "Loving your new CV?",

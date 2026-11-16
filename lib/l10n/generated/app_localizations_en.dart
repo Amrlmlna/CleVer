@@ -1416,6 +1416,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTransactionsYet => 'no transactions yet';
 
   @override
+  String get walletEmptySubtitle =>
+      'your transactions will show up here once you buy or use credits';
+
+  @override
   String get failedToLoadTransactions => 'failed to load transactions';
 
   @override
