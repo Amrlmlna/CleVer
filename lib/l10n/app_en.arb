@@ -387,6 +387,15 @@
   "aiAnalysisTitle": "ai analysis",
   "aiTailoringOptions": "ai tailoring options",
   "aiHelpCreateCV": "ai will help create a cv perfectly tailored for this goal.",
+  "aiTailoringReadingRequirements": "reading the job requirements",
+  "@aiTailoringReadingRequirements": {
+    "description": "AI Tailoring loading screen rotating messages, in pipeline order. Working copy — final wording owned by product."
+  },
+  "aiTailoringResearchingCompany": "researching the company",
+  "aiTailoringStudyingJobdesk": "studying the job responsibilities",
+  "aiTailoringCheckingCareerBank": "checking your career bank",
+  "aiTailoringPickingRelevantHistory": "picking your relevant history",
+  "aiTailoringRewritingDescriptions": "rewriting your descriptions",
   "aiTestingConstraints": "testing against ats constraints...",
   "maxSkills": "max skills",
   "honestAiFeedback": "honest ai feedback",

@@ -962,6 +962,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'ai will help create a cv perfectly tailored for this goal.';
 
   @override
+  String get aiTailoringReadingRequirements => 'reading the job requirements';
+
+  @override
+  String get aiTailoringResearchingCompany => 'researching the company';
+
+  @override
+  String get aiTailoringStudyingJobdesk => 'studying the job responsibilities';
+
+  @override
+  String get aiTailoringCheckingCareerBank => 'checking your career bank';
+
+  @override
+  String get aiTailoringPickingRelevantHistory =>
+      'picking your relevant history';
+
+  @override
+  String get aiTailoringRewritingDescriptions => 'rewriting your descriptions';
+
+  @override
   String get aiTestingConstraints => 'testing against ats constraints...';
 
   @override

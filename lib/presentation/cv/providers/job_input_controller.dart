@@ -13,6 +13,7 @@ import '../providers/ocr_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
 import '../../common/widgets/app_loading_screen.dart';
+import '../../common/widgets/clever/clever_tailoring_loading_screen.dart';
 import '../../../core/providers/locale_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
@@ -65,21 +66,32 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
       return;
     }
 
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            AppLoadingScreen(
-              messages: [
-                l10n.validatingData,
-                l10n.preparingProfile,
-                l10n.continuingToForm,
-              ],
-            ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
-    );
+    // The tailoring screen can be dismissed early ("batal" or system back);
+    // the push future reports that so a late result neither pops the
+    // job-input page nor navigates on against a cancelled wait.
+    var loadingVisible = true;
+    Navigator.of(context)
+        .push(
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                CleverTailoringLoadingScreen(
+                  messages: [
+                    l10n.aiTailoringReadingRequirements,
+                    l10n.aiTailoringResearchingCompany,
+                    l10n.aiTailoringStudyingJobdesk,
+                    l10n.aiTailoringCheckingCareerBank,
+                    l10n.aiTailoringPickingRelevantHistory,
+                    l10n.aiTailoringRewritingDescriptions,
+                  ],
+                ),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+          ),
+        )
+        .then((_) {
+          loadingVisible = false;
+        });
 
     try {
       final jobInput = JobInput(
@@ -106,7 +118,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         options: creationState.tailoringOptions,
       );
 
-      if (context.mounted) {
+      if (context.mounted && loadingVisible) {
         Navigator.of(context).pop();
         await clearDrafts();
         if (context.mounted) {
@@ -114,7 +126,9 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         }
       }
     } catch (e) {
-      if (context.mounted) {
+      // A result arriving after "batal" is silently dropped — the user
+      // already chose to stop waiting and their typed job input stays.
+      if (context.mounted && loadingVisible) {
         Navigator.of(context).pop();
         if (e is DataError && e.code == 'email_not_verified') {
           EmailVerificationBottomSheet.show(context);

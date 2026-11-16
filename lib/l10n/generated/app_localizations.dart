@@ -1788,6 +1788,42 @@ abstract class AppLocalizations {
   /// **'ai will help create a cv perfectly tailored for this goal.'**
   String get aiHelpCreateCV;
 
+  /// AI Tailoring loading screen rotating messages, in pipeline order. Working copy — final wording owned by product.
+  ///
+  /// In en, this message translates to:
+  /// **'reading the job requirements'**
+  String get aiTailoringReadingRequirements;
+
+  /// No description provided for @aiTailoringResearchingCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'researching the company'**
+  String get aiTailoringResearchingCompany;
+
+  /// No description provided for @aiTailoringStudyingJobdesk.
+  ///
+  /// In en, this message translates to:
+  /// **'studying the job responsibilities'**
+  String get aiTailoringStudyingJobdesk;
+
+  /// No description provided for @aiTailoringCheckingCareerBank.
+  ///
+  /// In en, this message translates to:
+  /// **'checking your career bank'**
+  String get aiTailoringCheckingCareerBank;
+
+  /// No description provided for @aiTailoringPickingRelevantHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'picking your relevant history'**
+  String get aiTailoringPickingRelevantHistory;
+
+  /// No description provided for @aiTailoringRewritingDescriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'rewriting your descriptions'**
+  String get aiTailoringRewritingDescriptions;
+
   /// No description provided for @aiTestingConstraints.
   ///
   /// In en, this message translates to:

@@ -961,6 +961,28 @@ class AppLocalizationsId extends AppLocalizations {
       'ai bakal bantuin bikin cv yang pas banget buat tujuan ini.';
 
   @override
+  String get aiTailoringReadingRequirements =>
+      'sedang membaca requirement lowongan';
+
+  @override
+  String get aiTailoringResearchingCompany => 'sedang meriset perusahaan';
+
+  @override
+  String get aiTailoringStudyingJobdesk => 'sedang meriset jobdesk lowongan';
+
+  @override
+  String get aiTailoringCheckingCareerBank =>
+      'sedang mengecek career bank kamu';
+
+  @override
+  String get aiTailoringPickingRelevantHistory =>
+      'sedang memilih riwayat yang relevan';
+
+  @override
+  String get aiTailoringRewritingDescriptions =>
+      'sedang menulis ulang deskripsi';
+
+  @override
   String get aiTestingConstraints => 'menguji terhadap batasan ats...';
 
   @override

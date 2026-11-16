@@ -373,6 +373,15 @@
   "aiAnalysisTitle": "analisis ai",
   "aiTailoringOptions": "opsi penyesuaian ai",
   "aiHelpCreateCV": "ai bakal bantuin bikin cv yang pas banget buat tujuan ini.",
+  "aiTailoringReadingRequirements": "sedang membaca requirement lowongan",
+  "@aiTailoringReadingRequirements": {
+    "description": "AI Tailoring loading screen rotating messages, in pipeline order. Working copy — final wording owned by product."
+  },
+  "aiTailoringResearchingCompany": "sedang meriset perusahaan",
+  "aiTailoringStudyingJobdesk": "sedang meriset jobdesk lowongan",
+  "aiTailoringCheckingCareerBank": "sedang mengecek career bank kamu",
+  "aiTailoringPickingRelevantHistory": "sedang memilih riwayat yang relevan",
+  "aiTailoringRewritingDescriptions": "sedang menulis ulang deskripsi",
   "aiTestingConstraints": "menguji terhadap batasan ats...",
   "maxSkills": "maksimal skill",
   "honestAiFeedback": "feedback ai jujur",
