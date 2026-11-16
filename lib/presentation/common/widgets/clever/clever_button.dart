@@ -5,7 +5,7 @@ import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
-enum CleverButtonStyle { inverse, action, canvas }
+enum CleverButtonStyle { inverse, canvas }
 
 class CleverButton extends StatefulWidget {
   const CleverButton({
@@ -57,10 +57,6 @@ class _CleverButtonState extends State<CleverButton> {
     final (fill, foreground) = switch (widget.style) {
       CleverButtonStyle.inverse => (
         CleverColors.surfaceInverse,
-        CleverColors.textOnDark,
-      ),
-      CleverButtonStyle.action => (
-        CleverColors.bgAction,
         CleverColors.textOnDark,
       ),
       CleverButtonStyle.canvas => (

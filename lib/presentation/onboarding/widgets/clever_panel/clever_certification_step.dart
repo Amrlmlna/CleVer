@@ -65,8 +65,8 @@ class CleverCertificationStep extends ConsumerWidget {
                       final cert = certifications[index];
                       return CleverEntryRow(
                         title: cert.name,
-                        metaTop: dateFormat.format(cert.date),
-                        metaBottom: cert.issuer,
+                        subtitle:
+                            '${cert.issuer} · ${dateFormat.format(cert.date)}',
                         onTap: () => _editCertification(
                           context,
                           ref,
@@ -87,7 +87,7 @@ class CleverCertificationStep extends ConsumerWidget {
           ),
           const SizedBox(height: CleverSpacing.space16),
           CleverNavActionBar(
-            tone: CleverNavTone.orange,
+            tone: CleverNavTone.cream,
             onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
             nextLabel: certifications.isEmpty ? l10n.cleverSkip : l10n.next,
             onNext: onNext,

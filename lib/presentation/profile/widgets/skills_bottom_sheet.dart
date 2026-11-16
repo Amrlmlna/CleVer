@@ -140,7 +140,7 @@ class _SkillsBottomSheetState extends State<SkillsBottomSheet> {
                     const Icon(
                       Icons.add,
                       size: 21,
-                      color: CleverColors.bgAction,
+                      color: CleverColors.textPrimary,
                     ),
                     const SizedBox(width: CleverSpacing.space12),
                     Expanded(

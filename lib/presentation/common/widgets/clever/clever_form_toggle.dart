@@ -5,8 +5,8 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
 /// Segmented ketik/dikte toggle from the staging form sheets: track filled
-/// with surfaceField, active segment is an orange pill with on-dark icon
-/// and label, inactive is transparent with an orange icon and dark label.
+/// with surfaceSelected, active segment is a midnight pill with on-dark icon
+/// and label, inactive is transparent with a midnight icon and dark label.
 class CleverFormToggle extends StatelessWidget {
   const CleverFormToggle({
     super.key,
@@ -24,7 +24,7 @@ class CleverFormToggle extends StatelessWidget {
     return Container(
       height: 39,
       decoration: BoxDecoration(
-        color: CleverColors.surfaceField,
+        color: CleverColors.surfaceSelected,
         borderRadius: BorderRadius.circular(CleverRadius.button),
       ),
       child: Row(
@@ -66,7 +66,7 @@ class _Segment extends StatelessWidget {
     final foreground = active
         ? CleverColors.textOnDark
         : CleverColors.textPrimary;
-    final iconColor = active ? CleverColors.textOnDark : CleverColors.bgAction;
+    final iconColor = active ? CleverColors.textOnDark : CleverColors.textPrimary;
 
     return InkWell(
       onTap: onTap,
@@ -76,7 +76,7 @@ class _Segment extends StatelessWidget {
         curve: Curves.easeOut,
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: active ? CleverColors.bgAction : Colors.transparent,
+          color: active ? CleverColors.surfaceInverse : Colors.transparent,
           borderRadius: BorderRadius.circular(CleverRadius.button),
         ),
         alignment: Alignment.center,

@@ -3,7 +3,15 @@ import 'education_bottom_sheet.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../core/utils/custom_snackbar.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_entry_list.dart';
 
+/// Career bank → education. Same list language as the onboarding panel:
+/// title over a muted meta line, hairline rules between the entries and a
+/// circled "+" to add. Tap edits, long-press deletes.
 class EducationListForm extends StatelessWidget {
   final List<Education> education;
   final ValueChanged<List<Education>> onChanged;
@@ -50,176 +58,123 @@ class EducationListForm extends StatelessWidget {
     }
   }
 
-  void _removeEducation(BuildContext context, int index) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.confirmDelete),
-        content: Text(AppLocalizations.of(context)!.deleteConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              AppLocalizations.of(context)!.delete,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _removeEducation(BuildContext context, int index) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: l10n.cleverDeleteEducationTitle,
+      message: education[index].schoolName,
+      confirmLabel: l10n.cleverConfirmDelete,
+      discardLabel: l10n.cancel,
     );
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true) {
-      final newList = List<Education>.from(education);
-      newList.removeAt(index);
-      onChanged(newList);
-    }
+    final newList = List<Education>.from(education);
+    newList.removeAt(index);
+    onChanged(newList);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton.icon(
-              onPressed: () => _editEducation(context),
-              icon: Icon(
-                Icons.add,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              label: Text(
-                AppLocalizations.of(context)!.add,
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-          ],
+        CleverListHeader(
+          surface: CleverEntrySurface.canvas,
+          onAdd: () => _editEducation(context),
         ),
+        const SizedBox(height: CleverSpacing.space16),
         if (education.isEmpty)
+          Text(
+            l10n.noEducation,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          )
+        else
+          CleverEntryColumn(
+            itemCount: education.length,
+            surface: CleverEntrySurface.canvas,
+            rowBuilder: (index) {
+              final edu = education[index];
+              return CleverEntryRow(
+                surface: CleverEntrySurface.canvas,
+                title: edu.schoolName,
+                subtitle:
+                    '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
+                details: _buildDetails(edu, l10n),
+                onTap: () =>
+                    _editEducation(context, existing: edu, index: index),
+                onLongPress: () => _removeEducation(context, index),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  /// GPA, description and subjects sit under the meta line — the row keeps
+  /// the same title/meta/rule rhythm, the extra detail just hangs below it.
+  Widget? _buildDetails(Education edu, AppLocalizations l10n) {
+    final hasDescription = edu.description.isNotEmpty;
+    final hasSubjects = edu.subjects.isNotEmpty;
+    if (!hasDescription && !hasSubjects) return null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (edu.gpa != null) ...[
+          Text(
+            'GPA ${edu.gpa}',
+            style: CleverTypography.micro.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space4),
+        ],
+        if (hasDescription) ...[
+          Text(
+            edu.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: CleverTypography.micro.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space4),
+        ],
+        if (hasSubjects)
+          Wrap(
+            spacing: CleverSpacing.space4,
+            runSpacing: CleverSpacing.space4,
+            children: edu.subjects.take(5).map((subject) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceSelected,
+                  borderRadius: BorderRadius.circular(CleverRadius.icon),
+                ),
+                child: Text(
+                  subject.name,
+                  style: CleverTypography.micro.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        if (edu.subjects.length > 5)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.only(top: CleverSpacing.space4),
             child: Text(
-              AppLocalizations.of(context)!.noEducation,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              '+${edu.subjects.length - 5}',
+              style: CleverTypography.micro.copyWith(
+                color: CleverColors.textSecondary,
               ),
             ),
           ),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: education.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final edu = education[index];
-            return Card(
-              margin: EdgeInsets.zero,
-              color: Theme.of(context).cardTheme.color,
-              child: ListTile(
-                title: Text(
-                  edu.schoolName,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${edu.degree} | ${edu.startDate} - ${edu.endDate ?? AppLocalizations.of(context)!.present}${edu.gpa != null ? " | GPA: ${edu.gpa}" : ""}',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 13,
-                      ),
-                    ),
-                    if (edu.description.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        edu.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                    if (edu.subjects.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: edu.subjects.take(5).map((subject) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer
-                                  .withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.primary.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            child: Text(
-                              subject.name,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      if (edu.subjects.length > 5)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4, left: 2),
-                          child: Text(
-                            '+${edu.subjects.length - 5} more subjects',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ],
-                ),
-                trailing: IconButton(
-                  icon: Icon(
-                    Icons.delete_outline,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: () => _removeEducation(context, index),
-                ),
-                onTap: () =>
-                    _editEducation(context, existing: edu, index: index),
-              ),
-            );
-          },
-        ),
       ],
     );
   }

@@ -5,6 +5,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../common/widgets/unsaved_changes_dialog.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../widgets/profile_stacked_sections.dart';
@@ -260,7 +261,7 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
         _handlePop();
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: CleverColors.bgCanvas,
         body: Column(
           children: [
             Hero(
@@ -305,12 +306,7 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                         Align(
                           alignment: Alignment.bottomLeft,
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              24,
-                              0,
-                              24,
-                              28,
-                            ),
+                            padding: EdgeInsets.fromLTRB(24, 0, 24, 28),
                             child: Row(
                               children: [
                                 GestureDetector(
@@ -375,17 +371,16 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   }
 
   Widget _buildStickySaveBar(bool isSaving) {
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: CleverColors.bgCanvas,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
+            color: CleverColors.textPrimary.withValues(alpha: 0.06),
+            blurRadius: 12,
             offset: const Offset(0, -4),
           ),
         ],
@@ -400,21 +395,19 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                       onPressed: _handlePop,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 18),
-                        side: BorderSide(
-                          color: Colors.black.withValues(alpha: 0.1),
+                        foregroundColor: CleverColors.textPrimary,
+                        side: const BorderSide(
+                          color: CleverColors.borderSubtle,
+                          width: CleverStrokes.hairline,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.field,
+                          ),
                         ),
+                        textStyle: CleverTypography.bodyStrong,
                       ),
-                      child: Text(
-                        l10n.cancel.toUpperCase(),
-                        style: textTheme.titleSmall?.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
+                      child: Text(l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -453,89 +446,78 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     flex: 2,
-                    child: Material(
-                      color: isSaving
-                          ? Colors.black.withValues(alpha: 0.5)
-                          : Colors.black,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        onTap: isSaving ? null : _handleSave,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          child: isSaving
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.5,
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: Text(
-                                    l10n.saveProfile.toUpperCase(),
-                                    style: textTheme.titleSmall?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.2,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
+                    child: _SaveButton(
+                      label: l10n.saveProfile,
+                      isSaving: isSaving,
+                      onTap: _handleSave,
                     ),
                   ),
                 ],
               )
-            : SizedBox(
-                width: double.infinity,
-                child: Material(
-                  color: isSaving
-                      ? Colors.black.withValues(alpha: 0.5)
-                      : Colors.black,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: isSaving ? null : _handleSave,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      child: isSaving
-                          ? const Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.5,
-                                ),
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  l10n.saveProfile.toUpperCase(),
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                const Icon(
-                                  Icons.check_circle_outline_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ],
-                            ),
+            : _SaveButton(
+                label: l10n.saveProfile,
+                isSaving: isSaving,
+                onTap: _handleSave,
+              ),
+      ),
+    );
+  }
+}
+
+/// Midnight pill save action — the Clever counterpart of the old black
+/// Material button.
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({
+    required this.label,
+    required this.isSaving,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSaving;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSaving
+          ? CleverColors.stateDisabled
+          : CleverColors.surfaceInverse,
+      borderRadius: BorderRadius.circular(CleverRadius.field),
+      child: InkWell(
+        onTap: isSaving ? null : onTap,
+        borderRadius: BorderRadius.circular(CleverRadius.field),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: isSaving
+              ? const Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: CleverColors.textOnDark,
+                      strokeWidth: 2.5,
                     ),
                   ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: CleverTypography.h4.copyWith(
+                        color: CleverColors.textOnDark,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: CleverColors.textOnDark,
+                      size: 20,
+                    ),
+                  ],
                 ),
-              ),
+        ),
       ),
     );
   }

@@ -46,10 +46,9 @@ class ProfileSectionCard extends StatelessWidget {
             ),
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
             child: Column(
-              mainAxisSize:
-                  bottomContent != null
-                      ? MainAxisSize.max
-                      : MainAxisSize.min,
+              mainAxisSize: bottomContent != null
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
               children: [
                 Row(
                   children: [
@@ -66,9 +65,7 @@ class ProfileSectionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: CleverTypography.h4.copyWith(
-                          color: textColor,
-                        ),
+                        style: CleverTypography.h4.copyWith(color: textColor),
                       ),
                     ),
                     Container(

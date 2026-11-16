@@ -13,7 +13,7 @@ import '../../../common/widgets/clever/clever_nav_action_bar.dart';
 import '../../../common/widgets/clever/clever_text_field.dart';
 import '../../providers/onboarding_provider.dart';
 
-/// Panel page 0 — personal data ("header") on the orange career-bank sheet.
+/// Panel page 0 — personal data ("header") on the midnight career-bank sheet.
 /// Writes straight into [onboardingFormProvider] (which persists the draft),
 /// so the existing submit flow stores it unchanged. The header cannot be
 /// skipped: the button is always "lanjut" and requires a name.
@@ -235,7 +235,7 @@ class _Field extends StatelessWidget {
       controller: controller,
       hintText: hint,
       keyboardType: keyboardType,
-      surface: CleverFieldSurface.filledOnAction,
+      surface: CleverFieldSurface.onPanel,
       prefixIcon: icon,
       onChanged: onChanged,
       textInputAction: TextInputAction.next,
@@ -310,8 +310,8 @@ class _BirthDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final valueColor = hasValue
-        ? CleverColors.textOnInverse
-        : CleverColors.textOnInverse.withValues(alpha: 0.6);
+        ? CleverColors.textOnDark
+        : CleverColors.textOnDark.withValues(alpha: 0.6);
 
     return InkWell(
       onTap: onTap,
@@ -320,7 +320,7 @@ class _BirthDateField extends StatelessWidget {
         height: CleverSizes.field,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
-          color: CleverColors.surfaceFieldOnAction,
+          color: CleverColors.textSecondary,
           borderRadius: BorderRadius.circular(CleverRadius.button),
         ),
         child: Row(
@@ -328,7 +328,7 @@ class _BirthDateField extends StatelessWidget {
             const Icon(
               Icons.calendar_today_outlined,
               size: 19,
-              color: CleverColors.textOnInverse,
+              color: CleverColors.textOnDark,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -341,13 +341,13 @@ class _BirthDateField extends StatelessWidget {
               Container(
                 width: CleverStrokes.hairline,
                 height: 20,
-                color: CleverColors.textOnInverse.withValues(alpha: 0.4),
+                color: CleverColors.textOnDark.withValues(alpha: 0.4),
               ),
               const SizedBox(width: 12),
               Text(
                 l10n.cleverYearsOld(age!),
                 style: CleverTypography.bodySm.copyWith(
-                  color: CleverColors.textOnInverse,
+                  color: CleverColors.textOnDark,
                 ),
               ),
             ],

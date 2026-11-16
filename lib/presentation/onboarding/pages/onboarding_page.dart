@@ -104,7 +104,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     });
 
     // Embedded in the Clever panel sheet: the sheet provides the chrome
-    // (drag handle, orange container), so no legacy shell here.
+    // (drag handle, midnight container), so no legacy shell here.
     return PageView(
       controller: _pageController,
       physics: const NeverScrollableScrollPhysics(),

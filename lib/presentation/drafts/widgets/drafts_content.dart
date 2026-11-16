@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:clever/core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../../../domain/entities/cv_data.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_pill.dart';
+import '../../common/widgets/clever/clever_text_field.dart';
 
-class DraftsContent extends StatelessWidget {
+class DraftsContent extends StatefulWidget {
   final Map<String, List<CVData>> folders;
   final List<CVData> currentDrafts;
   final String? selectedFolderName;
@@ -34,13 +39,43 @@ class DraftsContent extends StatelessWidget {
   });
 
   @override
+  State<DraftsContent> createState() => _DraftsContentState();
+}
+
+class _DraftsContentState extends State<DraftsContent> {
+  // The controller owns the field's text: rebuilding the field with a fresh
+  // controller (as the old inline TextField did) dropped the cursor and the
+  // typed query on every parent rebuild.
+  late final TextEditingController _searchController = TextEditingController(
+    text: widget.searchQuery,
+  );
+
+  @override
+  void didUpdateWidget(covariant DraftsContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchQuery != oldWidget.searchQuery &&
+        widget.searchQuery != _searchController.text) {
+      _searchController.value = TextEditingValue(
+        text: widget.searchQuery,
+        selection: TextSelection.collapsed(offset: widget.searchQuery.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: selectedFolderName == null,
+      canPop: widget.selectedFolderName == null,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (selectedFolderName != null) {
-          onFolderSelected(null);
+        if (widget.selectedFolderName != null) {
+          widget.onFolderSelected(null);
         }
       },
       child: Padding(
@@ -48,48 +83,15 @@ class DraftsContent extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (selectedFolderName == null) ...[
-              TextField(
-                controller: TextEditingController(text: searchQuery)
-                  ..selection = TextSelection.fromPosition(
-                    TextPosition(offset: searchQuery.length),
-                  ),
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(
-                    context,
-                  )!.searchJob.toUpperCase(),
-                  hintStyle: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.3),
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                    fontSize: 12,
-                  ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  filled: true,
-                  fillColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                ),
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-                onChanged: onSearchChanged,
+            if (widget.selectedFolderName == null) ...[
+              CleverTextField(
+                controller: _searchController,
+                hintText: AppLocalizations.of(context)!.searchJob,
+                surface: CleverFieldSurface.raised,
+                prefixIcon: Icons.search,
+                onChanged: widget.onSearchChanged,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: CleverSpacing.space12),
             ],
             Expanded(child: _buildContent(context)),
           ],
@@ -99,21 +101,28 @@ class DraftsContent extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
-    if (isLoading) {
+    if (widget.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (errorMessage != null) {
-      return Center(child: Text('Error: $errorMessage'));
+    if (widget.errorMessage != null) {
+      return Center(child: Text('Error: ${widget.errorMessage}'));
     }
 
-    if (selectedFolderName != null) {
-      return _buildDraftList(context, currentDrafts);
+    if (widget.selectedFolderName != null) {
+      return _buildDraftList(context, widget.currentDrafts);
     } else {
-      if (folders.isEmpty) {
-        return Center(child: Text(AppLocalizations.of(context)!.noDrafts));
+      if (widget.folders.isEmpty) {
+        return Center(
+          child: Text(
+            AppLocalizations.of(context)!.noDrafts,
+            style: CleverTypography.body.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+        );
       }
-      return _buildFolderGrid(context, folders);
+      return _buildFolderGrid(context, widget.folders);
     }
   }
 
@@ -141,17 +150,15 @@ class DraftsContent extends StatelessWidget {
         final count = folders[title]!.length;
 
         return InkWell(
-          onTap: () => onFolderSelected(title),
+          onTap: () => widget.onFolderSelected(title),
           onLongPress: () =>
               _showFolderOptions(context, title, folders[title]!),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(CleverRadius.card),
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(24),
+              color: CleverColors.surfaceSelected,
+              borderRadius: BorderRadius.circular(CleverRadius.card),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,34 +166,25 @@ class DraftsContent extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
+                    CleverPill(
+                      label: count.toString().padLeft(2, '0'),
+                      selected: true,
+                      labelStyle: CleverTypography.micro,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        count.toString().padLeft(2, '0'),
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Theme.of(context).colorScheme.surface,
-                          fontWeight: FontWeight.w900,
-                        ),
+                        horizontal: 12,
+                        vertical: 7,
                       ),
                     ),
                     Container(
                       width: 32,
                       height: 32,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: CleverColors.surfaceInverse,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.arrow_outward_rounded,
-                        color: Colors.black,
+                        color: CleverColors.textOnDark,
                         size: 16,
                       ),
                     ),
@@ -194,27 +192,18 @@ class DraftsContent extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  title.toUpperCase(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    height: 1.2,
-                    letterSpacing: 0.5,
+                  title,
+                  style: CleverTypography.h4.copyWith(
+                    color: CleverColors.textPrimary,
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: CleverSpacing.space8),
                 Text(
                   'DRAFTS',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.3),
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.0,
+                  style: CleverTypography.micro.copyWith(
+                    color: CleverColors.textSecondary,
                   ),
                 ),
               ],
@@ -232,7 +221,8 @@ class DraftsContent extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: drafts.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      separatorBuilder: (context, index) =>
+          const SizedBox(height: CleverSpacing.space16),
       itemBuilder: (context, index) {
         final draft = drafts[index];
         final version = drafts.length - index;
@@ -245,26 +235,24 @@ class DraftsContent extends StatelessWidget {
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 24),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.error,
-              borderRadius: BorderRadius.circular(20),
+              color: CleverColors.bgDanger,
+              borderRadius: BorderRadius.circular(CleverRadius.button),
             ),
             child: const Icon(
               Icons.delete_outline_rounded,
-              color: Colors.white,
+              color: CleverColors.textOnDark,
             ),
           ),
-          onDismissed: (_) => onDraftDeleted(draft.id),
+          onDismissed: (_) => widget.onDraftDeleted(draft.id),
           child: InkWell(
-            onTap: () => onDraftSelected(draft),
+            onTap: () => widget.onDraftSelected(draft),
             onLongPress: () => _showOptions(context, draft),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(CleverRadius.button),
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(20),
+                color: CleverColors.surfaceSelected,
+                borderRadius: BorderRadius.circular(CleverRadius.button),
               ),
               child: Row(
                 children: [
@@ -272,61 +260,52 @@ class DraftsContent extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      borderRadius: BorderRadius.circular(16),
+                      color: CleverColors.surfaceInverse,
+                      borderRadius: BorderRadius.circular(CleverRadius.field),
                     ),
                     child: Center(
                       child: Text(
                         'V${version.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.surface,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 14,
+                        style: CleverTypography.micro.copyWith(
+                          color: CleverColors.textOnDark,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: CleverSpacing.space16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          templateName.toUpperCase(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 13,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            letterSpacing: 0.5,
+                          templateName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: CleverTypography.bodyStrong.copyWith(
+                            color: CleverColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: CleverSpacing.space4),
                         Text(
-                          timeago.format(draft.createdAt).toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withValues(alpha: 0.3),
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                          timeago.format(draft.createdAt),
+                          style: CleverTypography.micro.copyWith(
+                            color: CleverColors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: CleverSpacing.space12),
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.1),
+                    decoration: const BoxDecoration(
+                      color: CleverColors.surfaceInverse,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.arrow_outward_rounded,
-                      color: Colors.black,
+                      color: CleverColors.textOnDark,
                       size: 16,
                     ),
                   ),
@@ -352,14 +331,15 @@ class DraftsContent extends StatelessWidget {
 
   void _showOptions(BuildContext context, CVData draft) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       builder: (context) => SafeArea(
         child: Padding(
@@ -371,40 +351,26 @@ class DraftsContent extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: colorScheme.outlineVariant,
+                  color: CleverColors.textPrimary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 16),
-              ListTile(
-                leading: Icon(
-                  Icons.edit_document,
-                  color: colorScheme.onSurface,
-                ),
-                title: Text(
-                  l10n.viewDrafts.toUpperCase(),
-                  style: TextStyle(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+              _SheetRow(
+                icon: Icons.edit_document,
+                label: l10n.viewDrafts,
                 onTap: () {
                   Navigator.pop(context);
-                  onDraftSelected(draft);
+                  widget.onDraftSelected(draft);
                 },
               ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: colorScheme.error),
-                title: Text(
-                  l10n.delete.toUpperCase(),
-                  style: TextStyle(
-                    color: colorScheme.error,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+              _SheetRow(
+                icon: Icons.delete_outline,
+                label: l10n.delete,
+                danger: true,
                 onTap: () {
                   Navigator.pop(context);
-                  onDraftDeleted(draft.id);
+                  widget.onDraftDeleted(draft.id);
                 },
               ),
             ],
@@ -420,14 +386,15 @@ class DraftsContent extends StatelessWidget {
     List<CVData> drafts,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       builder: (context) => SafeArea(
         child: Padding(
@@ -439,7 +406,7 @@ class DraftsContent extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: colorScheme.outlineVariant,
+                  color: CleverColors.textPrimary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -447,40 +414,27 @@ class DraftsContent extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  title.toUpperCase(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
+                  title,
+                  style: CleverTypography.bodyStrong.copyWith(
+                    color: CleverColors.textSecondary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(height: 8),
-              ListTile(
-                leading: Icon(Icons.folder_open, color: colorScheme.onSurface),
-                title: Text(
-                  l10n.viewDrafts.toUpperCase(),
-                  style: TextStyle(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+              _SheetRow(
+                icon: Icons.folder_open,
+                label: l10n.viewDrafts,
                 onTap: () {
                   Navigator.pop(context);
-                  onFolderSelected(title);
+                  widget.onFolderSelected(title);
                 },
               ),
-              ListTile(
-                leading: Icon(Icons.delete_sweep, color: colorScheme.error),
-                title: Text(
-                  "${l10n.delete} FOLDER".toUpperCase(),
-                  style: TextStyle(
-                    color: colorScheme.error,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+              _SheetRow(
+                icon: Icons.delete_sweep,
+                label: '${l10n.delete} FOLDER',
+                danger: true,
                 onTap: () {
                   Navigator.pop(context);
                   _confirmFolderDelete(context, title, drafts);
@@ -493,55 +447,59 @@ class DraftsContent extends StatelessWidget {
     );
   }
 
-  void _confirmFolderDelete(
+  Future<void> _confirmFolderDelete(
     BuildContext context,
     String title,
     List<CVData> drafts,
-  ) {
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: l10n.confirmDelete,
+      message:
+          "are you sure you want to delete all ${drafts.length} drafts in '$title'?",
+      confirmLabel: l10n.delete,
+      discardLabel: l10n.cancel,
+    );
+    if (confirmed != true || !context.mounted) return;
 
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: colorScheme.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: Text(
-          l10n.confirmDelete.toUpperCase(),
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-        ),
-        content: Text(
-          "ARE YOU SURE YOU WANT TO DELETE ALL ${drafts.length} DRAFTS IN '$title'?",
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              l10n.cancel.toUpperCase(),
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: colorScheme.onSurface,
-              ),
+    widget.onFolderDeleted(title, drafts.map((d) => d.id).toList());
+  }
+}
+
+/// One row of the draft action sheet.
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? CleverColors.textDanger : CleverColors.textPrimary;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(CleverRadius.field),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: CleverSpacing.space16),
+            Text(
+              label,
+              style: CleverTypography.bodyStrong.copyWith(color: color),
             ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onFolderDeleted(title, drafts.map((d) => d.id).toList());
-            },
-            child: Text(
-              l10n.delete.toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.error,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

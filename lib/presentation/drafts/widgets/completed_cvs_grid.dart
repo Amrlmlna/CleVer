@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_pill.dart';
+import '../../common/widgets/clever/clever_text_field.dart';
 import '../providers/completed_cv_provider.dart';
 import 'completed_cv_card.dart';
 
@@ -14,6 +19,18 @@ class CompletedCVsGrid extends ConsumerStatefulWidget {
 class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
   String _searchQuery = '';
   String? _selectedTemplateFilter;
+
+  // The controller owns the field's text: rebuilding the field with a fresh
+  // controller drops the cursor and the typed query on every parent rebuild.
+  late final TextEditingController _searchController = TextEditingController(
+    text: _searchQuery,
+  );
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   String _getTemplateDisplayName(BuildContext context, String id) {
     final l10n = AppLocalizations.of(context)!;
@@ -31,23 +48,23 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
   Widget build(BuildContext context) {
     final completedAsync = ref.watch(completedCVProvider);
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return completedAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
         child: Text(
-          'ERROR: ${err.toString().toUpperCase()}',
-          style: TextStyle(color: colorScheme.error),
+          err.toString(),
+          style: CleverTypography.bodySm.copyWith(
+            color: CleverColors.textDanger,
+          ),
         ),
       ),
       data: (cvs) {
         if (cvs.isEmpty) {
-          return _buildEmptyState(colorScheme, l10n);
+          return _buildEmptyState(l10n);
         }
 
-        // --- Derive unique template IDs for filter chips ---
+        // --- Derive unique template IDs for filter pills ---
         final uniqueTemplateIds =
             cvs.map((cv) => cv.templateId).toSet().toList()..sort();
 
@@ -65,61 +82,35 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
         return Column(
           children: [
             // --- SEARCH BAR ---
-            TextField(
-              decoration: InputDecoration(
-                hintText: l10n.searchGeneratedCvs.toUpperCase(),
-                hintStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.3),
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                  fontSize: 12,
-                ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: colorScheme.onSurface,
-                ),
-                filled: true,
-                fillColor: colorScheme.onSurface.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-              ),
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
+            CleverTextField(
+              controller: _searchController,
+              hintText: l10n.searchGeneratedCvs,
+              surface: CleverFieldSurface.raised,
+              prefixIcon: Icons.search,
               onChanged: (val) =>
                   setState(() => _searchQuery = val.toLowerCase()),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: CleverSpacing.space12),
 
-            // --- TEMPLATE FILTER CHIPS ---
+            // --- TEMPLATE FILTER PILLS ---
             SizedBox(
               height: 40,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _buildFilterChip(
-                    context,
-                    label: l10n.allFilter.toUpperCase(),
-                    isSelected: _selectedTemplateFilter == null,
+                  CleverPill(
+                    label: l10n.allFilter,
+                    selected: _selectedTemplateFilter == null,
+                    dense: true,
                     onTap: () => setState(() => _selectedTemplateFilter = null),
                   ),
                   ...uniqueTemplateIds.map(
                     (id) => Padding(
                       padding: const EdgeInsets.only(left: 8),
-                      child: _buildFilterChip(
-                        context,
-                        label: _getTemplateDisplayName(
-                          context,
-                          id,
-                        ).toUpperCase(),
-                        isSelected: _selectedTemplateFilter == id,
+                      child: CleverPill(
+                        label: _getTemplateDisplayName(context, id),
+                        selected: _selectedTemplateFilter == id,
+                        dense: true,
                         onTap: () =>
                             setState(() => _selectedTemplateFilter = id),
                       ),
@@ -133,7 +124,7 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
             // --- GRID ---
             Expanded(
               child: filteredCvs.isEmpty
-                  ? _buildNoResultsState(colorScheme, textTheme, l10n)
+                  ? _buildNoResultsState(l10n)
                   : GridView.builder(
                       padding: EdgeInsets.zero,
                       gridDelegate:
@@ -157,100 +148,54 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
     );
   }
 
-  Widget _buildFilterChip(
-    BuildContext context, {
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorScheme.onSurface
-              : colorScheme.onSurface.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.8,
-            color: isSelected ? colorScheme.surface : colorScheme.onSurface,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(ColorScheme colorScheme, AppLocalizations l10n) {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.picture_as_pdf_outlined,
             size: 48,
-            color: colorScheme.onSurfaceVariant,
+            color: CleverColors.textSecondary,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CleverSpacing.space16),
           Text(
-            l10n.noCompletedCVs.toUpperCase(),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.0,
-              color: colorScheme.onSurfaceVariant,
+            l10n.noCompletedCVs,
+            style: CleverTypography.h4.copyWith(
+              color: CleverColors.textPrimary,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CleverSpacing.space8),
           Text(
-            l10n.generateCVFirst.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+            l10n.generateCVFirst,
+            style: CleverTypography.label.copyWith(
+              color: CleverColors.textSecondary,
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildNoResultsState(
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildNoResultsState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.search_off_rounded,
             size: 48,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+            color: CleverColors.textSecondary,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CleverSpacing.space16),
           Text(
-            l10n.noMatchingPdfs.toUpperCase(),
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.0,
-              color: colorScheme.onSurfaceVariant,
+            l10n.noMatchingPdfs,
+            style: CleverTypography.h4.copyWith(
+              color: CleverColors.textPrimary,
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),

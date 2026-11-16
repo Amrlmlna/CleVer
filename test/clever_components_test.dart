@@ -31,7 +31,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('lanjut'), findsNWidgets(3));
+    expect(find.text('lanjut'), findsNWidgets(2));
     await tester.tap(find.byType(CleverButton).first);
     expect(taps, 1);
   });
@@ -102,7 +102,7 @@ void main() {
     );
     expect(formKey.currentState!.validate(), isFalse);
     await tester.pump();
-    expect(find.text('wajib diisi'), findsNWidgets(4));
+    expect(find.text('wajib diisi'), findsNWidgets(5));
   });
 
   testWidgets('CleverNavActionBar tones build and fire callbacks', (
@@ -126,7 +126,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('kembali'), findsNWidgets(3));
+    expect(find.text('kembali'), findsNWidgets(2));
     await tester.tap(find.byType(TextButton).first);
     expect(back, 1);
     await tester.tap(find.byIcon(Icons.arrow_outward).first);

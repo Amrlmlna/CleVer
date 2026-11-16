@@ -55,9 +55,11 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Selected = the canvas pill with midnight ink; unselected = the muted
+    // slate pill with on-dark ink.
     final (fill, foreground) = selected
-        ? (CleverColors.surfaceFieldOnAction, CleverColors.textOnDark)
-        : (CleverColors.bgCanvas, CleverColors.textPrimary);
+        ? (CleverColors.bgCanvas, CleverColors.textPrimary)
+        : (CleverColors.textSecondary, CleverColors.textOnDark);
 
     return InkWell(
       onTap: onTap,

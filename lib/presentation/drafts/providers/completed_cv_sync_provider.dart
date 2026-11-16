@@ -6,7 +6,9 @@ import '../../../domain/entities/completed_cv.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import 'completed_cv_provider.dart';
 
-final apiCompletedCVRepositoryProvider = Provider<ApiCompletedCVRepository>((ref) {
+final apiCompletedCVRepositoryProvider = Provider<ApiCompletedCVRepository>((
+  ref,
+) {
   return ApiCompletedCVRepository();
 });
 

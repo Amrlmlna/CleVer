@@ -5,7 +5,7 @@ import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
-/// The AI-rewrite action on every form sheet: a small orange pill, press
+/// The AI-rewrite action on every form sheet: a small midnight pill, press
 /// feedback from the micro-interactions kit, and NO sparkle icon.
 class CleverRewriteTrigger extends StatelessWidget {
   const CleverRewriteTrigger({
@@ -29,7 +29,7 @@ class CleverRewriteTrigger extends StatelessWidget {
             vertical: 4,
           ),
           decoration: BoxDecoration(
-            color: CleverColors.bgAction,
+            color: CleverColors.surfaceInverse,
             borderRadius: BorderRadius.circular(CleverRadius.field),
           ),
           child: Text(
@@ -62,7 +62,7 @@ class CleverRewriteLoading extends StatelessWidget {
       style: CleverTypography.bodySm.copyWith(
         color: CleverColors.textPrimary,
       ),
-      cursorColor: CleverColors.bgAction,
+      cursorColor: CleverColors.textPrimary,
     );
   }
 }

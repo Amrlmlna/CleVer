@@ -77,8 +77,8 @@ class CleverMethodChoiceStep extends ConsumerWidget {
         source,
         onImportSuccess,
       ),
-      onPickFile: () => CVImportHandler.importFromPDF(context, ref,
-          onImportSuccess),
+      onPickFile: () =>
+          CVImportHandler.importFromPDF(context, ref, onImportSuccess),
     );
   }
 }
@@ -110,7 +110,7 @@ class _MethodCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(CleverSpacing.space16),
             decoration: BoxDecoration(
-              color: CleverColors.surfaceFieldOnAction,
+              color: CleverColors.textSecondary,
               borderRadius: BorderRadius.circular(CleverRadius.card),
             ),
             child: Row(

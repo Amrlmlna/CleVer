@@ -15,7 +15,7 @@ import '../../../common/widgets/clever/clever_import_loading_screen.dart';
 import '../../../cv/providers/cv_generation_provider.dart';
 import 'clever_scan_sheet.dart';
 
-/// "mata kuliah / pelajaran" section per staging: header + small orange
+/// "mata kuliah / pelajaran" section per staging: header + small midnight
 /// add button, and the total-count row. Tapping either opens the add /
 /// manage sheet. KHS scan (camera/gallery/PDF → OCR → parse-study-card)
 /// preserved from the legacy StudyCardScanner.
@@ -52,17 +52,13 @@ class CleverSubjectsSection extends StatelessWidget {
             GestureDetector(
               onTap: () => _showSheet(context),
               behavior: HitTestBehavior.opaque,
-              child: Container(
+              child: SizedBox(
                 width: 28,
                 height: 28,
-                decoration: BoxDecoration(
-                  color: CleverColors.bgAction,
-                  borderRadius: BorderRadius.circular(CleverRadius.field),
-                ),
                 child: const Icon(
                   Icons.add,
                   size: 20,
-                  color: CleverColors.textOnDark,
+                  color: CleverColors.textPrimary,
                 ),
               ),
             ),
@@ -76,7 +72,7 @@ class CleverSubjectsSection extends StatelessWidget {
             height: 51,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
-              color: CleverColors.surfaceField,
+              color: CleverColors.surfaceSelected,
               borderRadius: BorderRadius.circular(CleverRadius.button),
             ),
             child: Row(
@@ -84,7 +80,7 @@ class CleverSubjectsSection extends StatelessWidget {
                 const Icon(
                   Icons.archive_outlined,
                   size: 16,
-                  color: CleverColors.bgAction,
+                  color: CleverColors.textPrimary,
                 ),
                 const SizedBox(width: CleverSpacing.space12),
                 Text(
@@ -324,7 +320,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
                     child: Icon(
                       Icons.document_scanner_outlined,
                       size: 24,
-                      color: CleverColors.bgAction,
+                      color: CleverColors.textPrimary,
                     ),
                   ),
                 ),
@@ -345,21 +341,21 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
             CleverTextField(
               controller: _nameCtrl,
               hintText: l10n.subjectName,
-              surface: CleverFieldSurface.filled,
+              surface: CleverFieldSurface.inset,
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: CleverSpacing.space12),
             CleverTextField(
               controller: _descCtrl,
               hintText: l10n.whatDidYouLearn,
-              surface: CleverFieldSurface.filled,
+              surface: CleverFieldSurface.inset,
               maxLines: 2,
             ),
             const SizedBox(height: CleverSpacing.space12),
             CleverTextField(
               controller: _gradeCtrl,
               hintText: l10n.gradeOptional,
-              surface: CleverFieldSurface.filled,
+              surface: CleverFieldSurface.inset,
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: CleverSpacing.space16),
@@ -413,7 +409,7 @@ class _SubjectRow extends StatelessWidget {
             child: const Icon(
               Icons.cancel,
               size: 16,
-              color: CleverColors.bgAction,
+              color: CleverColors.textPrimary,
             ),
           ),
         ],

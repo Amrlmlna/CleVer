@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:clever/core/constants/regions_data.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:clever/core/theme/clever/clever_colors.dart';
+import 'package:clever/core/theme/clever/clever_dimensions.dart';
+import 'package:clever/core/theme/clever/clever_typography.dart';
 
 class LocationPicker extends StatefulWidget {
   final TextEditingController controller;
@@ -49,11 +52,54 @@ class _LocationPickerState extends State<LocationPicker> {
                     return TextField(
                       controller: fieldTextEditingController,
                       focusNode: focusNode,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                      style: CleverTypography.body.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context)!.locationLabel,
                         hintText: AppLocalizations.of(context)!.locationHint,
-                        prefixIcon: const Icon(Icons.location_on),
+                        hintStyle: CleverTypography.body.copyWith(
+                          color: CleverColors.textSecondary.withValues(
+                            alpha: 0.55,
+                          ),
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.location_on,
+                          size: 22,
+                          color: CleverColors.surfaceInverse,
+                        ),
+                        filled: true,
+                        fillColor: CleverColors.bgCanvas,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 16,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.field,
+                          ),
+                          borderSide: const BorderSide(
+                            color: CleverColors.surfaceInverse,
+                            width: CleverStrokes.hairline,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.field,
+                          ),
+                          borderSide: const BorderSide(
+                            color: CleverColors.surfaceInverse,
+                            width: CleverStrokes.hairline,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.field,
+                          ),
+                          borderSide: const BorderSide(
+                            color: CleverColors.textPrimary,
+                            width: CleverStrokes.focus,
+                          ),
+                        ),
                       ),
                       onChanged: (val) {
                         widget.controller.text = val;

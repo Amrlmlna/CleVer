@@ -10,6 +10,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
 import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 
 /// Notifications page (Figma 738:1215): band header, semua/belum dibaca
@@ -32,8 +33,7 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
     final filtered = _showUnreadOnly
         ? notifications.where((n) => !n.isRead).toList()
         : notifications;
-    final unreadCount =
-        notifications.where((n) => !n.isRead).length;
+    final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -47,13 +47,13 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
               padding: const EdgeInsets.symmetric(horizontal: 27),
               child: Row(
                 children: [
-                  _Chip(
+                  CleverPill(
                     label: l10n.notifChipAll,
                     selected: !_showUnreadOnly,
                     onTap: () => setState(() => _showUnreadOnly = false),
                   ),
                   const SizedBox(width: 14),
-                  _Chip(
+                  CleverPill(
                     label: l10n.notifChipUnread,
                     selected: _showUnreadOnly,
                     onTap: () => setState(() => _showUnreadOnly = true),
@@ -103,49 +103,6 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
               ),
             const SizedBox(height: 120),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _Chip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TapFeedback.scale(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.only(
-            left: 23,
-            right: 24,
-            top: 9,
-            bottom: 8,
-          ),
-          decoration: BoxDecoration(
-            color: selected
-                ? CleverColors.surfaceInverse
-                : CleverColors.surfaceSelected,
-            borderRadius: BorderRadius.circular(CleverRadius.chip),
-          ),
-          child: Text(
-            label,
-            style: CleverTypography.h4.copyWith(
-              color: selected
-                  ? CleverColors.textOnInverse
-                  : CleverColors.textPrimary,
-            ),
-          ),
         ),
       ),
     );

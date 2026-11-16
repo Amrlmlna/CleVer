@@ -57,7 +57,7 @@ class CleverCompleteStep extends ConsumerWidget {
                       // The check draws itself stroke-by-stroke on mount.
                       child: AnimatedCheck(
                         size: 34,
-                        color: CleverColors.bgAction,
+                        color: CleverColors.surfaceInverse,
                         showCircle: false,
                       ),
                     ),
@@ -92,8 +92,9 @@ class CleverCompleteStep extends ConsumerWidget {
                       Text(
                         l10n.cleverCompleteProgress(completed),
                         style: CleverTypography.body.copyWith(
-                          color: CleverColors.textOnInverse
-                              .withValues(alpha: 0.75),
+                          color: CleverColors.textOnInverse.withValues(
+                            alpha: 0.75,
+                          ),
                         ),
                       ),
                     ],
@@ -160,7 +161,7 @@ class CleverCompleteStep extends ConsumerWidget {
           ),
           const SizedBox(height: CleverSpacing.space16),
           CleverNavActionBar(
-            tone: CleverNavTone.orange,
+            tone: CleverNavTone.cream,
             nextLabel: l10n.startNow,
             onNext: onFinish,
           ),
@@ -197,7 +198,7 @@ class _SummaryRow extends StatelessWidget {
             Icon(
               done ? Icons.check : Icons.do_not_disturb_on,
               size: 21,
-              color: CleverColors.bgAction,
+              color: CleverColors.surfaceInverse,
             ),
             const SizedBox(width: CleverSpacing.space12),
             Expanded(

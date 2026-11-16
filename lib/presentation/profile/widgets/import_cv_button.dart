@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../utils/cv_import_handler.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 
 class ImportCVButton extends ConsumerWidget {
   final Function(UserProfile) onImportSuccess;
@@ -11,7 +14,6 @@ class ImportCVButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return InkWell(
@@ -27,28 +29,24 @@ class ImportCVButton extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                l10n.importFromCV.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1.2,
-                  height: 1.0,
-                  color: theme.colorScheme.onSurface,
+                l10n.importFromCV,
+                style: CleverTypography.h2.copyWith(
+                  color: CleverColors.textPrimary,
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: CleverSpacing.space16),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface,
+              decoration: const BoxDecoration(
+                color: CleverColors.surfaceInverse,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.add_rounded,
                 size: 24,
                 weight: 800,
-                color: theme.colorScheme.surface,
+                color: CleverColors.textOnDark,
               ),
             ),
           ],

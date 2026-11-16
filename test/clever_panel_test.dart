@@ -273,7 +273,7 @@ void main() {
           jobTitle: 'software engineer',
           description: 'built things',
           companyName: 'Google',
-          startDate: '2021 - sekarang',
+          startDate: '2021',
         ),
       ]);
 
@@ -291,7 +291,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('software engineer'), findsOneWidget);
-      expect(find.text('Google'), findsOneWidget);
+      expect(find.text('Google · 2021 – sekarang'), findsOneWidget);
       expect(find.text('lewati'), findsNothing);
       expect(find.text('lanjut'), findsOneWidget);
     });

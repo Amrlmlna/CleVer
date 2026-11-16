@@ -331,7 +331,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                       controller: _degreeCtrl,
                       focusNode: _degreeFocus,
                       hintText: l10n.degree,
-                      surface: CleverFieldSurface.filled,
+                      surface: CleverFieldSurface.inset,
                       textInputAction: TextInputAction.next,
                       validator: (v) => v!.isEmpty ? l10n.requiredField : null,
                     ),
@@ -342,7 +342,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                           child: CleverTextField(
                             controller: _startCtrl,
                             hintText: l10n.year,
-                            surface: CleverFieldSurface.filled,
+                            surface: CleverFieldSurface.inset,
                             prefixIcon: Icons.calendar_today,
                             readOnly: true,
                             onTap: () => _pickDate(_startCtrl),
@@ -355,7 +355,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                           child: CleverTextField(
                             controller: _endCtrl,
                             hintText: l10n.year,
-                            surface: CleverFieldSurface.filled,
+                            surface: CleverFieldSurface.inset,
                             prefixIcon: Icons.event,
                             readOnly: true,
                             onTap: () => _pickDate(_endCtrl),
@@ -372,7 +372,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                             controller: _gpaCtrl,
                             focusNode: _gpaFocus,
                             hintText: l10n.gpaLabel,
-                            surface: CleverFieldSurface.filled,
+                            surface: CleverFieldSurface.inset,
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
@@ -411,7 +411,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                       controller: _descCtrl,
                       focusNode: _descFocus,
                       hintText: l10n.educationDescriptionHint,
-                      surface: CleverFieldSurface.filled,
+                      surface: CleverFieldSurface.inset,
                       maxLines: 3,
                     ),
                     const SizedBox(height: CleverSpacing.space24),
@@ -441,7 +441,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                   ],
                   const SizedBox(height: CleverSpacing.space24),
                   CleverNavActionBar(
-                    tone: CleverNavTone.orange,
+                    tone: CleverNavTone.midnight,
                     onBack: _handlePop,
                     nextLabel: l10n.save,
                     onNext: _save,

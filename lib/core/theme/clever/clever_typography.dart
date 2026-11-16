@@ -18,6 +18,9 @@ abstract final class CleverTypography {
   static TextStyle get micro => _style(11, 14, FontWeight.w500, 0);
   static TextStyle get numeral => _style(150, 150, FontWeight.w600, -7.5);
 
+  /// The count numeral on the career-bank stacked section (64/64, w600).
+  static TextStyle get count => _style(64, 64, FontWeight.w600, -2);
+
   static TextStyle _style(
     double fontSize,
     double lineHeight,
@@ -39,10 +42,8 @@ abstract final class CleverTypography {
   static TextStyle h4Weight(FontWeight weight) => _style(20, 24, weight, -0.4);
 
   /// label (14/20) with an explicit weight — see [h4Weight] for why.
-  static TextStyle labelWeight(FontWeight weight) =>
-      _style(14, 20, weight, 0);
+  static TextStyle labelWeight(FontWeight weight) => _style(14, 20, weight, 0);
 
   /// micro (11/14) with an explicit weight — see [h4Weight] for why.
-  static TextStyle microWeight(FontWeight weight) =>
-      _style(11, 14, weight, 0);
+  static TextStyle microWeight(FontWeight weight) => _style(11, 14, weight, 0);
 }

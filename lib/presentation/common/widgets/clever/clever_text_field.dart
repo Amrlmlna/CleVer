@@ -4,7 +4,14 @@ import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
-enum CleverFieldSurface { outline, filled, filledOnAction, raised }
+/// The surface a field sits on, which decides its fill, ink and focus ring.
+///
+/// - [outline] a plain field on the canvas (auth screens).
+/// - [filled] the warm field kept for the auth / university pickers.
+/// - [inset] a raised field on a cream sheet (the panel's form sheets).
+/// - [onPanel] a field on the midnight panel sheet.
+/// - [raised] the milk field used by the profile skills sheet.
+enum CleverFieldSurface { outline, filled, inset, onPanel, raised }
 
 class CleverTextField extends StatefulWidget {
   const CleverTextField({
@@ -72,30 +79,32 @@ class _CleverTextFieldState extends State<CleverTextField> {
     final fill = switch (widget.surface) {
       CleverFieldSurface.outline => CleverColors.bgCanvas,
       CleverFieldSurface.filled => CleverColors.surfaceField,
-      CleverFieldSurface.filledOnAction => CleverColors.surfaceFieldOnAction,
+      CleverFieldSurface.inset => CleverColors.surfaceSelected,
+      CleverFieldSurface.onPanel => CleverColors.bgCanvas,
       CleverFieldSurface.raised => CleverColors.surfaceRaised,
     };
     final hintColor = switch (widget.surface) {
       CleverFieldSurface.outline => CleverColors.textSecondary.withValues(
         alpha: 0.55,
       ),
-      CleverFieldSurface.filled => CleverColors.textPrimary.withValues(
-        alpha: 0.6,
-      ),
-      CleverFieldSurface.filledOnAction => CleverColors.textOnDark.withValues(
-        alpha: 0.6,
-      ),
-      CleverFieldSurface.raised => CleverColors.textPrimary.withValues(
-        alpha: 0.6,
-      ),
+      _ => CleverColors.textPrimary.withValues(alpha: 0.6),
     };
-    final onAction = widget.surface == CleverFieldSurface.filledOnAction;
-    final controlColor = onAction
-        ? CleverColors.textOnDark
+    // On the midnight panel sheet the field ink is midnight; everywhere else
+    // the cursor and prefix icon follow the inverse surface.
+    final onPanel = widget.surface == CleverFieldSurface.onPanel;
+    final controlColor = onPanel
+        ? CleverColors.textPrimary
         : CleverColors.surfaceInverse;
     final enabledBorder = widget.surface == CleverFieldSurface.outline
         ? border(CleverColors.surfaceInverse, CleverStrokes.hairline)
         : border(Colors.transparent, CleverStrokes.hairline);
+    // The panel fields keep a midnight focus ring; the auth surfaces keep
+    // their original warm one.
+    final focusColor = switch (widget.surface) {
+      CleverFieldSurface.inset || CleverFieldSurface.onPanel =>
+        CleverColors.textPrimary,
+      _ => CleverColors.bgAction,
+    };
 
     return TextFormField(
       controller: widget.controller,
@@ -112,7 +121,7 @@ class _CleverTextFieldState extends State<CleverTextField> {
       readOnly: widget.readOnly,
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       style: CleverTypography.body.copyWith(
-        color: onAction ? CleverColors.textOnDark : CleverColors.textPrimary,
+        color: CleverColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: widget.hintText,
@@ -141,7 +150,7 @@ class _CleverTextFieldState extends State<CleverTextField> {
         ),
         border: enabledBorder,
         enabledBorder: enabledBorder,
-        focusedBorder: border(CleverColors.bgAction, CleverStrokes.focus),
+        focusedBorder: border(focusColor, CleverStrokes.focus),
         errorBorder: border(CleverColors.textDanger, CleverStrokes.focus),
         focusedErrorBorder: border(
           CleverColors.textDanger,

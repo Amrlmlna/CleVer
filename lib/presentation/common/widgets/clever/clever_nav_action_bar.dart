@@ -4,7 +4,11 @@ import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
-enum CleverNavTone { midnight, orange, cream }
+/// The action bar's tone, named after the colour of its "next" button.
+///
+/// - [midnight] a midnight pill with on-canvas ink — sits on a cream sheet.
+/// - [cream] a canvas pill with midnight ink — sits on the midnight sheet.
+enum CleverNavTone { midnight, cream }
 
 class CleverNavActionBar extends StatelessWidget {
   const CleverNavActionBar({
@@ -32,11 +36,6 @@ class CleverNavActionBar extends StatelessWidget {
         CleverColors.textPrimary,
         CleverColors.surfaceInverse,
         CleverColors.bgCanvas,
-      ),
-      CleverNavTone.orange => (
-        CleverColors.textAccent,
-        CleverColors.bgAction,
-        CleverColors.textOnDark,
       ),
       CleverNavTone.cream => (
         CleverColors.textOnDark,

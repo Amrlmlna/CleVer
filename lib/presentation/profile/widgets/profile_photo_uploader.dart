@@ -7,6 +7,7 @@ import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/utils/image_normalizer.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../core/theme/clever/clever_colors.dart';
 
 class ProfilePhotoUploader extends ConsumerStatefulWidget {
   final String? photoUrl;
@@ -99,9 +100,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
               onTap: _pickAndUploadImage,
               child: CircleAvatar(
                 radius: 50,
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest,
+                backgroundColor: CleverColors.surfaceSelected,
                 backgroundImage: photoUrl != null
                     ? NetworkImage(photoUrl)
                     : null,
@@ -109,10 +108,10 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
                     ? (exception, stackTrace) {}
                     : null,
                 child: photoUrl == null && !_isUploading
-                    ? Icon(
+                    ? const Icon(
                         Icons.person,
                         size: 50,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: CleverColors.textSecondary,
                       )
                     : null,
               ),
@@ -129,20 +128,20 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
+                    color: CleverColors.surfaceInverse,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
+                        color: CleverColors.textPrimary.withValues(alpha: 0.15),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.camera_alt_rounded,
                     size: 18,
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: CleverColors.textOnDark,
                   ),
                 ),
               ),

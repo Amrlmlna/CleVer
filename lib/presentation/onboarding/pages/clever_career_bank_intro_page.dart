@@ -188,7 +188,7 @@ class _CleverCareerBankIntroPageState
                     padding: const EdgeInsets.symmetric(horizontal: 21),
                     child: CleverButton(
                       label: l10n.cleverIntroCta,
-                      style: CleverButtonStyle.action,
+                      style: CleverButtonStyle.inverse,
                       height: 58,
                       labelStyle: CleverTypography.h3.copyWith(
                         color: CleverColors.textOnDark,
@@ -201,7 +201,7 @@ class _CleverCareerBankIntroPageState
               ),
               // The panel sheet. Not rendered while fully closed — a closed
               // sheet under an open keyboard would otherwise lay out as an
-              // inverted (negative-height) box and paint an orange sliver.
+              // inverted (negative-height) box and paint a sliver of sheet.
               AnimatedBuilder(
                 animation: _sheetAnimation,
                 builder: (context, child) {
@@ -255,7 +255,7 @@ class _CleverCareerBankIntroPageState
                   },
                   child: Container(
                     decoration: const BoxDecoration(
-                      color: CleverColors.bgAction,
+                      color: CleverColors.surfaceInverse,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(CleverRadius.sheet),
                       ),
@@ -323,7 +323,7 @@ class _CareerBankHero extends StatelessWidget {
   }
 }
 
-/// The intro's progress bar differs from the welcome steps: orange gradient
+/// The intro's progress bar differs from the welcome steps: a solid midnight
 /// line with the counter at body-sm.
 class _IntroProgressBar extends StatelessWidget {
   const _IntroProgressBar();
@@ -335,14 +335,7 @@ class _IntroProgressBar extends StatelessWidget {
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(2.5),
-            child: Container(
-              height: 5,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFF9812E), CleverColors.bgAction],
-                ),
-              ),
-            ),
+            child: Container(height: 5, color: CleverColors.surfaceInverse),
           ),
         ),
         const SizedBox(width: CleverSpacing.space8),

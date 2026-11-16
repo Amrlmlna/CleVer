@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../models/profile_section_data.dart';
 import 'section_card.dart';
 import '../pages/section_edit_page.dart';
@@ -104,15 +105,12 @@ class ProfileStackedSections extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              sectionType == SectionType.experience
-                                  ? "$experienceCount"
-                                  : "$skillsCount",
-                              style: TextStyle(
-                                fontSize: 64,
-                                fontWeight: FontWeight.w800,
+                              (sectionType == SectionType.experience
+                                      ? experienceCount
+                                      : skillsCount)
+                                  .toString(),
+                              style: CleverTypography.count.copyWith(
                                 color: section.textColor,
-                                height: 1.0,
-                                letterSpacing: -2.0,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -121,11 +119,8 @@ class ProfileStackedSections extends StatelessWidget {
                                       ? experienceLabel
                                       : skillsLabel)
                                   .toLowerCase(),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                              style: CleverTypography.bodyStrong.copyWith(
                                 color: section.textColor.withValues(alpha: 0.8),
-                                letterSpacing: 0.5,
                               ),
                             ),
                           ],

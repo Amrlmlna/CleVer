@@ -60,9 +60,8 @@ class CleverEducationStep extends ConsumerWidget {
                       final edu = education[index];
                       return CleverEntryRow(
                         title: edu.schoolName,
-                        metaTop: edu.degree,
-                        metaBottom:
-                            '${edu.startDate} - ${edu.endDate ?? l10n.present}',
+                        subtitle:
+                            '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
                         onTap: () =>
                             _editEducation(context, ref, education, index, edu),
                         onLongPress: () => _deleteEducation(
@@ -78,7 +77,7 @@ class CleverEducationStep extends ConsumerWidget {
           ),
           const SizedBox(height: CleverSpacing.space16),
           CleverNavActionBar(
-            tone: CleverNavTone.orange,
+            tone: CleverNavTone.cream,
             onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
             nextLabel: education.isEmpty ? l10n.cleverSkip : l10n.next,
             onNext: onNext,

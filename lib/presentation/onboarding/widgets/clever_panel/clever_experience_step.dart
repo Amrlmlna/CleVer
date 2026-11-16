@@ -71,40 +71,30 @@ class CleverExperienceStep extends ConsumerWidget {
                           .updateExperience(value),
                     ),
                   )
-                : _EntryList(
-                    experiences: experiences,
-                    onEdit: (index, existing) async {
-                      final result = await ExperienceBottomSheet.show(
-                        context,
-                        existing: existing,
+                : CleverEntryList(
+                    itemCount: experiences.length,
+                    rowBuilder: (index) {
+                      final exp = experiences[index];
+                      return CleverEntryRow(
+                        title: exp.jobTitle,
+                        subtitle:
+                            '${exp.companyName} · ${exp.startDate} – ${exp.endDate ?? l10n.present}',
+                        onTap: () => _editExperience(
+                          context,
+                          ref,
+                          experiences,
+                          index,
+                          exp,
+                        ),
+                        onLongPress: () =>
+                            _deleteExperience(context, ref, experiences, index),
                       );
-                      if (result == null || !context.mounted) return;
-                      final updated = [...experiences];
-                      updated[index] = result;
-                      ref
-                          .read(onboardingFormProvider.notifier)
-                          .updateExperience(updated);
-                    },
-                    onDelete: (index) async {
-                      final l10n = AppLocalizations.of(context)!;
-                      final confirmed = await CleverConfirmSheet.show(
-                        context,
-                        title: l10n.cleverDeleteExperienceTitle,
-                        message: experiences[index].jobTitle,
-                        confirmLabel: l10n.cleverConfirmDelete,
-                        discardLabel: l10n.cancel,
-                      );
-                      if (confirmed != true || !context.mounted) return;
-                      final updated = [...experiences]..removeAt(index);
-                      ref
-                          .read(onboardingFormProvider.notifier)
-                          .updateExperience(updated);
                     },
                   ),
           ),
           const SizedBox(height: CleverSpacing.space16),
           CleverNavActionBar(
-            tone: CleverNavTone.orange,
+            tone: CleverNavTone.cream,
             onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
             nextLabel: experiences.isEmpty ? l10n.cleverSkip : l10n.next,
             onNext: onNext,
@@ -139,135 +129,42 @@ class CleverExperienceStep extends ConsumerWidget {
 
     onExperienceChanged([...experiences, result]);
   }
-}
 
-/// Scrollable cream entry rows with a fade into the orange sheet at the
-/// bottom, per the staging mask.
-class _EntryList extends StatelessWidget {
-  const _EntryList({
-    required this.experiences,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final List<Experience> experiences;
-  final Future<void> Function(int index, Experience existing) onEdit;
-  final Future<void> Function(int index) onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                for (var i = 0; i < experiences.length; i++) ...[
-                  _EntryRow(
-                    experience: experiences[i],
-                    onTap: () => onEdit(i, experiences[i]),
-                    onLongPress: () => onDelete(i),
-                  ),
-                  if (i != experiences.length - 1)
-                    const SizedBox(height: CleverSpacing.space12),
-                ],
-              ],
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 48,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    CleverColors.bgAction.withValues(alpha: 0),
-                    CleverColors.bgAction,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+  Future<void> _editExperience(
+    BuildContext context,
+    WidgetRef ref,
+    List<Experience> experiences,
+    int index,
+    Experience existing,
+  ) async {
+    final result = await ExperienceBottomSheet.show(
+      context,
+      existing: existing,
     );
+    if (result == null || !context.mounted) return;
+
+    final updated = [...experiences];
+    updated[index] = result;
+    ref.read(onboardingFormProvider.notifier).updateExperience(updated);
   }
-}
 
-/// Cream row per the staging list: ↗ + role, right-aligned period/company.
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({
-    required this.experience,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final Experience experience;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(CleverRadius.button),
-        child: Container(
-          height: 55,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: CleverColors.bgCanvas,
-            borderRadius: BorderRadius.circular(CleverRadius.button),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.north_east,
-                size: 21,
-                color: CleverColors.surfaceInverse,
-              ),
-              const SizedBox(width: CleverSpacing.space12),
-              Expanded(
-                child: Text(
-                  experience.jobTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: CleverTypography.bodyStrong.copyWith(
-                    color: CleverColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: CleverSpacing.space8),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    experience.startDate,
-                    style: CleverTypography.micro.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    experience.companyName,
-                    style: CleverTypography.caption.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _deleteExperience(
+    BuildContext context,
+    WidgetRef ref,
+    List<Experience> experiences,
+    int index,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: l10n.cleverDeleteExperienceTitle,
+      message: experiences[index].jobTitle,
+      confirmLabel: l10n.cleverConfirmDelete,
+      discardLabel: l10n.cancel,
     );
+    if (confirmed != true || !context.mounted) return;
+
+    final updated = [...experiences]..removeAt(index);
+    ref.read(onboardingFormProvider.notifier).updateExperience(updated);
   }
 }

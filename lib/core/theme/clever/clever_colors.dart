@@ -13,7 +13,6 @@ abstract final class CleverColors {
 
   static const Color surfaceRaised = CleverPalette.milk;
   static const Color surfaceField = CleverPalette.orangeTint;
-  static const Color surfaceFieldOnAction = CleverPalette.orangeSurface;
   static const Color surfaceSelected = CleverPalette.vanillaSurface;
   static const Color surfaceOnDark = CleverPalette.lightCream;
   static const Color surfaceInsetOnDark = CleverPalette.lightSand;

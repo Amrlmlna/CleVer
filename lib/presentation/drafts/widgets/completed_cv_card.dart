@@ -6,6 +6,9 @@ import 'package:open_filex/open_filex.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../domain/entities/completed_cv.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../providers/completed_cv_provider.dart';
 import '../utils/completed_cv_tap_handler.dart';
 import '../../common/widgets/clever_cv_card.dart';
@@ -20,7 +23,6 @@ class CompletedCVCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDownloading = ref.watch(downloadingCVsProvider).contains(cv.id);
-    final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
       onTap: () => handleCompletedCVTap(context, ref, cv),
@@ -31,15 +33,15 @@ class CompletedCVCard extends ConsumerWidget {
           if (isDownloading)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withValues(alpha: 0.4),
+                color: CleverColors.textPrimary.withValues(alpha: 0.4),
                 child: Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(
-                        colorScheme.onPrimary,
+                      valueColor: const AlwaysStoppedAnimation(
+                        CleverColors.textOnDark,
                       ),
                     ),
                   ),
@@ -60,14 +62,15 @@ class CompletedCVCard extends ConsumerWidget {
 
   void _showOptions(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       builder: (context) => SafeArea(
         child: Padding(
@@ -79,28 +82,23 @@ class CompletedCVCard extends ConsumerWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: colorScheme.outlineVariant,
+                  color: CleverColors.textPrimary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 16),
-              ListTile(
-                leading: Icon(Icons.open_in_new, color: colorScheme.onSurface),
-                title: Text(
-                  l10n.openPDF,
-                  style: TextStyle(color: colorScheme.onSurface),
-                ),
+              _SheetRow(
+                icon: Icons.open_in_new,
+                label: l10n.openPDF,
                 onTap: () {
                   Navigator.pop(context);
                   _openPDF();
                 },
               ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: colorScheme.error),
-                title: Text(
-                  l10n.delete,
-                  style: TextStyle(color: colorScheme.error),
-                ),
+              _SheetRow(
+                icon: Icons.delete_outline,
+                label: l10n.delete,
+                danger: true,
                 onTap: () {
                   Navigator.pop(context);
                   ref
@@ -110,6 +108,44 @@ class CompletedCVCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of the completed-CV action sheet.
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? CleverColors.textDanger : CleverColors.textPrimary;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(CleverRadius.field),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: CleverSpacing.space16),
+            Text(
+              label,
+              style: CleverTypography.bodyStrong.copyWith(color: color),
+            ),
+          ],
         ),
       ),
     );

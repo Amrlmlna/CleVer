@@ -8,11 +8,9 @@ import '../../../domain/entities/user_profile.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import 'profile_provider.dart';
 
-final apiProfileRepositoryProvider = Provider<ApiProfileRepository>(
-  (ref) {
-    return ApiProfileRepository();
-  },
-);
+final apiProfileRepositoryProvider = Provider<ApiProfileRepository>((ref) {
+  return ApiProfileRepository();
+});
 
 final profileSyncProvider = Provider<ProfileSyncManager>((ref) {
   return ProfileSyncManager(ref);

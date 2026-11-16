@@ -206,7 +206,7 @@ class _OrbBlob extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x00863516), Color(0xE6863516)],
+            colors: [Color(0x00282B4A), Color(0xE6282B4A)],
           ),
         ),
       ),
@@ -231,8 +231,8 @@ class _TipRow extends StatelessWidget {
               item.captured ? Icons.check : Icons.do_not_disturb_on,
               size: item.captured ? 15 : 12,
               color: item.captured
-                  ? CleverColors.bgAction
-                  : CleverColors.textPrimary,
+                  ? CleverColors.textPrimary
+                  : CleverColors.textSecondary,
             ),
           ),
           const SizedBox(width: CleverSpacing.space8),
@@ -252,7 +252,7 @@ class _TipRow extends StatelessWidget {
               child: Icon(
                 Icons.north_east,
                 size: 19,
-                color: CleverColors.bgAction,
+                color: CleverColors.textPrimary,
               ),
             ),
           ),
@@ -275,7 +275,7 @@ class _MicButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: const Padding(
         padding: EdgeInsets.all(8),
-        child: Icon(Icons.mic_none, size: 32, color: CleverColors.bgAction),
+        child: Icon(Icons.mic_none, size: 32, color: CleverColors.textPrimary),
       ),
     );
   }
@@ -316,7 +316,7 @@ class _TranscriptRow extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: const Padding(
             padding: EdgeInsets.all(10),
-            child: Icon(Icons.close, size: 20, color: CleverColors.bgAction),
+            child: Icon(Icons.close, size: 20, color: CleverColors.textPrimary),
           ),
         ),
         Expanded(
@@ -382,7 +382,7 @@ class _TranscriptRow extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: const Padding(
             padding: EdgeInsets.all(10),
-            child: Icon(Icons.check, size: 22, color: CleverColors.bgAction),
+            child: Icon(Icons.check, size: 22, color: CleverColors.textPrimary),
           ),
         ),
       ],

@@ -6,6 +6,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
+import '../../common/widgets/clever/clever_form_toggle.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
@@ -99,9 +100,6 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
     final draftsAsync = ref.watch(draftsProvider);
 
     return Scaffold(
@@ -112,10 +110,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           CleverPageHeader(
             // Folder mode: back arrow clears the selection instead of popping.
             title: _selectedFolder ?? AppLocalizations.of(context)!.myCVs,
-            onClose:
-                _selectedFolder != null
-                    ? () => setState(() => _selectedFolder = null)
-                    : null,
+            onClose: _selectedFolder != null
+                ? () => setState(() => _selectedFolder = null)
+                : null,
             trailing: const Row(
               children: [
                 NotificationBellButton(),
@@ -129,43 +126,24 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           if (_selectedFolder == null) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurface.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: TabBar(
-                  controller: _tabController,
-                  indicator: BoxDecoration(
-                    color: colorScheme.onSurface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  dividerColor: Colors.transparent,
-                  labelColor: colorScheme.surface,
-                  unselectedLabelColor: colorScheme.onSurface.withValues(
-                    alpha: 0.4,
-                  ),
-                  labelStyle: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.0,
-                  ),
-                  unselectedLabelStyle: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  tabs: [
-                    Tab(
-                      text: AppLocalizations.of(context)!.drafts.toUpperCase(),
-                    ),
-                    Tab(
-                      text: AppLocalizations.of(
-                        context,
-                      )!.generated.toUpperCase(),
-                    ),
-                  ],
-                ),
+              // The pill follows the controller so a swipe between the tabs
+              // keeps the toggle in sync.
+              child: AnimatedBuilder(
+                animation: _tabController,
+                builder: (context, _) {
+                  return CleverFormToggle(
+                    segments: [
+                      CleverToggleSegment(
+                        label: AppLocalizations.of(context)!.drafts,
+                      ),
+                      CleverToggleSegment(
+                        label: AppLocalizations.of(context)!.generated,
+                      ),
+                    ],
+                    activeIndex: _tabController.index,
+                    onChanged: (index) => _tabController.animateTo(index),
+                  );
+                },
               ),
             ),
           ] else
