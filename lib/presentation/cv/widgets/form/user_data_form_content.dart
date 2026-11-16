@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../domain/entities/certification.dart';
 import '../../../../domain/entities/education.dart';
 import '../../../../domain/entities/experience.dart';
-import '../../../../domain/entities/certification.dart';
 import '../../../../domain/entities/skill.dart';
-import '../../../profile/widgets/education_list_form.dart';
-import '../../../profile/widgets/experience_list_form.dart';
-import '../../../profile/widgets/certification_list_form.dart';
-import '../../../profile/widgets/skills_input_form.dart';
-import '../../../profile/widgets/personal_info_form.dart';
-import 'review_section_card.dart';
-import 'summary_section.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
-
+import '../../../../domain/entities/user_profile.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/entities/tailored_cv_result.dart';
-import 'requirement_checklist.dart';
+import '../../../profile/providers/profile_provider.dart';
+import '../review/analisis_ai_card.dart';
+import '../review/review_sheets.dart';
+import '../../utils/cv_bank_membership.dart';
 
-class UserDataFormContent extends StatefulWidget {
-  final GlobalKey<FormState> formKey;
+/// The redesigned "tinjau data" body (staging 777:927): the plum analysis
+/// card up top, then one flat card of section rows — each row a preview of
+/// what goes into this CV with usage counts. Tapping a row opens its
+/// editor sheet; no accordions, nothing inline.
+class UserDataFormContent extends ConsumerStatefulWidget {
   final TailoredCVResult? tailoredResult;
 
   final TextEditingController nameController;
@@ -39,7 +43,6 @@ class UserDataFormContent extends StatefulWidget {
 
   const UserDataFormContent({
     super.key,
-    required this.formKey,
     required this.tailoredResult,
     required this.nameController,
     required this.emailController,
@@ -59,112 +62,258 @@ class UserDataFormContent extends StatefulWidget {
   });
 
   @override
-  State<UserDataFormContent> createState() => _UserDataFormContentState();
+  ConsumerState<UserDataFormContent> createState() =>
+      _UserDataFormContentState();
 }
 
-class _UserDataFormContentState extends State<UserDataFormContent> {
-  bool _isPersonalExpanded = false;
-  bool _isSummaryExpanded = true;
-  bool _isExperienceExpanded = false;
-  bool _isEducationExpanded = false;
-  bool _isSkillsExpanded = false;
-  bool _isCertificationsExpanded = false;
+class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
+  Future<void> _open(Future<void> Function() sheet) async {
+    await sheet();
+    // Previews read the controllers/lists — refresh once the editor closes.
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: widget.formKey,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+    final l10n = AppLocalizations.of(context)!;
+    final bank = ref.watch(masterProfileProvider);
+    final analysis = widget.tailoredResult?.analysis;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (analysis != null) ...[
+            AnalisisAiCard(analysis: analysis),
+            const SizedBox(height: 28),
+          ],
+          Text(
+            l10n.cvDataLabel,
+            style: CleverTypography.label.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          _RowsCard(rows: _buildRows(l10n, bank)),
+          const SizedBox(height: 16),
+          Text(
+            l10n.reviewRowsHint,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
+
+  List<_RowSpec> _buildRows(AppLocalizations l10n, UserProfile? bank) {
+    final contactPreview = [
+      widget.nameController.text,
+      widget.emailController.text,
+    ].where((s) => s.trim().isNotEmpty).join(' · ');
+
+    final summaryFirstLine = widget.summaryController.text.isEmpty
+        ? ''
+        : widget.summaryController.text.split('\n').first;
+
+    final unusedExperiences = bank == null
+        ? 0
+        : CvBankMembership.unusedBankExperiences(bank.experience, widget.experience);
+    final unusedEducation = bank == null
+        ? 0
+        : CvBankMembership.unusedBankEducation(bank.education, widget.education);
+    final unusedCertifications = bank == null
+        ? 0
+        : CvBankMembership.unusedBankCertifications(
+            bank.certifications,
+            widget.certifications,
+          );
+    final unusedSkills = bank == null
+        ? 0
+        : CvBankMembership.unusedBankSkills(bank.skills, widget.skills);
+
+    return [
+      _RowSpec(
+        icon: Icons.person_outline,
+        title: l10n.personalInfo,
+        preview: contactPreview.isEmpty ? l10n.sectionRowEmpty : contactPreview,
+        onTap: () => _open(
+          () => ReviewSheets.personalInfo(
+            context,
+            name: widget.nameController,
+            email: widget.emailController,
+            phone: widget.phoneController,
+            location: widget.locationController,
+            birthDate: widget.birthDateController,
+            gender: widget.genderController,
+          ),
+        ),
+      ),
+      _RowSpec(
+        icon: Icons.work_outline,
+        title: l10n.workExperience,
+        preview: _listPreview(
+          l10n,
+          widget.experience.length,
+          unusedExperiences,
+        ),
+        onTap: () => _open(
+          () => ReviewSheets.experience(
+            context,
+            experiences: widget.experience,
+            onChanged: widget.onExperienceChanged,
+          ),
+        ),
+      ),
+      _RowSpec(
+        icon: Icons.school_outlined,
+        title: l10n.educationHistory,
+        preview: _listPreview(l10n, widget.education.length, unusedEducation),
+        onTap: () => _open(
+          () => ReviewSheets.education(
+            context,
+            education: widget.education,
+            onChanged: widget.onEducationChanged,
+          ),
+        ),
+      ),
+      _RowSpec(
+        icon: Icons.card_membership,
+        title: l10n.certificationsLicenses,
+        preview: _listPreview(
+          l10n,
+          widget.certifications.length,
+          unusedCertifications,
+        ),
+        onTap: () => _open(
+          () => ReviewSheets.certifications(
+            context,
+            certifications: widget.certifications,
+            onChanged: widget.onCertificationsChanged,
+          ),
+        ),
+      ),
+      _RowSpec(
+        icon: Icons.lightbulb_outline,
+        title: l10n.skills,
+        preview: _listPreview(l10n, widget.skills.length, unusedSkills),
+        onTap: () => _open(
+          () => ReviewSheets.skills(
+            context,
+            skills: widget.skills,
+            onChanged: widget.onSkillsChanged,
+          ),
+        ),
+      ),
+      _RowSpec(
+        icon: Icons.description_outlined,
+        title: l10n.professionalSummary,
+        preview: summaryFirstLine.isEmpty
+            ? l10n.summaryRowEmpty
+            : summaryFirstLine,
+        onTap: () => _open(
+          () => ReviewSheets.summary(context, controller: widget.summaryController),
+        ),
+      ),
+    ];
+  }
+
+  String _listPreview(AppLocalizations l10n, int used, int unusedBank) {
+    if (used == 0 && unusedBank == 0) return l10n.sectionRowEmpty;
+    return [
+      if (used > 0) l10n.usedCount(used),
+      if (unusedBank > 0) l10n.fromBankCount(unusedBank),
+    ].join(' · ');
+  }
+}
+
+class _RowSpec {
+  const _RowSpec({
+    required this.icon,
+    required this.title,
+    required this.preview,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String preview;
+  final Future<void> Function() onTap;
+}
+
+class _RowsCard extends StatelessWidget {
+  const _RowsCard({required this.rows});
+
+  final List<_RowSpec> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: CleverColors.surfaceSelected,
+        borderRadius: BorderRadius.circular(CleverRadius.card),
+      ),
+      child: Material(
+        color: Colors.transparent,
         child: Column(
           children: [
-            if (widget.tailoredResult?.analysis != null)
-              RequirementChecklist(analysis: widget.tailoredResult!.analysis!),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0)
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: CleverColors.borderSubtle,
+                  indent: 20,
+                  endIndent: 12,
+                ),
+              _buildRow(rows[i]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.personalInfo,
-              icon: Icons.person_outline,
-              isExpanded: _isPersonalExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isPersonalExpanded = val),
-              child: PersonalInfoForm(
-                nameController: widget.nameController,
-                emailController: widget.emailController,
-                phoneController: widget.phoneController,
-                locationController: widget.locationController,
-                birthDateController: widget.birthDateController,
-                genderController: widget.genderController,
-                showPhotoField: false,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.professionalSummary,
-              icon: Icons.description_outlined,
-              isExpanded: _isSummaryExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isSummaryExpanded = val),
-              child: SummarySection(controller: widget.summaryController),
-            ),
-            const SizedBox(height: 16),
-
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.workExperience,
-              icon: Icons.work_outline,
-              isExpanded: _isExperienceExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isExperienceExpanded = val),
-              child: ExperienceListForm(
-                experiences: widget.experience,
-                onChanged: widget.onExperienceChanged,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.educationHistory,
-              icon: Icons.school_outlined,
-              isExpanded: _isEducationExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isEducationExpanded = val),
-              child: EducationListForm(
-                education: widget.education,
-                onChanged: widget.onEducationChanged,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.certificationsLicenses,
-              icon: Icons.card_membership,
-              isExpanded: _isCertificationsExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isCertificationsExpanded = val),
-              child: CertificationListForm(
-                certifications: widget.certifications,
-                onChanged: widget.onCertificationsChanged,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            ReviewSectionCard(
-              title: AppLocalizations.of(context)!.skills,
-              icon: Icons.lightbulb_outline,
-              isExpanded: _isSkillsExpanded,
-              onExpansionChanged: (val) =>
-                  setState(() => _isSkillsExpanded = val),
+  Widget _buildRow(_RowSpec spec) {
+    return InkWell(
+      onTap: spec.onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        child: Row(
+          children: [
+            Icon(spec.icon, size: 24, color: CleverColors.textPrimary),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SkillsInputForm(
-                    skills: widget.skills,
-                    onChanged: widget.onSkillsChanged,
+                  Text(
+                    spec.title,
+                    style: CleverTypography.h4.copyWith(
+                      color: CleverColors.textPrimary,
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 2),
+                  Text(
+                    spec.preview,
+                    style: CleverTypography.bodySm.copyWith(
+                      color: CleverColors.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.north_east_rounded,
+              size: 20,
+              color: CleverColors.textPrimary,
+            ),
           ],
         ),
       ),

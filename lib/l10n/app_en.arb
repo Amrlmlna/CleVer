@@ -396,6 +396,56 @@
   "aiTailoringCheckingCareerBank": "checking your career bank",
   "aiTailoringPickingRelevantHistory": "picking your relevant history",
   "aiTailoringRewritingDescriptions": "rewriting your descriptions",
+  "aiAnalysisScoreSentence": "matches {met} of {total} requirements",
+  "@aiAnalysisScoreSentence": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cvDataLabel": "cv data",
+  "reviewRowsHint": "tap a section above to view & adjust its details",
+  "reviewForJob": "for the {jobTitle} role at {company}",
+  "@reviewForJob": {
+    "placeholders": {
+      "jobTitle": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewForJobTitleOnly": "for the {jobTitle} role",
+  "@reviewForJobTitleOnly": {
+    "placeholders": {
+      "jobTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "usedCount": "{count} used",
+  "@usedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fromBankCount": "{count} from career bank",
+  "@fromBankCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionRowEmpty": "nothing here yet",
+  "summaryRowEmpty": "no summary yet",
   "aiTestingConstraints": "testing against ats constraints...",
   "maxSkills": "max skills",
   "honestAiFeedback": "honest ai feedback",

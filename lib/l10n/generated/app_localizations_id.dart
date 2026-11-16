@@ -983,6 +983,44 @@ class AppLocalizationsId extends AppLocalizations {
       'sedang menulis ulang deskripsi';
 
   @override
+  String aiAnalysisScoreSentence(int met, int total) {
+    return 'cocok dengan $met dari $total syarat';
+  }
+
+  @override
+  String get cvDataLabel => 'data cv';
+
+  @override
+  String get reviewRowsHint =>
+      'klik bagian di atas untuk lihat & atur detailnya';
+
+  @override
+  String reviewForJob(String jobTitle, String company) {
+    return 'untuk lowongan $jobTitle di $company';
+  }
+
+  @override
+  String reviewForJobTitleOnly(String jobTitle) {
+    return 'untuk lowongan $jobTitle';
+  }
+
+  @override
+  String usedCount(int count) {
+    return '$count dipakai';
+  }
+
+  @override
+  String fromBankCount(int count) {
+    return '$count dari career bank';
+  }
+
+  @override
+  String get sectionRowEmpty => 'belum ada data';
+
+  @override
+  String get summaryRowEmpty => 'belum ada ringkasan';
+
+  @override
   String get aiTestingConstraints => 'menguji terhadap batasan ats...';
 
   @override

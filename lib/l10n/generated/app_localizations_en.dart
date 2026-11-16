@@ -981,6 +981,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiTailoringRewritingDescriptions => 'rewriting your descriptions';
 
   @override
+  String aiAnalysisScoreSentence(int met, int total) {
+    return 'matches $met of $total requirements';
+  }
+
+  @override
+  String get cvDataLabel => 'cv data';
+
+  @override
+  String get reviewRowsHint =>
+      'tap a section above to view & adjust its details';
+
+  @override
+  String reviewForJob(String jobTitle, String company) {
+    return 'for the $jobTitle role at $company';
+  }
+
+  @override
+  String reviewForJobTitleOnly(String jobTitle) {
+    return 'for the $jobTitle role';
+  }
+
+  @override
+  String usedCount(int count) {
+    return '$count used';
+  }
+
+  @override
+  String fromBankCount(int count) {
+    return '$count from career bank';
+  }
+
+  @override
+  String get sectionRowEmpty => 'nothing here yet';
+
+  @override
+  String get summaryRowEmpty => 'no summary yet';
+
+  @override
   String get aiTestingConstraints => 'testing against ats constraints...';
 
   @override

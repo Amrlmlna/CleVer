@@ -1824,6 +1824,60 @@ abstract class AppLocalizations {
   /// **'rewriting your descriptions'**
   String get aiTailoringRewritingDescriptions;
 
+  /// No description provided for @aiAnalysisScoreSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'matches {met} of {total} requirements'**
+  String aiAnalysisScoreSentence(int met, int total);
+
+  /// No description provided for @cvDataLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'cv data'**
+  String get cvDataLabel;
+
+  /// No description provided for @reviewRowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tap a section above to view & adjust its details'**
+  String get reviewRowsHint;
+
+  /// No description provided for @reviewForJob.
+  ///
+  /// In en, this message translates to:
+  /// **'for the {jobTitle} role at {company}'**
+  String reviewForJob(String jobTitle, String company);
+
+  /// No description provided for @reviewForJobTitleOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'for the {jobTitle} role'**
+  String reviewForJobTitleOnly(String jobTitle);
+
+  /// No description provided for @usedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} used'**
+  String usedCount(int count);
+
+  /// No description provided for @fromBankCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} from career bank'**
+  String fromBankCount(int count);
+
+  /// No description provided for @sectionRowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing here yet'**
+  String get sectionRowEmpty;
+
+  /// No description provided for @summaryRowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'no summary yet'**
+  String get summaryRowEmpty;
+
   /// No description provided for @aiTestingConstraints.
   ///
   /// In en, this message translates to:

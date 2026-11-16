@@ -382,6 +382,56 @@
   "aiTailoringCheckingCareerBank": "sedang mengecek career bank kamu",
   "aiTailoringPickingRelevantHistory": "sedang memilih riwayat yang relevan",
   "aiTailoringRewritingDescriptions": "sedang menulis ulang deskripsi",
+  "aiAnalysisScoreSentence": "cocok dengan {met} dari {total} syarat",
+  "@aiAnalysisScoreSentence": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cvDataLabel": "data cv",
+  "reviewRowsHint": "klik bagian di atas untuk lihat & atur detailnya",
+  "reviewForJob": "untuk lowongan {jobTitle} di {company}",
+  "@reviewForJob": {
+    "placeholders": {
+      "jobTitle": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewForJobTitleOnly": "untuk lowongan {jobTitle}",
+  "@reviewForJobTitleOnly": {
+    "placeholders": {
+      "jobTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "usedCount": "{count} dipakai",
+  "@usedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fromBankCount": "{count} dari career bank",
+  "@fromBankCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionRowEmpty": "belum ada data",
+  "summaryRowEmpty": "belum ada ringkasan",
   "aiTestingConstraints": "menguji terhadap batasan ats...",
   "maxSkills": "maksimal skill",
   "honestAiFeedback": "feedback ai jujur",
