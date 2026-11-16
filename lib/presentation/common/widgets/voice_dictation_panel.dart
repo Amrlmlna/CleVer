@@ -4,7 +4,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../cv/providers/cv_generation_provider.dart';
-import 'spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class VoiceChecklistItem {
@@ -213,8 +213,8 @@ class _VoiceDictationPanelState extends ConsumerState<VoiceDictationPanel>
         ),
       );
     } else if (_isProcessing) {
-      statusWidget = SpinningTextLoader(
-        texts: [
+      statusWidget = TypewriterText(
+        strings: [
           l10n.voiceProcessing,
           l10n.voiceAnalyzing,
           l10n.voiceAlmostDone,
@@ -223,7 +223,7 @@ class _VoiceDictationPanelState extends ConsumerState<VoiceDictationPanel>
           fontWeight: FontWeight.w600,
           color: colorScheme.onSurface,
         ),
-        interval: const Duration(milliseconds: 800),
+        pauseBetween: const Duration(milliseconds: 800),
       );
     } else if (_isListening) {
       statusWidget = Row(

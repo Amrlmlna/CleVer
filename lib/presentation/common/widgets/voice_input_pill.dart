@@ -5,7 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../cv/providers/cv_generation_provider.dart';
-import 'spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 typedef OnEntityParsed = void Function(Map<String, dynamic> data);
@@ -213,8 +213,8 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
                   children: [
                     if (_expansionAnimation.value > 0.5)
                       _isProcessing
-                          ? SpinningTextLoader(
-                              texts: [
+                          ? TypewriterText(
+                              strings: [
                                 l10n.voiceProcessing,
                                 l10n.voiceAnalyzing,
                                 l10n.voiceAlmostDone,

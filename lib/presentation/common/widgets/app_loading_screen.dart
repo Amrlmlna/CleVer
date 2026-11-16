@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
 /// Unified loading screen widget following DRY principle
 /// This is the ONLY loading screen you should use across the app
@@ -92,15 +92,15 @@ class AppLoadingScreen extends StatelessWidget {
 
             SizedBox(
               height: 40,
-              child: SpinningTextLoader(
-                texts: messages,
+              child: TypewriterText(
+                strings: messages,
                 style:
                     messageStyle ??
                     Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w300,
                       color: colorScheme.onSurface,
                     ),
-                interval: messageDuration,
+                pauseBetween: messageDuration,
               ),
             ),
           ],

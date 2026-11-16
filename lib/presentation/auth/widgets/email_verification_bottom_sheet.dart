@@ -6,7 +6,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/clever/clever_button.dart';
-import '../../common/widgets/spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
@@ -216,8 +216,8 @@ class _EmailVerificationBottomSheetState
           if (_isChecking)
             SizedBox(
               height: 20,
-              child: SpinningTextLoader(
-                texts: [
+              child: TypewriterText(
+                strings: [
                   l10n.checkingSystem,
                   l10n.validatingLink,
                   l10n.almostThere,
@@ -225,7 +225,7 @@ class _EmailVerificationBottomSheetState
                 style: CleverTypography.bodyStrong.copyWith(
                   color: CleverColors.textSecondary,
                 ),
-                interval: const Duration(milliseconds: 800),
+                pauseBetween: const Duration(milliseconds: 800),
               ),
             )
           else

@@ -25,7 +25,7 @@ import '../../../../core/services/storage_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../common/widgets/spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import '../../common/widgets/swipe_to_confirm_button.dart';
 
 class TemplatePreviewPage extends ConsumerStatefulWidget {
@@ -399,8 +399,8 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                 _isUploading,
             onConfirm: _handleDownload,
             child: downloadState.status == DownloadStatus.generating
-                ? SpinningTextLoader(
-                    texts: [
+                ? TypewriterText(
+                    strings: [
                       AppLocalizations.of(
                         context,
                       )!.generatingPdfBadge.toUpperCase(),

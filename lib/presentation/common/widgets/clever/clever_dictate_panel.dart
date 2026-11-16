@@ -9,7 +9,7 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cv/providers/cv_generation_provider.dart';
-import '../spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
 class CleverDictateItem {
   const CleverDictateItem({
@@ -157,8 +157,8 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
                   onConfirm: _stopAndProcess,
                 )
               else if (_processing)
-                SpinningTextLoader(
-                  texts: [
+                TypewriterText(
+                  strings: [
                     l10n.voiceProcessing,
                     l10n.voiceAnalyzing,
                     l10n.voiceAlmostDone,
@@ -166,7 +166,7 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
                   style: CleverTypography.bodyStrong.copyWith(
                     color: CleverColors.textPrimary,
                   ),
-                  interval: const Duration(milliseconds: 800),
+                  pauseBetween: const Duration(milliseconds: 800),
                 )
               else
                 _MicButton(onTap: _startListening),

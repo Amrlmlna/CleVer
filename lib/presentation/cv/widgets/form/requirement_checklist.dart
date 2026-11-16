@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../../domain/entities/tailor_analysis.dart';
-import '../../../common/widgets/spinning_text_loader.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
 class RequirementChecklist extends StatefulWidget {
   final TailorAnalysis analysis;
@@ -73,13 +73,13 @@ class _RequirementChecklistState extends State<RequirementChecklist> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: SpinningTextLoader(
-                texts: [
+              child: TypewriterText(
+                strings: [
                   l10n.aiAnalyzingProfile,
                   l10n.aiTestingConstraints,
                   l10n.aiExtractingInsights,
                 ],
-                interval: const Duration(milliseconds: 1100),
+                pauseBetween: const Duration(milliseconds: 1100),
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
