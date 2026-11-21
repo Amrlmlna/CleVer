@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'tailor_analysis.dart';
 import 'user_profile.dart';
 
 class CVData extends Equatable {
@@ -10,6 +11,11 @@ class CVData extends Equatable {
   final String jobTitle;
   final String jobDescription;
 
+  /// The tailor analysis rides with the draft (autosaved at tailoring
+  /// success) so a resumed review restores the plum card; legacy drafts
+  /// have none and simply show no card.
+  final TailorAnalysis? analysis;
+
   const CVData({
     required this.id,
     required this.userProfile,
@@ -18,6 +24,7 @@ class CVData extends Equatable {
     required this.createdAt,
     required this.jobTitle,
     this.jobDescription = '',
+    this.analysis,
   });
 
   CVData copyWith({
@@ -28,6 +35,7 @@ class CVData extends Equatable {
     DateTime? createdAt,
     String? jobTitle,
     String? jobDescription,
+    TailorAnalysis? analysis,
   }) {
     return CVData(
       id: id ?? this.id,
@@ -37,6 +45,7 @@ class CVData extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       jobTitle: jobTitle ?? this.jobTitle,
       jobDescription: jobDescription ?? this.jobDescription,
+      analysis: analysis ?? this.analysis,
     );
   }
 
@@ -49,6 +58,7 @@ class CVData extends Equatable {
       'createdAt': createdAt.toIso8601String(),
       'jobTitle': jobTitle,
       'jobDescription': jobDescription,
+      'analysis': analysis?.toJson(),
     };
   }
 
@@ -65,6 +75,9 @@ class CVData extends Equatable {
       createdAt: DateTime.parse(json['createdAt'] as String),
       jobTitle: json['jobTitle'] as String? ?? 'Untitled Job',
       jobDescription: json['jobDescription'] as String? ?? '',
+      analysis: json['analysis'] == null
+          ? null
+          : TailorAnalysis.fromJson(json['analysis'] as Map<String, dynamic>),
     );
   }
 
@@ -77,5 +90,6 @@ class CVData extends Equatable {
     createdAt,
     jobTitle,
     jobDescription,
+    analysis,
   ];
 }

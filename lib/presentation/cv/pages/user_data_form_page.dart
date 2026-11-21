@@ -88,10 +88,10 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
               : AppLocalizations.of(context)!.autoFillFromMaster,
         );
 
-        // The analysis sheet auto-opens only on fresh tailoring — draft
-        // resumes arrive without analysis, and the card covers reopening.
+        // The analysis sheet auto-opens only on fresh tailoring — a draft
+        // resume carries fromDraft and the card covers reopening.
         final analysis = widget.tailoredResult?.analysis;
-        if (analysis != null) {
+        if (analysis != null && !(widget.tailoredResult?.fromDraft ?? false)) {
           AnalysisSheet.show(context, analysis: analysis, stagedLoading: true);
         }
       }

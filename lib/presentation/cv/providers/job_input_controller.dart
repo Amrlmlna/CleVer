@@ -11,6 +11,7 @@ import '../../../data/utils/data_error_mapper.dart';
 import '../providers/cv_generation_provider.dart';
 import '../providers/ocr_provider.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../drafts/providers/draft_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
 import '../../common/widgets/app_loading_screen.dart';
 import '../../common/widgets/clever/clever_tailoring_loading_screen.dart';
@@ -117,6 +118,17 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         locale: effectiveLocale,
         options: creationState.tailoringOptions,
       );
+
+      // Autosave (approved decision): the moment tailoring succeeds the
+      // tailored state becomes a resumable draft — even when the loading
+      // screen was dismissed early and nobody is watching.
+      final creationNotifier = ref.read(cvCreationProvider.notifier);
+      creationNotifier.setUserProfile(tailoredResult.profile);
+      creationNotifier.setSummary(tailoredResult.summary);
+      creationNotifier.setAnalysis(tailoredResult.analysis);
+      await ref
+          .read(draftsProvider.notifier)
+          .saveFromState(ref.read(cvCreationProvider));
 
       if (context.mounted && loadingVisible) {
         Navigator.of(context).pop();

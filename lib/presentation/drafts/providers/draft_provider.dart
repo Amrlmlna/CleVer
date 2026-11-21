@@ -84,6 +84,7 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
       createdAt: DateTime.now(),
       jobTitle: creationState.jobInput!.jobTitle,
       jobDescription: creationState.jobInput!.jobDescription ?? '',
+      analysis: creationState.analysis,
     );
 
     await saveDraft(cvData);

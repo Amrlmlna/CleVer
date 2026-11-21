@@ -53,6 +53,8 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
 
     notifier.setSummary(draft.summary);
 
+    notifier.setAnalysis(draft.analysis);
+
     notifier.setStyle(draft.styleId);
 
     notifier.setCurrentDraftId(draft.id);
@@ -60,6 +62,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     final tailoredResult = TailoredCVResult(
       profile: draft.userProfile,
       summary: draft.summary,
+      analysis: draft.analysis,
+      // Resume never auto-opens the analysis sheet; the card covers it.
+      fromDraft: true,
     );
     context.push('/create/user-data', extra: tailoredResult);
   }

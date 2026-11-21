@@ -4,6 +4,7 @@ import '../../../domain/entities/user_profile.dart';
 import '../../../domain/repositories/cv_repository.dart';
 import '../../../data/repositories/cv_repository_impl.dart';
 import '../../../domain/entities/job_input.dart';
+import '../../../domain/entities/tailor_analysis.dart';
 import '../../../domain/entities/tailoring_options.dart';
 
 final remoteCVDataSourceProvider = Provider<RemoteCVDataSource>((ref) {
@@ -19,6 +20,7 @@ class CVCreationState {
   final JobInput? jobInput;
   final UserProfile? userProfile;
   final String? summary;
+  final TailorAnalysis? analysis;
   final String selectedStyle;
   final String? currentDraftId;
   final TailoringOptions tailoringOptions;
@@ -28,6 +30,7 @@ class CVCreationState {
     this.jobInput,
     this.userProfile,
     this.summary,
+    this.analysis,
     this.selectedStyle = 'ATS',
     this.currentDraftId,
     this.tailoringOptions = const TailoringOptions(),
@@ -38,6 +41,7 @@ class CVCreationState {
     JobInput? jobInput,
     UserProfile? userProfile,
     String? summary,
+    TailorAnalysis? analysis,
     String? selectedStyle,
     String? currentDraftId,
     TailoringOptions? tailoringOptions,
@@ -47,6 +51,7 @@ class CVCreationState {
       jobInput: jobInput ?? this.jobInput,
       userProfile: userProfile ?? this.userProfile,
       summary: summary ?? this.summary,
+      analysis: analysis ?? this.analysis,
       selectedStyle: selectedStyle ?? this.selectedStyle,
       currentDraftId: currentDraftId ?? this.currentDraftId,
       tailoringOptions: tailoringOptions ?? this.tailoringOptions,
@@ -71,6 +76,10 @@ class CVCreationNotifier extends Notifier<CVCreationState> {
 
   void setSummary(String summary) {
     state = state.copyWith(summary: summary);
+  }
+
+  void setAnalysis(TailorAnalysis? analysis) {
+    state = state.copyWith(analysis: analysis);
   }
 
   void setStyle(String style) {
