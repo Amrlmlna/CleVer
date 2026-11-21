@@ -4,15 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
-import '../../../../domain/entities/certification.dart';
-import '../../../../domain/entities/education.dart';
-import '../../../../domain/entities/experience.dart';
-import '../../../../domain/entities/skill.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/entities/tailored_cv_result.dart';
 import '../../../profile/providers/profile_provider.dart';
 import '../review/analisis_ai_card.dart';
+import '../review/analysis_sheet.dart';
 import '../review/review_sheets.dart';
 import '../../utils/cv_bank_membership.dart';
 
@@ -85,7 +82,10 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (analysis != null) ...[
-            AnalisisAiCard(analysis: analysis),
+            AnalisisAiCard(
+              analysis: analysis,
+              onTap: () => AnalysisSheet.show(context, analysis: analysis),
+            ),
             const SizedBox(height: 28),
           ],
           Text(

@@ -1027,6 +1027,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryRowEmpty => 'no summary yet';
 
   @override
+  String get analysisSheetLoadingTitle => 'analyzing your fit';
+
+  @override
+  String get analysisSheetLoadingSubtitle =>
+      'matching your experience, education, and skills against this job\'s requirements';
+
+  @override
+  String get analysisSheetLoadingHint =>
+      'usually just a few seconds. you can continue to the review without waiting.';
+
+  @override
+  String get analysisSkip => 'skip analysis';
+
+  @override
+  String get analysisAcknowledge => 'got it';
+
+  @override
+  String get analysisCheckYoe => 'experience';
+
+  @override
+  String get analysisCheckSkills => 'skills';
+
+  @override
+  String get analysisCheckLocation => 'location';
+
+  @override
+  String get analysisCheckRelevance => 'relevance';
+
+  @override
+  String get analysisCheckLevel => 'level';
+
+  @override
   String get aiTestingConstraints => 'testing against ats constraints...';
 
   @override

@@ -5,6 +5,7 @@ import '../../../domain/entities/user_profile.dart';
 import '../providers/cv_generation_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../widgets/form/user_data_form_content.dart';
+import '../widgets/review/analysis_sheet.dart';
 import '../widgets/review/review_sheets.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -86,6 +87,13 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
               ? AppLocalizations.of(context)!.reviewedByAI
               : AppLocalizations.of(context)!.autoFillFromMaster,
         );
+
+        // The analysis sheet auto-opens only on fresh tailoring — draft
+        // resumes arrive without analysis, and the card covers reopening.
+        final analysis = widget.tailoredResult?.analysis;
+        if (analysis != null) {
+          AnalysisSheet.show(context, analysis: analysis, stagedLoading: true);
+        }
       }
     });
   }

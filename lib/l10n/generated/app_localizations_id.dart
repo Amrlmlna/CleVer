@@ -1029,6 +1029,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get summaryRowEmpty => 'belum ada ringkasan';
 
   @override
+  String get analysisSheetLoadingTitle => 'sedang menganalisis';
+
+  @override
+  String get analysisSheetLoadingSubtitle =>
+      'mencocokkan pengalaman, pendidikan, dan keahlian kamu dengan syarat lowongan ini';
+
+  @override
+  String get analysisSheetLoadingHint =>
+      'biasanya cuma beberapa detik. kamu boleh lanjut ke review data tanpa menunggu.';
+
+  @override
+  String get analysisSkip => 'lewati analisis';
+
+  @override
+  String get analysisAcknowledge => 'mengerti';
+
+  @override
+  String get analysisCheckYoe => 'pengalaman';
+
+  @override
+  String get analysisCheckSkills => 'skill';
+
+  @override
+  String get analysisCheckLocation => 'lokasi';
+
+  @override
+  String get analysisCheckRelevance => 'relevansi';
+
+  @override
+  String get analysisCheckLevel => 'level';
+
+  @override
   String get aiTestingConstraints => 'menguji terhadap batasan ats...';
 
   @override

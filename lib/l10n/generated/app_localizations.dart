@@ -1896,6 +1896,66 @@ abstract class AppLocalizations {
   /// **'no summary yet'**
   String get summaryRowEmpty;
 
+  /// No description provided for @analysisSheetLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'analyzing your fit'**
+  String get analysisSheetLoadingTitle;
+
+  /// No description provided for @analysisSheetLoadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'matching your experience, education, and skills against this job\'s requirements'**
+  String get analysisSheetLoadingSubtitle;
+
+  /// No description provided for @analysisSheetLoadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'usually just a few seconds. you can continue to the review without waiting.'**
+  String get analysisSheetLoadingHint;
+
+  /// No description provided for @analysisSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'skip analysis'**
+  String get analysisSkip;
+
+  /// No description provided for @analysisAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'got it'**
+  String get analysisAcknowledge;
+
+  /// No description provided for @analysisCheckYoe.
+  ///
+  /// In en, this message translates to:
+  /// **'experience'**
+  String get analysisCheckYoe;
+
+  /// No description provided for @analysisCheckSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'skills'**
+  String get analysisCheckSkills;
+
+  /// No description provided for @analysisCheckLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'location'**
+  String get analysisCheckLocation;
+
+  /// No description provided for @analysisCheckRelevance.
+  ///
+  /// In en, this message translates to:
+  /// **'relevance'**
+  String get analysisCheckRelevance;
+
+  /// No description provided for @analysisCheckLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'level'**
+  String get analysisCheckLevel;
+
   /// No description provided for @aiTestingConstraints.
   ///
   /// In en, this message translates to:
