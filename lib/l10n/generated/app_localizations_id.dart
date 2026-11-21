@@ -1061,6 +1061,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get analysisCheckLevel => 'level';
 
   @override
+  String get sectionSheetHintList =>
+      'ketuk untuk lihat & edit · tahan untuk keluarkan dari daftar';
+
+  @override
+  String get contactSheetBankNote =>
+      'perubahan di sini langsung disimpan ke career bank.';
+
+  @override
   String get aiTestingConstraints => 'menguji terhadap batasan ats...';
 
   @override

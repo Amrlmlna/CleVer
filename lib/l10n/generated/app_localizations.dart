@@ -1956,6 +1956,18 @@ abstract class AppLocalizations {
   /// **'level'**
   String get analysisCheckLevel;
 
+  /// No description provided for @sectionSheetHintList.
+  ///
+  /// In en, this message translates to:
+  /// **'tap to view & edit · hold to remove from the list'**
+  String get sectionSheetHintList;
+
+  /// No description provided for @contactSheetBankNote.
+  ///
+  /// In en, this message translates to:
+  /// **'changes here are saved straight to your career bank.'**
+  String get contactSheetBankNote;
+
   /// No description provided for @aiTestingConstraints.
   ///
   /// In en, this message translates to:

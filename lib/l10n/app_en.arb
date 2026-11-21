@@ -459,6 +459,8 @@
   "analysisCheckLocation": "location",
   "analysisCheckRelevance": "relevance",
   "analysisCheckLevel": "level",
+  "sectionSheetHintList": "tap to view & edit · hold to remove from the list",
+  "contactSheetBankNote": "changes here are saved straight to your career bank.",
   "aiTestingConstraints": "testing against ats constraints...",
   "maxSkills": "max skills",
   "honestAiFeedback": "honest ai feedback",

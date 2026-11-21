@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,6 +70,26 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     await sheet();
     // Previews read the controllers/lists — refresh once the editor closes.
     if (mounted) setState(() {});
+  }
+
+  /// Decision 1.4: "simpan" in a section sheet writes content edits back
+  /// to the Career Bank immediately (edits/additions merge in; removals
+  /// stay CV-only). The ✕ / back path skips this, so those edits live in
+  /// the CV draft only. Silent — no snackbar on every save.
+  void _persistEditsToBank() {
+    final profile = UserProfile(
+      fullName: widget.nameController.text,
+      email: widget.emailController.text,
+      phoneNumber: widget.phoneController.text,
+      location: widget.locationController.text,
+      birthDate: widget.birthDateController.text,
+      gender: widget.genderController.text,
+      experience: widget.experience,
+      education: widget.education,
+      skills: widget.skills,
+      certifications: widget.certifications,
+    );
+    unawaited(ref.read(masterProfileProvider.notifier).mergeProfile(profile));
   }
 
   @override
@@ -149,6 +171,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             location: widget.locationController,
             birthDate: widget.birthDateController,
             gender: widget.genderController,
+            onSave: _persistEditsToBank,
           ),
         ),
       ),
@@ -165,6 +188,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             context,
             experiences: widget.experience,
             onChanged: widget.onExperienceChanged,
+            onSave: _persistEditsToBank,
           ),
         ),
       ),
@@ -177,6 +201,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             context,
             education: widget.education,
             onChanged: widget.onEducationChanged,
+            onSave: _persistEditsToBank,
           ),
         ),
       ),
@@ -193,6 +218,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             context,
             certifications: widget.certifications,
             onChanged: widget.onCertificationsChanged,
+            onSave: _persistEditsToBank,
           ),
         ),
       ),
@@ -205,6 +231,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             context,
             skills: widget.skills,
             onChanged: widget.onSkillsChanged,
+            onSave: _persistEditsToBank,
           ),
         ),
       ),
@@ -215,7 +242,11 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             ? l10n.summaryRowEmpty
             : summaryFirstLine,
         onTap: () => _open(
-          () => ReviewSheets.summary(context, controller: widget.summaryController),
+          () => ReviewSheets.summary(
+            context,
+            controller: widget.summaryController,
+            onSave: _persistEditsToBank,
+          ),
         ),
       ),
     ];

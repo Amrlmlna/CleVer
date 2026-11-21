@@ -8,6 +8,7 @@ import '../../../../domain/entities/education.dart';
 import '../../../../domain/entities/experience.dart';
 import '../../../../domain/entities/skill.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../common/widgets/clever/clever_button.dart';
 import '../../../profile/widgets/certification_list_form.dart';
 import '../../../profile/widgets/education_list_form.dart';
 import '../../../profile/widgets/experience_list_form.dart';
@@ -15,15 +16,21 @@ import '../../../profile/widgets/personal_info_form.dart';
 import '../../../profile/widgets/skills_input_form.dart';
 import '../form/summary_section.dart';
 
-/// Interim section editors for the redesigned review screen (staging
-/// 777:927 row taps): each row opens a bottom sheet hosting the existing
-/// profile form widgets, preserving today's live editing behavior until
-/// the dedicated per-section sheets land.
+/// Section detail sheets for the redesigned review screen (staging
+/// 782:1500 pattern): handle, h2 title + close, per-section hint, the
+/// existing profile editor in the shared Clever entry language (tap
+/// edits, long-press removes via the confirm sheet), and a "simpan"
+/// action bar. Editing is live — the editor callbacks mutate the CV
+/// draft immediately — so "simpan" additionally fires [onSave] (the
+/// Career Bank write-back), while the ✕ / back path leaves the edits
+/// CV-draft-only.
 class ReviewSheets {
   static Future<void> show(
     BuildContext context, {
     required String title,
+    String? hint,
     required Widget child,
+    VoidCallback? onSave,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -70,11 +77,37 @@ class ReviewSheets {
                   ],
                 ),
               ),
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 8, 32, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      hint,
+                      style: CleverTypography.micro.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 16),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
+                  padding: const EdgeInsets.fromLTRB(32, 0, 32, 16),
                   child: child,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CleverButton(
+                    label: AppLocalizations.of(sheetContext)!.save,
+                    onTap: () {
+                      onSave?.call();
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
                 ),
               ),
             ],
@@ -92,10 +125,12 @@ class ReviewSheets {
     required TextEditingController location,
     required TextEditingController birthDate,
     required TextEditingController gender,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.personalInfo,
+      hint: AppLocalizations.of(context)!.contactSheetBankNote,
       child: PersonalInfoForm(
         nameController: name,
         emailController: email,
@@ -105,17 +140,20 @@ class ReviewSheets {
         genderController: gender,
         showPhotoField: false,
       ),
+      onSave: onSave,
     );
   }
 
   static Future<void> summary(
     BuildContext context, {
     required TextEditingController controller,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.professionalSummary,
       child: SummarySection(controller: controller),
+      onSave: onSave,
     );
   }
 
@@ -123,11 +161,14 @@ class ReviewSheets {
     BuildContext context, {
     required List<Experience> experiences,
     required ValueChanged<List<Experience>> onChanged,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.workExperience,
+      hint: AppLocalizations.of(context)!.sectionSheetHintList,
       child: ExperienceListForm(experiences: experiences, onChanged: onChanged),
+      onSave: onSave,
     );
   }
 
@@ -135,11 +176,14 @@ class ReviewSheets {
     BuildContext context, {
     required List<Education> education,
     required ValueChanged<List<Education>> onChanged,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.educationHistory,
+      hint: AppLocalizations.of(context)!.sectionSheetHintList,
       child: EducationListForm(education: education, onChanged: onChanged),
+      onSave: onSave,
     );
   }
 
@@ -147,14 +191,17 @@ class ReviewSheets {
     BuildContext context, {
     required List<Certification> certifications,
     required ValueChanged<List<Certification>> onChanged,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.certificationsLicenses,
+      hint: AppLocalizations.of(context)!.sectionSheetHintList,
       child: CertificationListForm(
         certifications: certifications,
         onChanged: onChanged,
       ),
+      onSave: onSave,
     );
   }
 
@@ -162,11 +209,18 @@ class ReviewSheets {
     BuildContext context, {
     required List<Skill> skills,
     required ValueChanged<List<Skill>> onChanged,
+    VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.skills,
-      child: SkillsInputForm(skills: skills, onChanged: onChanged),
+      child: Column(
+        children: [
+          SkillsInputForm(skills: skills, onChanged: onChanged),
+          const SizedBox(height: 24),
+        ],
+      ),
+      onSave: onSave,
     );
   }
 }

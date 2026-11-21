@@ -445,6 +445,8 @@
   "analysisCheckLocation": "lokasi",
   "analysisCheckRelevance": "relevansi",
   "analysisCheckLevel": "level",
+  "sectionSheetHintList": "ketuk untuk lihat & edit · tahan untuk keluarkan dari daftar",
+  "contactSheetBankNote": "perubahan di sini langsung disimpan ke career bank.",
   "aiTestingConstraints": "menguji terhadap batasan ats...",
   "maxSkills": "maksimal skill",
   "honestAiFeedback": "feedback ai jujur",

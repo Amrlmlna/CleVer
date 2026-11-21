@@ -1059,6 +1059,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analysisCheckLevel => 'level';
 
   @override
+  String get sectionSheetHintList =>
+      'tap to view & edit · hold to remove from the list';
+
+  @override
+  String get contactSheetBankNote =>
+      'changes here are saved straight to your career bank.';
+
+  @override
   String get aiTestingConstraints => 'testing against ats constraints...';
 
   @override
