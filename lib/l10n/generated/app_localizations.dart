@@ -1286,11 +1286,29 @@ abstract class AppLocalizations {
   /// **'read more'**
   String get cleverReadMore;
 
-  /// No description provided for @cleverLegalPendingBody.
+  /// No description provided for @legalReadFull.
   ///
   /// In en, this message translates to:
-  /// **'This document is being prepared and will be available here soon.'**
-  String get cleverLegalPendingBody;
+  /// **'Read the full document'**
+  String get legalReadFull;
+
+  /// No description provided for @legalSwitchToTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Terms & Conditions'**
+  String get legalSwitchToTerms;
+
+  /// No description provided for @legalSwitchToPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Privacy Policy'**
+  String get legalSwitchToPrivacy;
+
+  /// No description provided for @legalSectionWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get legalSectionWord;
 
   /// No description provided for @cleverWelcomeSocialProofTitle.
   ///

@@ -670,8 +670,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get cleverReadMore => 'baca selengkapnya';
 
   @override
-  String get cleverLegalPendingBody =>
-      'Dokumen ini sedang disiapkan dan akan tersedia di sini segera.';
+  String get legalReadFull => 'Baca dokumen lengkap';
+
+  @override
+  String get legalSwitchToTerms => 'Baca Syarat dan Ketentuan';
+
+  @override
+  String get legalSwitchToPrivacy => 'Baca Kebijakan Privasi';
+
+  @override
+  String get legalSectionWord => 'Bagian';
 
   @override
   String get cleverWelcomeSocialProofTitle =>

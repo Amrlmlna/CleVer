@@ -13,7 +13,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../legal/pages/clever_legal_placeholder_page.dart';
+import '../../legal/data/clever_legal_doc.dart';
 import '../providers/clever_welcome_provider.dart';
 import '../widgets/clever_welcome/clever_application_slider.dart';
 import '../widgets/clever_welcome/clever_budget_picker.dart';

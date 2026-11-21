@@ -672,8 +672,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleverReadMore => 'read more';
 
   @override
-  String get cleverLegalPendingBody =>
-      'This document is being prepared and will be available here soon.';
+  String get legalReadFull => 'Read the full document';
+
+  @override
+  String get legalSwitchToTerms => 'Read the Terms & Conditions';
+
+  @override
+  String get legalSwitchToPrivacy => 'Read the Privacy Policy';
+
+  @override
+  String get legalSectionWord => 'Section';
 
   @override
   String get cleverWelcomeSocialProofTitle =>

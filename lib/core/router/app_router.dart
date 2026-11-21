@@ -21,8 +21,8 @@ import '../../presentation/templates/pages/template_preview_page.dart';
 import '../../presentation/support/pages/help_page.dart';
 import '../../presentation/support/pages/feedback_page.dart';
 import '../../presentation/notification/pages/notification_page.dart';
-import '../../presentation/legal/pages/legal_page.dart';
-import '../../presentation/legal/pages/clever_legal_placeholder_page.dart';
+import '../../presentation/legal/data/clever_legal_doc.dart';
+import '../../presentation/legal/pages/clever_legal_page.dart';
 import '../../presentation/common/pages/error_page.dart';
 import '../../presentation/auth/pages/clever_login_page.dart';
 import '../../presentation/auth/pages/clever_signup_page.dart';
@@ -159,7 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'legal',
             pageBuilder: (context, state) => _buildPage(
-              CleverLegalPlaceholderPage(
+              CleverLegalPage(
                 doc: state.extra is CleverLegalDoc
                     ? state.extra! as CleverLegalDoc
                     : CleverLegalDoc.privacy,
@@ -275,7 +275,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.legal,
-        pageBuilder: (context, state) => _buildPage(const LegalPage(), state),
+        pageBuilder: (context, state) =>
+            _buildPage(const CleverLegalPage(doc: CleverLegalDoc.privacy), state),
       ),
       GoRoute(
         path: AppRoutes.createJobInput,
