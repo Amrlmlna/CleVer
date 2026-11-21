@@ -3263,6 +3263,2196 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap mic & speak naturally'**
   String get voiceTapMicHint;
+
+  /// No description provided for @legalVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1.0  ·  Effective November 1, 2026'**
+  String get legalVersionLine;
+
+  /// No description provided for @legalPrivacyDocName.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyDocName;
+
+  /// No description provided for @legalTermsDocName.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get legalTermsDocName;
+
+  /// No description provided for @legalPrivacy01Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get legalPrivacy01Label;
+
+  /// No description provided for @legalPrivacy01Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The 30-second summary'**
+  String get legalPrivacy01Title;
+
+  /// No description provided for @legalPrivacy01SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The 30-second summary'**
+  String get legalPrivacy01SlideTitle;
+
+  /// No description provided for @legalPrivacy01Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV uses your data to build your CV. We don’t sell it and never send your CV to any recruiter.'**
+  String get legalPrivacy01Summary;
+
+  /// No description provided for @legalPrivacy01Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV helps you write and tailor your CV with AI. To do that, we need to know who you are, what your experience is, and what kind of CV you want.'**
+  String get legalPrivacy01Body1;
+
+  /// No description provided for @legalPrivacy01Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'What we do: use that data to create, store, and export your CV; process payments; keep the service safe; and understand which parts need improvement.'**
+  String get legalPrivacy01Body2;
+
+  /// No description provided for @legalPrivacy01Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'What we don’t do: we don’t sell your personal data, don’t use your CV content to train public AI models, and don’t send your CV to any company or recruiter. You decide when and where your CV is sent.'**
+  String get legalPrivacy01Body3;
+
+  /// No description provided for @legalPrivacy01Body4.
+  ///
+  /// In en, this message translates to:
+  /// **'We process data under Law No. 27 of 2022 on Personal Data Protection (“UU PDP”), and we are preparing our practices to align with Government Regulation No. 33 of 2026, effective January 16, 2027.'**
+  String get legalPrivacy01Body4;
+
+  /// No description provided for @legalPrivacy02Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Data control'**
+  String get legalPrivacy02Label;
+
+  /// No description provided for @legalPrivacy02Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who controls your data'**
+  String get legalPrivacy02Title;
+
+  /// No description provided for @legalPrivacy02SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who holds your data'**
+  String get legalPrivacy02SlideTitle;
+
+  /// No description provided for @legalPrivacy02Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Clever Labs is the Personal Data Controller under the PDP Law. All privacy requests go through cvfast-contact@gmail.com.'**
+  String get legalPrivacy02Summary;
+
+  /// No description provided for @legalPrivacy02Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV is operated by Clever Labs (“we”). Under the PDP Law we act as the Personal Data Controller: the party that decides the purposes and means of processing.'**
+  String get legalPrivacy02Body1;
+
+  /// No description provided for @legalPrivacy02Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact for all privacy matters:\nEmail: cvfast-contact@gmail.com\nSuggested email subject: “CleverCV Privacy — [type of request]”'**
+  String get legalPrivacy02Body2;
+
+  /// No description provided for @legalPrivacy02Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights requests, questions, and incident reports are handled by our privacy team through that address. We don’t charge for reasonable requests.'**
+  String get legalPrivacy02Body3;
+
+  /// No description provided for @legalPrivacy02Body4.
+  ///
+  /// In en, this message translates to:
+  /// **'A limit you should know: at the time this document was published, Clever Labs had not yet listed its business address and electronic system operator registration number on this page. We flag it as something to complete before production release rather than inventing it here.'**
+  String get legalPrivacy02Body4;
+
+  /// No description provided for @legalPrivacy03Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Data we collect'**
+  String get legalPrivacy03Label;
+
+  /// No description provided for @legalPrivacy03Title.
+  ///
+  /// In en, this message translates to:
+  /// **'What data we collect'**
+  String get legalPrivacy03Title;
+
+  /// No description provided for @legalPrivacy03SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What data we take'**
+  String get legalPrivacy03SlideTitle;
+
+  /// No description provided for @legalPrivacy03Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Account identity, CV profile, transcripts, CV content, and device data. We don’t take contacts, SMS, or precise GPS location.'**
+  String get legalPrivacy03Summary;
+
+  /// No description provided for @legalPrivacy03Head1.
+  ///
+  /// In en, this message translates to:
+  /// **'3.1  Data you give us directly'**
+  String get legalPrivacy03Head1;
+
+  /// No description provided for @legalPrivacy03List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Account identity'**
+  String get legalPrivacy03List1Item1;
+
+  /// No description provided for @legalPrivacy03List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'name, email address, phone number (if you fill it in), and profile photo.'**
+  String get legalPrivacy03List1Item1Detail;
+
+  /// No description provided for @legalPrivacy03List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'CV profile data'**
+  String get legalPrivacy03List1Item2;
+
+  /// No description provided for @legalPrivacy03List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'date of birth, gender, address/city, self summary, work experience, education, certifications, skills, languages, and achievements.'**
+  String get legalPrivacy03List1Item2Detail;
+
+  /// No description provided for @legalPrivacy03List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic data'**
+  String get legalPrivacy03List1Item3;
+
+  /// No description provided for @legalPrivacy03List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA, course grades, and transcripts or Study Result Cards (KHS) you upload.'**
+  String get legalPrivacy03List1Item3Detail;
+
+  /// No description provided for @legalPrivacy03List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'CV and job content'**
+  String get legalPrivacy03List1Item4;
+
+  /// No description provided for @legalPrivacy03List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the CV text you write or import, the job description you paste, and AI-generated results.'**
+  String get legalPrivacy03List1Item4Detail;
+
+  /// No description provided for @legalPrivacy03List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get legalPrivacy03List1Item5;
+
+  /// No description provided for @legalPrivacy03List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the type of input, contact address, and message content you send.'**
+  String get legalPrivacy03List1Item5Detail;
+
+  /// No description provided for @legalPrivacy03List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get legalPrivacy03List1Item6;
+
+  /// No description provided for @legalPrivacy03List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'temporary audio while you use the dictate feature. Audio is processed into text and is not stored as a recording.'**
+  String get legalPrivacy03List1Item6Detail;
+
+  /// No description provided for @legalPrivacy03Head2.
+  ///
+  /// In en, this message translates to:
+  /// **'3.2  Data created while you use the app'**
+  String get legalPrivacy03Head2;
+
+  /// No description provided for @legalPrivacy03List2Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get legalPrivacy03List2Item1;
+
+  /// No description provided for @legalPrivacy03List2Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the app-generated device identifier (not IMEI or serial number), device model, OS version, and app version.'**
+  String get legalPrivacy03List2Item1Detail;
+
+  /// No description provided for @legalPrivacy03List2Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get legalPrivacy03List2Item2;
+
+  /// No description provided for @legalPrivacy03List2Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'screens opened, onboarding steps viewed, interactions with subscription offers, and CV exports.'**
+  String get legalPrivacy03List2Item2Detail;
+
+  /// No description provided for @legalPrivacy03List2Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate location'**
+  String get legalPrivacy03List2Item3;
+
+  /// No description provided for @legalPrivacy03List2Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'city and country estimated from your IP address. We don’t request precise (GPS) location permission.'**
+  String get legalPrivacy03List2Item3Detail;
+
+  /// No description provided for @legalPrivacy03List2Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get legalPrivacy03List2Item4;
+
+  /// No description provided for @legalPrivacy03List2Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the device token used to deliver notifications.'**
+  String get legalPrivacy03List2Item4Detail;
+
+  /// No description provided for @legalPrivacy03List2Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get legalPrivacy03List2Item5;
+
+  /// No description provided for @legalPrivacy03List2Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'products purchased, subscription status, and transaction history. Card numbers and full payment data never reach us; payments are processed by Google Play or the App Store.'**
+  String get legalPrivacy03List2Item5Detail;
+
+  /// No description provided for @legalPrivacy03Head3.
+  ///
+  /// In en, this message translates to:
+  /// **'3.3  Data we receive from others'**
+  String get legalPrivacy03Head3;
+
+  /// No description provided for @legalPrivacy03List3Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get legalPrivacy03List3Item1;
+
+  /// No description provided for @legalPrivacy03List3Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'email address, name, profile photo, and account identifier when you sign in with Google.'**
+  String get legalPrivacy03List3Item1Detail;
+
+  /// No description provided for @legalPrivacy03List3Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play / App Store'**
+  String get legalPrivacy03List3Item2;
+
+  /// No description provided for @legalPrivacy03List3Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'purchase confirmations and refund status.'**
+  String get legalPrivacy03List3Item2Detail;
+
+  /// No description provided for @legalPrivacy03List3Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'RevenueCat'**
+  String get legalPrivacy03List3Item3;
+
+  /// No description provided for @legalPrivacy03List3Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'subscription entitlement status synced from the app store.'**
+  String get legalPrivacy03List3Item3Detail;
+
+  /// No description provided for @legalPrivacy03Head4.
+  ///
+  /// In en, this message translates to:
+  /// **'3.4  Data we don’t take'**
+  String get legalPrivacy03Head4;
+
+  /// No description provided for @legalPrivacy03Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'We don’t access contacts, SMS, calendar, call history, files on your device other than the ones you pick yourself, or precise GPS location. The microphone is only active while you hold the dictate button.'**
+  String get legalPrivacy03Body1;
+
+  /// No description provided for @legalPrivacy04Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis'**
+  String get legalPrivacy04Label;
+
+  /// No description provided for @legalPrivacy04Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we process your data'**
+  String get legalPrivacy04Title;
+
+  /// No description provided for @legalPrivacy04SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we process it'**
+  String get legalPrivacy04SlideTitle;
+
+  /// No description provided for @legalPrivacy04Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every processing has a legal basis: contract, consent, legal obligation, and legitimate interest. Sensitive data needs your consent.'**
+  String get legalPrivacy04Summary;
+
+  /// No description provided for @legalPrivacy04Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every processing has a legal basis under Article 20 of the PDP Law. In short:'**
+  String get legalPrivacy04Body1;
+
+  /// No description provided for @legalPrivacy04List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating an account and providing the CV service'**
+  String get legalPrivacy04List1Item1;
+
+  /// No description provided for @legalPrivacy04List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: contract performance.'**
+  String get legalPrivacy04List1Item1Detail;
+
+  /// No description provided for @legalPrivacy04List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Storing drafts and CV history'**
+  String get legalPrivacy04List1Item2;
+
+  /// No description provided for @legalPrivacy04List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: contract performance.'**
+  String get legalPrivacy04List1Item2Detail;
+
+  /// No description provided for @legalPrivacy04List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating and editing CVs with AI'**
+  String get legalPrivacy04List1Item3;
+
+  /// No description provided for @legalPrivacy04List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: contract performance, and consent for specific personal data.'**
+  String get legalPrivacy04List1Item3Detail;
+
+  /// No description provided for @legalPrivacy04List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing payments and tax obligations'**
+  String get legalPrivacy04List1Item4;
+
+  /// No description provided for @legalPrivacy04List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: contract performance and legal obligation.'**
+  String get legalPrivacy04List1Item4Detail;
+
+  /// No description provided for @legalPrivacy04List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the service secure, detecting abuse, fixing errors'**
+  String get legalPrivacy04List1Item5;
+
+  /// No description provided for @legalPrivacy04List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: legitimate interest.'**
+  String get legalPrivacy04List1Item5Detail;
+
+  /// No description provided for @legalPrivacy04List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Product analytics to improve the app'**
+  String get legalPrivacy04List1Item6;
+
+  /// No description provided for @legalPrivacy04List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: legitimate interest, with the right to object.'**
+  String get legalPrivacy04List1Item6Detail;
+
+  /// No description provided for @legalPrivacy04List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward ads'**
+  String get legalPrivacy04List1Item7;
+
+  /// No description provided for @legalPrivacy04List1Item7Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: consent.'**
+  String get legalPrivacy04List1Item7Detail;
+
+  /// No description provided for @legalPrivacy04List1Item8.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get legalPrivacy04List1Item8;
+
+  /// No description provided for @legalPrivacy04List1Item8Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: consent, can be turned off anytime.'**
+  String get legalPrivacy04List1Item8Detail;
+
+  /// No description provided for @legalPrivacy04List1Item9.
+  ///
+  /// In en, this message translates to:
+  /// **'Responding to lawful requests'**
+  String get legalPrivacy04List1Item9;
+
+  /// No description provided for @legalPrivacy04List1Item9Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis: legal obligation.'**
+  String get legalPrivacy04List1Item9Detail;
+
+  /// No description provided for @legalPrivacy04Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific personal data. Date of birth, gender, photos, academic grades, and career history may qualify as specific personal data under the PDP Law. For such data we rely on the consent you give when filling in forms, and you can withdraw it anytime. Withdrawing consent doesn’t undo processing already carried out, but we will stop processing that data for the purposes you rejected.'**
+  String get legalPrivacy04Body2;
+
+  /// No description provided for @legalPrivacy04Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejecting or withdrawing consent. If you refuse processing that is required for the service, some features can’t be used — for example we can’t build a CV without your experience data. We’ll explain the consequences when you ask.'**
+  String get legalPrivacy04Body3;
+
+  /// No description provided for @legalPrivacy05Label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get legalPrivacy05Label;
+
+  /// No description provided for @legalPrivacy05Title.
+  ///
+  /// In en, this message translates to:
+  /// **'AI, and what happens to your writing'**
+  String get legalPrivacy05Title;
+
+  /// No description provided for @legalPrivacy05SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your writing and AI'**
+  String get legalPrivacy05SlideTitle;
+
+  /// No description provided for @legalPrivacy05Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertex AI writes and edits your CV. Google Cloud doesn’t use your data to train public models, but AI mistakes are still possible.'**
+  String get legalPrivacy05Summary;
+
+  /// No description provided for @legalPrivacy05Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'We use Vertex AI from Google Cloud (Gemini models) to build CVs, tailor CVs to job openings, and extract information from CVs or KHS.'**
+  String get legalPrivacy05Body1;
+
+  /// No description provided for @legalPrivacy05List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent to the model'**
+  String get legalPrivacy05List1Item1;
+
+  /// No description provided for @legalPrivacy05List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the profile data relevant to the request, including name, email address, phone number, date of birth, gender, profile photo link, education and work history, CV text, and the job description.'**
+  String get legalPrivacy05List1Item1Detail;
+
+  /// No description provided for @legalPrivacy05List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'The consequence'**
+  String get legalPrivacy05List1Item2;
+
+  /// No description provided for @legalPrivacy05List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'specific personal data can be included. We don’t yet automatically split out name and contact details before sending a request to the model. We state this openly because you have the right to know, not because we consider it ideal.'**
+  String get legalPrivacy05List1Item2Detail;
+
+  /// No description provided for @legalPrivacy05List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Model training'**
+  String get legalPrivacy05List1Item3;
+
+  /// No description provided for @legalPrivacy05List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'under Google Cloud’s Vertex AI terms, the content we send isn’t used to train public AI models.'**
+  String get legalPrivacy05List1Item3Detail;
+
+  /// No description provided for @legalPrivacy05List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Search'**
+  String get legalPrivacy05List1Item4;
+
+  /// No description provided for @legalPrivacy05List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'some requests use Google Search to fetch job context. Queries derived from your request may be sent to Google Search and logged for up to 3 days. We can’t turn this off per request.'**
+  String get legalPrivacy05List1Item4Detail;
+
+  /// No description provided for @legalPrivacy05List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get legalPrivacy05List1Item5;
+
+  /// No description provided for @legalPrivacy05List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'AI results are stored temporarily for at most 24 hours so repeated requests aren’t reprocessed from scratch.'**
+  String get legalPrivacy05List1Item5Detail;
+
+  /// No description provided for @legalPrivacy05List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Automated decisions'**
+  String get legalPrivacy05List1Item6;
+
+  /// No description provided for @legalPrivacy05List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'we don’t use AI results to make automated decisions with legal or significant impact on you, such as rejecting job applications. All AI output is advice you must review.'**
+  String get legalPrivacy05List1Item6Detail;
+
+  /// No description provided for @legalPrivacy05List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'AI errors'**
+  String get legalPrivacy05List1Item7;
+
+  /// No description provided for @legalPrivacy05List1Item7Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'language models can produce incorrect information, including invented experience or numbers. You are responsible for checking your CV before sending it to recruiters.'**
+  String get legalPrivacy05List1Item7Detail;
+
+  /// No description provided for @legalPrivacy06Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Third parties'**
+  String get legalPrivacy06Label;
+
+  /// No description provided for @legalPrivacy06Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who else processes your data'**
+  String get legalPrivacy06Title;
+
+  /// No description provided for @legalPrivacy06SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who else processes it'**
+  String get legalPrivacy06SlideTitle;
+
+  /// No description provided for @legalPrivacy06Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase, Vertex AI, PostHog, RevenueCat, AdMob, and ipapi.co process data on our instructions, not for their own purposes.'**
+  String get legalPrivacy06Summary;
+
+  /// No description provided for @legalPrivacy06Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'We use service providers that process data on our behalf (processors). They may only process data per our instructions and may not use it for their own purposes.'**
+  String get legalPrivacy06Body1;
+
+  /// No description provided for @legalPrivacy06List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Firebase (Authentication, Firestore, Cloud Storage, Cloud Messaging)'**
+  String get legalPrivacy06List1Item1;
+
+  /// No description provided for @legalPrivacy06List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: accounts, database, CV files, notifications.\nMain data: identity, profile, CV, device token.'**
+  String get legalPrivacy06List1Item1Detail;
+
+  /// No description provided for @legalPrivacy06List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Cloud Vertex AI'**
+  String get legalPrivacy06List1Item2;
+
+  /// No description provided for @legalPrivacy06List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: CV creation and editing.\nMain data: profile, CV text, job description.'**
+  String get legalPrivacy06List1Item2Detail;
+
+  /// No description provided for @legalPrivacy06List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Cloud Storage'**
+  String get legalPrivacy06List1Item3;
+
+  /// No description provided for @legalPrivacy06List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: storing profile photos and CV files.\nMain data: photos, PDF files.'**
+  String get legalPrivacy06List1Item3Detail;
+
+  /// No description provided for @legalPrivacy06List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'PostHog'**
+  String get legalPrivacy06List1Item4;
+
+  /// No description provided for @legalPrivacy06List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: usage analytics.\nMain data: screen events, device, job titles searched.'**
+  String get legalPrivacy06List1Item4Detail;
+
+  /// No description provided for @legalPrivacy06List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'RevenueCat'**
+  String get legalPrivacy06List1Item5;
+
+  /// No description provided for @legalPrivacy06List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: managing subscription status.\nMain data: user identifier, product, purchase status.'**
+  String get legalPrivacy06List1Item5Detail;
+
+  /// No description provided for @legalPrivacy06List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Google AdMob'**
+  String get legalPrivacy06List1Item6;
+
+  /// No description provided for @legalPrivacy06List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: rewarded ads in the free version.\nMain data: advertising ID, ad interactions.'**
+  String get legalPrivacy06List1Item6Detail;
+
+  /// No description provided for @legalPrivacy06List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'Google ML Kit'**
+  String get legalPrivacy06List1Item7;
+
+  /// No description provided for @legalPrivacy06List1Item7Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: reading text from CV/KHS images.\nMain data: images processed on-device, not sent to Google.'**
+  String get legalPrivacy06List1Item7Detail;
+
+  /// No description provided for @legalPrivacy06List1Item8.
+  ///
+  /// In en, this message translates to:
+  /// **'ipapi.co (Kloudend, Inc.)'**
+  String get legalPrivacy06List1Item8;
+
+  /// No description provided for @legalPrivacy06List1Item8Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: estimating city/country from IP.\nMain data: IP address.'**
+  String get legalPrivacy06List1Item8Detail;
+
+  /// No description provided for @legalPrivacy06List1Item9.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sheets'**
+  String get legalPrivacy06List1Item9;
+
+  /// No description provided for @legalPrivacy06List1Item9Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: receiving feedback you send.\nMain data: input type, contact, message content.'**
+  String get legalPrivacy06List1Item9Detail;
+
+  /// No description provided for @legalPrivacy06List1Item10.
+  ///
+  /// In en, this message translates to:
+  /// **'System speech recognition (Google/Apple)'**
+  String get legalPrivacy06List1Item10;
+
+  /// No description provided for @legalPrivacy06List1Item10Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose: turning speech into text.\nMain data: temporary audio.'**
+  String get legalPrivacy06List1Item10Detail;
+
+  /// No description provided for @legalPrivacy06Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'What we don’t do: we don’t sell personal data, don’t share CV content with recruiter networks, and don’t let ad providers read your CV content.'**
+  String get legalPrivacy06Body2;
+
+  /// No description provided for @legalPrivacy06Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party links. The app may open links to other sites, such as job boards or app store policies. Those sites have their own privacy policies that we don’t control.'**
+  String get legalPrivacy06Body3;
+
+  /// No description provided for @legalPrivacy07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'International transfers'**
+  String get legalPrivacy07Label;
+
+  /// No description provided for @legalPrivacy07Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Data leaving Indonesia'**
+  String get legalPrivacy07Title;
+
+  /// No description provided for @legalPrivacy07SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data leaving Indonesia'**
+  String get legalPrivacy07SlideTitle;
+
+  /// No description provided for @legalPrivacy07Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is stored in the United States and other regions. Transfers follow Article 56 of the PDP Law, with standard contractual clauses for the EEA and UK.'**
+  String get legalPrivacy07Summary;
+
+  /// No description provided for @legalPrivacy07Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'Most data is stored and processed in the United States and other regions where Google Cloud, PostHog, RevenueCat, and AdMob operate.'**
+  String get legalPrivacy07Body1;
+
+  /// No description provided for @legalPrivacy07Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer basis follows Article 56 of the PDP Law: we ensure recipients are bound by data processing agreements providing an equivalent level of protection, including EU Standard Contractual Clauses (SCC) for users in the EEA and UK.'**
+  String get legalPrivacy07Body2;
+
+  /// No description provided for @legalPrivacy07Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'The honest risk: other countries’ laws can demand access to data. We pick providers that reject requests without a lawful basis and publish transparency reports, but we can’t promise such requests will never happen.'**
+  String get legalPrivacy07Body3;
+
+  /// No description provided for @legalPrivacy07Body4.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for more information about transfer safeguards through the privacy contact.'**
+  String get legalPrivacy07Body4;
+
+  /// No description provided for @legalPrivacy08Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get legalPrivacy08Label;
+
+  /// No description provided for @legalPrivacy08Title.
+  ///
+  /// In en, this message translates to:
+  /// **'How long we keep it'**
+  String get legalPrivacy08Title;
+
+  /// No description provided for @legalPrivacy08SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long we keep it'**
+  String get legalPrivacy08SlideTitle;
+
+  /// No description provided for @legalPrivacy08Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'AI cache at most 24 hours, server logs 30 days, analytics 12 months. After that data is deleted or destroyed.'**
+  String get legalPrivacy08Summary;
+
+  /// No description provided for @legalPrivacy08List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and profile'**
+  String get legalPrivacy08List1Item1;
+
+  /// No description provided for @legalPrivacy08List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'While the account is active, deleted when the account is deleted.'**
+  String get legalPrivacy08List1Item1Detail;
+
+  /// No description provided for @legalPrivacy08List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved CVs and server drafts'**
+  String get legalPrivacy08List1Item2;
+
+  /// No description provided for @legalPrivacy08List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you delete them yourself or the account is deleted.'**
+  String get legalPrivacy08List1Item2Detail;
+
+  /// No description provided for @legalPrivacy08List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'CV files and photos in object storage'**
+  String get legalPrivacy08List1Item3;
+
+  /// No description provided for @legalPrivacy08List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you delete them yourself or the account is deleted.'**
+  String get legalPrivacy08List1Item3Detail;
+
+  /// No description provided for @legalPrivacy08List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'AI result cache'**
+  String get legalPrivacy08List1Item4;
+
+  /// No description provided for @legalPrivacy08List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 24 hours.'**
+  String get legalPrivacy08List1Item4Detail;
+
+  /// No description provided for @legalPrivacy08List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing status notes'**
+  String get legalPrivacy08List1Item5;
+
+  /// No description provided for @legalPrivacy08List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 30 days.'**
+  String get legalPrivacy08List1Item5Detail;
+
+  /// No description provided for @legalPrivacy08List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Server logs'**
+  String get legalPrivacy08List1Item6;
+
+  /// No description provided for @legalPrivacy08List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 30 days.'**
+  String get legalPrivacy08List1Item6Detail;
+
+  /// No description provided for @legalPrivacy08List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics data'**
+  String get legalPrivacy08List1Item7;
+
+  /// No description provided for @legalPrivacy08List1Item7Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 12 months.'**
+  String get legalPrivacy08List1Item7Detail;
+
+  /// No description provided for @legalPrivacy08List1Item8.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback you send'**
+  String get legalPrivacy08List1Item8;
+
+  /// No description provided for @legalPrivacy08List1Item8Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 24 months.'**
+  String get legalPrivacy08List1Item8Detail;
+
+  /// No description provided for @legalPrivacy08List1Item9.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction and tax data'**
+  String get legalPrivacy08List1Item9;
+
+  /// No description provided for @legalPrivacy08List1Item9Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'10 years, per legal obligation.'**
+  String get legalPrivacy08List1Item9Detail;
+
+  /// No description provided for @legalPrivacy08List1Item10.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad and subscription data on the provider side'**
+  String get legalPrivacy08List1Item10;
+
+  /// No description provided for @legalPrivacy08List1Item10Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Following each provider’s own policy.'**
+  String get legalPrivacy08List1Item10Detail;
+
+  /// No description provided for @legalPrivacy08Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'When the retention period ends, we delete or destroy the data and notify you as required by Article 45 of the PDP Law.'**
+  String get legalPrivacy08Body1;
+
+  /// No description provided for @legalPrivacy08CalloutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needs fixing'**
+  String get legalPrivacy08CalloutTitle;
+
+  /// No description provided for @legalPrivacy08CalloutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts stored on the server and device usage notes aren’t always deleted when an account is deleted. We list this in our internal compliance matrix as work that must be done before release, and we don’t claim otherwise here.'**
+  String get legalPrivacy08CalloutBody;
+
+  /// No description provided for @legalPrivacy09Label.
+  ///
+  /// In en, this message translates to:
+  /// **'User rights'**
+  String get legalPrivacy09Label;
+
+  /// No description provided for @legalPrivacy09Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get legalPrivacy09Title;
+
+  /// No description provided for @legalPrivacy09SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights over your data'**
+  String get legalPrivacy09SlideTitle;
+
+  /// No description provided for @legalPrivacy09Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'You can access, correct, delete, withdraw consent, and complain to Komdigi. We respond within 3×24 hours.'**
+  String get legalPrivacy09Summary;
+
+  /// No description provided for @legalPrivacy09Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'As a Personal Data Subject, you are entitled to:'**
+  String get legalPrivacy09Body1;
+
+  /// No description provided for @legalPrivacy09List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Information about our identity, processing purposes, and the parties receiving data.'**
+  String get legalPrivacy09List1Item1;
+
+  /// No description provided for @legalPrivacy09List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessing and getting a copy of your personal data.'**
+  String get legalPrivacy09List1Item2;
+
+  /// No description provided for @legalPrivacy09List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Correcting inaccurate data — we follow up within 3 × 24 hours of receiving the request.'**
+  String get legalPrivacy09List1Item3;
+
+  /// No description provided for @legalPrivacy09List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting data and stopping processing.'**
+  String get legalPrivacy09List1Item4;
+
+  /// No description provided for @legalPrivacy09List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawing consent anytime.'**
+  String get legalPrivacy09List1Item5;
+
+  /// No description provided for @legalPrivacy09List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricting or objecting to certain processing.'**
+  String get legalPrivacy09List1Item6;
+
+  /// No description provided for @legalPrivacy09List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'Porting data you provided in a machine-readable format.'**
+  String get legalPrivacy09List1Item7;
+
+  /// No description provided for @legalPrivacy09List1Item8.
+  ///
+  /// In en, this message translates to:
+  /// **'Objecting to processing based on legitimate interest.'**
+  String get legalPrivacy09List1Item8;
+
+  /// No description provided for @legalPrivacy09List1Item9.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaining to Indonesia’s personal data protection authority, currently the Ministry of Communication and Digital Affairs (Komdigi).'**
+  String get legalPrivacy09List1Item9;
+
+  /// No description provided for @legalPrivacy09Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'How to request: email cvfast-contact@gmail.com with the subject “CleverCV Privacy — [type of request]”. We’ll ask for enough identity proof to make sure data isn’t given to the wrong person.'**
+  String get legalPrivacy09Body2;
+
+  /// No description provided for @legalPrivacy09Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'Response time: 3 × 24 hours for data correction, and at most 14 working days for other requests. If we need more time, we’ll tell you why.'**
+  String get legalPrivacy09Body3;
+
+  /// No description provided for @legalPrivacy09Body4.
+  ///
+  /// In en, this message translates to:
+  /// **'Users in the EEA and UK. You also have rights under the GDPR and UK GDPR to access, correct, delete, restrict, port data, object to processing, and complain to the data protection authority where you live. We respond to GDPR requests within 1 month. We don’t make automated decisions with significant impact on you.'**
+  String get legalPrivacy09Body4;
+
+  /// No description provided for @legalPrivacy10Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get legalPrivacy10Label;
+
+  /// No description provided for @legalPrivacy10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'How we keep it secure'**
+  String get legalPrivacy10Title;
+
+  /// No description provided for @legalPrivacy10SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How we protect it'**
+  String get legalPrivacy10SlideTitle;
+
+  /// No description provided for @legalPrivacy10Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption in transit, restricted access, and logs. If a breach happens, we tell you within 3×24 hours.'**
+  String get legalPrivacy10Summary;
+
+  /// No description provided for @legalPrivacy10List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Data moves over encrypted connections (TLS).'**
+  String get legalPrivacy10List1Item1;
+
+  /// No description provided for @legalPrivacy10List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is stored on services that encrypt storage at rest.'**
+  String get legalPrivacy10List1Item2;
+
+  /// No description provided for @legalPrivacy10List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Database access is restricted through Firebase security rules and server authentication.'**
+  String get legalPrivacy10List1Item3;
+
+  /// No description provided for @legalPrivacy10List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Only personnel who need access can open production data.'**
+  String get legalPrivacy10List1Item4;
+
+  /// No description provided for @legalPrivacy10List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'We log system activity to detect abuse.'**
+  String get legalPrivacy10List1Item5;
+
+  /// No description provided for @legalPrivacy10Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'If a data protection failure happens, we notify you and the supervisory authority in writing within 3 × 24 hours of becoming aware, per Article 46 of the PDP Law, explaining what data was affected and what steps you can take.'**
+  String get legalPrivacy10Body1;
+
+  /// No description provided for @legalPrivacy10Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role: keep your password secret, enable your device’s screen lock, and don’t share private CV links. If you suspect your account was taken over, contact us immediately.'**
+  String get legalPrivacy10Body2;
+
+  /// No description provided for @legalPrivacy11Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum age'**
+  String get legalPrivacy11Label;
+
+  /// No description provided for @legalPrivacy11Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Users under 18'**
+  String get legalPrivacy11Title;
+
+  /// No description provided for @legalPrivacy11SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you’re under 18'**
+  String get legalPrivacy11SlideTitle;
+
+  /// No description provided for @legalPrivacy11Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum age 13. Under 18 requires parental or guardian consent, and parents share responsibility.'**
+  String get legalPrivacy11Summary;
+
+  /// No description provided for @legalPrivacy11List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV is intended for users aged 13 and up.'**
+  String get legalPrivacy11List1Item1;
+
+  /// No description provided for @legalPrivacy11List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are under 18, you may only use CleverCV with parental or guardian consent, per Article 25 of the PDP Law. That consent covers processing of specific personal data such as date of birth, photos, and academic grades.'**
+  String get legalPrivacy11List1Item2;
+
+  /// No description provided for @legalPrivacy11List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Children under 13 may not use this service.'**
+  String get legalPrivacy11List1Item3;
+
+  /// No description provided for @legalPrivacy11List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'In the EU, the digital consent age is 16, unless an EU member state sets it lower, no less than 13.'**
+  String get legalPrivacy11List1Item4;
+
+  /// No description provided for @legalPrivacy11List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'If we learn that a child under 13’s data was collected without a lawful basis, we will delete it.'**
+  String get legalPrivacy11List1Item5;
+
+  /// No description provided for @legalPrivacy11CalloutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs fixing'**
+  String get legalPrivacy11CalloutTitle;
+
+  /// No description provided for @legalPrivacy11CalloutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app doesn’t have an age-verification gate yet. We list it as a release blocker, not as a control that’s already running.'**
+  String get legalPrivacy11CalloutBody;
+
+  /// No description provided for @legalPrivacy12Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Document versions'**
+  String get legalPrivacy12Label;
+
+  /// No description provided for @legalPrivacy12Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes, versions, and contact'**
+  String get legalPrivacy12Title;
+
+  /// No description provided for @legalPrivacy12SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version and changes'**
+  String get legalPrivacy12SlideTitle;
+
+  /// No description provided for @legalPrivacy12Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Material changes are announced before taking effect. The version and effective date always show in the app.'**
+  String get legalPrivacy12Summary;
+
+  /// No description provided for @legalPrivacy12List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every version has a number and effective date. Current version: 1.0, effective November 1, 2026.'**
+  String get legalPrivacy12List1Item1;
+
+  /// No description provided for @legalPrivacy12List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Material changes will be announced in the app at most 14 days before taking effect, except changes required by law.'**
+  String get legalPrivacy12List1Item2;
+
+  /// No description provided for @legalPrivacy12List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Old versions can be requested via the privacy contact.'**
+  String get legalPrivacy12List1Item3;
+
+  /// No description provided for @legalPrivacy12List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuing to use the service after the effective date means you accept the newest version. If you disagree, you can stop using the service and delete your account.'**
+  String get legalPrivacy12List1Item4;
+
+  /// No description provided for @legalPrivacy12Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact: cvfast-contact@gmail.com'**
+  String get legalPrivacy12Body1;
+
+  /// No description provided for @legalPrivacy12Head1.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal references'**
+  String get legalPrivacy12Head1;
+
+  /// No description provided for @legalPrivacy12List2Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 27 of 2022 on Personal Data Protection — peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022'**
+  String get legalPrivacy12List2Item1;
+
+  /// No description provided for @legalPrivacy12List2Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Government Regulation No. 33 of 2026 on the PDP Law Implementing Regulation — effective January 16, 2027'**
+  String get legalPrivacy12List2Item2;
+
+  /// No description provided for @legalPrivacy12List2Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 1 of 2024 on the Second Amendment to the ITE Law — peraturan.bpk.go.id/Details/274494'**
+  String get legalPrivacy12List2Item3;
+
+  /// No description provided for @legalPrivacy12List2Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 8 of 1999 on Consumer Protection, Article 18'**
+  String get legalPrivacy12List2Item4;
+
+  /// No description provided for @legalTerms01Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get legalTerms01Label;
+
+  /// No description provided for @legalTerms01Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get legalTerms01Title;
+
+  /// No description provided for @legalTerms01SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get legalTerms01SlideTitle;
+
+  /// No description provided for @legalTerms01Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV is a CV writing tool, not a recruitment agency. We don’t promise jobs, and AI can be wrong.'**
+  String get legalTerms01Summary;
+
+  /// No description provided for @legalTerms01List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV is a tool for writing and tailoring CVs with AI. We are not a recruitment agency, not a job placement company, and we don’t promise employment.'**
+  String get legalTerms01List1Item1;
+
+  /// No description provided for @legalTerms01List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'You own your CV content. We only process it to run the service.'**
+  String get legalTerms01List1Item2;
+
+  /// No description provided for @legalTerms01List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Some features are paid. Prices and purchase terms are shown on Google Play or the App Store before you pay.'**
+  String get legalTerms01List1Item3;
+
+  /// No description provided for @legalTerms01List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can be wrong. Check every CV before sending it to recruiters.'**
+  String get legalTerms01List1Item4;
+
+  /// No description provided for @legalTerms01List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your account anytime from within the app.'**
+  String get legalTerms01List1Item5;
+
+  /// No description provided for @legalTerms02Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Definitions'**
+  String get legalTerms02Label;
+
+  /// No description provided for @legalTerms02Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Definitions'**
+  String get legalTerms02Title;
+
+  /// No description provided for @legalTerms02SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms we use'**
+  String get legalTerms02SlideTitle;
+
+  /// No description provided for @legalTerms02Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Service, Account, Your Content, AI Output, Job Hunter Pass, and App Store have specific meanings in this document.'**
+  String get legalTerms02Summary;
+
+  /// No description provided for @legalTerms02List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get legalTerms02List1Item1;
+
+  /// No description provided for @legalTerms02List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the CleverCV app, website, and features we provide.'**
+  String get legalTerms02List1Item1Detail;
+
+  /// No description provided for @legalTerms02List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get legalTerms02List1Item2;
+
+  /// No description provided for @legalTerms02List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the access you create with email, a password, or a Google account.'**
+  String get legalTerms02List1Item2Detail;
+
+  /// No description provided for @legalTerms02List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Content'**
+  String get legalTerms02List1Item3;
+
+  /// No description provided for @legalTerms02List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'the text, data, photos, and files you enter, including CV content, work history, and job descriptions.'**
+  String get legalTerms02List1Item3Detail;
+
+  /// No description provided for @legalTerms02List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Output'**
+  String get legalTerms02List1Item4;
+
+  /// No description provided for @legalTerms02List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'text generated by the language model based on your request.'**
+  String get legalTerms02List1Item4Detail;
+
+  /// No description provided for @legalTerms02List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Hunter Pass'**
+  String get legalTerms02List1Item5;
+
+  /// No description provided for @legalTerms02List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'a paid access package with a specific duration.'**
+  String get legalTerms02List1Item5Detail;
+
+  /// No description provided for @legalTerms02List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'App Store'**
+  String get legalTerms02List1Item6;
+
+  /// No description provided for @legalTerms02List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play Store or Apple App Store.'**
+  String get legalTerms02List1Item6Detail;
+
+  /// No description provided for @legalTerms03Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get legalTerms03Label;
+
+  /// No description provided for @legalTerms03Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and eligibility'**
+  String get legalTerms03Title;
+
+  /// No description provided for @legalTerms03SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and eligibility'**
+  String get legalTerms03SlideTitle;
+
+  /// No description provided for @legalTerms03Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum age 13, data must be accurate, and you keep your account credentials secret.'**
+  String get legalTerms03Summary;
+
+  /// No description provided for @legalTerms03List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be at least 13 years old. If you are under 18, you may only use the Service with parental or guardian consent, and that parent or guardian is also responsible for your use.'**
+  String get legalTerms03List1Item1;
+
+  /// No description provided for @legalTerms03List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'You must provide accurate information and keep it correct. A CV built from false data is your responsibility.'**
+  String get legalTerms03List1Item2;
+
+  /// No description provided for @legalTerms03List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'One person should use one account. You are responsible for keeping your password and device secret.'**
+  String get legalTerms03List1Item3;
+
+  /// No description provided for @legalTerms03List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'You are responsible for all activity that happens through your Account. Tell us immediately if you suspect unauthorized access.'**
+  String get legalTerms03List1Item4;
+
+  /// No description provided for @legalTerms03List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'We may request additional verification if there are indications of abuse, fraud, or violation of these terms.'**
+  String get legalTerms03List1Item5;
+
+  /// No description provided for @legalTerms04Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get legalTerms04Label;
+
+  /// No description provided for @legalTerms04Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The service we provide'**
+  String get legalTerms04Title;
+
+  /// No description provided for @legalTerms04SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The service we provide'**
+  String get legalTerms04SlideTitle;
+
+  /// No description provided for @legalTerms04Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Build, tailor, and export CVs — without promising uninterrupted availability or hiring outcomes.'**
+  String get legalTerms04Summary;
+
+  /// No description provided for @legalTerms04Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'CleverCV helps you:'**
+  String get legalTerms04Body1;
+
+  /// No description provided for @legalTerms04List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'build a CV from profile data, importing an old CV, or uploading transcripts;'**
+  String get legalTerms04List1Item1;
+
+  /// No description provided for @legalTerms04List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'tailor a CV to a specific job description;'**
+  String get legalTerms04List1Item2;
+
+  /// No description provided for @legalTerms04List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'choose a template and export the CV to PDF;'**
+  String get legalTerms04List1Item3;
+
+  /// No description provided for @legalTerms04List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'store drafts and CV history;'**
+  String get legalTerms04List1Item4;
+
+  /// No description provided for @legalTerms04List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'buy extra access through the Job Hunter Pass.'**
+  String get legalTerms04List1Item5;
+
+  /// No description provided for @legalTerms04Head1.
+  ///
+  /// In en, this message translates to:
+  /// **'What we don’t promise:'**
+  String get legalTerms04Head1;
+
+  /// No description provided for @legalTerms04List2Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'uninterrupted availability. We may do maintenance, and features can change or stop;'**
+  String get legalTerms04List2Item1;
+
+  /// No description provided for @legalTerms04List2Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'any hiring outcome of any kind;'**
+  String get legalTerms04List2Item2;
+
+  /// No description provided for @legalTerms04List2Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'that AI Output is error-free or fits a particular position;'**
+  String get legalTerms04List2Item3;
+
+  /// No description provided for @legalTerms04List2Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'that specific templates will be available forever.'**
+  String get legalTerms04List2Item4;
+
+  /// No description provided for @legalTerms04Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta features. Some features may be marked beta. Beta features can change or stop without long notice, and we’ll try to warn before shutting them down permanently.'**
+  String get legalTerms04Body2;
+
+  /// No description provided for @legalTerms05Label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get legalTerms05Label;
+
+  /// No description provided for @legalTerms05Title.
+  ///
+  /// In en, this message translates to:
+  /// **'AI and AI Output'**
+  String get legalTerms05Title;
+
+  /// No description provided for @legalTerms05SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI and AI Output'**
+  String get legalTerms05SlideTitle;
+
+  /// No description provided for @legalTerms05Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'AI output can be wrong and isn’t professional advice. Check every result before use.'**
+  String get legalTerms05Summary;
+
+  /// No description provided for @legalTerms05List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Output is generated automatically and can be wrong, including invented experience, numbers, or certifications. You must check and edit it before use.'**
+  String get legalTerms05List1Item1;
+
+  /// No description provided for @legalTerms05List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Output isn’t legal, tax, immigration, or professional career advice. For important decisions, consult a competent human.'**
+  String get legalTerms05List1Item2;
+
+  /// No description provided for @legalTerms05List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'We don’t use AI results to make automated decisions with legal impact on you, such as denying access or setting employability scores.'**
+  String get legalTerms05List1Item3;
+
+  /// No description provided for @legalTerms05List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'You must not rely on CleverCV as the single source of truth about your life history. The data you enter must be provable if a recruiter asks.'**
+  String get legalTerms05List1Item4;
+
+  /// No description provided for @legalTerms05List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'We may limit the number of AI requests per account to keep the service stable and prevent abuse.'**
+  String get legalTerms05List1Item5;
+
+  /// No description provided for @legalTerms06Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get legalTerms06Label;
+
+  /// No description provided for @legalTerms06Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions, payments, and refunds'**
+  String get legalTerms06Title;
+
+  /// No description provided for @legalTerms06SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions and refunds'**
+  String get legalTerms06SlideTitle;
+
+  /// No description provided for @legalTerms06Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices shown on Google Play or the App Store. Cancellation through the store. Your rights under Indonesian law still apply.'**
+  String get legalTerms06Summary;
+
+  /// No description provided for @legalTerms06List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get legalTerms06List1Item1;
+
+  /// No description provided for @legalTerms06List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Hunter Pass prices are shown on the App Store before purchase, in the currency of your account. We don’t set or charge payments directly.'**
+  String get legalTerms06List1Item1Detail;
+
+  /// No description provided for @legalTerms06List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get legalTerms06List1Item2;
+
+  /// No description provided for @legalTerms06List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are processed by Google Play or the Apple App Store under their terms. Recurring subscriptions auto-renew until you cancel through the App Store, by the store’s deadline (usually 24 hours before the next period).'**
+  String get legalTerms06List1Item2Detail;
+
+  /// No description provided for @legalTerms06List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation'**
+  String get legalTerms06List1Item3;
+
+  /// No description provided for @legalTerms06List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel anytime through the subscription settings on the App Store. Cancellation stops the next renewal; access continues until the end of the paid period.'**
+  String get legalTerms06List1Item3Detail;
+
+  /// No description provided for @legalTerms06List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get legalTerms06List1Item4;
+
+  /// No description provided for @legalTerms06List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund requests go through the App Store under their policy. Your rights under Indonesian law still apply and aren’t reduced by these terms, including the right to goods or services that don’t match what was promised.'**
+  String get legalTerms06List1Item4Detail;
+
+  /// No description provided for @legalTerms06List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Price changes'**
+  String get legalTerms06List1Item5;
+
+  /// No description provided for @legalTerms06List1Item5Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'We may change prices for the next period. Changes don’t apply retroactively and will be shown on the App Store before you pay.'**
+  String get legalTerms06List1Item5Detail;
+
+  /// No description provided for @legalTerms06List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting an account with an active subscription'**
+  String get legalTerms06List1Item6;
+
+  /// No description provided for @legalTerms06List1Item6Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account removes access to the remainder of the paid period. The app will warn you before continuing. Refunds follow App Store policy and applicable law.'**
+  String get legalTerms06List1Item6Detail;
+
+  /// No description provided for @legalTerms07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Content'**
+  String get legalTerms07Label;
+
+  /// No description provided for @legalTerms07Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Content'**
+  String get legalTerms07Title;
+
+  /// No description provided for @legalTerms07SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Content'**
+  String get legalTerms07SlideTitle;
+
+  /// No description provided for @legalTerms07Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'You still own your CV content. We only process it to run the service.'**
+  String get legalTerms07Summary;
+
+  /// No description provided for @legalTerms07Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep ownership of Your Content. We don’t claim ownership of CV content, work history, or files you upload.'**
+  String get legalTerms07Body1;
+
+  /// No description provided for @legalTerms07List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited license'**
+  String get legalTerms07List1Item1;
+
+  /// No description provided for @legalTerms07List1Item1Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'You grant us a non-exclusive license to store, copy, transmit to processing providers, and display Your Content solely to run the Service. The license ends when you delete the content or your account, except copies we must keep by law.'**
+  String get legalTerms07List1Item1Detail;
+
+  /// No description provided for @legalTerms07List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights warranty'**
+  String get legalTerms07List1Item2;
+
+  /// No description provided for @legalTerms07List1Item2Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'You declare that you have the rights to Your Content and that entering it doesn’t violate others’ rights. Don’t upload CVs, transcripts, or other people’s personal data without their permission.'**
+  String get legalTerms07List1Item2Detail;
+
+  /// No description provided for @legalTerms07List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage limits'**
+  String get legalTerms07List1Item3;
+
+  /// No description provided for @legalTerms07List1Item3Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'We don’t use your CV content to train public AI models and we don’t sell it.'**
+  String get legalTerms07List1Item3Detail;
+
+  /// No description provided for @legalTerms07List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get legalTerms07List1Item4;
+
+  /// No description provided for @legalTerms07List1Item4Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re responsible for keeping copies of important CVs. We’re not a backup service and don’t guarantee recovery of data you’ve deleted.'**
+  String get legalTerms07List1Item4Detail;
+
+  /// No description provided for @legalTerms08Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited use'**
+  String get legalTerms08Label;
+
+  /// No description provided for @legalTerms08Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited use'**
+  String get legalTerms08Title;
+
+  /// No description provided for @legalTerms08SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited use'**
+  String get legalTerms08SlideTitle;
+
+  /// No description provided for @legalTerms08Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake data, reverse engineering, scraping, and other abuse can lead to account suspension.'**
+  String get legalTerms08Summary;
+
+  /// No description provided for @legalTerms08Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'You must not:'**
+  String get legalTerms08Body1;
+
+  /// No description provided for @legalTerms08List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'break the law, including the ITE Law and the PDP Law;'**
+  String get legalTerms08List1Item1;
+
+  /// No description provided for @legalTerms08List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'create CVs or documents with fake data, fake diplomas, or someone else’s identity;'**
+  String get legalTerms08List1Item2;
+
+  /// No description provided for @legalTerms08List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'upload other people’s personal data without their consent;'**
+  String get legalTerms08List1Item3;
+
+  /// No description provided for @legalTerms08List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'copy, sell, or resublicense the Service or our templates;'**
+  String get legalTerms08List1Item4;
+
+  /// No description provided for @legalTerms08List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'reverse engineer, access source code, or try to bypass paid restrictions;'**
+  String get legalTerms08List1Item5;
+
+  /// No description provided for @legalTerms08List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'automate excessive access, scrape data in bulk, or overload the servers;'**
+  String get legalTerms08List1Item6;
+
+  /// No description provided for @legalTerms08List1Item7.
+  ///
+  /// In en, this message translates to:
+  /// **'upload malware or malicious code;'**
+  String get legalTerms08List1Item7;
+
+  /// No description provided for @legalTerms08List1Item8.
+  ///
+  /// In en, this message translates to:
+  /// **'use the Service for spam, fraud, or impersonation;'**
+  String get legalTerms08List1Item8;
+
+  /// No description provided for @legalTerms08List1Item9.
+  ///
+  /// In en, this message translates to:
+  /// **'disrupt the security or integrity of the Service.'**
+  String get legalTerms08List1Item9;
+
+  /// No description provided for @legalTerms08Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Violations can lead to account suspension or termination per section 10.'**
+  String get legalTerms08Body2;
+
+  /// No description provided for @legalTerms09Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Intellectual property'**
+  String get legalTerms09Label;
+
+  /// No description provided for @legalTerms09Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Intellectual property'**
+  String get legalTerms09Title;
+
+  /// No description provided for @legalTerms09SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intellectual property'**
+  String get legalTerms09SlideTitle;
+
+  /// No description provided for @legalTerms09Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'The app, templates, and mascot belong to Clever Labs. Feedback you send is used to improve the service.'**
+  String get legalTerms09Summary;
+
+  /// No description provided for @legalTerms09List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'The app, code, interface design, mascot, illustrations, and CV templates belong to Clever Labs and are protected by law.'**
+  String get legalTerms09List1Item1;
+
+  /// No description provided for @legalTerms09List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'We grant you a limited, non-transferable, non-exclusive license to use the Service under these terms. The license ends when your account is closed.'**
+  String get legalTerms09List1Item2;
+
+  /// No description provided for @legalTerms09List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'You must not use our brand or logo without written permission.'**
+  String get legalTerms09List1Item3;
+
+  /// No description provided for @legalTerms09List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback. If you send suggestions or reports, you allow us to use them to improve the Service without payment. We won’t publish your identity without permission.'**
+  String get legalTerms09List1Item4;
+
+  /// No description provided for @legalTerms10Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Account suspension'**
+  String get legalTerms10Label;
+
+  /// No description provided for @legalTerms10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension, termination, and account deletion'**
+  String get legalTerms10Title;
+
+  /// No description provided for @legalTerms10SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension and deletion'**
+  String get legalTerms10SlideTitle;
+
+  /// No description provided for @legalTerms10Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your account anytime; suspensions come with a reason and a chance to object.'**
+  String get legalTerms10Summary;
+
+  /// No description provided for @legalTerms10List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'You can stop anytime. Delete your account through the profile menu in the app, or request it through the contact below. Deletion follows the Privacy Policy.'**
+  String get legalTerms10List1Item1;
+
+  /// No description provided for @legalTerms10List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'We may suspend an Account if there are indications of serious violations, fraud, security threats, or legal obligations. Unless urgent or legally required, we will: tell you the reason for suspension; give you a reasonable chance to fix it; explain how to object.'**
+  String get legalTerms10List1Item2;
+
+  /// No description provided for @legalTerms10List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Service termination. If we shut down the Service entirely, we’ll notify you at most 30 days in advance and, where possible, help you export your CV. Rights to remaining paid periods are settled under applicable law.'**
+  String get legalTerms10List1Item3;
+
+  /// No description provided for @legalTerms10List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'We don’t delete an Account just because you filed a complaint or asked for your privacy rights.'**
+  String get legalTerms10List1Item4;
+
+  /// No description provided for @legalTerms11Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitation of liability'**
+  String get legalTerms11Label;
+
+  /// No description provided for @legalTerms11Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitation of liability'**
+  String get legalTerms11Title;
+
+  /// No description provided for @legalTerms11SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If there’s a problem'**
+  String get legalTerms11SlideTitle;
+
+  /// No description provided for @legalTerms11Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is provided as is, but we don’t limit liability for gross negligence or consumer rights.'**
+  String get legalTerms11Summary;
+
+  /// No description provided for @legalTerms11List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'The Service is provided as is. To the extent allowed by law, we don’t guarantee that the Service will always be available, error-free, or fit particular needs.'**
+  String get legalTerms11List1Item1;
+
+  /// No description provided for @legalTerms11List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'We aren’t responsible for recruiters’ decisions, selection outcomes, or losses arising from CV content you created or approved.'**
+  String get legalTerms11List1Item2;
+
+  /// No description provided for @legalTerms11List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'What we don’t limit. Nothing in these terms limits our liability for: losses arising from our intent or gross negligence; death or bodily injury; fraud; consumer rights that can’t be excluded under Law No. 8 of 1999.'**
+  String get legalTerms11List1Item3;
+
+  /// No description provided for @legalTerms11List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'If we fail to run the Service as agreed, we’re liable for direct losses that are reasonable and provable, to the extent allowed by law.'**
+  String get legalTerms11List1Item4;
+
+  /// No description provided for @legalTerms11List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re responsible for losses arising from data you provided that violates others’ rights or from unlawful use of the Service.'**
+  String get legalTerms11List1Item5;
+
+  /// No description provided for @legalTerms12Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Governing law'**
+  String get legalTerms12Label;
+
+  /// No description provided for @legalTerms12Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Governing law and dispute resolution'**
+  String get legalTerms12Title;
+
+  /// No description provided for @legalTerms12SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Law and disputes'**
+  String get legalTerms12SlideTitle;
+
+  /// No description provided for @legalTerms12Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Governed by Indonesian law — 30 days of deliberation first, then BPSK or the courts.'**
+  String get legalTerms12Summary;
+
+  /// No description provided for @legalTerms12List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'These terms are governed by the law of the Republic of Indonesia.'**
+  String get legalTerms12List1Item1;
+
+  /// No description provided for @legalTerms12List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Before going to court, we ask you to contact us first at cvfast-contact@gmail.com so the dispute can be settled by deliberation within 30 days.'**
+  String get legalTerms12List1Item2;
+
+  /// No description provided for @legalTerms12List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'If no agreement is reached, you can use consumer dispute resolution mechanisms, including the Consumer Dispute Resolution Body (BPSK) or the competent courts in Indonesia, per your rights as a consumer.'**
+  String get legalTerms12List1Item3;
+
+  /// No description provided for @legalTerms12List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Language. The Indonesian version is the binding version. Translations, if available, are for convenience only.'**
+  String get legalTerms12List1Item4;
+
+  /// No description provided for @legalTerms12List1Item5.
+  ///
+  /// In en, this message translates to:
+  /// **'Severability. If one provision is held invalid, the others remain in force.'**
+  String get legalTerms12List1Item5;
+
+  /// No description provided for @legalTerms12List1Item6.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to terms. We may update these terms. Material changes are announced at most 14 days before taking effect. Continuing to use means you accept the new version; if you disagree, you can stop and delete your account.'**
+  String get legalTerms12List1Item6;
+
+  /// No description provided for @legalTerms13Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get legalTerms13Label;
+
+  /// No description provided for @legalTerms13Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get legalTerms13Title;
+
+  /// No description provided for @legalTerms13SlideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get legalTerms13SlideTitle;
+
+  /// No description provided for @legalTerms13Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Clever Labs — cvfast-contact@gmail.com. Use a clear email subject so it reaches the right person.'**
+  String get legalTerms13Summary;
+
+  /// No description provided for @legalTerms13Body1.
+  ///
+  /// In en, this message translates to:
+  /// **'Clever Labs — the operator of CleverCV'**
+  String get legalTerms13Body1;
+
+  /// No description provided for @legalTerms13Body2.
+  ///
+  /// In en, this message translates to:
+  /// **'Email: cvfast-contact@gmail.com'**
+  String get legalTerms13Body2;
+
+  /// No description provided for @legalTerms13Body3.
+  ///
+  /// In en, this message translates to:
+  /// **'For legal questions, privacy, or objections to account suspension, use a clear email subject so your request quickly reaches the right person.'**
+  String get legalTerms13Body3;
+
+  /// No description provided for @legalTerms13Head1.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal references'**
+  String get legalTerms13Head1;
+
+  /// No description provided for @legalTerms13List1Item1.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 8 of 1999 on Consumer Protection, especially Article 18 on standard clauses'**
+  String get legalTerms13List1Item1;
+
+  /// No description provided for @legalTerms13List1Item2.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 27 of 2022 on Personal Data Protection'**
+  String get legalTerms13List1Item2;
+
+  /// No description provided for @legalTerms13List1Item3.
+  ///
+  /// In en, this message translates to:
+  /// **'Law No. 1 of 2024 on the Second Amendment to the ITE Law'**
+  String get legalTerms13List1Item3;
+
+  /// No description provided for @legalTerms13List1Item4.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force'**
+  String get legalTerms13List1Item4;
 }
 
 class _AppLocalizationsDelegate

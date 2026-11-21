@@ -1794,4 +1794,1304 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceTapMicHint => 'Tap mic & speak naturally';
+
+  @override
+  String get legalVersionLine => 'Version 1.0  ·  Effective November 1, 2026';
+
+  @override
+  String get legalPrivacyDocName => 'Privacy Policy';
+
+  @override
+  String get legalTermsDocName => 'Terms & Conditions';
+
+  @override
+  String get legalPrivacy01Label => 'Summary';
+
+  @override
+  String get legalPrivacy01Title => 'The 30-second summary';
+
+  @override
+  String get legalPrivacy01SlideTitle => 'The 30-second summary';
+
+  @override
+  String get legalPrivacy01Summary =>
+      'CleverCV uses your data to build your CV. We don’t sell it and never send your CV to any recruiter.';
+
+  @override
+  String get legalPrivacy01Body1 =>
+      'CleverCV helps you write and tailor your CV with AI. To do that, we need to know who you are, what your experience is, and what kind of CV you want.';
+
+  @override
+  String get legalPrivacy01Body2 =>
+      'What we do: use that data to create, store, and export your CV; process payments; keep the service safe; and understand which parts need improvement.';
+
+  @override
+  String get legalPrivacy01Body3 =>
+      'What we don’t do: we don’t sell your personal data, don’t use your CV content to train public AI models, and don’t send your CV to any company or recruiter. You decide when and where your CV is sent.';
+
+  @override
+  String get legalPrivacy01Body4 =>
+      'We process data under Law No. 27 of 2022 on Personal Data Protection (“UU PDP”), and we are preparing our practices to align with Government Regulation No. 33 of 2026, effective January 16, 2027.';
+
+  @override
+  String get legalPrivacy02Label => 'Data control';
+
+  @override
+  String get legalPrivacy02Title => 'Who controls your data';
+
+  @override
+  String get legalPrivacy02SlideTitle => 'Who holds your data';
+
+  @override
+  String get legalPrivacy02Summary =>
+      'Clever Labs is the Personal Data Controller under the PDP Law. All privacy requests go through cvfast-contact@gmail.com.';
+
+  @override
+  String get legalPrivacy02Body1 =>
+      'CleverCV is operated by Clever Labs (“we”). Under the PDP Law we act as the Personal Data Controller: the party that decides the purposes and means of processing.';
+
+  @override
+  String get legalPrivacy02Body2 =>
+      'Contact for all privacy matters:\nEmail: cvfast-contact@gmail.com\nSuggested email subject: “CleverCV Privacy — [type of request]”';
+
+  @override
+  String get legalPrivacy02Body3 =>
+      'Rights requests, questions, and incident reports are handled by our privacy team through that address. We don’t charge for reasonable requests.';
+
+  @override
+  String get legalPrivacy02Body4 =>
+      'A limit you should know: at the time this document was published, Clever Labs had not yet listed its business address and electronic system operator registration number on this page. We flag it as something to complete before production release rather than inventing it here.';
+
+  @override
+  String get legalPrivacy03Label => 'Data we collect';
+
+  @override
+  String get legalPrivacy03Title => 'What data we collect';
+
+  @override
+  String get legalPrivacy03SlideTitle => 'What data we take';
+
+  @override
+  String get legalPrivacy03Summary =>
+      'Account identity, CV profile, transcripts, CV content, and device data. We don’t take contacts, SMS, or precise GPS location.';
+
+  @override
+  String get legalPrivacy03Head1 => '3.1  Data you give us directly';
+
+  @override
+  String get legalPrivacy03List1Item1 => 'Account identity';
+
+  @override
+  String get legalPrivacy03List1Item1Detail =>
+      'name, email address, phone number (if you fill it in), and profile photo.';
+
+  @override
+  String get legalPrivacy03List1Item2 => 'CV profile data';
+
+  @override
+  String get legalPrivacy03List1Item2Detail =>
+      'date of birth, gender, address/city, self summary, work experience, education, certifications, skills, languages, and achievements.';
+
+  @override
+  String get legalPrivacy03List1Item3 => 'Academic data';
+
+  @override
+  String get legalPrivacy03List1Item3Detail =>
+      'GPA, course grades, and transcripts or Study Result Cards (KHS) you upload.';
+
+  @override
+  String get legalPrivacy03List1Item4 => 'CV and job content';
+
+  @override
+  String get legalPrivacy03List1Item4Detail =>
+      'the CV text you write or import, the job description you paste, and AI-generated results.';
+
+  @override
+  String get legalPrivacy03List1Item5 => 'Feedback';
+
+  @override
+  String get legalPrivacy03List1Item5Detail =>
+      'the type of input, contact address, and message content you send.';
+
+  @override
+  String get legalPrivacy03List1Item6 => 'Voice';
+
+  @override
+  String get legalPrivacy03List1Item6Detail =>
+      'temporary audio while you use the dictate feature. Audio is processed into text and is not stored as a recording.';
+
+  @override
+  String get legalPrivacy03Head2 => '3.2  Data created while you use the app';
+
+  @override
+  String get legalPrivacy03List2Item1 => 'Device';
+
+  @override
+  String get legalPrivacy03List2Item1Detail =>
+      'the app-generated device identifier (not IMEI or serial number), device model, OS version, and app version.';
+
+  @override
+  String get legalPrivacy03List2Item2 => 'Activity';
+
+  @override
+  String get legalPrivacy03List2Item2Detail =>
+      'screens opened, onboarding steps viewed, interactions with subscription offers, and CV exports.';
+
+  @override
+  String get legalPrivacy03List2Item3 => 'Approximate location';
+
+  @override
+  String get legalPrivacy03List2Item3Detail =>
+      'city and country estimated from your IP address. We don’t request precise (GPS) location permission.';
+
+  @override
+  String get legalPrivacy03List2Item4 => 'Notifications';
+
+  @override
+  String get legalPrivacy03List2Item4Detail =>
+      'the device token used to deliver notifications.';
+
+  @override
+  String get legalPrivacy03List2Item5 => 'Purchases';
+
+  @override
+  String get legalPrivacy03List2Item5Detail =>
+      'products purchased, subscription status, and transaction history. Card numbers and full payment data never reach us; payments are processed by Google Play or the App Store.';
+
+  @override
+  String get legalPrivacy03Head3 => '3.3  Data we receive from others';
+
+  @override
+  String get legalPrivacy03List3Item1 => 'Google';
+
+  @override
+  String get legalPrivacy03List3Item1Detail =>
+      'email address, name, profile photo, and account identifier when you sign in with Google.';
+
+  @override
+  String get legalPrivacy03List3Item2 => 'Google Play / App Store';
+
+  @override
+  String get legalPrivacy03List3Item2Detail =>
+      'purchase confirmations and refund status.';
+
+  @override
+  String get legalPrivacy03List3Item3 => 'RevenueCat';
+
+  @override
+  String get legalPrivacy03List3Item3Detail =>
+      'subscription entitlement status synced from the app store.';
+
+  @override
+  String get legalPrivacy03Head4 => '3.4  Data we don’t take';
+
+  @override
+  String get legalPrivacy03Body1 =>
+      'We don’t access contacts, SMS, calendar, call history, files on your device other than the ones you pick yourself, or precise GPS location. The microphone is only active while you hold the dictate button.';
+
+  @override
+  String get legalPrivacy04Label => 'Legal basis';
+
+  @override
+  String get legalPrivacy04Title => 'Why we process your data';
+
+  @override
+  String get legalPrivacy04SlideTitle => 'Why we process it';
+
+  @override
+  String get legalPrivacy04Summary =>
+      'Every processing has a legal basis: contract, consent, legal obligation, and legitimate interest. Sensitive data needs your consent.';
+
+  @override
+  String get legalPrivacy04Body1 =>
+      'Every processing has a legal basis under Article 20 of the PDP Law. In short:';
+
+  @override
+  String get legalPrivacy04List1Item1 =>
+      'Creating an account and providing the CV service';
+
+  @override
+  String get legalPrivacy04List1Item1Detail =>
+      'Legal basis: contract performance.';
+
+  @override
+  String get legalPrivacy04List1Item2 => 'Storing drafts and CV history';
+
+  @override
+  String get legalPrivacy04List1Item2Detail =>
+      'Legal basis: contract performance.';
+
+  @override
+  String get legalPrivacy04List1Item3 => 'Generating and editing CVs with AI';
+
+  @override
+  String get legalPrivacy04List1Item3Detail =>
+      'Legal basis: contract performance, and consent for specific personal data.';
+
+  @override
+  String get legalPrivacy04List1Item4 =>
+      'Processing payments and tax obligations';
+
+  @override
+  String get legalPrivacy04List1Item4Detail =>
+      'Legal basis: contract performance and legal obligation.';
+
+  @override
+  String get legalPrivacy04List1Item5 =>
+      'Keeping the service secure, detecting abuse, fixing errors';
+
+  @override
+  String get legalPrivacy04List1Item5Detail =>
+      'Legal basis: legitimate interest.';
+
+  @override
+  String get legalPrivacy04List1Item6 => 'Product analytics to improve the app';
+
+  @override
+  String get legalPrivacy04List1Item6Detail =>
+      'Legal basis: legitimate interest, with the right to object.';
+
+  @override
+  String get legalPrivacy04List1Item7 => 'Reward ads';
+
+  @override
+  String get legalPrivacy04List1Item7Detail => 'Legal basis: consent.';
+
+  @override
+  String get legalPrivacy04List1Item8 => 'Push notifications';
+
+  @override
+  String get legalPrivacy04List1Item8Detail =>
+      'Legal basis: consent, can be turned off anytime.';
+
+  @override
+  String get legalPrivacy04List1Item9 => 'Responding to lawful requests';
+
+  @override
+  String get legalPrivacy04List1Item9Detail => 'Legal basis: legal obligation.';
+
+  @override
+  String get legalPrivacy04Body2 =>
+      'Specific personal data. Date of birth, gender, photos, academic grades, and career history may qualify as specific personal data under the PDP Law. For such data we rely on the consent you give when filling in forms, and you can withdraw it anytime. Withdrawing consent doesn’t undo processing already carried out, but we will stop processing that data for the purposes you rejected.';
+
+  @override
+  String get legalPrivacy04Body3 =>
+      'Rejecting or withdrawing consent. If you refuse processing that is required for the service, some features can’t be used — for example we can’t build a CV without your experience data. We’ll explain the consequences when you ask.';
+
+  @override
+  String get legalPrivacy05Label => 'AI';
+
+  @override
+  String get legalPrivacy05Title => 'AI, and what happens to your writing';
+
+  @override
+  String get legalPrivacy05SlideTitle => 'Your writing and AI';
+
+  @override
+  String get legalPrivacy05Summary =>
+      'Vertex AI writes and edits your CV. Google Cloud doesn’t use your data to train public models, but AI mistakes are still possible.';
+
+  @override
+  String get legalPrivacy05Body1 =>
+      'We use Vertex AI from Google Cloud (Gemini models) to build CVs, tailor CVs to job openings, and extract information from CVs or KHS.';
+
+  @override
+  String get legalPrivacy05List1Item1 => 'What is sent to the model';
+
+  @override
+  String get legalPrivacy05List1Item1Detail =>
+      'the profile data relevant to the request, including name, email address, phone number, date of birth, gender, profile photo link, education and work history, CV text, and the job description.';
+
+  @override
+  String get legalPrivacy05List1Item2 => 'The consequence';
+
+  @override
+  String get legalPrivacy05List1Item2Detail =>
+      'specific personal data can be included. We don’t yet automatically split out name and contact details before sending a request to the model. We state this openly because you have the right to know, not because we consider it ideal.';
+
+  @override
+  String get legalPrivacy05List1Item3 => 'Model training';
+
+  @override
+  String get legalPrivacy05List1Item3Detail =>
+      'under Google Cloud’s Vertex AI terms, the content we send isn’t used to train public AI models.';
+
+  @override
+  String get legalPrivacy05List1Item4 => 'Google Search';
+
+  @override
+  String get legalPrivacy05List1Item4Detail =>
+      'some requests use Google Search to fetch job context. Queries derived from your request may be sent to Google Search and logged for up to 3 days. We can’t turn this off per request.';
+
+  @override
+  String get legalPrivacy05List1Item5 => 'Cache';
+
+  @override
+  String get legalPrivacy05List1Item5Detail =>
+      'AI results are stored temporarily for at most 24 hours so repeated requests aren’t reprocessed from scratch.';
+
+  @override
+  String get legalPrivacy05List1Item6 => 'Automated decisions';
+
+  @override
+  String get legalPrivacy05List1Item6Detail =>
+      'we don’t use AI results to make automated decisions with legal or significant impact on you, such as rejecting job applications. All AI output is advice you must review.';
+
+  @override
+  String get legalPrivacy05List1Item7 => 'AI errors';
+
+  @override
+  String get legalPrivacy05List1Item7Detail =>
+      'language models can produce incorrect information, including invented experience or numbers. You are responsible for checking your CV before sending it to recruiters.';
+
+  @override
+  String get legalPrivacy06Label => 'Third parties';
+
+  @override
+  String get legalPrivacy06Title => 'Who else processes your data';
+
+  @override
+  String get legalPrivacy06SlideTitle => 'Who else processes it';
+
+  @override
+  String get legalPrivacy06Summary =>
+      'Firebase, Vertex AI, PostHog, RevenueCat, AdMob, and ipapi.co process data on our instructions, not for their own purposes.';
+
+  @override
+  String get legalPrivacy06Body1 =>
+      'We use service providers that process data on our behalf (processors). They may only process data per our instructions and may not use it for their own purposes.';
+
+  @override
+  String get legalPrivacy06List1Item1 =>
+      'Google Firebase (Authentication, Firestore, Cloud Storage, Cloud Messaging)';
+
+  @override
+  String get legalPrivacy06List1Item1Detail =>
+      'Purpose: accounts, database, CV files, notifications.\nMain data: identity, profile, CV, device token.';
+
+  @override
+  String get legalPrivacy06List1Item2 => 'Google Cloud Vertex AI';
+
+  @override
+  String get legalPrivacy06List1Item2Detail =>
+      'Purpose: CV creation and editing.\nMain data: profile, CV text, job description.';
+
+  @override
+  String get legalPrivacy06List1Item3 => 'Google Cloud Storage';
+
+  @override
+  String get legalPrivacy06List1Item3Detail =>
+      'Purpose: storing profile photos and CV files.\nMain data: photos, PDF files.';
+
+  @override
+  String get legalPrivacy06List1Item4 => 'PostHog';
+
+  @override
+  String get legalPrivacy06List1Item4Detail =>
+      'Purpose: usage analytics.\nMain data: screen events, device, job titles searched.';
+
+  @override
+  String get legalPrivacy06List1Item5 => 'RevenueCat';
+
+  @override
+  String get legalPrivacy06List1Item5Detail =>
+      'Purpose: managing subscription status.\nMain data: user identifier, product, purchase status.';
+
+  @override
+  String get legalPrivacy06List1Item6 => 'Google AdMob';
+
+  @override
+  String get legalPrivacy06List1Item6Detail =>
+      'Purpose: rewarded ads in the free version.\nMain data: advertising ID, ad interactions.';
+
+  @override
+  String get legalPrivacy06List1Item7 => 'Google ML Kit';
+
+  @override
+  String get legalPrivacy06List1Item7Detail =>
+      'Purpose: reading text from CV/KHS images.\nMain data: images processed on-device, not sent to Google.';
+
+  @override
+  String get legalPrivacy06List1Item8 => 'ipapi.co (Kloudend, Inc.)';
+
+  @override
+  String get legalPrivacy06List1Item8Detail =>
+      'Purpose: estimating city/country from IP.\nMain data: IP address.';
+
+  @override
+  String get legalPrivacy06List1Item9 => 'Google Sheets';
+
+  @override
+  String get legalPrivacy06List1Item9Detail =>
+      'Purpose: receiving feedback you send.\nMain data: input type, contact, message content.';
+
+  @override
+  String get legalPrivacy06List1Item10 =>
+      'System speech recognition (Google/Apple)';
+
+  @override
+  String get legalPrivacy06List1Item10Detail =>
+      'Purpose: turning speech into text.\nMain data: temporary audio.';
+
+  @override
+  String get legalPrivacy06Body2 =>
+      'What we don’t do: we don’t sell personal data, don’t share CV content with recruiter networks, and don’t let ad providers read your CV content.';
+
+  @override
+  String get legalPrivacy06Body3 =>
+      'Third-party links. The app may open links to other sites, such as job boards or app store policies. Those sites have their own privacy policies that we don’t control.';
+
+  @override
+  String get legalPrivacy07Label => 'International transfers';
+
+  @override
+  String get legalPrivacy07Title => 'Data leaving Indonesia';
+
+  @override
+  String get legalPrivacy07SlideTitle => 'Data leaving Indonesia';
+
+  @override
+  String get legalPrivacy07Summary =>
+      'Data is stored in the United States and other regions. Transfers follow Article 56 of the PDP Law, with standard contractual clauses for the EEA and UK.';
+
+  @override
+  String get legalPrivacy07Body1 =>
+      'Most data is stored and processed in the United States and other regions where Google Cloud, PostHog, RevenueCat, and AdMob operate.';
+
+  @override
+  String get legalPrivacy07Body2 =>
+      'The transfer basis follows Article 56 of the PDP Law: we ensure recipients are bound by data processing agreements providing an equivalent level of protection, including EU Standard Contractual Clauses (SCC) for users in the EEA and UK.';
+
+  @override
+  String get legalPrivacy07Body3 =>
+      'The honest risk: other countries’ laws can demand access to data. We pick providers that reject requests without a lawful basis and publish transparency reports, but we can’t promise such requests will never happen.';
+
+  @override
+  String get legalPrivacy07Body4 =>
+      'You can ask for more information about transfer safeguards through the privacy contact.';
+
+  @override
+  String get legalPrivacy08Label => 'Retention';
+
+  @override
+  String get legalPrivacy08Title => 'How long we keep it';
+
+  @override
+  String get legalPrivacy08SlideTitle => 'How long we keep it';
+
+  @override
+  String get legalPrivacy08Summary =>
+      'AI cache at most 24 hours, server logs 30 days, analytics 12 months. After that data is deleted or destroyed.';
+
+  @override
+  String get legalPrivacy08List1Item1 => 'Account and profile';
+
+  @override
+  String get legalPrivacy08List1Item1Detail =>
+      'While the account is active, deleted when the account is deleted.';
+
+  @override
+  String get legalPrivacy08List1Item2 => 'Saved CVs and server drafts';
+
+  @override
+  String get legalPrivacy08List1Item2Detail =>
+      'Until you delete them yourself or the account is deleted.';
+
+  @override
+  String get legalPrivacy08List1Item3 =>
+      'CV files and photos in object storage';
+
+  @override
+  String get legalPrivacy08List1Item3Detail =>
+      'Until you delete them yourself or the account is deleted.';
+
+  @override
+  String get legalPrivacy08List1Item4 => 'AI result cache';
+
+  @override
+  String get legalPrivacy08List1Item4Detail => 'At most 24 hours.';
+
+  @override
+  String get legalPrivacy08List1Item5 => 'Processing status notes';
+
+  @override
+  String get legalPrivacy08List1Item5Detail => 'At most 30 days.';
+
+  @override
+  String get legalPrivacy08List1Item6 => 'Server logs';
+
+  @override
+  String get legalPrivacy08List1Item6Detail => 'At most 30 days.';
+
+  @override
+  String get legalPrivacy08List1Item7 => 'Analytics data';
+
+  @override
+  String get legalPrivacy08List1Item7Detail => 'At most 12 months.';
+
+  @override
+  String get legalPrivacy08List1Item8 => 'Feedback you send';
+
+  @override
+  String get legalPrivacy08List1Item8Detail => 'At most 24 months.';
+
+  @override
+  String get legalPrivacy08List1Item9 => 'Transaction and tax data';
+
+  @override
+  String get legalPrivacy08List1Item9Detail =>
+      '10 years, per legal obligation.';
+
+  @override
+  String get legalPrivacy08List1Item10 =>
+      'Ad and subscription data on the provider side';
+
+  @override
+  String get legalPrivacy08List1Item10Detail =>
+      'Following each provider’s own policy.';
+
+  @override
+  String get legalPrivacy08Body1 =>
+      'When the retention period ends, we delete or destroy the data and notify you as required by Article 45 of the PDP Law.';
+
+  @override
+  String get legalPrivacy08CalloutTitle => 'Still needs fixing';
+
+  @override
+  String get legalPrivacy08CalloutBody =>
+      'Drafts stored on the server and device usage notes aren’t always deleted when an account is deleted. We list this in our internal compliance matrix as work that must be done before release, and we don’t claim otherwise here.';
+
+  @override
+  String get legalPrivacy09Label => 'User rights';
+
+  @override
+  String get legalPrivacy09Title => 'Your rights';
+
+  @override
+  String get legalPrivacy09SlideTitle => 'Your rights over your data';
+
+  @override
+  String get legalPrivacy09Summary =>
+      'You can access, correct, delete, withdraw consent, and complain to Komdigi. We respond within 3×24 hours.';
+
+  @override
+  String get legalPrivacy09Body1 =>
+      'As a Personal Data Subject, you are entitled to:';
+
+  @override
+  String get legalPrivacy09List1Item1 =>
+      'Information about our identity, processing purposes, and the parties receiving data.';
+
+  @override
+  String get legalPrivacy09List1Item2 =>
+      'Accessing and getting a copy of your personal data.';
+
+  @override
+  String get legalPrivacy09List1Item3 =>
+      'Correcting inaccurate data — we follow up within 3 × 24 hours of receiving the request.';
+
+  @override
+  String get legalPrivacy09List1Item4 =>
+      'Deleting data and stopping processing.';
+
+  @override
+  String get legalPrivacy09List1Item5 => 'Withdrawing consent anytime.';
+
+  @override
+  String get legalPrivacy09List1Item6 =>
+      'Restricting or objecting to certain processing.';
+
+  @override
+  String get legalPrivacy09List1Item7 =>
+      'Porting data you provided in a machine-readable format.';
+
+  @override
+  String get legalPrivacy09List1Item8 =>
+      'Objecting to processing based on legitimate interest.';
+
+  @override
+  String get legalPrivacy09List1Item9 =>
+      'Complaining to Indonesia’s personal data protection authority, currently the Ministry of Communication and Digital Affairs (Komdigi).';
+
+  @override
+  String get legalPrivacy09Body2 =>
+      'How to request: email cvfast-contact@gmail.com with the subject “CleverCV Privacy — [type of request]”. We’ll ask for enough identity proof to make sure data isn’t given to the wrong person.';
+
+  @override
+  String get legalPrivacy09Body3 =>
+      'Response time: 3 × 24 hours for data correction, and at most 14 working days for other requests. If we need more time, we’ll tell you why.';
+
+  @override
+  String get legalPrivacy09Body4 =>
+      'Users in the EEA and UK. You also have rights under the GDPR and UK GDPR to access, correct, delete, restrict, port data, object to processing, and complain to the data protection authority where you live. We respond to GDPR requests within 1 month. We don’t make automated decisions with significant impact on you.';
+
+  @override
+  String get legalPrivacy10Label => 'Security';
+
+  @override
+  String get legalPrivacy10Title => 'How we keep it secure';
+
+  @override
+  String get legalPrivacy10SlideTitle => 'How we protect it';
+
+  @override
+  String get legalPrivacy10Summary =>
+      'Encryption in transit, restricted access, and logs. If a breach happens, we tell you within 3×24 hours.';
+
+  @override
+  String get legalPrivacy10List1Item1 =>
+      'Data moves over encrypted connections (TLS).';
+
+  @override
+  String get legalPrivacy10List1Item2 =>
+      'Data is stored on services that encrypt storage at rest.';
+
+  @override
+  String get legalPrivacy10List1Item3 =>
+      'Database access is restricted through Firebase security rules and server authentication.';
+
+  @override
+  String get legalPrivacy10List1Item4 =>
+      'Only personnel who need access can open production data.';
+
+  @override
+  String get legalPrivacy10List1Item5 =>
+      'We log system activity to detect abuse.';
+
+  @override
+  String get legalPrivacy10Body1 =>
+      'If a data protection failure happens, we notify you and the supervisory authority in writing within 3 × 24 hours of becoming aware, per Article 46 of the PDP Law, explaining what data was affected and what steps you can take.';
+
+  @override
+  String get legalPrivacy10Body2 =>
+      'Your role: keep your password secret, enable your device’s screen lock, and don’t share private CV links. If you suspect your account was taken over, contact us immediately.';
+
+  @override
+  String get legalPrivacy11Label => 'Minimum age';
+
+  @override
+  String get legalPrivacy11Title => 'Users under 18';
+
+  @override
+  String get legalPrivacy11SlideTitle => 'If you’re under 18';
+
+  @override
+  String get legalPrivacy11Summary =>
+      'Minimum age 13. Under 18 requires parental or guardian consent, and parents share responsibility.';
+
+  @override
+  String get legalPrivacy11List1Item1 =>
+      'CleverCV is intended for users aged 13 and up.';
+
+  @override
+  String get legalPrivacy11List1Item2 =>
+      'If you are under 18, you may only use CleverCV with parental or guardian consent, per Article 25 of the PDP Law. That consent covers processing of specific personal data such as date of birth, photos, and academic grades.';
+
+  @override
+  String get legalPrivacy11List1Item3 =>
+      'Children under 13 may not use this service.';
+
+  @override
+  String get legalPrivacy11List1Item4 =>
+      'In the EU, the digital consent age is 16, unless an EU member state sets it lower, no less than 13.';
+
+  @override
+  String get legalPrivacy11List1Item5 =>
+      'If we learn that a child under 13’s data was collected without a lawful basis, we will delete it.';
+
+  @override
+  String get legalPrivacy11CalloutTitle => 'Needs fixing';
+
+  @override
+  String get legalPrivacy11CalloutBody =>
+      'The app doesn’t have an age-verification gate yet. We list it as a release blocker, not as a control that’s already running.';
+
+  @override
+  String get legalPrivacy12Label => 'Document versions';
+
+  @override
+  String get legalPrivacy12Title => 'Changes, versions, and contact';
+
+  @override
+  String get legalPrivacy12SlideTitle => 'Version and changes';
+
+  @override
+  String get legalPrivacy12Summary =>
+      'Material changes are announced before taking effect. The version and effective date always show in the app.';
+
+  @override
+  String get legalPrivacy12List1Item1 =>
+      'Every version has a number and effective date. Current version: 1.0, effective November 1, 2026.';
+
+  @override
+  String get legalPrivacy12List1Item2 =>
+      'Material changes will be announced in the app at most 14 days before taking effect, except changes required by law.';
+
+  @override
+  String get legalPrivacy12List1Item3 =>
+      'Old versions can be requested via the privacy contact.';
+
+  @override
+  String get legalPrivacy12List1Item4 =>
+      'Continuing to use the service after the effective date means you accept the newest version. If you disagree, you can stop using the service and delete your account.';
+
+  @override
+  String get legalPrivacy12Body1 => 'Contact: cvfast-contact@gmail.com';
+
+  @override
+  String get legalPrivacy12Head1 => 'Legal references';
+
+  @override
+  String get legalPrivacy12List2Item1 =>
+      'Law No. 27 of 2022 on Personal Data Protection — peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022';
+
+  @override
+  String get legalPrivacy12List2Item2 =>
+      'Government Regulation No. 33 of 2026 on the PDP Law Implementing Regulation — effective January 16, 2027';
+
+  @override
+  String get legalPrivacy12List2Item3 =>
+      'Law No. 1 of 2024 on the Second Amendment to the ITE Law — peraturan.bpk.go.id/Details/274494';
+
+  @override
+  String get legalPrivacy12List2Item4 =>
+      'Law No. 8 of 1999 on Consumer Protection, Article 18';
+
+  @override
+  String get legalTerms01Label => 'Summary';
+
+  @override
+  String get legalTerms01Title => 'Summary';
+
+  @override
+  String get legalTerms01SlideTitle => 'Before you start';
+
+  @override
+  String get legalTerms01Summary =>
+      'CleverCV is a CV writing tool, not a recruitment agency. We don’t promise jobs, and AI can be wrong.';
+
+  @override
+  String get legalTerms01List1Item1 =>
+      'CleverCV is a tool for writing and tailoring CVs with AI. We are not a recruitment agency, not a job placement company, and we don’t promise employment.';
+
+  @override
+  String get legalTerms01List1Item2 =>
+      'You own your CV content. We only process it to run the service.';
+
+  @override
+  String get legalTerms01List1Item3 =>
+      'Some features are paid. Prices and purchase terms are shown on Google Play or the App Store before you pay.';
+
+  @override
+  String get legalTerms01List1Item4 =>
+      'AI can be wrong. Check every CV before sending it to recruiters.';
+
+  @override
+  String get legalTerms01List1Item5 =>
+      'You can delete your account anytime from within the app.';
+
+  @override
+  String get legalTerms02Label => 'Definitions';
+
+  @override
+  String get legalTerms02Title => 'Definitions';
+
+  @override
+  String get legalTerms02SlideTitle => 'Terms we use';
+
+  @override
+  String get legalTerms02Summary =>
+      'Service, Account, Your Content, AI Output, Job Hunter Pass, and App Store have specific meanings in this document.';
+
+  @override
+  String get legalTerms02List1Item1 => 'Service';
+
+  @override
+  String get legalTerms02List1Item1Detail =>
+      'the CleverCV app, website, and features we provide.';
+
+  @override
+  String get legalTerms02List1Item2 => 'Account';
+
+  @override
+  String get legalTerms02List1Item2Detail =>
+      'the access you create with email, a password, or a Google account.';
+
+  @override
+  String get legalTerms02List1Item3 => 'Your Content';
+
+  @override
+  String get legalTerms02List1Item3Detail =>
+      'the text, data, photos, and files you enter, including CV content, work history, and job descriptions.';
+
+  @override
+  String get legalTerms02List1Item4 => 'AI Output';
+
+  @override
+  String get legalTerms02List1Item4Detail =>
+      'text generated by the language model based on your request.';
+
+  @override
+  String get legalTerms02List1Item5 => 'Job Hunter Pass';
+
+  @override
+  String get legalTerms02List1Item5Detail =>
+      'a paid access package with a specific duration.';
+
+  @override
+  String get legalTerms02List1Item6 => 'App Store';
+
+  @override
+  String get legalTerms02List1Item6Detail =>
+      'Google Play Store or Apple App Store.';
+
+  @override
+  String get legalTerms03Label => 'Account';
+
+  @override
+  String get legalTerms03Title => 'Account and eligibility';
+
+  @override
+  String get legalTerms03SlideTitle => 'Account and eligibility';
+
+  @override
+  String get legalTerms03Summary =>
+      'Minimum age 13, data must be accurate, and you keep your account credentials secret.';
+
+  @override
+  String get legalTerms03List1Item1 =>
+      'You must be at least 13 years old. If you are under 18, you may only use the Service with parental or guardian consent, and that parent or guardian is also responsible for your use.';
+
+  @override
+  String get legalTerms03List1Item2 =>
+      'You must provide accurate information and keep it correct. A CV built from false data is your responsibility.';
+
+  @override
+  String get legalTerms03List1Item3 =>
+      'One person should use one account. You are responsible for keeping your password and device secret.';
+
+  @override
+  String get legalTerms03List1Item4 =>
+      'You are responsible for all activity that happens through your Account. Tell us immediately if you suspect unauthorized access.';
+
+  @override
+  String get legalTerms03List1Item5 =>
+      'We may request additional verification if there are indications of abuse, fraud, or violation of these terms.';
+
+  @override
+  String get legalTerms04Label => 'Service';
+
+  @override
+  String get legalTerms04Title => 'The service we provide';
+
+  @override
+  String get legalTerms04SlideTitle => 'The service we provide';
+
+  @override
+  String get legalTerms04Summary =>
+      'Build, tailor, and export CVs — without promising uninterrupted availability or hiring outcomes.';
+
+  @override
+  String get legalTerms04Body1 => 'CleverCV helps you:';
+
+  @override
+  String get legalTerms04List1Item1 =>
+      'build a CV from profile data, importing an old CV, or uploading transcripts;';
+
+  @override
+  String get legalTerms04List1Item2 =>
+      'tailor a CV to a specific job description;';
+
+  @override
+  String get legalTerms04List1Item3 =>
+      'choose a template and export the CV to PDF;';
+
+  @override
+  String get legalTerms04List1Item4 => 'store drafts and CV history;';
+
+  @override
+  String get legalTerms04List1Item5 =>
+      'buy extra access through the Job Hunter Pass.';
+
+  @override
+  String get legalTerms04Head1 => 'What we don’t promise:';
+
+  @override
+  String get legalTerms04List2Item1 =>
+      'uninterrupted availability. We may do maintenance, and features can change or stop;';
+
+  @override
+  String get legalTerms04List2Item2 => 'any hiring outcome of any kind;';
+
+  @override
+  String get legalTerms04List2Item3 =>
+      'that AI Output is error-free or fits a particular position;';
+
+  @override
+  String get legalTerms04List2Item4 =>
+      'that specific templates will be available forever.';
+
+  @override
+  String get legalTerms04Body2 =>
+      'Beta features. Some features may be marked beta. Beta features can change or stop without long notice, and we’ll try to warn before shutting them down permanently.';
+
+  @override
+  String get legalTerms05Label => 'AI';
+
+  @override
+  String get legalTerms05Title => 'AI and AI Output';
+
+  @override
+  String get legalTerms05SlideTitle => 'AI and AI Output';
+
+  @override
+  String get legalTerms05Summary =>
+      'AI output can be wrong and isn’t professional advice. Check every result before use.';
+
+  @override
+  String get legalTerms05List1Item1 =>
+      'AI Output is generated automatically and can be wrong, including invented experience, numbers, or certifications. You must check and edit it before use.';
+
+  @override
+  String get legalTerms05List1Item2 =>
+      'AI Output isn’t legal, tax, immigration, or professional career advice. For important decisions, consult a competent human.';
+
+  @override
+  String get legalTerms05List1Item3 =>
+      'We don’t use AI results to make automated decisions with legal impact on you, such as denying access or setting employability scores.';
+
+  @override
+  String get legalTerms05List1Item4 =>
+      'You must not rely on CleverCV as the single source of truth about your life history. The data you enter must be provable if a recruiter asks.';
+
+  @override
+  String get legalTerms05List1Item5 =>
+      'We may limit the number of AI requests per account to keep the service stable and prevent abuse.';
+
+  @override
+  String get legalTerms06Label => 'Subscription';
+
+  @override
+  String get legalTerms06Title => 'Subscriptions, payments, and refunds';
+
+  @override
+  String get legalTerms06SlideTitle => 'Subscriptions and refunds';
+
+  @override
+  String get legalTerms06Summary =>
+      'Prices shown on Google Play or the App Store. Cancellation through the store. Your rights under Indonesian law still apply.';
+
+  @override
+  String get legalTerms06List1Item1 => 'Price';
+
+  @override
+  String get legalTerms06List1Item1Detail =>
+      'Job Hunter Pass prices are shown on the App Store before purchase, in the currency of your account. We don’t set or charge payments directly.';
+
+  @override
+  String get legalTerms06List1Item2 => 'Billing';
+
+  @override
+  String get legalTerms06List1Item2Detail =>
+      'Payments are processed by Google Play or the Apple App Store under their terms. Recurring subscriptions auto-renew until you cancel through the App Store, by the store’s deadline (usually 24 hours before the next period).';
+
+  @override
+  String get legalTerms06List1Item3 => 'Cancellation';
+
+  @override
+  String get legalTerms06List1Item3Detail =>
+      'You can cancel anytime through the subscription settings on the App Store. Cancellation stops the next renewal; access continues until the end of the paid period.';
+
+  @override
+  String get legalTerms06List1Item4 => 'Refunds';
+
+  @override
+  String get legalTerms06List1Item4Detail =>
+      'Refund requests go through the App Store under their policy. Your rights under Indonesian law still apply and aren’t reduced by these terms, including the right to goods or services that don’t match what was promised.';
+
+  @override
+  String get legalTerms06List1Item5 => 'Price changes';
+
+  @override
+  String get legalTerms06List1Item5Detail =>
+      'We may change prices for the next period. Changes don’t apply retroactively and will be shown on the App Store before you pay.';
+
+  @override
+  String get legalTerms06List1Item6 =>
+      'Deleting an account with an active subscription';
+
+  @override
+  String get legalTerms06List1Item6Detail =>
+      'Deleting your account removes access to the remainder of the paid period. The app will warn you before continuing. Refunds follow App Store policy and applicable law.';
+
+  @override
+  String get legalTerms07Label => 'Your Content';
+
+  @override
+  String get legalTerms07Title => 'Your Content';
+
+  @override
+  String get legalTerms07SlideTitle => 'Your Content';
+
+  @override
+  String get legalTerms07Summary =>
+      'You still own your CV content. We only process it to run the service.';
+
+  @override
+  String get legalTerms07Body1 =>
+      'You keep ownership of Your Content. We don’t claim ownership of CV content, work history, or files you upload.';
+
+  @override
+  String get legalTerms07List1Item1 => 'Limited license';
+
+  @override
+  String get legalTerms07List1Item1Detail =>
+      'You grant us a non-exclusive license to store, copy, transmit to processing providers, and display Your Content solely to run the Service. The license ends when you delete the content or your account, except copies we must keep by law.';
+
+  @override
+  String get legalTerms07List1Item2 => 'Rights warranty';
+
+  @override
+  String get legalTerms07List1Item2Detail =>
+      'You declare that you have the rights to Your Content and that entering it doesn’t violate others’ rights. Don’t upload CVs, transcripts, or other people’s personal data without their permission.';
+
+  @override
+  String get legalTerms07List1Item3 => 'Usage limits';
+
+  @override
+  String get legalTerms07List1Item3Detail =>
+      'We don’t use your CV content to train public AI models and we don’t sell it.';
+
+  @override
+  String get legalTerms07List1Item4 => 'Storage';
+
+  @override
+  String get legalTerms07List1Item4Detail =>
+      'You’re responsible for keeping copies of important CVs. We’re not a backup service and don’t guarantee recovery of data you’ve deleted.';
+
+  @override
+  String get legalTerms08Label => 'Prohibited use';
+
+  @override
+  String get legalTerms08Title => 'Prohibited use';
+
+  @override
+  String get legalTerms08SlideTitle => 'Prohibited use';
+
+  @override
+  String get legalTerms08Summary =>
+      'Fake data, reverse engineering, scraping, and other abuse can lead to account suspension.';
+
+  @override
+  String get legalTerms08Body1 => 'You must not:';
+
+  @override
+  String get legalTerms08List1Item1 =>
+      'break the law, including the ITE Law and the PDP Law;';
+
+  @override
+  String get legalTerms08List1Item2 =>
+      'create CVs or documents with fake data, fake diplomas, or someone else’s identity;';
+
+  @override
+  String get legalTerms08List1Item3 =>
+      'upload other people’s personal data without their consent;';
+
+  @override
+  String get legalTerms08List1Item4 =>
+      'copy, sell, or resublicense the Service or our templates;';
+
+  @override
+  String get legalTerms08List1Item5 =>
+      'reverse engineer, access source code, or try to bypass paid restrictions;';
+
+  @override
+  String get legalTerms08List1Item6 =>
+      'automate excessive access, scrape data in bulk, or overload the servers;';
+
+  @override
+  String get legalTerms08List1Item7 => 'upload malware or malicious code;';
+
+  @override
+  String get legalTerms08List1Item8 =>
+      'use the Service for spam, fraud, or impersonation;';
+
+  @override
+  String get legalTerms08List1Item9 =>
+      'disrupt the security or integrity of the Service.';
+
+  @override
+  String get legalTerms08Body2 =>
+      'Violations can lead to account suspension or termination per section 10.';
+
+  @override
+  String get legalTerms09Label => 'Intellectual property';
+
+  @override
+  String get legalTerms09Title => 'Intellectual property';
+
+  @override
+  String get legalTerms09SlideTitle => 'Intellectual property';
+
+  @override
+  String get legalTerms09Summary =>
+      'The app, templates, and mascot belong to Clever Labs. Feedback you send is used to improve the service.';
+
+  @override
+  String get legalTerms09List1Item1 =>
+      'The app, code, interface design, mascot, illustrations, and CV templates belong to Clever Labs and are protected by law.';
+
+  @override
+  String get legalTerms09List1Item2 =>
+      'We grant you a limited, non-transferable, non-exclusive license to use the Service under these terms. The license ends when your account is closed.';
+
+  @override
+  String get legalTerms09List1Item3 =>
+      'You must not use our brand or logo without written permission.';
+
+  @override
+  String get legalTerms09List1Item4 =>
+      'Feedback. If you send suggestions or reports, you allow us to use them to improve the Service without payment. We won’t publish your identity without permission.';
+
+  @override
+  String get legalTerms10Label => 'Account suspension';
+
+  @override
+  String get legalTerms10Title =>
+      'Suspension, termination, and account deletion';
+
+  @override
+  String get legalTerms10SlideTitle => 'Suspension and deletion';
+
+  @override
+  String get legalTerms10Summary =>
+      'You can delete your account anytime; suspensions come with a reason and a chance to object.';
+
+  @override
+  String get legalTerms10List1Item1 =>
+      'You can stop anytime. Delete your account through the profile menu in the app, or request it through the contact below. Deletion follows the Privacy Policy.';
+
+  @override
+  String get legalTerms10List1Item2 =>
+      'We may suspend an Account if there are indications of serious violations, fraud, security threats, or legal obligations. Unless urgent or legally required, we will: tell you the reason for suspension; give you a reasonable chance to fix it; explain how to object.';
+
+  @override
+  String get legalTerms10List1Item3 =>
+      'Service termination. If we shut down the Service entirely, we’ll notify you at most 30 days in advance and, where possible, help you export your CV. Rights to remaining paid periods are settled under applicable law.';
+
+  @override
+  String get legalTerms10List1Item4 =>
+      'We don’t delete an Account just because you filed a complaint or asked for your privacy rights.';
+
+  @override
+  String get legalTerms11Label => 'Limitation of liability';
+
+  @override
+  String get legalTerms11Title => 'Limitation of liability';
+
+  @override
+  String get legalTerms11SlideTitle => 'If there’s a problem';
+
+  @override
+  String get legalTerms11Summary =>
+      'The service is provided as is, but we don’t limit liability for gross negligence or consumer rights.';
+
+  @override
+  String get legalTerms11List1Item1 =>
+      'The Service is provided as is. To the extent allowed by law, we don’t guarantee that the Service will always be available, error-free, or fit particular needs.';
+
+  @override
+  String get legalTerms11List1Item2 =>
+      'We aren’t responsible for recruiters’ decisions, selection outcomes, or losses arising from CV content you created or approved.';
+
+  @override
+  String get legalTerms11List1Item3 =>
+      'What we don’t limit. Nothing in these terms limits our liability for: losses arising from our intent or gross negligence; death or bodily injury; fraud; consumer rights that can’t be excluded under Law No. 8 of 1999.';
+
+  @override
+  String get legalTerms11List1Item4 =>
+      'If we fail to run the Service as agreed, we’re liable for direct losses that are reasonable and provable, to the extent allowed by law.';
+
+  @override
+  String get legalTerms11List1Item5 =>
+      'You’re responsible for losses arising from data you provided that violates others’ rights or from unlawful use of the Service.';
+
+  @override
+  String get legalTerms12Label => 'Governing law';
+
+  @override
+  String get legalTerms12Title => 'Governing law and dispute resolution';
+
+  @override
+  String get legalTerms12SlideTitle => 'Law and disputes';
+
+  @override
+  String get legalTerms12Summary =>
+      'Governed by Indonesian law — 30 days of deliberation first, then BPSK or the courts.';
+
+  @override
+  String get legalTerms12List1Item1 =>
+      'These terms are governed by the law of the Republic of Indonesia.';
+
+  @override
+  String get legalTerms12List1Item2 =>
+      'Before going to court, we ask you to contact us first at cvfast-contact@gmail.com so the dispute can be settled by deliberation within 30 days.';
+
+  @override
+  String get legalTerms12List1Item3 =>
+      'If no agreement is reached, you can use consumer dispute resolution mechanisms, including the Consumer Dispute Resolution Body (BPSK) or the competent courts in Indonesia, per your rights as a consumer.';
+
+  @override
+  String get legalTerms12List1Item4 =>
+      'Language. The Indonesian version is the binding version. Translations, if available, are for convenience only.';
+
+  @override
+  String get legalTerms12List1Item5 =>
+      'Severability. If one provision is held invalid, the others remain in force.';
+
+  @override
+  String get legalTerms12List1Item6 =>
+      'Changes to terms. We may update these terms. Material changes are announced at most 14 days before taking effect. Continuing to use means you accept the new version; if you disagree, you can stop and delete your account.';
+
+  @override
+  String get legalTerms13Label => 'Contact';
+
+  @override
+  String get legalTerms13Title => 'Contact';
+
+  @override
+  String get legalTerms13SlideTitle => 'Contact';
+
+  @override
+  String get legalTerms13Summary =>
+      'Clever Labs — cvfast-contact@gmail.com. Use a clear email subject so it reaches the right person.';
+
+  @override
+  String get legalTerms13Body1 => 'Clever Labs — the operator of CleverCV';
+
+  @override
+  String get legalTerms13Body2 => 'Email: cvfast-contact@gmail.com';
+
+  @override
+  String get legalTerms13Body3 =>
+      'For legal questions, privacy, or objections to account suspension, use a clear email subject so your request quickly reaches the right person.';
+
+  @override
+  String get legalTerms13Head1 => 'Legal references';
+
+  @override
+  String get legalTerms13List1Item1 =>
+      'Law No. 8 of 1999 on Consumer Protection, especially Article 18 on standard clauses';
+
+  @override
+  String get legalTerms13List1Item2 =>
+      'Law No. 27 of 2022 on Personal Data Protection';
+
+  @override
+  String get legalTerms13List1Item3 =>
+      'Law No. 1 of 2024 on the Second Amendment to the ITE Law';
+
+  @override
+  String get legalTerms13List1Item4 =>
+      'Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force';
 }
