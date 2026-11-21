@@ -447,6 +447,24 @@
   "analysisCheckLevel": "level",
   "sectionSheetHintList": "ketuk untuk lihat & edit · tahan untuk keluarkan dari daftar",
   "contactSheetBankNote": "perubahan di sini langsung disimpan ke career bank.",
+  "tambahTitle": "tambah",
+  "tambahFromBank": "dari career bank",
+  "tambahFromBankSubtitle": "pilih dari data yang sudah ada di career bank kamu",
+  "tambahCreateNew": "buat baru",
+  "tambahCreateNewSubtitle": "isi manual, mulai dari data kosong",
+  "pickerSubtitle": "pilih yang mau dipakai di cv ini",
+  "pickerOpenerCount": "{count} entry belum dipakai · ketuk untuk pilih",
+  "@pickerOpenerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerAllUsed": "semua data di career bank sudah dipakai di cv ini.",
+  "pickerEmptyBank": "career bank kamu masih kosong untuk bagian ini.",
+  "removeFromCvTitle": "keluarkan dari daftar cv?",
+  "removeFromCvAction": "keluarkan",
   "aiTestingConstraints": "menguji terhadap batasan ats...",
   "maxSkills": "maksimal skill",
   "honestAiFeedback": "feedback ai jujur",

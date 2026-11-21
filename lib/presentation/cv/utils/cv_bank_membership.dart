@@ -14,6 +14,27 @@ import '../../../core/utils/deduplication_utils.dart';
 /// identity anchor), then by lowercase name for skills, which have no id.
 /// Per-item provenance badges arrive in v2 with backend origin flags.
 abstract final class CvBankMembership {
+  /// Per-item matchers for the picker ("is this bank entry already in the
+  /// CV draft?") — same identity rules as the counts below.
+  static bool containsExperience(List<Experience> list, Experience item) {
+    return list.any((u) => _sameExperience(item, u));
+  }
+
+  static bool containsEducation(List<Education> list, Education item) {
+    return list.any((u) => _sameEducation(item, u));
+  }
+
+  static bool containsCertification(
+    List<Certification> list,
+    Certification item,
+  ) {
+    return list.any((u) => _sameCertification(item, u));
+  }
+
+  static bool containsSkill(List<Skill> list, Skill item) {
+    return list.any((u) => _sameSkill(item, u));
+  }
+
   static int unusedBankExperiences(
     List<Experience> bank,
     List<Experience> used,

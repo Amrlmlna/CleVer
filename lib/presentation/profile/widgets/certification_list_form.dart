@@ -16,10 +16,22 @@ class CertificationListForm extends StatelessWidget {
   final List<Certification> certifications;
   final ValueChanged<List<Certification>> onChanged;
 
+  /// Replaces the header "+" flow (e.g. the review flow's tambah action
+  /// sheet). Null keeps the default add-sheet behavior.
+  final VoidCallback? onAddOverride;
+
+  /// Optional copy overrides for the long-press confirm — see
+  /// ExperienceListForm.
+  final String? removeConfirmTitle;
+  final String? removeConfirmAction;
+
   const CertificationListForm({
     super.key,
     required this.certifications,
     required this.onChanged,
+    this.onAddOverride,
+    this.removeConfirmTitle,
+    this.removeConfirmAction,
   });
 
   void _editCertification(
@@ -65,9 +77,9 @@ class CertificationListForm extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await CleverConfirmSheet.show(
       context,
-      title: l10n.cleverDeleteCertificationTitle,
+      title: removeConfirmTitle ?? l10n.cleverDeleteCertificationTitle,
       message: certifications[index].name,
-      confirmLabel: l10n.cleverConfirmDelete,
+      confirmLabel: removeConfirmAction ?? l10n.cleverConfirmDelete,
       discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
@@ -86,7 +98,7 @@ class CertificationListForm extends StatelessWidget {
       children: [
         CleverListHeader(
           surface: CleverEntrySurface.canvas,
-          onAdd: () => _editCertification(context),
+          onAdd: onAddOverride ?? () => _editCertification(context),
         ),
         const SizedBox(height: CleverSpacing.space16),
         if (certifications.isEmpty)

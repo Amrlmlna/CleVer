@@ -14,10 +14,15 @@ class SkillsInputForm extends StatelessWidget {
   final List<Skill> skills;
   final ValueChanged<List<Skill>> onChanged;
 
+  /// Replaces the header "+" flow (e.g. the review flow's tambah action
+  /// sheet). Null keeps the default add-sheet behavior.
+  final VoidCallback? onAddOverride;
+
   const SkillsInputForm({
     super.key,
     required this.skills,
     required this.onChanged,
+    this.onAddOverride,
   });
 
   void _showAddSkill(BuildContext context) async {
@@ -51,7 +56,7 @@ class SkillsInputForm extends StatelessWidget {
       children: [
         CleverListHeader(
           surface: CleverEntrySurface.canvas,
-          onAdd: () => _showAddSkill(context),
+          onAdd: onAddOverride ?? () => _showAddSkill(context),
         ),
         const SizedBox(height: CleverSpacing.space16),
         if (skills.isEmpty)

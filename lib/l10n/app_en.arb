@@ -461,6 +461,24 @@
   "analysisCheckLevel": "level",
   "sectionSheetHintList": "tap to view & edit · hold to remove from the list",
   "contactSheetBankNote": "changes here are saved straight to your career bank.",
+  "tambahTitle": "add",
+  "tambahFromBank": "from career bank",
+  "tambahFromBankSubtitle": "pick from data already in your career bank",
+  "tambahCreateNew": "create new",
+  "tambahCreateNewSubtitle": "fill in manually, starting from scratch",
+  "pickerSubtitle": "choose what to use in this cv",
+  "pickerOpenerCount": "{count, plural, =1{1 unused entry · tap to pick} other{{count} unused entries · tap to pick}}",
+  "@pickerOpenerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerAllUsed": "everything in your career bank is already used in this cv.",
+  "pickerEmptyBank": "your career bank has nothing here yet.",
+  "removeFromCvTitle": "remove from this cv's list?",
+  "removeFromCvAction": "remove",
   "aiTestingConstraints": "testing against ats constraints...",
   "maxSkills": "max skills",
   "honestAiFeedback": "honest ai feedback",

@@ -1067,6 +1067,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'changes here are saved straight to your career bank.';
 
   @override
+  String get tambahTitle => 'add';
+
+  @override
+  String get tambahFromBank => 'from career bank';
+
+  @override
+  String get tambahFromBankSubtitle =>
+      'pick from data already in your career bank';
+
+  @override
+  String get tambahCreateNew => 'create new';
+
+  @override
+  String get tambahCreateNewSubtitle =>
+      'fill in manually, starting from scratch';
+
+  @override
+  String get pickerSubtitle => 'choose what to use in this cv';
+
+  @override
+  String pickerOpenerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unused entries · tap to pick',
+      one: '1 unused entry · tap to pick',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerAllUsed =>
+      'everything in your career bank is already used in this cv.';
+
+  @override
+  String get pickerEmptyBank => 'your career bank has nothing here yet.';
+
+  @override
+  String get removeFromCvTitle => 'remove from this cv\'s list?';
+
+  @override
+  String get removeFromCvAction => 'remove';
+
+  @override
   String get aiTestingConstraints => 'testing against ats constraints...';
 
   @override

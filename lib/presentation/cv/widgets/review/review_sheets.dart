@@ -3,17 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
-import '../../../../domain/entities/certification.dart';
-import '../../../../domain/entities/education.dart';
-import '../../../../domain/entities/experience.dart';
-import '../../../../domain/entities/skill.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_button.dart';
-import '../../../profile/widgets/certification_list_form.dart';
-import '../../../profile/widgets/education_list_form.dart';
-import '../../../profile/widgets/experience_list_form.dart';
 import '../../../profile/widgets/personal_info_form.dart';
-import '../../../profile/widgets/skills_input_form.dart';
 import '../form/summary_section.dart';
 
 /// Section detail sheets for the redesigned review screen (staging
@@ -24,12 +16,17 @@ import '../form/summary_section.dart';
 /// draft immediately — so "simpan" additionally fires [onSave] (the
 /// Career Bank write-back), while the ✕ / back path leaves the edits
 /// CV-draft-only.
+///
+/// [contentBuilder] (not a fixed child) re-executes whenever [refresh]
+/// notifies, so a sheet stays in sync with page state while open — e.g.
+/// entries added through the tambah flow or the bank picker.
 class ReviewSheets {
   static Future<void> show(
     BuildContext context, {
     required String title,
     String? hint,
-    required Widget child,
+    required Widget Function() contentBuilder,
+    Listenable? refresh,
     VoidCallback? onSave,
   }) {
     return showModalBottomSheet<void>(
@@ -94,7 +91,12 @@ class ReviewSheets {
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(32, 0, 32, 16),
-                  child: child,
+                  child: refresh == null
+                      ? contentBuilder()
+                      : AnimatedBuilder(
+                          animation: refresh,
+                          builder: (_, __) => contentBuilder(),
+                        ),
                 ),
               ),
               Padding(
@@ -131,7 +133,7 @@ class ReviewSheets {
       context,
       title: AppLocalizations.of(context)!.personalInfo,
       hint: AppLocalizations.of(context)!.contactSheetBankNote,
-      child: PersonalInfoForm(
+      contentBuilder: () => PersonalInfoForm(
         nameController: name,
         emailController: email,
         phoneController: phone,
@@ -152,74 +154,70 @@ class ReviewSheets {
     return show(
       context,
       title: AppLocalizations.of(context)!.professionalSummary,
-      child: SummarySection(controller: controller),
+      contentBuilder: () => SummarySection(controller: controller),
       onSave: onSave,
     );
   }
 
   static Future<void> experience(
     BuildContext context, {
-    required List<Experience> experiences,
-    required ValueChanged<List<Experience>> onChanged,
+    required Widget Function() contentBuilder,
+    Listenable? refresh,
     VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.workExperience,
       hint: AppLocalizations.of(context)!.sectionSheetHintList,
-      child: ExperienceListForm(experiences: experiences, onChanged: onChanged),
+      contentBuilder: contentBuilder,
+      refresh: refresh,
       onSave: onSave,
     );
   }
 
   static Future<void> education(
     BuildContext context, {
-    required List<Education> education,
-    required ValueChanged<List<Education>> onChanged,
+    required Widget Function() contentBuilder,
+    Listenable? refresh,
     VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.educationHistory,
       hint: AppLocalizations.of(context)!.sectionSheetHintList,
-      child: EducationListForm(education: education, onChanged: onChanged),
+      contentBuilder: contentBuilder,
+      refresh: refresh,
       onSave: onSave,
     );
   }
 
   static Future<void> certifications(
     BuildContext context, {
-    required List<Certification> certifications,
-    required ValueChanged<List<Certification>> onChanged,
+    required Widget Function() contentBuilder,
+    Listenable? refresh,
     VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.certificationsLicenses,
       hint: AppLocalizations.of(context)!.sectionSheetHintList,
-      child: CertificationListForm(
-        certifications: certifications,
-        onChanged: onChanged,
-      ),
+      contentBuilder: contentBuilder,
+      refresh: refresh,
       onSave: onSave,
     );
   }
 
   static Future<void> skills(
     BuildContext context, {
-    required List<Skill> skills,
-    required ValueChanged<List<Skill>> onChanged,
+    required Widget Function() contentBuilder,
+    Listenable? refresh,
     VoidCallback? onSave,
   }) {
     return show(
       context,
       title: AppLocalizations.of(context)!.skills,
-      child: Column(
-        children: [
-          SkillsInputForm(skills: skills, onChanged: onChanged),
-          const SizedBox(height: 24),
-        ],
-      ),
+      contentBuilder: contentBuilder,
+      refresh: refresh,
       onSave: onSave,
     );
   }

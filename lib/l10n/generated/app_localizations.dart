@@ -1968,6 +1968,72 @@ abstract class AppLocalizations {
   /// **'changes here are saved straight to your career bank.'**
   String get contactSheetBankNote;
 
+  /// No description provided for @tambahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'add'**
+  String get tambahTitle;
+
+  /// No description provided for @tambahFromBank.
+  ///
+  /// In en, this message translates to:
+  /// **'from career bank'**
+  String get tambahFromBank;
+
+  /// No description provided for @tambahFromBankSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'pick from data already in your career bank'**
+  String get tambahFromBankSubtitle;
+
+  /// No description provided for @tambahCreateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'create new'**
+  String get tambahCreateNew;
+
+  /// No description provided for @tambahCreateNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'fill in manually, starting from scratch'**
+  String get tambahCreateNewSubtitle;
+
+  /// No description provided for @pickerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'choose what to use in this cv'**
+  String get pickerSubtitle;
+
+  /// No description provided for @pickerOpenerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unused entry · tap to pick} other{{count} unused entries · tap to pick}}'**
+  String pickerOpenerCount(int count);
+
+  /// No description provided for @pickerAllUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'everything in your career bank is already used in this cv.'**
+  String get pickerAllUsed;
+
+  /// No description provided for @pickerEmptyBank.
+  ///
+  /// In en, this message translates to:
+  /// **'your career bank has nothing here yet.'**
+  String get pickerEmptyBank;
+
+  /// No description provided for @removeFromCvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'remove from this cv\'s list?'**
+  String get removeFromCvTitle;
+
+  /// No description provided for @removeFromCvAction.
+  ///
+  /// In en, this message translates to:
+  /// **'remove'**
+  String get removeFromCvAction;
+
   /// No description provided for @aiTestingConstraints.
   ///
   /// In en, this message translates to:

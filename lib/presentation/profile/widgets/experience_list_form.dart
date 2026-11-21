@@ -16,10 +16,23 @@ class ExperienceListForm extends StatelessWidget {
   final List<Experience> experiences;
   final ValueChanged<List<Experience>> onChanged;
 
+  /// Replaces the header "+" flow (e.g. the review flow's tambah action
+  /// sheet). Null keeps the default add-sheet behavior.
+  final VoidCallback? onAddOverride;
+
+  /// Optional copy overrides for the long-press confirm — the review flow
+  /// rewords removal as "keluarkan dari daftar cv" (CV-only), while career
+  /// bank keeps the delete wording.
+  final String? removeConfirmTitle;
+  final String? removeConfirmAction;
+
   const ExperienceListForm({
     super.key,
     required this.experiences,
     required this.onChanged,
+    this.onAddOverride,
+    this.removeConfirmTitle,
+    this.removeConfirmAction,
   });
 
   void _editExperience(
@@ -67,9 +80,9 @@ class ExperienceListForm extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await CleverConfirmSheet.show(
       context,
-      title: l10n.cleverDeleteExperienceTitle,
+      title: removeConfirmTitle ?? l10n.cleverDeleteExperienceTitle,
       message: experiences[index].jobTitle,
-      confirmLabel: l10n.cleverConfirmDelete,
+      confirmLabel: removeConfirmAction ?? l10n.cleverConfirmDelete,
       discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
@@ -88,7 +101,7 @@ class ExperienceListForm extends StatelessWidget {
       children: [
         CleverListHeader(
           surface: CleverEntrySurface.canvas,
-          onAdd: () => _editExperience(context),
+          onAdd: onAddOverride ?? () => _editExperience(context),
         ),
         const SizedBox(height: CleverSpacing.space16),
         if (experiences.isEmpty)

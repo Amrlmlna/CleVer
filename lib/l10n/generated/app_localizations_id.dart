@@ -1069,6 +1069,44 @@ class AppLocalizationsId extends AppLocalizations {
       'perubahan di sini langsung disimpan ke career bank.';
 
   @override
+  String get tambahTitle => 'tambah';
+
+  @override
+  String get tambahFromBank => 'dari career bank';
+
+  @override
+  String get tambahFromBankSubtitle =>
+      'pilih dari data yang sudah ada di career bank kamu';
+
+  @override
+  String get tambahCreateNew => 'buat baru';
+
+  @override
+  String get tambahCreateNewSubtitle => 'isi manual, mulai dari data kosong';
+
+  @override
+  String get pickerSubtitle => 'pilih yang mau dipakai di cv ini';
+
+  @override
+  String pickerOpenerCount(int count) {
+    return '$count entry belum dipakai · ketuk untuk pilih';
+  }
+
+  @override
+  String get pickerAllUsed =>
+      'semua data di career bank sudah dipakai di cv ini.';
+
+  @override
+  String get pickerEmptyBank =>
+      'career bank kamu masih kosong untuk bagian ini.';
+
+  @override
+  String get removeFromCvTitle => 'keluarkan dari daftar cv?';
+
+  @override
+  String get removeFromCvAction => 'keluarkan';
+
+  @override
   String get aiTestingConstraints => 'menguji terhadap batasan ats...';
 
   @override
