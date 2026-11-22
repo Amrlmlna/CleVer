@@ -506,6 +506,17 @@
   "bugReport": "lapor bug",
   "completeProfileFirst": "lengkapi profil dulu untuk hasil terbaik",
   "confirmDelete": "konfirmasi penghapusan",
+  "folderDeleteConfirm": "yakin ingin menghapus {count} draft di folder '{title}'?",
+  "@folderDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "contactSupport": "hubungi support",
   "noCompletedCVs": "belum ada cv yang dihasilkan",
   "deleteAccount": "hapus akun",

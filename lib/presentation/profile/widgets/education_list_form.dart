@@ -81,7 +81,6 @@ class EducationListForm extends StatelessWidget {
       title: removeConfirmTitle ?? l10n.cleverDeleteEducationTitle,
       message: education[index].schoolName,
       confirmLabel: removeConfirmAction ?? l10n.cleverConfirmDelete,
-      discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
 

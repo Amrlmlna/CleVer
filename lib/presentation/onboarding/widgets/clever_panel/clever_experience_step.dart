@@ -160,7 +160,6 @@ class CleverExperienceStep extends ConsumerWidget {
       title: l10n.cleverDeleteExperienceTitle,
       message: experiences[index].jobTitle,
       confirmLabel: l10n.cleverConfirmDelete,
-      discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
 

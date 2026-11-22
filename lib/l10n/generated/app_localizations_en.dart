@@ -1242,6 +1242,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmDelete => 'confirm deletion';
 
   @override
+  String folderDeleteConfirm(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts',
+      one: '1 draft',
+    );
+    return 'are you sure you want to delete $_temp0 in \'$title\'?';
+  }
+
+  @override
   String get contactSupport => 'contact support';
 
   @override

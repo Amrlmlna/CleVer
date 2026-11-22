@@ -520,6 +520,17 @@
   "bugReport": "bug report",
   "completeProfileFirst": "complete profile first for best results",
   "confirmDelete": "confirm deletion",
+  "folderDeleteConfirm": "are you sure you want to delete {count, plural, =1{1 draft} other{{count} drafts}} in '{title}'?",
+  "@folderDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "contactSupport": "contact support",
   "noCompletedCVs": "no generated cvs yet",
   "deleteAccount": "delete account",

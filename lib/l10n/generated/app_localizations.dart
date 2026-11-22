@@ -2274,6 +2274,12 @@ abstract class AppLocalizations {
   /// **'confirm deletion'**
   String get confirmDelete;
 
+  /// No description provided for @folderDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'are you sure you want to delete {count, plural, =1{1 draft} other{{count} drafts}} in \'{title}\'?'**
+  String folderDeleteConfirm(int count, String title);
+
   /// No description provided for @contactSupport.
   ///
   /// In en, this message translates to:

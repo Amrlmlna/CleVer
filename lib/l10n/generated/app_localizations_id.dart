@@ -1239,6 +1239,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get confirmDelete => 'konfirmasi penghapusan';
 
   @override
+  String folderDeleteConfirm(int count, String title) {
+    return 'yakin ingin menghapus $count draft di folder \'$title\'?';
+  }
+
+  @override
   String get contactSupport => 'hubungi support';
 
   @override

@@ -153,7 +153,6 @@ class CleverCertificationStep extends ConsumerWidget {
       title: l10n.cleverDeleteCertificationTitle,
       message: title,
       confirmLabel: l10n.cleverConfirmDelete,
-      discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
 

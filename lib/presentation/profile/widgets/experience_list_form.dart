@@ -88,7 +88,6 @@ class ExperienceListForm extends StatelessWidget {
       title: removeConfirmTitle ?? l10n.cleverDeleteExperienceTitle,
       message: experiences[index].jobTitle,
       confirmLabel: removeConfirmAction ?? l10n.cleverConfirmDelete,
-      discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
 

@@ -456,10 +456,8 @@ class _DraftsContentState extends State<DraftsContent> {
     final confirmed = await CleverConfirmSheet.show(
       context,
       title: l10n.confirmDelete,
-      message:
-          "are you sure you want to delete all ${drafts.length} drafts in '$title'?",
+      message: l10n.folderDeleteConfirm(drafts.length, title),
       confirmLabel: l10n.delete,
-      discardLabel: l10n.cancel,
     );
     if (confirmed != true || !context.mounted) return;
 
