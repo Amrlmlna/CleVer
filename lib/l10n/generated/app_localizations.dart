@@ -434,6 +434,30 @@ abstract class AppLocalizations {
   /// **'this is required!'**
   String get requiredFieldFriendly;
 
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'you\'re offline'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'check your internet connection — clever will pick up right where you left off.'**
+  String get offlineMessage;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'something went wrong'**
+  String get errorGeneric;
+
+  /// No description provided for @errorRetryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'check your connection, then try again.'**
+  String get errorRetryHint;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

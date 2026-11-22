@@ -222,6 +222,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get requiredFieldFriendly => 'wajib diisi ya';
 
   @override
+  String get offlineTitle => 'kamu lagi offline';
+
+  @override
+  String get offlineMessage =>
+      'cek koneksi internet kamu — clever bakal lanjut tepat di posisi terakhir.';
+
+  @override
+  String get errorGeneric => 'ada yang salah';
+
+  @override
+  String get errorRetryHint => 'cek koneksi kamu, lalu coba lagi.';
+
+  @override
   String get retry => 'coba lagi';
 
   @override

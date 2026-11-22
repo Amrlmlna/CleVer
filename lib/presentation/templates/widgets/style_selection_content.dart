@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../common/widgets/app_loading_screen.dart';
+import '../../common/widgets/clever/clever_offline_screen.dart';
+import '../providers/template_provider.dart';
 import '../providers/template_selection_controller.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/utils/subscription_formatter.dart';
@@ -31,7 +33,11 @@ class StyleSelectionContent extends ConsumerWidget {
     }
 
     if (state.errorMessage != null) {
-      return Center(child: Text(state.errorMessage!));
+      return CleverOfflineScreen(
+        title: state.errorMessage!,
+        message: AppLocalizations.of(context)!.errorRetryHint,
+        onRetry: () => ref.invalidate(templatesProvider),
+      );
     }
 
     final templates = state.templates;

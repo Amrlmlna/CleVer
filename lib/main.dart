@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
+import 'data/utils/data_error_mapper.dart';
+import 'presentation/common/widgets/clever/clever_offline_screen.dart';
 
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,19 +52,80 @@ void main() async {
     }
   }
 
+  _configureGlobalErrorWidget();
+
   runApp(
-    ProviderScope(
-      overrides: [
-        onboardingProvider.overrideWith((ref) {
-          return OnboardingNotifier(initialState: onboardingCompleted);
-        }),
-        masterProfileProvider.overrideWith((ref) {
-          return MasterProfileNotifier(initialState: initialProfile);
-        }),
-      ],
-      child: const BootstrapApp(),
+    RestartWidget(
+      child: ProviderScope(
+        overrides: [
+          onboardingProvider.overrideWith((ref) {
+            return OnboardingNotifier(initialState: onboardingCompleted);
+          }),
+          masterProfileProvider.overrideWith((ref) {
+            return MasterProfileNotifier(initialState: initialProfile);
+          }),
+        ],
+        child: const BootstrapApp(),
+      ),
     ),
   );
+}
+
+/// Replaces Flutter's raw red-text error page: network-family failures
+/// render the global offline state, anything else a generic branded
+/// error — both with a last-resort full restart. Raw error text stays
+/// visible below in debug builds only.
+void _configureGlobalErrorWidget() {
+  ErrorWidget.builder = (details) {
+    // FlutterErrorDetails.context is a DiagnosticsNode wrapping the
+    // failing element; unwrap it for localization / restart lookups.
+    final rawContext = details.context?.value;
+    final errorContext = rawContext is Element ? rawContext : null;
+    AppLocalizations? l10n;
+    if (errorContext != null) {
+      try {
+        l10n = AppLocalizations.of(errorContext);
+      } catch (_) {
+        l10n = null;
+      }
+    }
+
+    // No localizations in scope — nothing copy-safe to add beyond the art.
+    if (l10n == null) return const SizedBox.shrink();
+
+    final error = details.exception;
+    final isNetwork = error is DataError &&
+        const {'network_error', 'timeout', 'server_unreachable'}.contains(
+          error.code,
+        );
+
+    final screen = CleverOfflineScreen(
+      title: isNetwork ? l10n.offlineTitle : l10n.errorGeneric,
+      message: isNetwork ? l10n.offlineMessage : l10n.errorRetryHint,
+      onRetry: errorContext == null
+          ? null
+          : () => RestartWidget.restart(errorContext),
+    );
+
+    if (!kDebugMode) return screen;
+
+    // Developers keep the real error: raw details under the branded page.
+    return Column(
+      children: [
+        Expanded(child: screen),
+        Container(
+          color: Colors.black,
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            details.exception.toString(),
+            style: const TextStyle(color: Colors.red, fontSize: 10),
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  };
 }
 
 class BootstrapApp extends StatefulWidget {
@@ -163,6 +227,8 @@ class _MyAppState extends ConsumerState<MyApp> {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
+      builder: (context, child) =>
+          ConnectivityGate(child: child ?? const SizedBox.shrink()),
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,

@@ -228,6 +228,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requiredFieldFriendly => 'this is required!';
 
   @override
+  String get offlineTitle => 'you\'re offline';
+
+  @override
+  String get offlineMessage =>
+      'check your internet connection — clever will pick up right where you left off.';
+
+  @override
+  String get errorGeneric => 'something went wrong';
+
+  @override
+  String get errorRetryHint => 'check your connection, then try again.';
+
+  @override
   String get retry => 'retry';
 
   @override
