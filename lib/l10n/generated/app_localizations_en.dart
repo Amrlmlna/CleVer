@@ -156,12 +156,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failed => 'failed';
 
   @override
-  String get male => 'male';
-
-  @override
-  String get female => 'female';
-
-  @override
   String get gender => 'gender';
 
   @override
@@ -187,9 +181,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get improving => 'improving...';
-
-  @override
-  String get italic => 'italic';
 
   @override
   String get keepLocalData => 'keep my local data (master profile)';
@@ -219,9 +210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparingGallery => 'preparing gallery...';
 
   @override
-  String get preparingProfile => 'preparing profile...';
-
-  @override
   String get present => 'present';
 
   @override
@@ -244,9 +232,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'save';
-
-  @override
-  String get saveAllCaps => 'save';
 
   @override
   String get selectDate => 'select date';
@@ -287,9 +272,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadingPhoto => 'uploading photo...';
-
-  @override
-  String get validatingData => 'validating data...';
 
   @override
   String get validatingLink => 'validating link...';
@@ -525,9 +507,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationHint => 'ex: jakarta -> dki jakarta, south jakarta';
-
-  @override
-  String get locationLabel => 'location (search city/regency)';
 
   @override
   String get noCertifications => 'no certifications yet.';
@@ -863,12 +842,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleverImportingTitle => 'importing';
 
   @override
-  String get aiAnalyzingProfile => 'ai is analyzing your profile...';
-
-  @override
-  String get aiExtractingInsights => 'extracting insights...';
-
-  @override
   String get cvDataExists => 'cv data already exists in your profile.';
 
   @override
@@ -1111,9 +1084,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFromCvAction => 'remove';
 
   @override
-  String get aiTestingConstraints => 'testing against ats constraints...';
-
-  @override
   String get maxSkills => 'max skills';
 
   @override
@@ -1211,9 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previewTemplate => 'preview template';
 
   @override
-  String get requirementsCheckLabel => 'requirements check:';
-
-  @override
   String get reviewData => 'review data';
 
   @override
@@ -1221,10 +1188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectTemplate => 'select template';
-
-  @override
-  String get tailoredDataMessage =>
-      'this data has been tailored by ai to be relevant to your target position. please review!';
 
   @override
   String templateLoadError(Object error) {
@@ -1293,9 +1256,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountWarning =>
       'this action is irreversible. all your data, including generated cvs and active subscriptions, will be permanently deleted.';
-
-  @override
-  String get deleteConfirmation => 'are you sure you want to delete this item?';
 
   @override
   String get editExperienceTitle => 'edit experience';
@@ -1748,9 +1708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'category';
 
   @override
-  String get continuingToForm => 'continuing to form...';
-
-  @override
   String get created => 'created';
 
   @override
@@ -1835,9 +1792,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceSpeechUnavailable => 'Speech recognition unavailable';
-
-  @override
-  String get voiceTapMicHint => 'Tap mic & speak naturally';
 
   @override
   String get legalVersionLine => 'Version 1.0  ·  Effective November 1, 2026';

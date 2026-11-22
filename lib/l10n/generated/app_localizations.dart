@@ -290,18 +290,6 @@ abstract class AppLocalizations {
   /// **'failed'**
   String get failed;
 
-  /// No description provided for @male.
-  ///
-  /// In en, this message translates to:
-  /// **'male'**
-  String get male;
-
-  /// No description provided for @female.
-  ///
-  /// In en, this message translates to:
-  /// **'female'**
-  String get female;
-
   /// No description provided for @gender.
   ///
   /// In en, this message translates to:
@@ -355,12 +343,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'improving...'**
   String get improving;
-
-  /// No description provided for @italic.
-  ///
-  /// In en, this message translates to:
-  /// **'italic'**
-  String get italic;
 
   /// No description provided for @keepLocalData.
   ///
@@ -416,12 +398,6 @@ abstract class AppLocalizations {
   /// **'preparing gallery...'**
   String get preparingGallery;
 
-  /// No description provided for @preparingProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'preparing profile...'**
-  String get preparingProfile;
-
   /// No description provided for @present.
   ///
   /// In en, this message translates to:
@@ -469,12 +445,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'save'**
   String get save;
-
-  /// No description provided for @saveAllCaps.
-  ///
-  /// In en, this message translates to:
-  /// **'save'**
-  String get saveAllCaps;
 
   /// No description provided for @selectDate.
   ///
@@ -553,12 +523,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'uploading photo...'**
   String get uploadingPhoto;
-
-  /// No description provided for @validatingData.
-  ///
-  /// In en, this message translates to:
-  /// **'validating data...'**
-  String get validatingData;
 
   /// No description provided for @validatingLink.
   ///
@@ -1009,12 +973,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ex: jakarta -> dki jakarta, south jakarta'**
   String get locationHint;
-
-  /// No description provided for @locationLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'location (search city/regency)'**
-  String get locationLabel;
 
   /// No description provided for @noCertifications.
   ///
@@ -1622,18 +1580,6 @@ abstract class AppLocalizations {
   /// **'importing'**
   String get cleverImportingTitle;
 
-  /// No description provided for @aiAnalyzingProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'ai is analyzing your profile...'**
-  String get aiAnalyzingProfile;
-
-  /// No description provided for @aiExtractingInsights.
-  ///
-  /// In en, this message translates to:
-  /// **'extracting insights...'**
-  String get aiExtractingInsights;
-
   /// No description provided for @cvDataExists.
   ///
   /// In en, this message translates to:
@@ -2034,12 +1980,6 @@ abstract class AppLocalizations {
   /// **'remove'**
   String get removeFromCvAction;
 
-  /// No description provided for @aiTestingConstraints.
-  ///
-  /// In en, this message translates to:
-  /// **'testing against ats constraints...'**
-  String get aiTestingConstraints;
-
   /// No description provided for @maxSkills.
   ///
   /// In en, this message translates to:
@@ -2226,12 +2166,6 @@ abstract class AppLocalizations {
   /// **'preview template'**
   String get previewTemplate;
 
-  /// No description provided for @requirementsCheckLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'requirements check:'**
-  String get requirementsCheckLabel;
-
   /// No description provided for @reviewData.
   ///
   /// In en, this message translates to:
@@ -2249,12 +2183,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'select template'**
   String get selectTemplate;
-
-  /// No description provided for @tailoredDataMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'this data has been tailored by ai to be relevant to your target position. please review!'**
-  String get tailoredDataMessage;
 
   /// No description provided for @templateLoadError.
   ///
@@ -2375,12 +2303,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'this action is irreversible. all your data, including generated cvs and active subscriptions, will be permanently deleted.'**
   String get deleteAccountWarning;
-
-  /// No description provided for @deleteConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'are you sure you want to delete this item?'**
-  String get deleteConfirmation;
 
   /// No description provided for @editExperienceTitle.
   ///
@@ -3156,12 +3078,6 @@ abstract class AppLocalizations {
   /// **'category'**
   String get category;
 
-  /// No description provided for @continuingToForm.
-  ///
-  /// In en, this message translates to:
-  /// **'continuing to form...'**
-  String get continuingToForm;
-
   /// No description provided for @created.
   ///
   /// In en, this message translates to:
@@ -3323,12 +3239,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speech recognition unavailable'**
   String get voiceSpeechUnavailable;
-
-  /// No description provided for @voiceTapMicHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap mic & speak naturally'**
-  String get voiceTapMicHint;
 
   /// No description provided for @legalVersionLine.
   ///

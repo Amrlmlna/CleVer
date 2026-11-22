@@ -150,12 +150,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get failed => 'gagal';
 
   @override
-  String get male => 'laki-laki';
-
-  @override
-  String get female => 'perempuan';
-
-  @override
   String get gender => 'jenis kelamin';
 
   @override
@@ -181,9 +175,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get improving => 'memperbaiki...';
-
-  @override
-  String get italic => 'miring';
 
   @override
   String get keepLocalData => 'simpan data lokal saya (master profile)';
@@ -213,9 +204,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get preparingGallery => 'menyiapkan galeri...';
 
   @override
-  String get preparingProfile => 'menyiapkan profil...';
-
-  @override
   String get present => 'sekarang';
 
   @override
@@ -238,9 +226,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get save => 'simpan';
-
-  @override
-  String get saveAllCaps => 'simpan';
 
   @override
   String get selectDate => 'pilih tanggal';
@@ -282,9 +267,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uploadingPhoto => 'mengunggah foto...';
-
-  @override
-  String get validatingData => 'memvalidasi data...';
 
   @override
   String get validatingLink => 'memvalidasi link...';
@@ -521,9 +503,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get locationHint => 'cth: palu -> sulawesi tengah, kota palu';
-
-  @override
-  String get locationLabel => 'lokasi (cari kota/kabupaten)';
 
   @override
   String get noCertifications => 'belum ada sertifikasi.';
@@ -862,12 +841,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get cleverImportingTitle => 'sedang mengimpor';
 
   @override
-  String get aiAnalyzingProfile => 'ai sedang menganalisis profilmu...';
-
-  @override
-  String get aiExtractingInsights => 'mengekstrak wawasan...';
-
-  @override
   String get cvDataExists => 'data cv sudah ada di profilmu.';
 
   @override
@@ -1107,9 +1080,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get removeFromCvAction => 'keluarkan';
 
   @override
-  String get aiTestingConstraints => 'menguji terhadap batasan ats...';
-
-  @override
   String get maxSkills => 'maksimal skill';
 
   @override
@@ -1208,9 +1178,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get previewTemplate => 'pratinjau template';
 
   @override
-  String get requirementsCheckLabel => 'cek persyaratan:';
-
-  @override
   String get reviewData => 'tinjau data';
 
   @override
@@ -1218,10 +1185,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get selectTemplate => 'pilih template';
-
-  @override
-  String get tailoredDataMessage =>
-      'data ini sudah disesuaikan ai agar relevan dengan posisi yang kamu tuju. cek lagi ya!';
 
   @override
   String templateLoadError(Object error) {
@@ -1290,10 +1253,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get deleteAccountWarning =>
       'tindakan ini tidak dapat dibatalkan. semua data anda, termasuk cv yang dihasilkan dan langganan aktif, akan dihapus secara permanen.';
-
-  @override
-  String get deleteConfirmation =>
-      'apakah anda yakin ingin menghapus item ini?';
 
   @override
   String get editExperienceTitle => 'edit pengalaman';
@@ -1747,9 +1706,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get category => 'kategori';
 
   @override
-  String get continuingToForm => 'melanjutkan ke form...';
-
-  @override
   String get created => 'dibuat';
 
   @override
@@ -1834,9 +1790,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get voiceSpeechUnavailable =>
       'Layanan pengenalan suara tidak tersedia';
-
-  @override
-  String get voiceTapMicHint => 'Ketuk mikrofon & berbicaralah secara alami';
 
   @override
   String get legalVersionLine => 'Versi 1.0  ·  Berlaku 1 November 2026';
