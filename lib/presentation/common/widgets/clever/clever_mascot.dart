@@ -16,9 +16,14 @@ enum CleverMascotVariant {
 /// geometry value below is taken from the Figma staging nodes or the
 /// exported body SVG (402×766, mascot-box local).
 class CleverMascot extends StatelessWidget {
-  const CleverMascot({super.key, required this.variant});
+  const CleverMascot({super.key, required this.variant, this.repeat = true});
 
   final CleverMascotVariant variant;
+
+  /// Whether the animated face loops. Loading screens should pass
+  /// `!MediaQuery.of(context).disableAnimations` so the reduce-motion
+  /// system setting renders a single still face pass instead.
+  final bool repeat;
 
   static const _faceAssets = {
     CleverMascotVariant.getStarted:
@@ -90,7 +95,7 @@ class CleverMascot extends StatelessWidget {
                 : Lottie.asset(
                     _faceAssets[variant]!,
                     width: _faceWidth,
-                    repeat: true,
+                    repeat: repeat,
                     filterQuality: FilterQuality.medium,
                   ),
           ),

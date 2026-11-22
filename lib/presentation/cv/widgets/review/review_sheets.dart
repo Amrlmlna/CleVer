@@ -230,19 +230,23 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: CleverColors.surfaceSelected,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.close_rounded,
-          size: 18,
-          color: CleverColors.textPrimary,
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!.close,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceSelected,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.close_rounded,
+            size: 18,
+            color: CleverColors.textPrimary,
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../domain/entities/job_input.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../data/utils/data_error_mapper.dart';
 import '../providers/cv_generation_provider.dart';
 import '../providers/ocr_provider.dart';
@@ -71,6 +72,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     // the push future reports that so a late result neither pops the
     // job-input page nor navigates on against a cancelled wait.
     var loadingVisible = true;
+    var settled = false;
     Navigator.of(context)
         .push(
           PageRouteBuilder(
@@ -92,7 +94,14 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         )
         .then((_) {
           loadingVisible = false;
+          // The route closed before the tailor settled — the user dismissed
+          // via batal / system back (our own pop only happens post-settle).
+          if (!settled) {
+            unawaited(AnalyticsService().trackTailoringCancelled());
+          }
         });
+
+    unawaited(AnalyticsService().trackCvTailorStarted());
 
     try {
       final jobInput = JobInput(
@@ -119,6 +128,9 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         options: creationState.tailoringOptions,
       );
 
+      unawaited(AnalyticsService().trackCvTailorSucceeded());
+      settled = true;
+
       // Autosave (approved decision): the moment tailoring succeeds the
       // tailored state becomes a resumable draft — even when the loading
       // screen was dismissed early and nobody is watching.
@@ -138,6 +150,14 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         }
       }
     } catch (e) {
+      settled = true;
+      unawaited(
+        AnalyticsService().trackCvTailorFailed(
+          reason: e is DataError
+              ? (e.code ?? 'error')
+              : e.runtimeType.toString(),
+        ),
+      );
       // A result arriving after "batal" is silently dropped — the user
       // already chose to stop waiting and their typed job input stays.
       if (context.mounted && loadingVisible) {

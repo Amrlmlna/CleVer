@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -117,6 +118,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   // ---------- row taps ----------
 
   Future<void> _openPersonal() {
+    unawaited(AnalyticsService().trackSectionSheetOpened(section: 'contact'));
     return _open(
       () => ReviewSheets.personalInfo(
         context,
@@ -132,6 +134,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   }
 
   Future<void> _openSummary() {
+    unawaited(AnalyticsService().trackSectionSheetOpened(section: 'summary'));
     return _open(
       () => ReviewSheets.summary(
         context,
@@ -143,6 +146,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
 
   Future<void> _openExperience() {
     final l10n = AppLocalizations.of(context)!;
+    unawaited(
+      AnalyticsService().trackSectionSheetOpened(section: 'experience'),
+    );
     return _open(
       () => ReviewSheets.experience(
         context,
@@ -162,6 +168,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
               ),
               removeConfirmTitle: l10n.removeFromCvTitle,
               removeConfirmAction: l10n.removeFromCvAction,
+              onRemoveConfirmed: () => unawaited(
+                AnalyticsService().trackCvItemRemoved(section: 'experience'),
+              ),
             ),
             _bankOpenerIfAny(
               unused: _unusedExperienceCount(),
@@ -176,6 +185,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
 
   Future<void> _openEducation() {
     final l10n = AppLocalizations.of(context)!;
+    unawaited(
+      AnalyticsService().trackSectionSheetOpened(section: 'education'),
+    );
     return _open(
       () => ReviewSheets.education(
         context,
@@ -195,6 +207,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
               ),
               removeConfirmTitle: l10n.removeFromCvTitle,
               removeConfirmAction: l10n.removeFromCvAction,
+              onRemoveConfirmed: () => unawaited(
+                AnalyticsService().trackCvItemRemoved(section: 'education'),
+              ),
             ),
             _bankOpenerIfAny(
               unused: _unusedEducationCount(),
@@ -209,6 +224,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
 
   Future<void> _openCertifications() {
     final l10n = AppLocalizations.of(context)!;
+    unawaited(
+      AnalyticsService().trackSectionSheetOpened(section: 'certifications'),
+    );
     return _open(
       () => ReviewSheets.certifications(
         context,
@@ -228,6 +246,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
               ),
               removeConfirmTitle: l10n.removeFromCvTitle,
               removeConfirmAction: l10n.removeFromCvAction,
+              onRemoveConfirmed: () => unawaited(
+                AnalyticsService().trackCvItemRemoved(section: 'certifications'),
+              ),
             ),
             _bankOpenerIfAny(
               unused: _unusedCertificationsCount(),
@@ -241,6 +262,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   }
 
   Future<void> _openSkills() {
+    unawaited(AnalyticsService().trackSectionSheetOpened(section: 'skills'));
     return _open(
       () => ReviewSheets.skills(
         context,
@@ -257,6 +279,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
                 context,
                 onPickFromBank: _pickSkillsFromBank,
                 onCreateNew: _addNewSkill,
+              ),
+              onRemoveConfirmed: () => unawaited(
+                AnalyticsService().trackCvItemRemoved(section: 'skills'),
               ),
             ),
             _bankOpenerIfAny(
@@ -292,6 +317,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
     widget.onExperienceChanged([...widget.experience, result]);
     _sheetRevision.value++;
+    unawaited(
+      AnalyticsService().trackCvManualItemCreated(section: 'experience'),
+    );
     if (mounted) setState(() {});
   }
 
@@ -313,6 +341,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
     widget.onEducationChanged([...widget.education, result]);
     _sheetRevision.value++;
+    unawaited(
+      AnalyticsService().trackCvManualItemCreated(section: 'education'),
+    );
     if (mounted) setState(() {});
   }
 
@@ -334,6 +365,9 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
     widget.onCertificationsChanged([...widget.certifications, result]);
     _sheetRevision.value++;
+    unawaited(
+      AnalyticsService().trackCvManualItemCreated(section: 'certifications'),
+    );
     if (mounted) setState(() {});
   }
 
@@ -350,6 +384,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
     widget.onSkillsChanged([...widget.skills, result]);
     _sheetRevision.value++;
+    unawaited(AnalyticsService().trackCvManualItemCreated(section: 'skills'));
     if (mounted) setState(() {});
   }
 
@@ -377,6 +412,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       onCommit: (picked) {
         widget.onExperienceChanged([...widget.experience, ...picked]);
         _sheetRevision.value++;
+        unawaited(
+          AnalyticsService().trackCvItemAddedFromBank(
+            section: 'experience',
+            count: picked.length,
+          ),
+        );
       },
     );
     if (mounted) setState(() {});
@@ -404,6 +445,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       onCommit: (picked) {
         widget.onEducationChanged([...widget.education, ...picked]);
         _sheetRevision.value++;
+        unawaited(
+          AnalyticsService().trackCvItemAddedFromBank(
+            section: 'education',
+            count: picked.length,
+          ),
+        );
       },
     );
     if (mounted) setState(() {});
@@ -428,6 +475,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       onCommit: (picked) {
         widget.onCertificationsChanged([...widget.certifications, ...picked]);
         _sheetRevision.value++;
+        unawaited(
+          AnalyticsService().trackCvItemAddedFromBank(
+            section: 'certifications',
+            count: picked.length,
+          ),
+        );
       },
     );
     if (mounted) setState(() {});
@@ -448,6 +501,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       onCommit: (picked) {
         widget.onSkillsChanged([...widget.skills, ...picked]);
         _sheetRevision.value++;
+        unawaited(
+          AnalyticsService().trackCvItemAddedFromBank(
+            section: 'skills',
+            count: picked.length,
+          ),
+        );
       },
     );
     if (mounted) setState(() {});
@@ -557,7 +616,10 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
           if (analysis != null) ...[
             AnalisisAiCard(
               analysis: analysis,
-              onTap: () => AnalysisSheet.show(context, analysis: analysis),
+              onTap: () {
+                AnalyticsService().trackAnalysisReopened();
+                AnalysisSheet.show(context, analysis: analysis);
+              },
             ),
             const SizedBox(height: 28),
           ],

@@ -27,15 +27,22 @@ class CleverTailoringLoadingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    // Reduce motion: the face renders one still pass and the messages stop
+    // looping (a single static message remains readable).
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
       body: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          const Positioned(
+          Positioned(
             left: -56,
             top: 107,
-            child: CleverMascot(variant: CleverMascotVariant.authLoading),
+            child: CleverMascot(
+              variant: CleverMascotVariant.authLoading,
+              repeat: !reduceMotion,
+            ),
           ),
           Positioned(
             left: 24,
@@ -49,7 +56,8 @@ class CleverTailoringLoadingScreen extends StatelessWidget {
                 // the placeholder one-line at y67 with the loader at 137).
                 TypewriterText(
                   strings: messages,
-                  loop: true,
+                  loop: !reduceMotion,
+                  enabled: !reduceMotion,
                   textAlign: TextAlign.center,
                   style: CleverTypography.h1.copyWith(
                     color: CleverColors.textPrimary,

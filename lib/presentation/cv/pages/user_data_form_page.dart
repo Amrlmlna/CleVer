@@ -92,6 +92,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
         // resume carries fromDraft and the card covers reopening.
         final analysis = widget.tailoredResult?.analysis;
         if (analysis != null && !(widget.tailoredResult?.fromDraft ?? false)) {
+          AnalyticsService().trackAnalysisSheetShown(staged: true);
           AnalysisSheet.show(context, analysis: analysis, stagedLoading: true);
         }
       }

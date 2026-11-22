@@ -26,6 +26,10 @@ class ExperienceListForm extends StatelessWidget {
   final String? removeConfirmTitle;
   final String? removeConfirmAction;
 
+  /// Fired after a removal is actually applied (review flow analytics;
+  /// career bank callers stay silent by passing null).
+  final VoidCallback? onRemoveConfirmed;
+
   const ExperienceListForm({
     super.key,
     required this.experiences,
@@ -33,6 +37,7 @@ class ExperienceListForm extends StatelessWidget {
     this.onAddOverride,
     this.removeConfirmTitle,
     this.removeConfirmAction,
+    this.onRemoveConfirmed,
   });
 
   void _editExperience(
@@ -90,6 +95,7 @@ class ExperienceListForm extends StatelessWidget {
     final newList = List<Experience>.from(experiences);
     newList.removeAt(index);
     onChanged(newList);
+    onRemoveConfirmed?.call();
   }
 
   @override

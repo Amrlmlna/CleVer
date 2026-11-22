@@ -8,6 +8,7 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../domain/entities/tailor_analysis.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../common/widgets/clever/clever_button.dart';
 
 /// The "analisis ai" bottom sheet (staging 778:1016 result / 783:2226
@@ -88,17 +89,23 @@ class _AnalysisSheetState extends State<AnalysisSheet> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: AnimatedSwitcher(
+        child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: _loading
             ? _LoadingBody(
                 key: const ValueKey('loading'),
-                onSkip: () => Navigator.of(context).pop(),
+                onSkip: () {
+                  AnalyticsService().trackAnalysisSkipped();
+                  Navigator.of(context).pop();
+                },
               )
             : _ResultBody(
                 key: const ValueKey('result'),
                 analysis: analysis,
-                onAcknowledge: () => Navigator.of(context).pop(),
+                onAcknowledge: () {
+                  AnalyticsService().trackAnalysisAcknowledged();
+                  Navigator.of(context).pop();
+                },
               ),
       ),
     );
@@ -154,21 +161,24 @@ class _LoadingBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          SkeletonScope(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final width in const [220.0, 280.0, 170.0])
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: LoadingSkeleton(
-                      width: width,
-                      height: 14,
-                      borderRadius: BorderRadius.circular(7),
-                      baseColor: CleverColors.surfaceSelected,
+          // Decorative placeholders — keep them out of the reading order.
+          ExcludeSemantics(
+            child: SkeletonScope(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final width in const [220.0, 280.0, 170.0])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: LoadingSkeleton(
+                        width: width,
+                        height: 14,
+                        borderRadius: BorderRadius.circular(7),
+                        baseColor: CleverColors.surfaceSelected,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),

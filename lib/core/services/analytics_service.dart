@@ -151,6 +151,65 @@ class AnalyticsService {
     );
   }
 
+  // MARK: - Create CV Flow
+
+  Future<void> trackCvTailorStarted() async {
+    await trackEvent('cv_tailor_started');
+  }
+
+  Future<void> trackCvTailorSucceeded() async {
+    await trackEvent('cv_tailor_succeeded');
+  }
+
+  Future<void> trackCvTailorFailed({required String reason}) async {
+    await trackEvent('cv_tailor_failed', properties: {'reason': reason});
+  }
+
+  Future<void> trackTailoringCancelled() async {
+    await trackEvent('tailoring_cancelled');
+  }
+
+  Future<void> trackAnalysisSheetShown({required bool staged}) async {
+    await trackEvent('analysis_sheet_shown', properties: {'staged': staged});
+  }
+
+  Future<void> trackAnalysisAcknowledged() async {
+    await trackEvent('analysis_acknowledged');
+  }
+
+  Future<void> trackAnalysisSkipped() async {
+    await trackEvent('analysis_skipped');
+  }
+
+  Future<void> trackAnalysisReopened() async {
+    await trackEvent('analysis_reopened');
+  }
+
+  Future<void> trackSectionSheetOpened({required String section}) async {
+    await trackEvent('section_sheet_opened', properties: {'section': section});
+  }
+
+  Future<void> trackCvItemRemoved({required String section}) async {
+    await trackEvent('cv_item_removed', properties: {'section': section});
+  }
+
+  Future<void> trackCvItemAddedFromBank({
+    required String section,
+    required int count,
+  }) async {
+    await trackEvent(
+      'cv_item_added_from_bank',
+      properties: {'section': section, 'count': count},
+    );
+  }
+
+  Future<void> trackCvManualItemCreated({required String section}) async {
+    await trackEvent(
+      'cv_manual_item_created',
+      properties: {'section': section},
+    );
+  }
+
   /// Sends a dummy event to force PostHog to register property names for suggestions.
   Future<void> debugWarmup() async {
     await trackEvent(

@@ -25,6 +25,9 @@ class EducationListForm extends StatelessWidget {
   final String? removeConfirmTitle;
   final String? removeConfirmAction;
 
+  /// Fired after a removal is actually applied (see ExperienceListForm).
+  final VoidCallback? onRemoveConfirmed;
+
   const EducationListForm({
     super.key,
     required this.education,
@@ -32,6 +35,7 @@ class EducationListForm extends StatelessWidget {
     this.onAddOverride,
     this.removeConfirmTitle,
     this.removeConfirmAction,
+    this.onRemoveConfirmed,
   });
 
   void _editEducation(
@@ -84,6 +88,7 @@ class EducationListForm extends StatelessWidget {
     final newList = List<Education>.from(education);
     newList.removeAt(index);
     onChanged(newList);
+    onRemoveConfirmed?.call();
   }
 
   @override

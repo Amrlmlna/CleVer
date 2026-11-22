@@ -301,9 +301,12 @@ class _PickerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasMeta = meta.trim().isNotEmpty;
 
-    return GestureDetector(
-      onTap: onToggle,
-      child: Container(
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onToggle,
+        child: Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -357,6 +360,7 @@ class _PickerRow extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -368,9 +372,12 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!.close,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
@@ -382,6 +389,7 @@ class _CloseButton extends StatelessWidget {
           size: 18,
           color: CleverColors.textPrimary,
         ),
+      ),
       ),
     );
   }

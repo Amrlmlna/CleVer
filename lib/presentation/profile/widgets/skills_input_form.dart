@@ -18,11 +18,15 @@ class SkillsInputForm extends StatelessWidget {
   /// sheet). Null keeps the default add-sheet behavior.
   final VoidCallback? onAddOverride;
 
+  /// Fired after a chip ✕ removal is applied (see ExperienceListForm).
+  final VoidCallback? onRemoveConfirmed;
+
   const SkillsInputForm({
     super.key,
     required this.skills,
     required this.onChanged,
     this.onAddOverride,
+    this.onRemoveConfirmed,
   });
 
   void _showAddSkill(BuildContext context) async {
@@ -36,6 +40,7 @@ class SkillsInputForm extends StatelessWidget {
   void _removeSkill(Skill skill) {
     final newList = List<Skill>.from(skills)..remove(skill);
     onChanged(newList);
+    onRemoveConfirmed?.call();
   }
 
   Map<SkillCategory, List<Skill>> _getGroupedSkills(List<Skill> skills) {
