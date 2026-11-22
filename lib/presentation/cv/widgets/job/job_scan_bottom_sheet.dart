@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
+/// The OCR scan picker (camera / gallery / PDF) in the tambah-sheet
+/// language: handle, title + hint, option cards on the canvas.
 class JobScanBottomSheet extends StatelessWidget {
   final Function(ImageSource) onImageSelected;
   final VoidCallback onPdfSelected;
@@ -20,10 +25,12 @@ class JobScanBottomSheet extends StatelessWidget {
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       builder: (context) => JobScanBottomSheet(
         onImageSelected: onImageSelected,
@@ -35,49 +42,40 @@ class JobScanBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 12, 32, 32),
+        padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 32,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colorScheme.onSurface.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(2),
+            Center(
+              child: Container(
+                width: 47,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceInverse,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-            const SizedBox(height: 32),
-
+            const SizedBox(height: 20),
             Text(
-              l10n.scanJobPosting.toUpperCase(),
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: colorScheme.onSurface,
-                letterSpacing: -1.0,
+              l10n.scanJobPosting,
+              style: CleverTypography.h3.copyWith(
+                color: CleverColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               l10n.jobListScannerHint,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: colorScheme.onSurface.withValues(alpha: 0.5),
-                fontWeight: FontWeight.w500,
-                height: 1.4,
+              style: CleverTypography.bodySm.copyWith(
+                color: CleverColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 40),
-
-            _buildOption(
-              context: context,
+            const SizedBox(height: 24),
+            _ScanOption(
               icon: Icons.camera_alt_rounded,
               label: l10n.camera,
               onTap: () {
@@ -85,8 +83,8 @@ class JobScanBottomSheet extends StatelessWidget {
                 onImageSelected(ImageSource.camera);
               },
             ),
-            _buildOption(
-              context: context,
+            const SizedBox(height: 12),
+            _ScanOption(
               icon: Icons.photo_library_rounded,
               label: l10n.gallery,
               onTap: () {
@@ -94,8 +92,8 @@ class JobScanBottomSheet extends StatelessWidget {
                 onImageSelected(ImageSource.gallery);
               },
             ),
-            _buildOption(
-              context: context,
+            const SizedBox(height: 12),
+            _ScanOption(
               icon: Icons.picture_as_pdf_rounded,
               label: l10n.pdfFile,
               onTap: () {
@@ -108,50 +106,48 @@ class JobScanBottomSheet extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildOption({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+class _ScanOption extends StatelessWidget {
+  const _ScanOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(CleverRadius.field),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.04),
+            color: CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(CleverRadius.field),
           ),
           child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: theme.colorScheme.onSurface, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Text(
-                label.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 16,
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
+              Icon(icon, color: CleverColors.textPrimary, size: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: CleverTypography.bodyStrong.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                size: 16,
+              const Icon(
+                Icons.north_east_rounded,
+                size: 20,
+                color: CleverColors.textPrimary,
               ),
             ],
           ),

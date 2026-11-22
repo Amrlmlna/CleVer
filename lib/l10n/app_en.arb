@@ -384,6 +384,7 @@
   "cv": "cv",
   "aiAnalysisTitle": "ai analysis",
   "aiTailoringOptions": "ai tailoring options",
+  "aiTailoringOptionsDesc": "tune how the ai tailors your cv.",
   "aiHelpCreateCV": "ai will help create a cv perfectly tailored for this goal.",
   "aiTailoringReadingRequirements": "reading the job requirements",
   "@aiTailoringReadingRequirements": {

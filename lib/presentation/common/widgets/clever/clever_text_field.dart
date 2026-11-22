@@ -31,6 +31,7 @@ class CleverTextField extends StatefulWidget {
     this.readOnly = false,
     this.maxLines = 1,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final String hintText;
@@ -48,6 +49,7 @@ class CleverTextField extends StatefulWidget {
   final bool readOnly;
   final int maxLines;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<CleverTextField> createState() => _CleverTextFieldState();
@@ -109,6 +111,7 @@ class _CleverTextFieldState extends State<CleverTextField> {
     return TextFormField(
       controller: widget.controller,
       focusNode: widget.focusNode,
+      autofocus: widget.autofocus,
       enabled: widget.enabled,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,

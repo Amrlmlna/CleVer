@@ -370,6 +370,7 @@
   "cv": "cv",
   "aiAnalysisTitle": "analisis ai",
   "aiTailoringOptions": "opsi penyesuaian ai",
+  "aiTailoringOptionsDesc": "atur cara ai menyesuaikan cv kamu.",
   "aiHelpCreateCV": "ai bakal bantuin bikin cv yang pas banget buat tujuan ini.",
   "aiTailoringReadingRequirements": "sedang membaca requirement lowongan",
   "@aiTailoringReadingRequirements": {

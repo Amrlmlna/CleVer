@@ -7,6 +7,9 @@ import 'job_description_field.dart';
 import 'job_tailoring_options_section.dart';
 import 'job_output_language_selector.dart';
 
+/// The form body under the header: position/company fields, job detail,
+/// output language, tailoring options. The typewriter hint cycles through
+/// example positions until the user starts typing.
 class JobInputContent extends ConsumerStatefulWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController titleController;
@@ -93,8 +96,8 @@ class _JobInputContentState extends ConsumerState<JobInputContent> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
       child: Form(
         key: widget.formKey,
         child: Column(
@@ -105,12 +108,13 @@ class _JobInputContentState extends ConsumerState<JobInputContent> {
               companyController: widget.companyController,
               hintText: _hintText,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             JobDescriptionField(controller: widget.descController),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const JobOutputLanguageSelector(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const JobTailoringOptionsSection(),
+            const SizedBox(height: 8),
           ],
         ),
       ),

@@ -1770,6 +1770,12 @@ abstract class AppLocalizations {
   /// **'ai tailoring options'**
   String get aiTailoringOptions;
 
+  /// No description provided for @aiTailoringOptionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'tune how the ai tailors your cv.'**
+  String get aiTailoringOptionsDesc;
+
   /// No description provided for @aiHelpCreateCV.
   ///
   /// In en, this message translates to:
