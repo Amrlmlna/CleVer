@@ -1145,6 +1145,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get generateCVFirst => 'buat cv pertama anda untuk melihatnya di sini';
 
   @override
+  String get draftsEmptySubtitle =>
+      'mulai bikin cv — draftnya bakal muncul di sini.';
+
+  @override
   String get drafts => 'draf';
 
   @override

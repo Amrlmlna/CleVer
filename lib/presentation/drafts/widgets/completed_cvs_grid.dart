@@ -8,6 +8,7 @@ import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import '../providers/completed_cv_provider.dart';
 import 'completed_cv_card.dart';
+import 'drafts_empty_state.dart';
 
 class CompletedCVsGrid extends ConsumerStatefulWidget {
   const CompletedCVsGrid({super.key});
@@ -149,56 +150,13 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.picture_as_pdf_outlined,
-            size: 48,
-            color: CleverColors.textSecondary,
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          Text(
-            l10n.noCompletedCVs,
-            style: CleverTypography.h4.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          Text(
-            l10n.generateCVFirst,
-            style: CleverTypography.label.copyWith(
-              color: CleverColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+    return DraftsEmptyState(
+      title: l10n.noCompletedCVs,
+      subtitle: l10n.generateCVFirst,
     );
   }
 
   Widget _buildNoResultsState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.search_off_rounded,
-            size: 48,
-            color: CleverColors.textSecondary,
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          Text(
-            l10n.noMatchingPdfs,
-            style: CleverTypography.h4.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
+    return DraftsEmptyState(title: l10n.noMatchingPdfs);
   }
 }

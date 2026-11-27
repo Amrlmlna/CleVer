@@ -8,6 +8,7 @@ import '../../../domain/entities/cv_data.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
+import 'drafts_empty_state.dart';
 
 class DraftsContent extends StatefulWidget {
   final Map<String, List<CVData>> folders;
@@ -113,13 +114,9 @@ class _DraftsContentState extends State<DraftsContent> {
       return _buildDraftList(context, widget.currentDrafts);
     } else {
       if (widget.folders.isEmpty) {
-        return Center(
-          child: Text(
-            AppLocalizations.of(context)!.noDrafts,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textSecondary,
-            ),
-          ),
+        return DraftsEmptyState(
+          title: AppLocalizations.of(context)!.noDrafts,
+          subtitle: AppLocalizations.of(context)!.draftsEmptySubtitle,
         );
       }
       return _buildFolderGrid(context, widget.folders);
@@ -133,7 +130,9 @@ class _DraftsContentState extends State<DraftsContent> {
     final keys = folders.keys.toList()..sort();
 
     if (keys.isEmpty) {
-      return Center(child: Text(AppLocalizations.of(context)!.noMatchingJobs));
+      return DraftsEmptyState(
+        title: AppLocalizations.of(context)!.noMatchingJobs,
+      );
     }
 
     return GridView.builder(
@@ -215,8 +214,11 @@ class _DraftsContentState extends State<DraftsContent> {
   }
 
   Widget _buildDraftList(BuildContext context, List<CVData> drafts) {
-    if (drafts.isEmpty)
-      return Center(child: Text(AppLocalizations.of(context)!.folderEmpty));
+    if (drafts.isEmpty) {
+      return DraftsEmptyState(
+        title: AppLocalizations.of(context)!.folderEmpty,
+      );
+    }
 
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 24),

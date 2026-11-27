@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+
+/// The drafts-page empty state, from the same art family as the home
+/// recent-PDFs one: illustration + h4 title + optional label subtitle.
+class DraftsEmptyState extends StatelessWidget {
+  const DraftsEmptyState({super.key, required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/home/empty_recent_pdfs.png',
+              width: 190,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: CleverTypography.h4.copyWith(
+                color: CleverColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                subtitle!,
+                style: CleverTypography.label.copyWith(
+                  color: CleverColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

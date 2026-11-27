@@ -476,6 +476,7 @@
   "cvGeneratedSuccess": "cv berhasil dibuat",
   "cvReadyMessage": "cv {jobTitle} anda sudah siap!",
   "generateCVFirst": "buat cv pertama anda untuk melihatnya di sini",
+  "draftsEmptySubtitle": "mulai bikin cv — draftnya bakal muncul di sini.",
   "drafts": "draf",
   "exportPdf": "eksport pdf",
   "fetchingTemplates": "mengambil template...",

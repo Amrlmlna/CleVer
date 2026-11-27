@@ -490,6 +490,7 @@
   "cvGeneratedSuccess": "cv generated successfully",
   "cvReadyMessage": "your cv for {jobTitle} is ready!",
   "generateCVFirst": "generate your first cv to see it here",
+  "draftsEmptySubtitle": "start creating a cv — your drafts will show up here.",
   "drafts": "drafts",
   "exportPdf": "export pdf",
   "fetchingTemplates": "fetching templates...",

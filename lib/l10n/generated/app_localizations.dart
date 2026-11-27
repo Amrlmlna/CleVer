@@ -2100,6 +2100,12 @@ abstract class AppLocalizations {
   /// **'generate your first cv to see it here'**
   String get generateCVFirst;
 
+  /// No description provided for @draftsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'start creating a cv — your drafts will show up here.'**
+  String get draftsEmptySubtitle;
+
   /// No description provided for @drafts.
   ///
   /// In en, this message translates to:
