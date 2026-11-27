@@ -8,7 +8,7 @@ import 'package:clever/core/utils/custom_snackbar.dart';
 
 import '../../../domain/entities/completed_cv.dart';
 import '../providers/completed_cv_provider.dart';
-import '../widgets/download_confirmation_dialog.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
 
 /// Opens a completed CV: local file → system viewer (OpenFilex); cloud-only
 /// record → confirm-download dialog, then download + open. Shared by the
@@ -25,9 +25,11 @@ Future<void> handleCompletedCVTap(
     await OpenFilex.open(cv.pdfPath);
   } else if (cv.remotePdfUrl != null) {
     if (!context.mounted) return;
-    final shouldDownload = await showDialog<bool>(
-      context: context,
-      builder: (context) => const DownloadConfirmationDialog(),
+    final shouldDownload = await CleverConfirmSheet.show(
+      context,
+      title: l10n.downloadPDF,
+      message: l10n.downloadPDFDescription,
+      confirmLabel: l10n.download,
     );
 
     if (!context.mounted) return;
@@ -36,17 +38,11 @@ Future<void> handleCompletedCVTap(
       try {
         await ref.read(completedCVProvider.notifier).downloadCVFile(cv, ref);
         if (context.mounted) {
-          CustomSnackBar.showSuccess(
-            context,
-            l10n.downloadComplete.toUpperCase(),
-          );
+          CustomSnackBar.showSuccess(context, l10n.downloadComplete);
         }
       } catch (e) {
         if (context.mounted) {
-          CustomSnackBar.showError(
-            context,
-            l10n.downloadFailed(e.toString().toUpperCase()).toUpperCase(),
-          );
+          CustomSnackBar.showError(context, l10n.downloadFailed(e.toString()));
         }
       }
     }

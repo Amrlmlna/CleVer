@@ -7,8 +7,8 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/utils/cv_import_handler.dart';
+import '../../../common/widgets/clever/clever_media_sheet.dart';
 import '../../../../domain/entities/user_profile.dart';
-import 'clever_scan_sheet.dart';
 
 /// Panel page 1 — method choice ("pilih metode kamu"): scan an old CV or
 /// tell the story manually. Reuses the existing import machinery for the
@@ -67,7 +67,7 @@ class CleverMethodChoiceStep extends ConsumerWidget {
   void _openScanSheet(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
 
-    showCleverScanSheet(
+    showCleverMediaSheet(
       context,
       title: l10n.cleverMethodScan,
       subtitle: l10n.cleverScanSheetSubtitle,

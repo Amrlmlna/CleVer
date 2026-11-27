@@ -1,6 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
 
 class LockedOverlay extends StatelessWidget {
   final bool isPremium;
@@ -9,13 +12,13 @@ class LockedOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
-          color: colorScheme.scrim.withValues(alpha: 0.3),
+          color: CleverColors.scrim.withValues(alpha: 0.3),
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -23,16 +26,16 @@ class LockedOverlay extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: colorScheme.surface.withValues(alpha: 0.15),
+                    color: CleverColors.surfaceInverse.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: colorScheme.surface.withValues(alpha: 0.2),
+                      color: CleverColors.textOnDark.withValues(alpha: 0.2),
                       width: 1.5,
                     ),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.lock_rounded,
-                    color: colorScheme.surface,
+                    color: CleverColors.textOnDark,
                     size: 28,
                   ),
                 ),
@@ -43,29 +46,21 @@ class LockedOverlay extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(20),
+                    color: CleverColors.bgCanvas,
+                    borderRadius: BorderRadius.circular(CleverRadius.chip),
                   ),
                   child: Text(
-                    isPremium
-                        ? AppLocalizations.of(context)!.premium.toUpperCase()
-                        : AppLocalizations.of(context)!.locked.toUpperCase(),
-                    style: TextStyle(
-                      color: colorScheme.primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                    ),
+                    isPremium ? l10n.premium : l10n.locked,
+                    style: CleverTypography.microWeight(
+                      FontWeight.w600,
+                    ).copyWith(color: CleverColors.textPrimary),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context)!.jobHunterPass.toUpperCase(),
-                  style: TextStyle(
-                    color: colorScheme.surface.withValues(alpha: 0.9),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+                  l10n.jobHunterPass,
+                  style: CleverTypography.caption.copyWith(
+                    color: CleverColors.textOnDark.withValues(alpha: 0.9),
                   ),
                 ),
               ],

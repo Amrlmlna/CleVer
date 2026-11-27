@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../domain/entities/user_profile.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class ImportSuccessBottomSheet extends StatelessWidget {
@@ -20,9 +25,11 @@ class ImportSuccessBottomSheet extends StatelessWidget {
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       isScrollControlled: true,
       isDismissible: false,
@@ -88,120 +95,99 @@ class ImportSuccessBottomSheet extends StatelessWidget {
       );
     }
 
-    final theme = Theme.of(context);
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 12, 32, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 32,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(2),
+    return CleverSheet(
+      showHandle: true,
+      handleColor: CleverColors.surfaceInverse.withValues(alpha: 0.25),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 0, 32, CleverSpacing.space32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: CleverSpacing.space16),
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    color: CleverColors.surfaceInverse,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    color: CleverColors.textOnDark,
+                    size: 48,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 48),
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface,
-                  shape: BoxShape.circle,
+                const SizedBox(height: CleverSpacing.space24),
+                Text(
+                  l10n.importSuccessTitle,
+                  textAlign: TextAlign.center,
+                  style: CleverTypography.h3.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
                 ),
-                child: Icon(
-                  Icons.check_rounded,
-                  color: theme.colorScheme.surface,
-                  size: 48,
+                const SizedBox(height: CleverSpacing.space12),
+                Text(
+                  summaryItems.isEmpty
+                      ? l10n.importSuccessNoNewData
+                      : l10n.importSuccessSubtitle,
+                  style: CleverTypography.body.copyWith(
+                    color: CleverColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: 32),
-              Text(
-                l10n.importSuccessTitle.toUpperCase(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: theme.colorScheme.onSurface,
-                  letterSpacing: -1.0,
-                  height: 1.1,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                summaryItems.isEmpty
-                    ? l10n.importSuccessNoNewData
-                    : l10n.importSuccessSubtitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  fontWeight: FontWeight.w500,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 40),
-              if (summaryItems.isNotEmpty) ...[
-                Column(
-                  children: [
-                    for (int i = 0; i < summaryItems.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          children: [
-                            Icon(
-                              summaryItems[i].icon,
-                              color: theme.colorScheme.onSurface,
-                              size: 20,
+                if (summaryItems.isNotEmpty) ...[
+                  const SizedBox(height: CleverSpacing.space24),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: CleverColors.surfaceSelected,
+                      borderRadius: BorderRadius.circular(CleverRadius.card),
+                    ),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < summaryItems.length; i++)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: i == summaryItems.length - 1
+                                  ? 0
+                                  : CleverSpacing.space12,
                             ),
-                            const SizedBox(width: 12),
-                            Text(
-                              summaryItems[i].label.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: theme.colorScheme.onSurface,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.2,
-                              ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  summaryItems[i].icon,
+                                  color: CleverColors.textPrimary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: CleverSpacing.space12),
+                                Expanded(
+                                  child: Text(
+                                    summaryItems[i].label,
+                                    style: CleverTypography.bodyStrong.copyWith(
+                                      color: CleverColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 40),
-              ],
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: CleverSpacing.space32),
+                CleverButton(
+                  label: l10n.importSuccessContinue,
+                  onTap: () {
                     Navigator.pop(context);
                     onContinue();
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.onSurface,
-                    foregroundColor: theme.colorScheme.surface,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    l10n.importSuccessContinue.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: theme.colorScheme.surface,
-                    ),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

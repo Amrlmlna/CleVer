@@ -50,7 +50,7 @@ onboarding until the app-wide reface, then gets removed entirely.
 | E | Analytics (PostHog 5.58.4 fix, cutover memo, guard sheets) | Done (80101c6 + ba56160); welcome-step events still missing — see analytics-cutover.md |
 | F | Backend security (AI routes auth-required, uid cache binding, templateId, token cap) | Done on backend `staging` (owner decision 2026-11-05) |
 | G | Auth guard cleanup (sign-in skip, dead auth wall removed) | Done (ad244b1) |
-| Reface | Migrate all non-onboarding UI off legacy tokens, then delete legacy files | In progress (career bank done — see below) |
+| Reface | Migrate all non-onboarding UI off legacy tokens, then delete legacy files | In progress (career bank, drafts/PDFs, support + secondary sheets done — see below) |
 
 ## Career bank reface (phase R1)
 
@@ -86,9 +86,8 @@ The onboarding panel's list was the reference for this pass: the
 its midnight surface and the career bank gets the canvas one from the same
 code.
 
-Still legacy in the career bank (not touched here): the CV import dialog
-(`cv_import_handler.dart`), the import-success sheet and the location
-autocomplete's option list.
+The CV import dialog and its success sheet were refaced in phase R3 below.
+Still legacy in the career bank: the location autocomplete's option list.
 
 ## Drafts + generated PDFs reface (phase R2)
 
@@ -111,6 +110,33 @@ New shared component:
   extracted from the notification page's filter chips and now used by the
   notification filters, the drafts folder count badge and the generated-PDF
   template filters.
+
+## Support + secondary sheets reface (phase R3)
+
+The seven remaining legacy surfaces were the ones reached from outside the
+main tabs: the download confirmation, the CV import picker, the job-post
+scanner, the template gallery, the help centre, the feedback form and the
+remove-account step. They now share the same sheet and page language as the
+onboarding panel and the career bank.
+
+| Before (legacy) | After (Clever) |
+|---|---|
+| `DownloadConfirmationDialog` — Material `AlertDialog` with two buttons | `CleverConfirmSheet` (file deleted) |
+| CV import sheet: r32 white sheet, uppercase w900 title, grey rounded rows with a circled icon | Clever sheet (canvas, r44, handle), `h3` title, `CleverSourceRow` rows |
+| Job-scan sheet: hand-rolled handle, own paddings and row widgets | Same header + `CleverSourceRow` rows as the CV import and KHS scan sheets |
+| Import-success sheet: raw `TextStyle` on `colorScheme.surface`, `FilledButton` | Clever sheet, midnight check circle, `surfaceSelected` summary card, `CleverButton` |
+| Feedback success sheet: raw `TextStyle` + `FilledButton` | Clever sheet, `CleverButton` |
+| Template gallery: `AppBar` on `colorScheme.surface`, square r0 cards, black/gold premium gradient, uppercase labels | `CleverPageHeader(title: selectTemplate)`, `bgCanvas`, `CleverRadius.card` previews with a midnight selection ring, `CleverTypography` labels |
+| Lock overlay: black/gold gradient, uppercase badge | Midnight scrim + `CleverRadius.chip` badge in Clever tokens |
+| Help centre: `AppBar`, `Card` list tiles, raw `TextStyle` | `CleverPageHeader`, `surfaceSelected` support cards + FAQ rows, `CleverTypography` |
+| Feedback form: `DropdownButton`, `CustomTextFormField`, `ElevatedButton`, raw `TextStyle` | `CleverPill` category row, `CleverTextField` (`raised`), `CleverButton(busy:)` |
+| Remove-account step: `colorScheme` cards, uppercase labels, default `SwitchListTile` colours | `surfaceSelected` cards, `CleverTypography`, midnight track / canvas thumb switch |
+
+New shared component:
+
+- `lib/presentation/common/widgets/clever/clever_source_row.dart` —
+  `CleverSourceRow`, extracted from the KHS scan sheet and now shared by the
+  KHS, job-scan and CV-import sheets.
 
 ## Input panel colour pattern (phase C2)
 

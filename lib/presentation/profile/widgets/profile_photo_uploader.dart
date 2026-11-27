@@ -8,6 +8,7 @@ import '../../../core/utils/image_normalizer.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../common/widgets/clever/clever_media_sheet.dart';
 
 class ProfilePhotoUploader extends ConsumerStatefulWidget {
   final String? photoUrl;
@@ -25,7 +26,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
   final _storageService = StorageService();
   bool _isUploading = false;
 
-  Future<void> _pickAndUploadImage() async {
+  Future<void> _pickAndUploadImage(ImageSource source) async {
     File? normalizedFile;
     try {
       final authState = ref.read(authStateProvider);
@@ -42,7 +43,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
       }
 
       final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
+        source: source,
         maxWidth: 512,
         maxHeight: 512,
         imageQuality: 75,
@@ -86,6 +87,17 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
     }
   }
 
+  void _openPhotoPicker() {
+    final l10n = AppLocalizations.of(context)!;
+
+    showCleverMediaSheet(
+      context,
+      title: l10n.uploadPhoto,
+      subtitle: l10n.cleverUploadPhotoHint,
+      onPickImage: _pickAndUploadImage,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final photoUrl = widget.photoUrl;
@@ -97,7 +109,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
         child: Stack(
           children: [
             GestureDetector(
-              onTap: _pickAndUploadImage,
+              onTap: _openPhotoPicker,
               child: CircleAvatar(
                 radius: 50,
                 backgroundColor: CleverColors.surfaceSelected,
@@ -124,7 +136,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
               bottom: 0,
               right: 0,
               child: GestureDetector(
-                onTap: _pickAndUploadImage,
+                onTap: _openPhotoPicker,
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(

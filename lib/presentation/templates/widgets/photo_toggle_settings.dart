@@ -8,6 +8,7 @@ import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../core/utils/image_normalizer.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../common/widgets/clever/clever_media_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class PhotoToggleSettings extends ConsumerStatefulWidget {
@@ -37,10 +38,10 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
     widget.onUploadingChanged(val);
   }
 
-  Future<void> _pickAndUploadPhoto() async {
+  Future<void> _pickAndUploadPhoto(ImageSource source) async {
     final picker = ImagePicker();
     final image = await picker.pickImage(
-      source: ImageSource.gallery,
+      source: source,
       maxWidth: 1024,
       maxHeight: 1024,
       imageQuality: 85,
@@ -102,6 +103,17 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
     }
   }
 
+  void _openPhotoPicker() {
+    final l10n = AppLocalizations.of(context)!;
+
+    showCleverMediaSheet(
+      context,
+      title: l10n.uploadPhoto,
+      subtitle: l10n.cleverUploadPhotoHint,
+      onPickImage: _pickAndUploadPhoto,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -120,7 +132,7 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
 
   Widget _buildEmptyState(AppLocalizations l10n, ColorScheme colorScheme) {
     return InkWell(
-      onTap: _pickAndUploadPhoto,
+      onTap: _openPhotoPicker,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
@@ -220,7 +232,7 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
         child: Row(
           children: [
             GestureDetector(
-              onTap: _pickAndUploadPhoto,
+              onTap: _openPhotoPicker,
               child: Stack(
                 children: [
                   Container(

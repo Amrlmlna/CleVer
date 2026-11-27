@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../domain/entities/cv_template.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
 import './locked_overlay.dart';
 
 class TemplateGridItem extends StatelessWidget {
@@ -17,9 +20,6 @@ class TemplateGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -28,38 +28,21 @@ class TemplateGridItem extends StatelessWidget {
           Expanded(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: isSelected ? const EdgeInsets.all(4) : EdgeInsets.zero,
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? (template.isPremium ? null : colorScheme.primary)
-                    : Colors.transparent,
-                gradient: isSelected && template.isPremium
-                    ? const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF000000),
-                          Color(0xFF0D1B2A),
-                          Color(0xFFD4AF37),
-                        ],
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(0),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: colorScheme.shadow.withValues(alpha: 0.2),
-                          blurRadius: 15,
-                          offset: const Offset(0, 10),
-                        ),
-                      ]
-                    : [],
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(0),
+                    ? CleverColors.surfaceInverse
+                    : CleverColors.surfaceSelected,
+                borderRadius: BorderRadius.circular(CleverRadius.card),
+                border: Border.all(
+                  color: isSelected
+                      ? CleverColors.surfaceInverse
+                      : CleverColors.borderSubtle,
+                  width: CleverStrokes.hairline,
                 ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(CleverRadius.card - 3),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -70,24 +53,24 @@ class TemplateGridItem extends StatelessWidget {
                       memCacheHeight: 600,
                       maxHeightDiskCache: 800,
                       fadeInDuration: const Duration(milliseconds: 200),
-                      placeholder: (context, url) => Center(
+                      placeholder: (context, url) => const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: colorScheme.primary,
+                          color: CleverColors.surfaceInverse,
                         ),
                       ),
-                      errorWidget: (context, url, error) => Center(
+                      errorWidget: (context, url, error) => const Center(
                         child: Icon(
                           Icons.error_outline,
-                          color: colorScheme.error.withValues(alpha: 0.5),
+                          color: CleverColors.textDanger,
                         ),
                       ),
                     ),
                     if (template.supportsPhoto)
-                      Positioned(
+                      const Positioned(
                         top: 8,
                         right: 8,
-                        child: _PhotoIconBadge(colorScheme: colorScheme),
+                        child: _PhotoIconBadge(),
                       ),
                     if (template.isLocked)
                       LockedOverlay(isPremium: template.isPremium),
@@ -96,12 +79,11 @@ class TemplateGridItem extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _TemplateNameLabel(
-            template: template,
+            name: template.name,
             isSelected: isSelected,
-            textTheme: textTheme,
-            colorScheme: colorScheme,
+            isPremium: template.isPremium,
           ),
         ],
       ),
@@ -110,28 +92,20 @@ class TemplateGridItem extends StatelessWidget {
 }
 
 class _PhotoIconBadge extends StatelessWidget {
-  const _PhotoIconBadge({required this.colorScheme});
-
-  final ColorScheme colorScheme;
+  const _PhotoIconBadge();
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.9),
+        color: CleverColors.bgCanvas.withValues(alpha: 0.9),
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
-            blurRadius: 4,
-          ),
-        ],
       ),
-      child: Icon(
+      child: const Icon(
         Icons.add_a_photo_outlined,
         size: 10,
-        color: colorScheme.onSurface,
+        color: CleverColors.textPrimary,
       ),
     );
   }
@@ -139,16 +113,14 @@ class _PhotoIconBadge extends StatelessWidget {
 
 class _TemplateNameLabel extends StatelessWidget {
   const _TemplateNameLabel({
-    required this.template,
+    required this.name,
     required this.isSelected,
-    required this.textTheme,
-    required this.colorScheme,
+    required this.isPremium,
   });
 
-  final CVTemplate template;
+  final String name;
   final bool isSelected;
-  final TextTheme textTheme;
-  final ColorScheme colorScheme;
+  final bool isPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -157,22 +129,26 @@ class _TemplateNameLabel extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            template.name.toUpperCase(),
+            name,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+            style: CleverTypography.labelWeight(
+              isSelected ? FontWeight.w600 : FontWeight.w400,
+            ).copyWith(
               color: isSelected
-                  ? colorScheme.onSurface
-                  : colorScheme.onSurfaceVariant,
-              letterSpacing: 1.0,
+                  ? CleverColors.textPrimary
+                  : CleverColors.textSecondary,
             ),
           ),
         ),
-        if (template.isPremium) ...[
+        if (isPremium) ...[
           const SizedBox(width: 4),
-          const Icon(Icons.star_rounded, size: 10, color: Color(0xFFD4AF37)),
+          const Icon(
+            Icons.star_rounded,
+            size: 12,
+            color: CleverColors.textAccent,
+          ),
         ],
       ],
     );

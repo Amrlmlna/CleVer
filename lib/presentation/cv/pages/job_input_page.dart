@@ -10,7 +10,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../providers/job_input_controller.dart';
 import '../widgets/job/job_input_content.dart';
-import '../widgets/job/job_scan_bottom_sheet.dart';
+import '../../common/widgets/clever/clever_media_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../common/widgets/clever/clever_button.dart';
@@ -162,9 +162,13 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   }
 
   void _showScanDialog() {
-    JobScanBottomSheet.show(
+    final l10n = AppLocalizations.of(context)!;
+
+    showCleverMediaSheet(
       context,
-      onImageSelected: (source) => ref
+      title: l10n.scanJobPosting,
+      subtitle: l10n.jobListScannerHint,
+      onPickImage: (source) => ref
           .read(jobInputControllerProvider.notifier)
           .scanJobPosting(
             context: context,
@@ -175,7 +179,7 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
               _descController.text = input.jobDescription ?? '';
             },
           ),
-      onPdfSelected: () => ref
+      onPickFile: () => ref
           .read(jobInputControllerProvider.notifier)
           .scanJobPostingFromPDF(
             context: context,

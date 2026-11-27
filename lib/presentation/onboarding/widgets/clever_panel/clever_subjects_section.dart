@@ -13,7 +13,7 @@ import '../../../common/widgets/clever/clever_button.dart';
 import '../../../common/widgets/clever/clever_text_field.dart';
 import '../../../common/widgets/clever/clever_import_loading_screen.dart';
 import '../../../cv/providers/cv_generation_provider.dart';
-import 'clever_scan_sheet.dart';
+import '../../../common/widgets/clever/clever_media_sheet.dart';
 
 /// "mata kuliah / pelajaran" section per staging: header + small midnight
 /// add button, and the total-count row. Tapping either opens the add /
@@ -271,7 +271,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
   void _showScanOptions(BuildContext sheetContext) {
     final l10n = AppLocalizations.of(context)!;
 
-    showCleverScanSheet(
+    showCleverMediaSheet(
       sheetContext,
       title: l10n.scanKHSTitle,
       subtitle: l10n.scanKHSMessage,
