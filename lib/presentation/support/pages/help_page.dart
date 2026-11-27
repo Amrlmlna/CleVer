@@ -4,9 +4,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/faq_item.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../legal/data/clever_legal_doc.dart';
 import '../../common/widgets/clever_page_header.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
@@ -142,7 +144,10 @@ class _HelpPageState extends State<HelpPage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             TextButton(
-                              onPressed: () => context.push('/legal/privacy'),
+                              onPressed: () => context.push(
+                                AppRoutes.legal,
+                                extra: CleverLegalDoc.privacy,
+                              ),
                               child: Text(
                                 l10n.privacyPolicy,
                                 style: CleverTypography.label.copyWith(
@@ -157,7 +162,10 @@ class _HelpPageState extends State<HelpPage> {
                               ),
                             ),
                             TextButton(
-                              onPressed: () => context.push('/legal/terms'),
+                              onPressed: () => context.push(
+                                AppRoutes.legal,
+                                extra: CleverLegalDoc.terms,
+                              ),
                               child: Text(
                                 l10n.termsOfService,
                                 style: CleverTypography.label.copyWith(
