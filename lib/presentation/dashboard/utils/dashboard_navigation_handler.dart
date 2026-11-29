@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../common/widgets/unsaved_changes_dialog.dart';
+import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 import '../../../core/router/app_routes.dart';
@@ -20,17 +21,23 @@ class DashboardNavigationHandler {
             .hasChanges;
 
         if (hasUnsavedChanges) {
-          final shouldLeave = await UnsavedChangesDialog.show(
+          final l10n = AppLocalizations.of(context)!;
+          // null (✕ / scrim) = stay on career bank; true = simpan then
+          // leave; false = buang then leave.
+          final shouldLeave = await CleverConfirmSheet.show(
             context,
-            onSave: () async {
-              await ref.read(profileControllerProvider.notifier).saveProfile();
-            },
-            onDiscard: () async {
-              ref.read(profileControllerProvider.notifier).discardChanges();
-            },
+            title: l10n.cleverConfirmTitle,
+            message: l10n.cleverConfirmMessage,
+            confirmLabel: l10n.save,
+            discardLabel: l10n.cleverConfirmDiscard,
           );
+          if (shouldLeave == null) return;
 
-          if (shouldLeave != true) return;
+          if (shouldLeave) {
+            await ref.read(profileControllerProvider.notifier).saveProfile();
+          } else {
+            ref.read(profileControllerProvider.notifier).discardChanges();
+          }
         }
       }
     }

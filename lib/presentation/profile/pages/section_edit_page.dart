@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/profile_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../common/widgets/unsaved_changes_dialog.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../widgets/profile_stacked_sections.dart';
 import '../widgets/personal_info_form.dart';
@@ -189,6 +189,14 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
     }
   }
 
+  /// Batal means undo: revert the draft and leave — no prompt. The unsaved
+  /// confirm belongs to accidental exits (back arrow, ✕, system back).
+  void _discardAndLeave() {
+    ref.read(profileControllerProvider.notifier).discardChanges();
+    setState(() => _canPopNow = true);
+    Navigator.pop(context);
+  }
+
   void _handlePop() async {
     if (_canPopNow) return;
 
@@ -199,17 +207,25 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
       return;
     }
 
-    final result = await UnsavedChangesDialog.show(
+    final l10n = AppLocalizations.of(context)!;
+    final result = await CleverConfirmSheet.show(
       context,
-      onSave: () async {
-        await ref.read(profileControllerProvider.notifier).saveProfile();
-      },
-      onDiscard: () async {
-        ref.read(profileControllerProvider.notifier).discardChanges();
-      },
+      title: l10n.cleverConfirmTitle,
+      message: l10n.cleverConfirmMessage,
+      confirmLabel: l10n.save,
+      discardLabel: l10n.cleverConfirmDiscard,
     );
+    if (!mounted) return;
 
-    if (result == true && mounted) {
+    // ✕ / scrim = stay and keep editing. Simpan merges and leaves;
+    // buang reverts the draft and leaves.
+    if (result == null) return;
+    if (result) {
+      await ref.read(profileControllerProvider.notifier).saveProfile();
+    } else {
+      ref.read(profileControllerProvider.notifier).discardChanges();
+    }
+    if (mounted) {
       setState(() => _canPopNow = true);
       Navigator.pop(context);
     }
@@ -392,7 +408,7 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _handlePop,
+                      onPressed: _discardAndLeave,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 18),
                         foregroundColor: CleverColors.textPrimary,
