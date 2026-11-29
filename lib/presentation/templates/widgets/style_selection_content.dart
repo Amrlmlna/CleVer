@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../common/widgets/app_loading_screen.dart';
 import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../common/widgets/clever/clever_offline_screen.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../providers/template_provider.dart';
@@ -26,8 +26,8 @@ class StyleSelectionContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     if (state.isLoading) {
-      return AppLoadingScreen(
-        badge: l10n.loadingTemplatesBadge,
+      return CleverLoadingScreen(
+        showBatal: false,
         messages: [
           l10n.fetchingTemplates,
           l10n.preparingGallery,

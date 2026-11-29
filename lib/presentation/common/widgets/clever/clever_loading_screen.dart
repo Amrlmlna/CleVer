@@ -21,9 +21,17 @@ import 'clever_mascot.dart';
 /// exposes real progress phases the same widget can be driven through
 /// TypewriterController instead of looping.
 class CleverLoadingScreen extends StatelessWidget {
-  const CleverLoadingScreen({super.key, required this.messages});
+  const CleverLoadingScreen({
+    super.key,
+    required this.messages,
+    this.showBatal = true,
+  });
 
   final List<String> messages;
+
+  /// Uncancellable operations (e.g. PDF generation) hide the batal button —
+  /// there is nothing to dismiss, the screen just resolves itself.
+  final bool showBatal;
 
   @override
   Widget build(BuildContext context) {
@@ -78,23 +86,24 @@ class CleverLoadingScreen extends StatelessWidget {
               ],
             ),
           ),
-          Positioned(
-            left: 52,
-            bottom: 60,
-            child: TextButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              style: TextButton.styleFrom(
-                foregroundColor: CleverColors.textOnDark,
-                padding: EdgeInsets.zero,
-              ),
-              child: Text(
-                l10n.cancel,
-                style: CleverTypography.bodyStrong.copyWith(
-                  color: CleverColors.textOnDark,
+          if (showBatal)
+            Positioned(
+              left: 52,
+              bottom: 60,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                style: TextButton.styleFrom(
+                  foregroundColor: CleverColors.textOnDark,
+                  padding: EdgeInsets.zero,
+                ),
+                child: Text(
+                  l10n.cancel,
+                  style: CleverTypography.bodyStrong.copyWith(
+                    color: CleverColors.textOnDark,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

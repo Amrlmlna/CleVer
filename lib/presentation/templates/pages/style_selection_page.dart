@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../cv/providers/cv_download_provider.dart';
 import '../widgets/style_selection_content.dart';
-import '../../common/widgets/app_loading_screen.dart';
+import '../../common/widgets/clever/clever_loading_screen.dart';
 
 import '../../../../core/router/app_routes.dart';
 
@@ -27,8 +27,8 @@ class StyleSelectionPage extends ConsumerWidget {
         StyleSelectionContent(onExport: () => _navigateToPreview(context)),
         if (downloadState.status == DownloadStatus.generating ||
             downloadState.status == DownloadStatus.loading)
-          AppLoadingScreen(
-            badge: AppLocalizations.of(context)!.generatingPdfBadge,
+          CleverLoadingScreen(
+            showBatal: false,
             messages: [
               AppLocalizations.of(context)!.processingData,
               AppLocalizations.of(context)!.applyingDesign,
