@@ -2,7 +2,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../presentation/common/widgets/review_success_dialog.dart';
+import '../../presentation/common/widgets/clever/clever_review_sheet.dart';
 import 'analytics_service.dart';
 
 class ReviewService {
@@ -40,7 +40,7 @@ class ReviewService {
 
     if (context.mounted) {
       AnalyticsService().trackEvent('review_prompt_viewed');
-      final result = await ReviewSuccessDialog.show(context);
+      final result = await CleverReviewSheet.show(context);
 
       await prefs.setBool(_reviewFlagKey, true);
 
