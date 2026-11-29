@@ -6,20 +6,22 @@ import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'clever_mascot.dart';
 
-/// AI Tailoring loading screen per staging (AITailoringLoading 783:2362):
+/// AI-operation loading screen per staging (AITailoringLoading 783:2362):
 /// the same composition as the post-auth loading page (midnight mascot,
 /// title, spinner, "batal" bottom-left), with the title replaced by the
-/// rotating tailoring messages typed out via the micro-interactions kit.
+/// caller's rotating pipeline messages typed out via the micro-interactions
+/// kit. Shared by the tailor and job-scan (OCR) flows — pass your own
+/// [messages].
 ///
-/// "batal" only dismisses the screen — the tailoring request keeps running;
-/// the caller detects the early dismissal through its push future and skips
-/// the auto-navigation (see JobInputController.submit).
+/// "batal" only dismisses the screen — the operation keeps running; the
+/// caller detects the early dismissal through its push future and skips
+/// the follow-up navigation (see JobInputController).
 ///
 /// The messages rotate on the typewriter loop; when the backend later
 /// exposes real progress phases the same widget can be driven through
 /// TypewriterController instead of looping.
-class CleverTailoringLoadingScreen extends StatelessWidget {
-  const CleverTailoringLoadingScreen({super.key, required this.messages});
+class CleverLoadingScreen extends StatelessWidget {
+  const CleverLoadingScreen({super.key, required this.messages});
 
   final List<String> messages;
 

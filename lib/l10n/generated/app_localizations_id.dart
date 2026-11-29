@@ -75,9 +75,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get added => 'ditambahkan';
 
   @override
-  String get analyzingText => 'menganalisis teks...';
-
-  @override
   String get and => ' dan ';
 
   @override
@@ -156,9 +153,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewAll => 'lihat semua';
 
   @override
-  String get finalizing => 'memproses...';
-
-  @override
   String get finalizingPdf => 'finalisasi pdf...';
 
   @override
@@ -169,9 +163,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get goHome => 'ke beranda';
-
-  @override
-  String get identifyingVacancy => 'mengidentifikasi lowongan...';
 
   @override
   String get improving => 'memperbaiki...';
@@ -187,9 +178,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get or => 'atau';
-
-  @override
-  String get organizingData => 'menyusun data...';
 
   @override
   String get other => 'lainnya';
@@ -933,7 +921,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get noTextFoundInCV => 'tidak ada teks yang ditemukan di cv';
 
   @override
-  String get ocrScanning => 'pemindaian ocr';
+  String get ocrReadingDocument => 'sedang membaca dokumen kamu';
+
+  @override
+  String get ocrExtractingText => 'sedang mengekstrak teksnya';
+
+  @override
+  String get ocrReadingVacancy => 'sedang membaca detail lowongannya';
+
+  @override
+  String get ocrOrganizingData => 'sedang merapikan datanya';
 
   @override
   String get scanJobPosting => 'pindai lowongan kerja';

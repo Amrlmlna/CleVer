@@ -146,12 +146,6 @@ abstract class AppLocalizations {
   /// **'added'**
   String get added;
 
-  /// No description provided for @analyzingText.
-  ///
-  /// In en, this message translates to:
-  /// **'analyzing text...'**
-  String get analyzingText;
-
   /// No description provided for @and.
   ///
   /// In en, this message translates to:
@@ -302,12 +296,6 @@ abstract class AppLocalizations {
   /// **'view all'**
   String get viewAll;
 
-  /// No description provided for @finalizing.
-  ///
-  /// In en, this message translates to:
-  /// **'finalizing...'**
-  String get finalizing;
-
   /// No description provided for @finalizingPdf.
   ///
   /// In en, this message translates to:
@@ -331,12 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'go home'**
   String get goHome;
-
-  /// No description provided for @identifyingVacancy.
-  ///
-  /// In en, this message translates to:
-  /// **'identifying vacancy...'**
-  String get identifyingVacancy;
 
   /// No description provided for @improving.
   ///
@@ -367,12 +349,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'or'**
   String get or;
-
-  /// No description provided for @organizingData.
-  ///
-  /// In en, this message translates to:
-  /// **'organizing data...'**
-  String get organizingData;
 
   /// No description provided for @other.
   ///
@@ -1734,11 +1710,29 @@ abstract class AppLocalizations {
   /// **'no text found in cv'**
   String get noTextFoundInCV;
 
-  /// No description provided for @ocrScanning.
+  /// No description provided for @ocrReadingDocument.
   ///
   /// In en, this message translates to:
-  /// **'ocr scanning'**
-  String get ocrScanning;
+  /// **'reading your document'**
+  String get ocrReadingDocument;
+
+  /// No description provided for @ocrExtractingText.
+  ///
+  /// In en, this message translates to:
+  /// **'extracting the text'**
+  String get ocrExtractingText;
+
+  /// No description provided for @ocrReadingVacancy.
+  ///
+  /// In en, this message translates to:
+  /// **'reading the job details'**
+  String get ocrReadingVacancy;
+
+  /// No description provided for @ocrOrganizingData.
+  ///
+  /// In en, this message translates to:
+  /// **'organizing the data'**
+  String get ocrOrganizingData;
 
   /// No description provided for @scanJobPosting.
   ///

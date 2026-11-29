@@ -81,9 +81,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get added => 'added';
 
   @override
-  String get analyzingText => 'analyzing text...';
-
-  @override
   String get and => ' and ';
 
   @override
@@ -162,9 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewAll => 'view all';
 
   @override
-  String get finalizing => 'finalizing...';
-
-  @override
   String get finalizingPdf => 'finalizing pdf...';
 
   @override
@@ -175,9 +169,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goHome => 'go home';
-
-  @override
-  String get identifyingVacancy => 'identifying vacancy...';
 
   @override
   String get improving => 'improving...';
@@ -193,9 +184,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get or => 'or';
-
-  @override
-  String get organizingData => 'organizing data...';
 
   @override
   String get other => 'other';
@@ -934,7 +922,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTextFoundInCV => 'no text found in cv';
 
   @override
-  String get ocrScanning => 'ocr scanning';
+  String get ocrReadingDocument => 'reading your document';
+
+  @override
+  String get ocrExtractingText => 'extracting the text';
+
+  @override
+  String get ocrReadingVacancy => 'reading the job details';
+
+  @override
+  String get ocrOrganizingData => 'organizing the data';
 
   @override
   String get scanJobPosting => 'scan job posting';

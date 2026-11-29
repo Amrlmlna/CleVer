@@ -14,8 +14,7 @@ import '../providers/ocr_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../drafts/providers/draft_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
-import '../../common/widgets/app_loading_screen.dart';
-import '../../common/widgets/clever/clever_tailoring_loading_screen.dart';
+import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../../core/providers/locale_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
@@ -77,7 +76,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         .push(
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
-                CleverTailoringLoadingScreen(
+                CleverLoadingScreen(
                   messages: [
                     l10n.aiTailoringReadingRequirements,
                     l10n.aiTailoringResearchingCompany,
@@ -180,17 +179,23 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     required Function(JobInput) onFound,
   }) async {
     final ocrNotifier = ref.read(ocrProvider.notifier);
-    bool loadingShown = false;
+    var loadingVisible = false;
 
     final result = await ocrNotifier.scanJobPosting(
       source,
       onProcessingStart: () {
-        loadingShown = true;
-        _showOCRProcessingLoading(context);
+        loadingVisible = true;
+        unawaited(
+          _showOCRProcessingLoading(context).then((_) {
+            loadingVisible = false;
+          }),
+        );
       },
     );
 
-    if (loadingShown && context.mounted) {
+    // "batal" / system back on the loading screen already popped it — only
+    // pop here when it is still up; the extracted data lands either way.
+    if (loadingVisible && context.mounted) {
       Navigator.of(context).pop();
     }
 
@@ -203,16 +208,20 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     required Function(JobInput) onFound,
   }) async {
     final ocrNotifier = ref.read(ocrProvider.notifier);
-    bool loadingShown = false;
+    var loadingVisible = false;
 
     final result = await ocrNotifier.scanJobPostingFromPDF(
       onProcessingStart: () {
-        loadingShown = true;
-        _showOCRProcessingLoading(context);
+        loadingVisible = true;
+        unawaited(
+          _showOCRProcessingLoading(context).then((_) {
+            loadingVisible = false;
+          }),
+        );
       },
     );
 
-    if (loadingShown && context.mounted) {
+    if (loadingVisible && context.mounted) {
       Navigator.of(context).pop();
     }
 
@@ -220,24 +229,26 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     _handleOCRResult(context, result, onFound);
   }
 
-  void _showOCRProcessingLoading(BuildContext context) {
-    if (!context.mounted) return;
+  Future<void> _showOCRProcessingLoading(BuildContext context) {
+    if (!context.mounted) return Future.value();
     final l10n = AppLocalizations.of(context)!;
 
-    Navigator.of(context).push(
+    return Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
         barrierDismissible: false,
         pageBuilder: (context, animation, secondaryAnimation) =>
-            AppLoadingScreen(
-              badge: l10n.ocrScanning,
+            CleverLoadingScreen(
               messages: [
-                l10n.analyzingText,
-                l10n.identifyingVacancy,
-                l10n.organizingData,
-                l10n.finalizing,
+                l10n.ocrReadingDocument,
+                l10n.ocrExtractingText,
+                l10n.ocrReadingVacancy,
+                l10n.ocrOrganizingData,
               ],
             ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
       ),
     );
   }
