@@ -72,20 +72,12 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     // job-input page nor navigates on against a cancelled wait.
     var loadingVisible = true;
     var settled = false;
+    final stageLabel = ValueNotifier<String>(l10n.aiTailoringResearchingCompany);
     Navigator.of(context)
         .push(
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
-                CleverLoadingScreen(
-                  messages: [
-                    l10n.aiTailoringReadingRequirements,
-                    l10n.aiTailoringResearchingCompany,
-                    l10n.aiTailoringStudyingJobdesk,
-                    l10n.aiTailoringCheckingCareerBank,
-                    l10n.aiTailoringPickingRelevantHistory,
-                    l10n.aiTailoringRewritingDescriptions,
-                  ],
-                ),
+                CleverLoadingScreen(liveMessage: stageLabel),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
@@ -98,6 +90,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
           if (!settled) {
             unawaited(AnalyticsService().trackTailoringCancelled());
           }
+          stageLabel.dispose();
         });
 
     unawaited(AnalyticsService().trackCvTailorStarted());
@@ -125,6 +118,12 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         jobInput: jobInput,
         locale: effectiveLocale,
         options: creationState.tailoringOptions,
+        onStage: (stage) {
+          final label = _mapTailorStage(stage, l10n);
+          if (label != null && loadingVisible) {
+            stageLabel.value = label;
+          }
+        },
       );
 
       unawaited(AnalyticsService().trackCvTailorSucceeded());
@@ -243,6 +242,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
                 l10n.ocrReadingDocument,
                 l10n.ocrExtractingText,
                 l10n.ocrReadingVacancy,
+                l10n.ocrFilteringRequirements,
                 l10n.ocrOrganizingData,
               ],
             ),
@@ -251,6 +251,18 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         },
       ),
     );
+  }
+
+  String? _mapTailorStage(String stage, AppLocalizations l10n) {
+    return switch (stage) {
+      'researching_company' => l10n.aiTailoringResearchingCompany,
+      'analyzing_profile' => l10n.aiTailoringCheckingCareerBank,
+      'writing_summary' => l10n.aiTailoringRewritingDescriptions,
+      'tailoring_experience' => l10n.aiTailoringPickingRelevantHistory,
+      'matching_skills' => l10n.aiTailoringMatchingKeywords,
+      'checking_fit' => l10n.aiTailoringCheckingRecruiter,
+      _ => null,
+    };
   }
 
   void _handleOCRResult(

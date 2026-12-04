@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get and => ' and ';
 
   @override
-  String get applyingDesign => 'applying design...';
+  String get applyingDesign => 'balancing margins & spacing';
 
   @override
   String get back => 'back';
@@ -117,7 +117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueToReview => 'continue: review data';
 
   @override
-  String get creatingPages => 'creating pages...';
+  String get creatingPages => 'aligning page layout';
 
   @override
   String get download => 'download';
@@ -159,7 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewAll => 'view all';
 
   @override
-  String get finalizingPdf => 'finalizing pdf...';
+  String get finalizingPdf => 'rendering crisp PDF';
 
   @override
   String get gallery => 'gallery';
@@ -177,7 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepLocalData => 'keep my local data (master profile)';
 
   @override
-  String get loadingPreview => 'loading preview...';
+  String get loadingPreview => 'preparing CV previews';
 
   @override
   String get next => 'next';
@@ -195,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get polishing => 'polishing...';
 
   @override
-  String get preparingGallery => 'preparing gallery...';
+  String get preparingGallery => 'matching ATS styles';
 
   @override
   String get present => 'present';
@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previewCV => 'preview cv';
 
   @override
-  String get processingData => 'processing data...';
+  String get processingData => 'structuring CV hierarchy';
 
   @override
   String get rephrasing => 'rephrasing...';
@@ -922,16 +922,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTextFoundInCV => 'no text found in cv';
 
   @override
-  String get ocrReadingDocument => 'reading your document';
+  String get ocrReadingDocument => 'scanning job posting';
 
   @override
-  String get ocrExtractingText => 'extracting the text';
+  String get ocrExtractingText => 'extracting vacancy text';
 
   @override
-  String get ocrReadingVacancy => 'reading the job details';
+  String get ocrReadingVacancy => 'identifying role details';
 
   @override
-  String get ocrOrganizingData => 'organizing the data';
+  String get ocrOrganizingData => 'auto-filling your form';
 
   @override
   String get scanJobPosting => 'scan job posting';
@@ -956,23 +956,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'ai will help create a cv perfectly tailored for this goal.';
 
   @override
-  String get aiTailoringReadingRequirements => 'reading the job requirements';
+  String get aiTailoringReadingRequirements => 'studying job requirements';
 
   @override
   String get aiTailoringResearchingCompany => 'researching the company';
 
   @override
-  String get aiTailoringStudyingJobdesk => 'studying the job responsibilities';
+  String get aiTailoringStudyingJobdesk => 'mapping role responsibilities';
 
   @override
-  String get aiTailoringCheckingCareerBank => 'checking your career bank';
+  String get aiTailoringCheckingCareerBank => 'scanning career bank';
 
   @override
-  String get aiTailoringPickingRelevantHistory =>
-      'picking your relevant history';
+  String get aiTailoringPickingRelevantHistory => 'picking relevant experience';
 
   @override
-  String get aiTailoringRewritingDescriptions => 'rewriting your descriptions';
+  String get aiTailoringRewritingDescriptions => 'rewriting impact bullets';
 
   @override
   String aiAnalysisScoreSentence(int met, int total) {
@@ -1155,7 +1154,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPdf => 'export pdf';
 
   @override
-  String get fetchingTemplates => 'fetching templates...';
+  String get fetchingTemplates => 'curating best templates';
 
   @override
   String get folderEmpty => 'folder is empty';
@@ -3361,4 +3360,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templateUnlockAllCta => 'unlock all templates · Pro';
+
+  @override
+  String get aiTailoringAnalyzingMatch => 'analyzing profile match';
+
+  @override
+  String get aiTailoringMatchingKeywords => 'matching ATS keywords';
+
+  @override
+  String get aiTailoringCheckingRecruiter => 'checking recruiter standards';
+
+  @override
+  String get ocrFilteringRequirements => 'filtering key requirements';
+
+  @override
+  String get pdfVerifyingAts => 'verifying ATS structure';
+
+  @override
+  String get importCvReading => 'reading existing CV';
+
+  @override
+  String get importCvExtractingHistory => 'extracting work history';
+
+  @override
+  String get importCvDetectingSkills => 'detecting education & skills';
+
+  @override
+  String get importCvFillingBank => 'auto-filling career bank';
+
+  @override
+  String get importKhsScanning => 'scanning academic transcript';
+
+  @override
+  String get importKhsReadingCourses => 'reading course list';
+
+  @override
+  String get importKhsExtractingGrades => 'extracting grades & credits';
+
+  @override
+  String get importKhsOrganizing => 'organizing academic records';
+
+  @override
+  String get authLoadingVerifying => 'verifying your account';
+
+  @override
+  String get authLoadingSyncingBank => 'loading career bank';
+
+  @override
+  String get authLoadingPreparing => 'preparing your workspace';
 }

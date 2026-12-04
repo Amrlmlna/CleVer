@@ -1,33 +1,27 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'clever_lottery_text.dart';
 import 'clever_mascot.dart';
 
-/// AI-operation loading screen per staging (AITailoringLoading 783:2362):
-/// the same composition as the post-auth loading page (midnight mascot,
-/// title, spinner, "batal" bottom-left), with the title replaced by the
-/// caller's rotating pipeline messages typed out via the micro-interactions
-/// kit. Shared by the tailor and job-scan (OCR) flows — pass your own
-/// [messages].
-///
-/// "batal" only dismisses the screen — the operation keeps running; the
-/// caller detects the early dismissal through its push future and skips
-/// the follow-up navigation (see JobInputController).
-///
-/// The messages rotate on the typewriter loop; when the backend later
-/// exposes real progress phases the same widget can be driven through
-/// TypewriterController instead of looping.
+/// Minimalist iOS-style AI/operation loading screen: concise status phrase
+/// spinning vertically via [CleverLotteryText], Apple [CupertinoActivityIndicator],
+/// clean breathing room above the midnight mascot crown, and an optional
+/// bottom-left cancel action.
 class CleverLoadingScreen extends StatelessWidget {
   const CleverLoadingScreen({
     super.key,
-    required this.messages,
+    this.messages = const [],
+    this.liveMessage,
     this.showBatal = true,
   });
 
   final List<String> messages;
+  final ValueListenable<String>? liveMessage;
 
   /// Uncancellable operations (e.g. PDF generation) hide the batal button —
   /// there is nothing to dismiss, the screen just resolves itself.
@@ -36,10 +30,15 @@ class CleverLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final padding = MediaQuery.paddingOf(context);
+    final size = MediaQuery.sizeOf(context);
 
-    // Reduce motion: the face renders one still pass and the messages stop
-    // looping (a single static message remains readable).
+    // Reduce motion: the face renders one still pass, the spinner freezes, and
+    // the status line stays static.
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    final mascotTop = padding.top + 136.0;
+    final mascotLeft = (size.width - 485) / 2 - 14;
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -47,8 +46,8 @@ class CleverLoadingScreen extends StatelessWidget {
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned(
-            left: -56,
-            top: 107,
+            left: mascotLeft,
+            top: mascotTop,
             child: CleverMascot(
               variant: CleverMascotVariant.authLoading,
               repeat: !reduceMotion,
@@ -57,39 +56,32 @@ class CleverLoadingScreen extends StatelessWidget {
           Positioned(
             left: 24,
             right: 24,
-            top: 67,
+            top: padding.top + 28,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Long messages wrap to a second line, so the spinner sits
-                // in the same column instead of at a fixed y (staging drew
-                // the placeholder one-line at y67 with the loader at 137).
-                TypewriterText(
-                  strings: messages,
-                  loop: !reduceMotion,
+                CleverLotteryText(
+                  messages: messages,
+                  liveMessage: liveMessage,
                   enabled: !reduceMotion,
-                  textAlign: TextAlign.center,
-                  style: CleverTypography.h1.copyWith(
+                  slotHeight: 34,
+                  style: CleverTypography.h4.copyWith(
                     color: CleverColors.textPrimary,
                   ),
-                  cursorColor: CleverColors.textPrimary,
                 ),
-                const SizedBox(height: 24),
-                const SizedBox(
-                  width: 50,
-                  height: 47,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 5,
-                    color: CleverColors.surfaceInverse,
-                  ),
+                const SizedBox(height: 14),
+                CupertinoActivityIndicator(
+                  radius: 13,
+                  animating: !reduceMotion,
+                  color: CleverColors.surfaceInverse,
                 ),
               ],
             ),
           ),
           if (showBatal)
             Positioned(
-              left: 52,
-              bottom: 60,
+              left: 36,
+              bottom: 32 + padding.bottom,
               child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 style: TextButton.styleFrom(

@@ -33,6 +33,7 @@ class StyleSelectionPage extends ConsumerWidget {
               AppLocalizations.of(context)!.processingData,
               AppLocalizations.of(context)!.applyingDesign,
               AppLocalizations.of(context)!.creatingPages,
+              AppLocalizations.of(context)!.pdfVerifyingAts,
               AppLocalizations.of(context)!.finalizingPdf,
             ],
           ),

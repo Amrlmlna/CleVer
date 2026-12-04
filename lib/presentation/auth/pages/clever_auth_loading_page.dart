@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,11 +8,12 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../domain/entities/app_user.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../common/widgets/clever/clever_lottery_text.dart';
 import '../../common/widgets/clever/clever_mascot.dart';
-import '../providers/auth_state_provider.dart';
-import '../../profile/providers/profile_sync_provider.dart';
-import '../../profile/providers/master_profile_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
+import '../../profile/providers/master_profile_provider.dart';
+import '../../profile/providers/profile_sync_provider.dart';
+import '../providers/auth_state_provider.dart';
 
 /// Post-auth loading screen ("SignInFormLoading"). Waits for the Firebase
 /// auth state and routes onward: completed onboarding → home (legacy users
@@ -70,6 +72,12 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final padding = MediaQuery.paddingOf(context);
+    final size = MediaQuery.sizeOf(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    final mascotTop = padding.top + 136.0;
+    final mascotLeft = (size.width - 485) / 2 - 14;
 
     // The auth state may already be resolved when this screen opens.
     final current = ref.watch(authStateProvider).value;
@@ -87,41 +95,45 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
       body: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          const Positioned(
-            left: -56,
-            top: 107,
-            child: CleverMascot(variant: CleverMascotVariant.authLoading),
-          ),
           Positioned(
-            left: 0,
-            right: 0,
-            top: 67,
-            child: Text(
-              l10n.login,
-              textAlign: TextAlign.center,
-              style: CleverTypography.h1.copyWith(
-                color: CleverColors.textPrimary,
-              ),
+            left: mascotLeft,
+            top: mascotTop,
+            child: CleverMascot(
+              variant: CleverMascotVariant.authLoading,
+              repeat: !reduceMotion,
             ),
           ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 137,
-            child: Center(
-              child: SizedBox(
-                width: 50,
-                height: 47,
-                child: CircularProgressIndicator(
-                  strokeWidth: 5,
+          Positioned(
+            left: 24,
+            right: 24,
+            top: padding.top + 28,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CleverLotteryText(
+                  messages: [
+                    l10n.authLoadingVerifying,
+                    l10n.authLoadingSyncingBank,
+                    l10n.authLoadingPreparing,
+                  ],
+                  enabled: !reduceMotion,
+                  slotHeight: 34,
+                  style: CleverTypography.h4.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                CupertinoActivityIndicator(
+                  radius: 13,
+                  animating: !reduceMotion,
                   color: CleverColors.surfaceInverse,
                 ),
-              ),
+              ],
             ),
           ),
           Positioned(
-            left: 52,
-            bottom: 60,
+            left: 36,
+            bottom: 32 + padding.bottom,
             child: TextButton(
               onPressed: () => Navigator.of(context).maybePop(),
               style: TextButton.styleFrom(

@@ -42,7 +42,17 @@ class CVImportHandler {
       Navigator.of(context)
           .push(
             MaterialPageRoute(
-              builder: (_) => const CleverImportLoadingScreen(),
+              builder: (ctx) {
+                final l10n = AppLocalizations.of(ctx)!;
+                return CleverImportLoadingScreen(
+                  messages: [
+                    l10n.importCvReading,
+                    l10n.importCvExtractingHistory,
+                    l10n.importCvDetectingSkills,
+                    l10n.importCvFillingBank,
+                  ],
+                );
+              },
             ),
           )
           .whenComplete(() => loadingOpen = false);

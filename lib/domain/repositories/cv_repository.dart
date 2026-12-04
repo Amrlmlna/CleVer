@@ -19,6 +19,7 @@ abstract class CVRepository {
     required JobInput jobInput,
     String? locale,
     TailoringOptions? options,
+    void Function(String stage)? onStage,
   });
 
   Future<PDFGenerationResult> downloadPDF({

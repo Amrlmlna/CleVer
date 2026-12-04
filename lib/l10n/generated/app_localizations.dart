@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// No description provided for @applyingDesign.
   ///
   /// In en, this message translates to:
-  /// **'applying design...'**
+  /// **'balancing margins & spacing'**
   String get applyingDesign;
 
   /// No description provided for @back.
@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatingPages.
   ///
   /// In en, this message translates to:
-  /// **'creating pages...'**
+  /// **'aligning page layout'**
   String get creatingPages;
 
   /// No description provided for @download.
@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @finalizingPdf.
   ///
   /// In en, this message translates to:
-  /// **'finalizing pdf...'**
+  /// **'rendering crisp PDF'**
   String get finalizingPdf;
 
   /// No description provided for @gallery.
@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingPreview.
   ///
   /// In en, this message translates to:
-  /// **'loading preview...'**
+  /// **'preparing CV previews'**
   String get loadingPreview;
 
   /// No description provided for @next.
@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparingGallery.
   ///
   /// In en, this message translates to:
-  /// **'preparing gallery...'**
+  /// **'matching ATS styles'**
   String get preparingGallery;
 
   /// No description provided for @present.
@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @processingData.
   ///
   /// In en, this message translates to:
-  /// **'processing data...'**
+  /// **'structuring CV hierarchy'**
   String get processingData;
 
   /// No description provided for @rephrasing.
@@ -1713,25 +1713,25 @@ abstract class AppLocalizations {
   /// No description provided for @ocrReadingDocument.
   ///
   /// In en, this message translates to:
-  /// **'reading your document'**
+  /// **'scanning job posting'**
   String get ocrReadingDocument;
 
   /// No description provided for @ocrExtractingText.
   ///
   /// In en, this message translates to:
-  /// **'extracting the text'**
+  /// **'extracting vacancy text'**
   String get ocrExtractingText;
 
   /// No description provided for @ocrReadingVacancy.
   ///
   /// In en, this message translates to:
-  /// **'reading the job details'**
+  /// **'identifying role details'**
   String get ocrReadingVacancy;
 
   /// No description provided for @ocrOrganizingData.
   ///
   /// In en, this message translates to:
-  /// **'organizing the data'**
+  /// **'auto-filling your form'**
   String get ocrOrganizingData;
 
   /// No description provided for @scanJobPosting.
@@ -1779,7 +1779,7 @@ abstract class AppLocalizations {
   /// AI Tailoring loading screen rotating messages, in pipeline order. Working copy — final wording owned by product.
   ///
   /// In en, this message translates to:
-  /// **'reading the job requirements'**
+  /// **'studying job requirements'**
   String get aiTailoringReadingRequirements;
 
   /// No description provided for @aiTailoringResearchingCompany.
@@ -1791,25 +1791,25 @@ abstract class AppLocalizations {
   /// No description provided for @aiTailoringStudyingJobdesk.
   ///
   /// In en, this message translates to:
-  /// **'studying the job responsibilities'**
+  /// **'mapping role responsibilities'**
   String get aiTailoringStudyingJobdesk;
 
   /// No description provided for @aiTailoringCheckingCareerBank.
   ///
   /// In en, this message translates to:
-  /// **'checking your career bank'**
+  /// **'scanning career bank'**
   String get aiTailoringCheckingCareerBank;
 
   /// No description provided for @aiTailoringPickingRelevantHistory.
   ///
   /// In en, this message translates to:
-  /// **'picking your relevant history'**
+  /// **'picking relevant experience'**
   String get aiTailoringPickingRelevantHistory;
 
   /// No description provided for @aiTailoringRewritingDescriptions.
   ///
   /// In en, this message translates to:
-  /// **'rewriting your descriptions'**
+  /// **'rewriting impact bullets'**
   String get aiTailoringRewritingDescriptions;
 
   /// No description provided for @aiAnalysisScoreSentence.
@@ -2115,7 +2115,7 @@ abstract class AppLocalizations {
   /// No description provided for @fetchingTemplates.
   ///
   /// In en, this message translates to:
-  /// **'fetching templates...'**
+  /// **'curating best templates'**
   String get fetchingTemplates;
 
   /// No description provided for @folderEmpty.
@@ -5861,6 +5861,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'unlock all templates · Pro'**
   String get templateUnlockAllCta;
+
+  /// No description provided for @aiTailoringAnalyzingMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'analyzing profile match'**
+  String get aiTailoringAnalyzingMatch;
+
+  /// No description provided for @aiTailoringMatchingKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'matching ATS keywords'**
+  String get aiTailoringMatchingKeywords;
+
+  /// No description provided for @aiTailoringCheckingRecruiter.
+  ///
+  /// In en, this message translates to:
+  /// **'checking recruiter standards'**
+  String get aiTailoringCheckingRecruiter;
+
+  /// No description provided for @ocrFilteringRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'filtering key requirements'**
+  String get ocrFilteringRequirements;
+
+  /// No description provided for @pdfVerifyingAts.
+  ///
+  /// In en, this message translates to:
+  /// **'verifying ATS structure'**
+  String get pdfVerifyingAts;
+
+  /// No description provided for @importCvReading.
+  ///
+  /// In en, this message translates to:
+  /// **'reading existing CV'**
+  String get importCvReading;
+
+  /// No description provided for @importCvExtractingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'extracting work history'**
+  String get importCvExtractingHistory;
+
+  /// No description provided for @importCvDetectingSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'detecting education & skills'**
+  String get importCvDetectingSkills;
+
+  /// No description provided for @importCvFillingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-filling career bank'**
+  String get importCvFillingBank;
+
+  /// No description provided for @importKhsScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'scanning academic transcript'**
+  String get importKhsScanning;
+
+  /// No description provided for @importKhsReadingCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'reading course list'**
+  String get importKhsReadingCourses;
+
+  /// No description provided for @importKhsExtractingGrades.
+  ///
+  /// In en, this message translates to:
+  /// **'extracting grades & credits'**
+  String get importKhsExtractingGrades;
+
+  /// No description provided for @importKhsOrganizing.
+  ///
+  /// In en, this message translates to:
+  /// **'organizing academic records'**
+  String get importKhsOrganizing;
+
+  /// No description provided for @authLoadingVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'verifying your account'**
+  String get authLoadingVerifying;
+
+  /// No description provided for @authLoadingSyncingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'loading career bank'**
+  String get authLoadingSyncingBank;
+
+  /// No description provided for @authLoadingPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'preparing your workspace'**
+  String get authLoadingPreparing;
 }
 
 class _AppLocalizationsDelegate

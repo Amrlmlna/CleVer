@@ -58,6 +58,7 @@ class CVRepositoryImpl implements CVRepository {
     required JobInput jobInput,
     String? locale,
     TailoringOptions? options,
+    void Function(String stage)? onStage,
   }) async {
     try {
       final responseData = await remoteDataSource.tailorProfile(
@@ -65,6 +66,7 @@ class CVRepositoryImpl implements CVRepository {
         jobInputJson: jobInput.toJson(),
         locale: locale,
         tailoringOptionsJson: options?.toJson(),
+        onStage: onStage,
       );
 
       final profileJson =

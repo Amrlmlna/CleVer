@@ -85,28 +85,33 @@ class _AnalysisSheetState extends State<AnalysisSheet> {
   Widget build(BuildContext context) {
     final analysis = widget.analysis;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: _loading
-            ? _LoadingBody(
-                key: const ValueKey('loading'),
-                onSkip: () {
-                  AnalyticsService().trackAnalysisSkipped();
-                  Navigator.of(context).pop();
-                },
-              )
-            : _ResultBody(
-                key: const ValueKey('result'),
-                analysis: analysis,
-                onAcknowledge: () {
-                  AnalyticsService().trackAnalysisAcknowledged();
-                  Navigator.of(context).pop();
-                },
-              ),
+          duration: const Duration(milliseconds: 300),
+          child: _loading
+              ? _LoadingBody(
+                  key: const ValueKey('loading'),
+                  onSkip: () {
+                    AnalyticsService().trackAnalysisSkipped();
+                    Navigator.of(context).pop();
+                  },
+                )
+              : _ResultBody(
+                  key: const ValueKey('result'),
+                  analysis: analysis,
+                  onAcknowledge: () {
+                    AnalyticsService().trackAnalysisAcknowledged();
+                    Navigator.of(context).pop();
+                  },
+                ),
+        ),
       ),
     );
   }
@@ -121,7 +126,7 @@ class _LoadingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -223,7 +228,7 @@ class _ResultBody extends StatelessWidget {
     final total = analysis.requirementChecks.length;
     final met = analysis.requirementChecks.where((c) => c.isMet).length;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -240,25 +245,35 @@ class _ResultBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 26),
-          Text(
-            l10n.aiAnalysisScoreSentence(met, total),
-            style: CleverTypography.h2.copyWith(
-              color: CleverColors.textPrimary,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.aiAnalysisScoreSentence(met, total),
+                    style: CleverTypography.h2.copyWith(
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    analysis.naturalResponse,
+                    style: CleverTypography.body.copyWith(
+                      color: CleverColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  for (final check in analysis.requirementChecks) ...[
+                    _CheckRow(check: check),
+                    if (check != analysis.requirementChecks.last)
+                      const SizedBox(height: 16),
+                  ],
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            analysis.naturalResponse,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          for (final check in analysis.requirementChecks) ...[
-            _CheckRow(check: check),
-            if (check != analysis.requirementChecks.last)
-              const SizedBox(height: 16),
-          ],
           const SizedBox(height: 24),
           CleverButton(
             label: l10n.analysisAcknowledge,

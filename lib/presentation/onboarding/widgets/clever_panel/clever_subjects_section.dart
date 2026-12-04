@@ -215,7 +215,14 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
         Navigator.of(context)
             .push(
               MaterialPageRoute(
-                builder: (_) => const CleverImportLoadingScreen(),
+                builder: (_) => CleverImportLoadingScreen(
+                  messages: [
+                    l10n.importKhsScanning,
+                    l10n.importKhsReadingCourses,
+                    l10n.importKhsExtractingGrades,
+                    l10n.importKhsOrganizing,
+                  ],
+                ),
               ),
             )
             .whenComplete(() => loadingOpen = false);

@@ -78,7 +78,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get and => ' dan ';
 
   @override
-  String get applyingDesign => 'menerapkan desain...';
+  String get applyingDesign => 'mengatur margin & spasi';
 
   @override
   String get back => 'kembali';
@@ -111,7 +111,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get continueToReview => 'lanjut: review data';
 
   @override
-  String get creatingPages => 'membuat halaman...';
+  String get creatingPages => 'merapikan tata letak';
 
   @override
   String get download => 'unduh';
@@ -153,7 +153,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewAll => 'lihat semua';
 
   @override
-  String get finalizingPdf => 'finalisasi pdf...';
+  String get finalizingPdf => 'merender PDF siap kirim';
 
   @override
   String get gallery => 'galeri';
@@ -171,7 +171,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get keepLocalData => 'simpan data lokal saya (master profile)';
 
   @override
-  String get loadingPreview => 'memuat preview...';
+  String get loadingPreview => 'menyiapkan preview CV';
 
   @override
   String get next => 'lanjut';
@@ -189,7 +189,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get polishing => 'memoles...';
 
   @override
-  String get preparingGallery => 'menyiapkan galeri...';
+  String get preparingGallery => 'menyesuaikan gaya ATS';
 
   @override
   String get present => 'sekarang';
@@ -198,7 +198,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get previewCV => 'pratinjau cv';
 
   @override
-  String get processingData => 'memproses data...';
+  String get processingData => 'menyusun hierarki CV';
 
   @override
   String get rephrasing => 'menyusun ulang...';
@@ -921,16 +921,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get noTextFoundInCV => 'tidak ada teks yang ditemukan di cv';
 
   @override
-  String get ocrReadingDocument => 'sedang membaca dokumen kamu';
+  String get ocrReadingDocument => 'memindai gambar lowongan';
 
   @override
-  String get ocrExtractingText => 'sedang mengekstrak teksnya';
+  String get ocrExtractingText => 'mengekstrak teks lowongan';
 
   @override
-  String get ocrReadingVacancy => 'sedang membaca detail lowongannya';
+  String get ocrReadingVacancy => 'memilah posisi & perusahaan';
 
   @override
-  String get ocrOrganizingData => 'sedang merapikan datanya';
+  String get ocrOrganizingData => 'mengisi form otomatis';
 
   @override
   String get scanJobPosting => 'pindai lowongan kerja';
@@ -955,26 +955,22 @@ class AppLocalizationsId extends AppLocalizations {
       'ai bakal bantuin bikin cv yang pas banget buat tujuan ini.';
 
   @override
-  String get aiTailoringReadingRequirements =>
-      'sedang membaca requirement lowongan';
+  String get aiTailoringReadingRequirements => 'meriset syarat lowongan';
 
   @override
   String get aiTailoringResearchingCompany => 'sedang meriset perusahaan';
 
   @override
-  String get aiTailoringStudyingJobdesk => 'sedang meriset jobdesk lowongan';
+  String get aiTailoringStudyingJobdesk => 'memetakan tanggung jawab';
 
   @override
-  String get aiTailoringCheckingCareerBank =>
-      'sedang mengecek career bank kamu';
+  String get aiTailoringCheckingCareerBank => 'sedang melihat career bank';
 
   @override
-  String get aiTailoringPickingRelevantHistory =>
-      'sedang memilih riwayat yang relevan';
+  String get aiTailoringPickingRelevantHistory => 'memilih pengalaman relevan';
 
   @override
-  String get aiTailoringRewritingDescriptions =>
-      'sedang menulis ulang deskripsi';
+  String get aiTailoringRewritingDescriptions => 'menulis ulang deskripsi';
 
   @override
   String aiAnalysisScoreSentence(int met, int total) {
@@ -1152,7 +1148,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get exportPdf => 'eksport pdf';
 
   @override
-  String get fetchingTemplates => 'mengambil template...';
+  String get fetchingTemplates => 'memilih template terbaik';
 
   @override
   String get folderEmpty => 'folder kosong';
@@ -3360,4 +3356,52 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get templateUnlockAllCta => 'buka semua template · Pro';
+
+  @override
+  String get aiTailoringAnalyzingMatch => 'menganalisa kecocokan profil';
+
+  @override
+  String get aiTailoringMatchingKeywords => 'menyesuaikan keyword ATS';
+
+  @override
+  String get aiTailoringCheckingRecruiter => 'memeriksa standar rekruter';
+
+  @override
+  String get ocrFilteringRequirements => 'menyaring kualifikasi utama';
+
+  @override
+  String get pdfVerifyingAts => 'memastikan struktur ATS';
+
+  @override
+  String get importCvReading => 'membaca isi CV lama';
+
+  @override
+  String get importCvExtractingHistory => 'memilah riwayat pengalaman';
+
+  @override
+  String get importCvDetectingSkills => 'mendeteksi pendidikan & skill';
+
+  @override
+  String get importCvFillingBank => 'mengisi career bank';
+
+  @override
+  String get importKhsScanning => 'memindai dokumen KHS';
+
+  @override
+  String get importKhsReadingCourses => 'membaca daftar mata kuliah';
+
+  @override
+  String get importKhsExtractingGrades => 'mengekstrak nilai & SKS';
+
+  @override
+  String get importKhsOrganizing => 'merapikan catatan akademik';
+
+  @override
+  String get authLoadingVerifying => 'memverifikasi akun kamu';
+
+  @override
+  String get authLoadingSyncingBank => 'memuat career bank';
+
+  @override
+  String get authLoadingPreparing => 'menyiapkan ruang kerja';
 }

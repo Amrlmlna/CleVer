@@ -43,26 +43,100 @@ class RemoteCVDataSource {
     required Map<String, dynamic> jobInputJson,
     String? locale,
     Map<String, dynamic>? tailoringOptionsJson,
+    void Function(String stage)? onStage,
   }) async {
-    final response = await _httpClient
-        .post(
-          Uri.parse('$_cvBaseUrl/tailor'),
-          headers: await ApiConfig.getAuthHeaders(),
-          body: jsonEncode({
-            'masterProfile': masterProfileJson,
-            'jobInput': jobInputJson,
-            if (locale != null) 'locale': locale,
-            if (tailoringOptionsJson != null)
-              'tailoringOptions': tailoringOptionsJson,
-          }),
-        )
-        .timeout(const Duration(seconds: 30));
+    final uri = Uri.parse('$_cvBaseUrl/tailor');
+    final headers = await ApiConfig.getAuthHeaders();
+    final payloadJson = jsonEncode({
+      'masterProfile': masterProfileJson,
+      'jobInput': jobInputJson,
+      if (locale != null) 'locale': locale,
+      if (tailoringOptionsJson != null) 'tailoringOptions': tailoringOptionsJson,
+    });
 
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    } else {
+    if (onStage == null) {
+      final response = await _httpClient
+          .post(uri, headers: headers, body: payloadJson)
+          .timeout(const Duration(seconds: 30));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
       throw ApiException(response.statusCode, responseBody: response.body);
     }
+
+    final request = http.Request('POST', uri)
+      ..headers.addAll({
+        ...headers,
+        'Accept': 'text/event-stream',
+        'X-No-Compression': '1',
+      })
+      ..body = payloadJson;
+
+    final streamed = await _httpClient
+        .send(request)
+        .timeout(const Duration(seconds: 45));
+
+    if (streamed.statusCode != 200) {
+      final body = await streamed.stream.bytesToString();
+      throw ApiException(streamed.statusCode, responseBody: body);
+    }
+
+    final contentType = streamed.headers['content-type'] ?? '';
+    if (!contentType.contains('text/event-stream')) {
+      final body = await streamed.stream.bytesToString();
+      return jsonDecode(body);
+    }
+
+    var currentEvent = '';
+    final dataLines = <String>[];
+    Map<String, dynamic>? finalPayload;
+
+    void flushEvent() {
+      if (dataLines.isEmpty) {
+        currentEvent = '';
+        return;
+      }
+      final rawData = dataLines.join('\n');
+      dataLines.clear();
+      final eventName = currentEvent;
+      currentEvent = '';
+
+      if (eventName == 'stage') {
+        final decoded = jsonDecode(rawData);
+        if (decoded is Map<String, dynamic>) {
+          final stage = decoded['stage'] as String?;
+          if (stage != null && stage.isNotEmpty) onStage(stage);
+        }
+      } else if (eventName == 'done') {
+        finalPayload = jsonDecode(rawData) as Map<String, dynamic>;
+      } else if (eventName == 'error') {
+        throw ApiException(500, responseBody: rawData);
+      }
+    }
+
+    await for (final line
+        in streamed.stream
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())
+            .timeout(const Duration(seconds: 45))) {
+      if (line.isEmpty) {
+        flushEvent();
+      } else if (line.startsWith('event:')) {
+        currentEvent = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.add(line.substring(5).trimLeft());
+      }
+    }
+    flushEvent();
+
+    if (finalPayload == null) {
+      throw ApiException(
+        500,
+        responseBody: '{"error":"Stream ended before completion"}',
+      );
+    }
+    return finalPayload!;
   }
 
   Future<String> rewriteContent(
