@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lottie/lottie.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'data/utils/data_error_mapper.dart';
@@ -55,6 +56,13 @@ void main() async {
 
   _configureGlobalErrorWidget();
 
+  LottieComposition? splashComposition;
+  try {
+    splashComposition = await AssetLottie(CleverSplashOverlay.assetPath).load();
+  } catch (e) {
+    debugPrint('Error preloading splash Lottie: $e');
+  }
+
   runApp(
     RestartWidget(
       child: ProviderScope(
@@ -66,7 +74,7 @@ void main() async {
             return MasterProfileNotifier(initialState: initialProfile);
           }),
         ],
-        child: const BootstrapApp(),
+        child: BootstrapApp(splashComposition: splashComposition),
       ),
     ),
   );
@@ -130,7 +138,9 @@ void _configureGlobalErrorWidget() {
 }
 
 class BootstrapApp extends StatefulWidget {
-  const BootstrapApp({super.key});
+  const BootstrapApp({super.key, this.splashComposition});
+
+  final LottieComposition? splashComposition;
 
   @override
   State<BootstrapApp> createState() => _BootstrapAppState();
@@ -145,18 +155,22 @@ class _BootstrapAppState extends State<BootstrapApp> {
 
   @override
   Widget build(BuildContext context) {
-    return const MyApp();
+    return MyApp(splashComposition: widget.splashComposition);
   }
 }
 
 class MyApp extends ConsumerStatefulWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.splashComposition});
+
+  final LottieComposition? splashComposition;
 
   @override
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
+  bool _backgroundServicesStarted = false;
+
   @override
   void initState() {
     super.initState();
@@ -167,9 +181,13 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(completedCVSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
       ref.read(paymentSyncProvider).init();
-
-      _initBackgroundServices();
     });
+  }
+
+  void _startBackgroundServicesOnce() {
+    if (_backgroundServicesStarted) return;
+    _backgroundServicesStarted = true;
+    _initBackgroundServices();
   }
 
   Future<void> _initBackgroundServices() async {
@@ -211,7 +229,9 @@ class _MyAppState extends ConsumerState<MyApp> {
       themeMode: ThemeMode.light,
       routerConfig: router,
       builder: (context, child) => CleverSplashOverlay(
+        preloadedComposition: widget.splashComposition,
         onSplashReady: FlutterNativeSplash.remove,
+        onSplashComplete: _startBackgroundServicesOnce,
         child: ConnectivityGate(child: child ?? const SizedBox.shrink()),
       ),
       locale: locale,
