@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'data/utils/data_error_mapper.dart';
 import 'presentation/common/widgets/clever/clever_offline_screen.dart';
+import 'presentation/common/widgets/clever/clever_splash_overlay.dart';
 
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -136,32 +137,14 @@ class BootstrapApp extends StatefulWidget {
 }
 
 class _BootstrapAppState extends State<BootstrapApp> {
-  bool _isReady = false;
-
   @override
   void initState() {
     super.initState();
-    _initApp();
-  }
-
-  Future<void> _initApp() async {
     PaintingBinding.instance.imageCache.maximumSizeBytes = 150 * 1024 * 1024;
-
-    if (mounted) {
-      setState(() => _isReady = true);
-      FlutterNativeSplash.remove();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_isReady) {
-      return const MaterialApp(
-        home: Scaffold(backgroundColor: Colors.transparent),
-        debugShowCheckedModeBanner: false,
-      );
-    }
-
     return const MyApp();
   }
 }
@@ -227,8 +210,10 @@ class _MyAppState extends ConsumerState<MyApp> {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
-      builder: (context, child) =>
-          ConnectivityGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => CleverSplashOverlay(
+        onSplashReady: FlutterNativeSplash.remove,
+        child: ConnectivityGate(child: child ?? const SizedBox.shrink()),
+      ),
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
