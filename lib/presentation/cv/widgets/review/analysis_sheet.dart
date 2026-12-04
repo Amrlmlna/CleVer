@@ -10,6 +10,7 @@ import '../../../../domain/entities/tailor_analysis.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../common/widgets/clever/clever_button.dart';
+import '../../../common/widgets/clever/clever_sheet.dart';
 
 /// The "analisis ai" bottom sheet (staging 778:1016 result / 783:2226
 /// loading). One sheet with two states: a staged loading body (spinner,
@@ -41,8 +42,6 @@ class AnalysisSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
-      isDismissible: false,
-      enableDrag: false,
       isScrollControlled: true,
       backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
@@ -126,71 +125,72 @@ class _LoadingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 47,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceInverse,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          const SizedBox(
-            width: 60,
-            height: 60,
-            child: CircularProgressIndicator(
-              strokeWidth: 5,
-              color: CleverColors.bgAi,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l10n.analysisSheetLoadingTitle,
-            style: CleverTypography.h3.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.analysisSheetLoadingSubtitle,
-            style: CleverTypography.bodySm.copyWith(
-              color: CleverColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          // Decorative placeholders — keep them out of the reading order.
-          ExcludeSemantics(
-            child: SkeletonScope(
+          CleverSheetHeader(onClose: onSkip),
+          const SizedBox(height: 16),
+          Flexible(
+            child: FadingScrollArea(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final width in const [220.0, 280.0, 170.0])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: LoadingSkeleton(
-                        width: width,
-                        height: 14,
-                        borderRadius: BorderRadius.circular(7),
-                        baseColor: CleverColors.surfaceSelected,
+                  const SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 5,
+                      color: CleverColors.bgAi,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.analysisSheetLoadingTitle,
+                    style: CleverTypography.h3.copyWith(
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.analysisSheetLoadingSubtitle,
+                    style: CleverTypography.bodySm.copyWith(
+                      color: CleverColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Decorative placeholders — keep them out of the reading order.
+                  ExcludeSemantics(
+                    child: SkeletonScope(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final width in const [220.0, 280.0, 170.0])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 18),
+                              child: LoadingSkeleton(
+                                width: width,
+                                height: 14,
+                                borderRadius: BorderRadius.circular(7),
+                                baseColor: CleverColors.surfaceSelected,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.analysisSheetLoadingHint,
+                    style: CleverTypography.caption.copyWith(
+                      color: CleverColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.analysisSheetLoadingHint,
-            style: CleverTypography.caption.copyWith(
-              color: CleverColors.textSecondary,
             ),
           ),
           const SizedBox(height: 24),
@@ -228,25 +228,16 @@ class _ResultBody extends StatelessWidget {
     final total = analysis.requirementChecks.length;
     final met = analysis.requirementChecks.where((c) => c.isMet).length;
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 47,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceInverse,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 26),
+          const CleverSheetHeader(),
+          const SizedBox(height: 18),
           Flexible(
-            child: SingleChildScrollView(
+            child: FadingScrollArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

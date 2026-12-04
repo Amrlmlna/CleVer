@@ -94,6 +94,7 @@ class _QuickActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(CleverRadius.card),
@@ -116,6 +117,7 @@ class _QuickActionPill extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
                       child: Text(

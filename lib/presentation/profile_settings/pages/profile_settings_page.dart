@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -391,11 +392,12 @@ class _AccountCard extends StatelessWidget {
             child: SizedBox(
               width: 77,
               height: 77,
-              child: photoUrl != null
-                  ? Image.network(
-                      photoUrl!,
+              child: (photoUrl != null && photoUrl!.isNotEmpty)
+                  ? CachedNetworkImage(
+                      imageUrl: photoUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _fallbackAvatar(),
+                      placeholder: (_, __) => _fallbackAvatar(),
+                      errorWidget: (_, __, ___) => _fallbackAvatar(),
                     )
                   : _fallbackAvatar(),
             ),

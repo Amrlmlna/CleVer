@@ -13,39 +13,55 @@ import '../../common/widgets/profile_avatar.dart';
 /// Lottie animation the sign-in screens use, played face-only).
 class HomeHero extends ConsumerWidget {
   final double height;
+  final double bottomBleed;
 
-  const HomeHero({super.key, required this.height});
+  const HomeHero({
+    super.key,
+    required this.height,
+    this.bottomBleed = 0,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final displayName = ref.watch(userDisplayNameProvider);
+    final gradientHeight = height * 0.42 + bottomBleed;
+    final bleedStop =
+        gradientHeight > 0 ? (bottomBleed / gradientHeight).clamp(0.0, 1.0) : 0.0;
+    final fadeEndStop = (bleedStop + (1 - bleedStop) * 0.55).clamp(0.0, 1.0);
 
     return SizedBox(
-      height: height,
+      height: height + bottomBleed,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Blue glow rising from the cream sheet boundary (Figma 704:1162).
+          // Blue glow rising from the cream sheet boundary (Figma 704:1162),
+          // extending under the sheet's rounded top corners when bottomBleed > 0.
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
-              height: height * 0.42,
+              height: gradientHeight,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
                     CleverColors.bgOnboarding,
+                    CleverColors.bgOnboarding,
                     CleverColors.bgOnboarding.withValues(alpha: 0),
                   ],
-                  stops: const [0, 0.55],
+                  stops: [0, bleedStop, fadeEndStop],
                 ),
               ),
             ),
           ),
-          SafeArea(
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: height,
+            child: SafeArea(
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -81,6 +97,7 @@ class HomeHero extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ],

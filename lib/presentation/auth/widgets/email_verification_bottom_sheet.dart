@@ -6,6 +6,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
@@ -39,8 +40,6 @@ class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: CleverColors.bgCanvas,
-      isDismissible: false,
-      enableDrag: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(CleverRadius.sheet),
@@ -134,111 +133,117 @@ class _EmailVerificationBottomSheetState
     final email = user?.email ?? '';
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: CleverColors.bgCanvas,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CleverRadius.sheet),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: CleverColors.bgCanvas,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(CleverRadius.sheet),
+          ),
         ),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        31,
-        16,
-        33,
-        MediaQuery.of(context).padding.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 47,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(2),
+        padding: EdgeInsets.fromLTRB(
+          31,
+          16,
+          33,
+          MediaQuery.of(context).padding.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CleverSheetHeader(),
+            const SizedBox(height: CleverSpacing.space16),
+            Flexible(
+              child: FadingScrollArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      widget.title ?? l10n.verifyYourEmail,
+                      textAlign: TextAlign.center,
+                      style: CleverTypography.h1.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: CleverSpacing.space12),
+                    Text(
+                      widget.description ?? l10n.verificationSentTo(email),
+                      textAlign: TextAlign.center,
+                      style: CleverTypography.body.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    if (widget.extensionContent != null) ...[
+                      const SizedBox(height: CleverSpacing.space24),
+                      widget.extensionContent!,
+                    ],
+                    const SizedBox(height: CleverSpacing.space24),
+                    Container(
+                      padding: const EdgeInsets.all(CleverSpacing.space16),
+                      decoration: BoxDecoration(
+                        color: CleverColors.surfaceSelected,
+                        borderRadius: BorderRadius.circular(CleverRadius.card),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            color: CleverColors.textSecondary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: CleverSpacing.space16),
+                          Expanded(
+                            child: Text(
+                              l10n.checkSpamFolder,
+                              style: CleverTypography.bodySm.copyWith(
+                                color: CleverColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: CleverSpacing.space24),
-          Text(
-            widget.title ?? l10n.verifyYourEmail,
-            textAlign: TextAlign.center,
-            style: CleverTypography.h1.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space12),
-          Text(
-            widget.description ?? l10n.verificationSentTo(email),
-            textAlign: TextAlign.center,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textSecondary,
-            ),
-          ),
-          if (widget.extensionContent != null) ...[
             const SizedBox(height: CleverSpacing.space24),
-            widget.extensionContent!,
-          ],
-          const SizedBox(height: CleverSpacing.space24),
-          Container(
-            padding: const EdgeInsets.all(CleverSpacing.space16),
-            decoration: BoxDecoration(
-              color: CleverColors.surfaceSelected,
-              borderRadius: BorderRadius.circular(CleverRadius.card),
+            CleverButton(
+              label: _isChecking ? '' : l10n.iHaveVerified,
+              onTap: _isChecking ? null : _checkStatus,
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: CleverColors.textSecondary,
-                  size: 20,
+            const SizedBox(height: CleverSpacing.space16),
+            if (_isChecking)
+              SizedBox(
+                height: 20,
+                child: TypewriterText(
+                  strings: [
+                    l10n.checkingSystem,
+                    l10n.validatingLink,
+                    l10n.almostThere,
+                  ],
+                  style: CleverTypography.bodyStrong.copyWith(
+                    color: CleverColors.textSecondary,
+                  ),
+                  pauseBetween: const Duration(milliseconds: 800),
                 ),
-                const SizedBox(width: CleverSpacing.space16),
-                Expanded(
-                  child: Text(
-                    l10n.checkSpamFolder,
-                    style: CleverTypography.bodySm.copyWith(
-                      color: CleverColors.textSecondary,
-                    ),
+              )
+            else
+              TextButton(
+                onPressed: _isResending ? null : _resendLink,
+                child: Text(
+                  _isResending ? l10n.sending : l10n.resendEmail,
+                  style: CleverTypography.bodyStrong.copyWith(
+                    color: CleverColors.textLink,
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space24),
-          CleverButton(
-            label: _isChecking ? '' : l10n.iHaveVerified,
-            onTap: _isChecking ? null : _checkStatus,
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          if (_isChecking)
-            SizedBox(
-              height: 20,
-              child: TypewriterText(
-                strings: [
-                  l10n.checkingSystem,
-                  l10n.validatingLink,
-                  l10n.almostThere,
-                ],
-                style: CleverTypography.bodyStrong.copyWith(
-                  color: CleverColors.textSecondary,
-                ),
-                pauseBetween: const Duration(milliseconds: 800),
               ),
-            )
-          else
-            TextButton(
-              onPressed: _isResending ? null : _resendLink,
-              child: Text(
-                _isResending ? l10n.sending : l10n.resendEmail,
-                style: CleverTypography.bodyStrong.copyWith(
-                  color: CleverColors.textLink,
-                ),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

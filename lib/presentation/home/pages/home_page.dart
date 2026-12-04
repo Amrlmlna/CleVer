@@ -120,33 +120,40 @@ class _HomePageState extends ConsumerState<HomePage>
         return Scaffold(
           backgroundColor: CleverColors.surfaceInverse,
           body: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
               children: [
-                HomeHero(height: heroHeight),
-                Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: CleverColors.textOnInverse,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(CleverRadius.card),
+                HomeHero(
+                  height: heroHeight,
+                  bottomBleed: CleverRadius.card,
+                ),
+                Padding(
+                  padding: EdgeInsets.only(top: heroHeight),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.textOnInverse,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(CleverRadius.card),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 26 px clears the lower half of the straddling pills
+                        // (53 - 27) plus 13 px gap before RecentPdfsSection.
+                        const SizedBox(height: 39),
+                        const RecentPdfsSection(),
+                        // Floating nav + FAB clearance.
+                        const SizedBox(height: 120 + CleverSpacing.space24),
+                      ],
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Pills pulled up over the hero edge; the leftover
-                      // 53 - 27 px box is compensated below.
-                      Transform.translate(
-                        offset: const Offset(0, -27),
-                        child: const QuickActionPills(),
-                      ),
-                      const SizedBox(height: 13),
-                      const RecentPdfsSection(),
-                      // Floating nav + FAB clearance.
-                      const SizedBox(height: 120 + CleverSpacing.space24),
-                    ],
-                  ),
+                ),
+                Positioned(
+                  top: heroHeight - 27,
+                  left: 0,
+                  right: 0,
+                  child: const QuickActionPills(),
                 ),
               ],
             ),

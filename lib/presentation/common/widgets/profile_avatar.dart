@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,11 +51,12 @@ class _AvatarImage extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: photoUrl != null
-            ? Image.network(
-                photoUrl!,
+        child: (photoUrl != null && photoUrl!.isNotEmpty)
+            ? CachedNetworkImage(
+                imageUrl: photoUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _fallback(),
+                placeholder: (_, __) => _fallback(),
+                errorWidget: (_, __, ___) => _fallback(),
               )
             : _fallback(),
       ),
