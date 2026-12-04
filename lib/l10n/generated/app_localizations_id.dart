@@ -3311,7 +3311,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get paywallSuccessCtaStart => 'mulai buat cv sekarang';
 
   @override
-  String get paywallSuccessViewWallet => 'lihat pass di wallet';
+  String get paywallSuccessViewWallet => 'lihat riwayat transaksi';
 
   @override
   String get paywallPendingPill => 'menunggu pembayaran';
@@ -3404,4 +3404,112 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authLoadingPreparing => 'menyiapkan ruang kerja';
+
+  @override
+  String get profileSectionSubscription => 'langganan';
+
+  @override
+  String get profileSectionSecurity => 'keamanan';
+
+  @override
+  String get subscriptionPlanFree => 'paket gratis';
+
+  @override
+  String subscriptionFreeQuotaUsed(int used, int max) {
+    return '$used dari $max ekspor gratis terpakai';
+  }
+
+  @override
+  String get subscriptionFreeUpgradeDesc =>
+      'buka Pro untuk akses semua 9 template & ekspor pdf tanpa batas.';
+
+  @override
+  String get subscriptionUpgradeCta => 'upgrade ke Pro';
+
+  @override
+  String get subscriptionManagePlan => 'kelola paket';
+
+  @override
+  String subscriptionActiveUntilDate(String date) {
+    return 'aktif sampai $date';
+  }
+
+  @override
+  String get subscriptionActiveLifetime => 'aktif selamanya';
+
+  @override
+  String subscriptionProPerksSummary(String remaining) {
+    return 'tersisa $remaining · 9 template & ekspor pdf tanpa batas';
+  }
+
+  @override
+  String get subscriptionProPerksOnly => '9 template & ekspor pdf tanpa batas';
+
+  @override
+  String get subscriptionTierAnnual => 'tahunan';
+
+  @override
+  String get subscriptionTierMonthly => 'bulanan';
+
+  @override
+  String get subscriptionTierWeekly => 'mingguan';
+
+  @override
+  String get subscriptionTier3d => '3 hari';
+
+  @override
+  String get subscriptionTier24h => '24 jam';
+
+  @override
+  String get subscriptionTierLifetime => 'selamanya';
+
+  @override
+  String get subscriptionPass24hTitle => 'Pass 24 jam';
+
+  @override
+  String get subscriptionPass3dTitle => 'Pass 3 hari';
+
+  @override
+  String get txEventPurchase => 'pembelian baru';
+
+  @override
+  String get txEventRenewal => 'perpanjangan';
+
+  @override
+  String get txEventCanceled => 'dibatalkan';
+
+  @override
+  String get txEventExpired => 'masa aktif berakhir';
+
+  @override
+  String get txEventPlanChanged => 'perubahan paket';
+
+  @override
+  String get txEventActivated => 'pass diaktifkan';
+
+  @override
+  String get txStatusActive => 'aktif';
+
+  @override
+  String get txStatusLifetime => 'selamanya';
+
+  @override
+  String get txStatusCanceled => 'dibatalkan';
+
+  @override
+  String get txStatusExpired => 'berakhir';
+
+  @override
+  String get txFooterProcessedByStore =>
+      'pembayaran diproses lewat Google Play';
+
+  @override
+  String get txEmptyTitle => 'belum ada transaksi';
+
+  @override
+  String get txEmptySubtitle =>
+      'riwayat pembelian dan perpanjangan paket Pro kamu bakal muncul di sini.';
+
+  @override
+  String get txEmptyCta => 'lihat paket Pro';
 }

@@ -297,7 +297,7 @@ void main() {
       expect(find.text('selamat, kamu sekarang Pro.'), findsOneWidget);
       expect(find.text('hemat Rp401rb'), findsOneWidget);
       expect(find.text('download cv-ku sekarang'), findsOneWidget);
-      expect(find.text('lihat pass di wallet'), findsOneWidget);
+      expect(find.text('lihat riwayat transaksi'), findsOneWidget);
     },
   );
 

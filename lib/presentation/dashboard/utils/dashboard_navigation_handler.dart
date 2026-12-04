@@ -15,7 +15,7 @@ class DashboardNavigationHandler {
     required int index,
   }) async {
     if (index != navigationShell.currentIndex) {
-      if (navigationShell.currentIndex == 3) {
+      if (navigationShell.currentIndex == 2) {
         final hasUnsavedChanges = ref
             .read(profileControllerProvider)
             .hasChanges;

@@ -21,8 +21,7 @@ class AppRoutes {
 
   // Content
   static const String drafts = '/drafts';
-  static const String wallet = '/wallet';
-  static const String transactionHistory = '/wallet/history';
+  static const String transactionHistory = '/transactions';
 
   // CV Creation Flow
   static const String createJobInput = '/create/job-input';

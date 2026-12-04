@@ -14,7 +14,6 @@ import '../../presentation/drafts/pages/drafts_page.dart';
 import '../../presentation/profile/pages/profile_page.dart';
 import '../../presentation/cv/pages/job_input_page.dart';
 import '../../presentation/cv/pages/user_data_form_page.dart';
-import '../../presentation/wallet/pages/wallet_page.dart';
 import '../../presentation/wallet/pages/transaction_history_page.dart';
 import '../../presentation/templates/pages/style_selection_page.dart';
 import '../../presentation/templates/pages/template_preview_page.dart';
@@ -225,24 +224,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          // Branch 2: Wallet
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.wallet,
-                builder: (context, state) => const WalletPage(),
-                routes: [
-                  GoRoute(
-                    path: 'history', // Relative to /wallet
-                    parentNavigatorKey: _rootNavigatorKey,
-                    pageBuilder: (context, state) =>
-                        _buildPage(const TransactionHistoryPage(), state),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          // Branch 3: Profile
+          // Branch 2: Profile
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -260,6 +242,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+
+      GoRoute(
+        path: AppRoutes.transactionHistory,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) =>
+            _buildPage(const TransactionHistoryPage(), state),
       ),
 
       GoRoute(

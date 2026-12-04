@@ -7,6 +7,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../router/app_routes.dart';
 import '../services/analytics_service.dart';
 import '../utils/custom_snackbar.dart';
@@ -131,7 +132,7 @@ class PaymentService {
       if (action == PaywallResultAction.purchasedOpenWallet &&
           context.mounted &&
           source != PaywallSource.wallet) {
-        context.go(AppRoutes.wallet);
+        context.push(AppRoutes.transactionHistory);
       }
 
       return action != PaywallResultAction.dismissed;
@@ -148,6 +149,31 @@ class PaymentService {
       }
       return false;
     }
+  }
+
+  /// Opens the store's native subscription management screen when available,
+  /// falling back to the Paywall so the user can inspect or switch plans.
+  static Future<bool> openSubscriptionManagement(BuildContext context) async {
+    try {
+      final info = await Purchases.getCustomerInfo();
+      final managementUrl = info.managementURL;
+      if (managementUrl != null && managementUrl.isNotEmpty) {
+        final uri = Uri.tryParse(managementUrl);
+        if (uri != null &&
+            await canLaunchUrl(uri) &&
+            await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          return false;
+        }
+      }
+    } catch (e) {
+      _analytics.trackEvent(
+        'subscription_management_open_error',
+        properties: {'error': e.toString()},
+      );
+    }
+
+    if (!context.mounted) return false;
+    return presentPaywall(context, source: PaywallSource.wallet);
   }
 
   static Future<void> login(String uid) async {

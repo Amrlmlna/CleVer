@@ -3314,7 +3314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallSuccessCtaStart => 'start creating cv';
 
   @override
-  String get paywallSuccessViewWallet => 'view pass in wallet';
+  String get paywallSuccessViewWallet => 'view transaction history';
 
   @override
   String get paywallPendingPill => 'payment pending';
@@ -3408,4 +3408,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLoadingPreparing => 'preparing your workspace';
+
+  @override
+  String get profileSectionSubscription => 'subscription';
+
+  @override
+  String get profileSectionSecurity => 'security';
+
+  @override
+  String get subscriptionPlanFree => 'free plan';
+
+  @override
+  String subscriptionFreeQuotaUsed(int used, int max) {
+    return '$used of $max free exports used';
+  }
+
+  @override
+  String get subscriptionFreeUpgradeDesc =>
+      'go Pro to unlock all 9 templates & unlimited pdf exports.';
+
+  @override
+  String get subscriptionUpgradeCta => 'upgrade to Pro';
+
+  @override
+  String get subscriptionManagePlan => 'manage plan';
+
+  @override
+  String subscriptionActiveUntilDate(String date) {
+    return 'active until $date';
+  }
+
+  @override
+  String get subscriptionActiveLifetime => 'active forever';
+
+  @override
+  String subscriptionProPerksSummary(String remaining) {
+    return '$remaining left · 9 templates & unlimited pdf exports';
+  }
+
+  @override
+  String get subscriptionProPerksOnly => '9 templates & unlimited pdf exports';
+
+  @override
+  String get subscriptionTierAnnual => 'annual';
+
+  @override
+  String get subscriptionTierMonthly => 'monthly';
+
+  @override
+  String get subscriptionTierWeekly => 'weekly';
+
+  @override
+  String get subscriptionTier3d => '3 days';
+
+  @override
+  String get subscriptionTier24h => '24 hours';
+
+  @override
+  String get subscriptionTierLifetime => 'lifetime';
+
+  @override
+  String get subscriptionPass24hTitle => '24h Pass';
+
+  @override
+  String get subscriptionPass3dTitle => '3-Day Pass';
+
+  @override
+  String get txEventPurchase => 'new purchase';
+
+  @override
+  String get txEventRenewal => 'renewal';
+
+  @override
+  String get txEventCanceled => 'canceled';
+
+  @override
+  String get txEventExpired => 'expired';
+
+  @override
+  String get txEventPlanChanged => 'plan changed';
+
+  @override
+  String get txEventActivated => 'pass activated';
+
+  @override
+  String get txStatusActive => 'active';
+
+  @override
+  String get txStatusLifetime => 'lifetime';
+
+  @override
+  String get txStatusCanceled => 'canceled';
+
+  @override
+  String get txStatusExpired => 'expired';
+
+  @override
+  String get txFooterProcessedByStore => 'payments processed via Google Play';
+
+  @override
+  String get txEmptyTitle => 'no transactions yet';
+
+  @override
+  String get txEmptySubtitle =>
+      'your Pro purchases and renewal history will show up here.';
+
+  @override
+  String get txEmptyCta => 'explore Pro plans';
 }

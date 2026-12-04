@@ -20,9 +20,11 @@ class CleverPageHeader extends StatelessWidget {
   /// given; tab pages pass false.
   final bool? showBack;
 
-  /// Optional right-side action (e.g. the notification bell on tab pages,
-  /// the history button on the wallet band).
+  /// Optional right-side action (e.g. the notification bell on tab pages).
   final Widget? trailing;
+
+  /// Optional override for the header title style (default: [CleverTypography.h1]).
+  final TextStyle? titleStyle;
 
   const CleverPageHeader({
     super.key,
@@ -30,6 +32,7 @@ class CleverPageHeader extends StatelessWidget {
     this.onClose,
     this.showBack,
     this.trailing,
+    this.titleStyle,
   });
 
   @override
@@ -97,9 +100,11 @@ class CleverPageHeader extends StatelessWidget {
                       Flexible(
                         child: Text(
                           title,
-                          style: CleverTypography.h1.copyWith(
-                            color: CleverColors.textOnInverse,
-                          ),
+                          style:
+                              titleStyle ??
+                              CleverTypography.h1.copyWith(
+                                color: CleverColors.textOnInverse,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

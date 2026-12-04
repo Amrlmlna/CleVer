@@ -26,7 +26,7 @@ class FloatingNavbarCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final careerBankActive = currentIndex == 3;
+    final careerBankActive = currentIndex == 2;
 
     return Container(
       height: 58,
@@ -57,11 +57,11 @@ class FloatingNavbarCapsule extends StatelessWidget {
           if (careerBankActive)
             Expanded(
               child: FloatingNavItem(
-                index: 3,
+                index: 2,
                 iconAsset: 'assets/images/home/ic_nav_career_bank.png',
                 label: l10n.navCareerBank,
                 currentIndex: currentIndex,
-                onTap: () => onTabTap(3),
+                onTap: () => onTabTap(2),
                 itemKey: profileKey,
                 activePadding: const EdgeInsets.only(
                   left: 14,
@@ -73,11 +73,11 @@ class FloatingNavbarCapsule extends StatelessWidget {
             )
           else
             FloatingNavItem(
-              index: 3,
+              index: 2,
               iconAsset: 'assets/images/home/ic_nav_career_bank.png',
               label: l10n.navCareerBank,
               currentIndex: currentIndex,
-              onTap: () => onTabTap(3),
+              onTap: () => onTabTap(2),
               itemKey: profileKey,
             ),
         ],

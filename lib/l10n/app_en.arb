@@ -1331,7 +1331,7 @@
   },
   "paywallSuccessCtaDownload": "download my cv now",
   "paywallSuccessCtaStart": "start creating cv",
-  "paywallSuccessViewWallet": "view pass in wallet",
+  "paywallSuccessViewWallet": "view transaction history",
   "paywallPendingPill": "payment pending",
   "paywallPendingHeadline": "your payment is processing.",
   "paywallPendingSubtitle": "complete payment via Google Play. your Pro pass will unlock automatically once confirmed.",
@@ -1367,5 +1367,62 @@
   "importKhsOrganizing": "organizing academic records",
   "authLoadingVerifying": "verifying your account",
   "authLoadingSyncingBank": "loading career bank",
-  "authLoadingPreparing": "preparing your workspace"
+  "authLoadingPreparing": "preparing your workspace",
+  "profileSectionSubscription": "subscription",
+  "profileSectionSecurity": "security",
+  "subscriptionPlanFree": "free plan",
+  "subscriptionFreeQuotaUsed": "{used} of {max} free exports used",
+  "@subscriptionFreeQuotaUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeUpgradeDesc": "go Pro to unlock all 9 templates & unlimited pdf exports.",
+  "subscriptionUpgradeCta": "upgrade to Pro",
+  "subscriptionManagePlan": "manage plan",
+  "subscriptionActiveUntilDate": "active until {date}",
+  "@subscriptionActiveUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionActiveLifetime": "active forever",
+  "subscriptionProPerksSummary": "{remaining} left · 9 templates & unlimited pdf exports",
+  "@subscriptionProPerksSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionProPerksOnly": "9 templates & unlimited pdf exports",
+  "subscriptionTierAnnual": "annual",
+  "subscriptionTierMonthly": "monthly",
+  "subscriptionTierWeekly": "weekly",
+  "subscriptionTier3d": "3 days",
+  "subscriptionTier24h": "24 hours",
+  "subscriptionTierLifetime": "lifetime",
+  "subscriptionPass24hTitle": "24h Pass",
+  "subscriptionPass3dTitle": "3-Day Pass",
+  "txEventPurchase": "new purchase",
+  "txEventRenewal": "renewal",
+  "txEventCanceled": "canceled",
+  "txEventExpired": "expired",
+  "txEventPlanChanged": "plan changed",
+  "txEventActivated": "pass activated",
+  "txStatusActive": "active",
+  "txStatusLifetime": "lifetime",
+  "txStatusCanceled": "canceled",
+  "txStatusExpired": "expired",
+  "txFooterProcessedByStore": "payments processed via Google Play",
+  "txEmptyTitle": "no transactions yet",
+  "txEmptySubtitle": "your Pro purchases and renewal history will show up here.",
+  "txEmptyCta": "explore Pro plans"
 }

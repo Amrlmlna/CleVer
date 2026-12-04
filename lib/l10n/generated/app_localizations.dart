@@ -5781,7 +5781,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSuccessViewWallet.
   ///
   /// In en, this message translates to:
-  /// **'view pass in wallet'**
+  /// **'view transaction history'**
   String get paywallSuccessViewWallet;
 
   /// No description provided for @paywallPendingPill.
@@ -5957,6 +5957,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'preparing your workspace'**
   String get authLoadingPreparing;
+
+  /// No description provided for @profileSectionSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'subscription'**
+  String get profileSectionSubscription;
+
+  /// No description provided for @profileSectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'security'**
+  String get profileSectionSecurity;
+
+  /// No description provided for @subscriptionPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free plan'**
+  String get subscriptionPlanFree;
+
+  /// No description provided for @subscriptionFreeQuotaUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {max} free exports used'**
+  String subscriptionFreeQuotaUsed(int used, int max);
+
+  /// No description provided for @subscriptionFreeUpgradeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'go Pro to unlock all 9 templates & unlimited pdf exports.'**
+  String get subscriptionFreeUpgradeDesc;
+
+  /// No description provided for @subscriptionUpgradeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'upgrade to Pro'**
+  String get subscriptionUpgradeCta;
+
+  /// No description provided for @subscriptionManagePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'manage plan'**
+  String get subscriptionManagePlan;
+
+  /// No description provided for @subscriptionActiveUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'active until {date}'**
+  String subscriptionActiveUntilDate(String date);
+
+  /// No description provided for @subscriptionActiveLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'active forever'**
+  String get subscriptionActiveLifetime;
+
+  /// No description provided for @subscriptionProPerksSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} left · 9 templates & unlimited pdf exports'**
+  String subscriptionProPerksSummary(String remaining);
+
+  /// No description provided for @subscriptionProPerksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'9 templates & unlimited pdf exports'**
+  String get subscriptionProPerksOnly;
+
+  /// No description provided for @subscriptionTierAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'annual'**
+  String get subscriptionTierAnnual;
+
+  /// No description provided for @subscriptionTierMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'monthly'**
+  String get subscriptionTierMonthly;
+
+  /// No description provided for @subscriptionTierWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get subscriptionTierWeekly;
+
+  /// No description provided for @subscriptionTier3d.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get subscriptionTier3d;
+
+  /// No description provided for @subscriptionTier24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get subscriptionTier24h;
+
+  /// No description provided for @subscriptionTierLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'lifetime'**
+  String get subscriptionTierLifetime;
+
+  /// No description provided for @subscriptionPass24hTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'24h Pass'**
+  String get subscriptionPass24hTitle;
+
+  /// No description provided for @subscriptionPass3dTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3-Day Pass'**
+  String get subscriptionPass3dTitle;
+
+  /// No description provided for @txEventPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'new purchase'**
+  String get txEventPurchase;
+
+  /// No description provided for @txEventRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'renewal'**
+  String get txEventRenewal;
+
+  /// No description provided for @txEventCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'canceled'**
+  String get txEventCanceled;
+
+  /// No description provided for @txEventExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get txEventExpired;
+
+  /// No description provided for @txEventPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'plan changed'**
+  String get txEventPlanChanged;
+
+  /// No description provided for @txEventActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'pass activated'**
+  String get txEventActivated;
+
+  /// No description provided for @txStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get txStatusActive;
+
+  /// No description provided for @txStatusLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'lifetime'**
+  String get txStatusLifetime;
+
+  /// No description provided for @txStatusCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'canceled'**
+  String get txStatusCanceled;
+
+  /// No description provided for @txStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get txStatusExpired;
+
+  /// No description provided for @txFooterProcessedByStore.
+  ///
+  /// In en, this message translates to:
+  /// **'payments processed via Google Play'**
+  String get txFooterProcessedByStore;
+
+  /// No description provided for @txEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'no transactions yet'**
+  String get txEmptyTitle;
+
+  /// No description provided for @txEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'your Pro purchases and renewal history will show up here.'**
+  String get txEmptySubtitle;
+
+  /// No description provided for @txEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'explore Pro plans'**
+  String get txEmptyCta;
 }
 
 class _AppLocalizationsDelegate

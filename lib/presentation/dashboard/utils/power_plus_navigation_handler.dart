@@ -14,7 +14,7 @@ class PowerPlusNavigationHandler {
   ) {
     final l10n = AppLocalizations.of(context)!;
 
-    navigationShell.goBranch(3);
+    navigationShell.goBranch(2);
 
     ProfileSectionData? sectionData;
     switch (type) {

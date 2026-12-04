@@ -8,21 +8,26 @@ import 'package:clever/core/utils/custom_snackbar.dart';
 
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/payment_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../../common/utils/account_actions.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../profile/providers/profile_sync_provider.dart';
 import '../../templates/providers/template_provider.dart';
+import '../../wallet/providers/transaction_provider.dart';
 import '../widgets/profile_section_card.dart';
+import '../widgets/subscription_membership_card.dart';
 
-/// Profile Settings (Figma ProfilePage 714:1383): account identity,
-/// subscription → Wallet, preferences (language, sync), help, and session
-/// management. Opened via the header avatar's container-transform morph —
-/// [onClose] collapses the morph back into the avatar.
+/// Profile Settings (Figma ProfilePage 714:1383 & Subscription 822:1233):
+/// account identity, membership card → Transaction History, security,
+/// preferences (language, sync), help, and session management. Opened via
+/// the header avatar's container-transform morph — [onClose] collapses back.
 class ProfileSettingsPage extends ConsumerStatefulWidget {
   final VoidCallback onClose;
 
@@ -172,6 +177,36 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authStateProvider).value;
+    final templatesAsync = ref.watch(templatesProvider);
+    final templates = templatesAsync.value ?? const [];
+    final isSubscribed = templates.any((t) => t.isSubscribed);
+    final firstTemplate = templates.isNotEmpty ? templates.first : null;
+
+    void openUpgradePaywall() {
+      AuthGuard.protected(
+        context,
+        () async {
+          final purchased = await PaymentService.presentPaywall(
+            context,
+            source: PaywallSource.wallet,
+          );
+          if (purchased) {
+            ref.invalidate(templatesProvider);
+            ref.invalidate(transactionHistoryProvider);
+          }
+        },
+        featureTitle: l10n.authWallBuyCredits,
+        featureDescription: l10n.authWallBuyCreditsDesc,
+      )();
+    }
+
+    Future<void> managePlan() async {
+      final changed = await PaymentService.openSubscriptionManagement(context);
+      if (changed) {
+        ref.invalidate(templatesProvider);
+        ref.invalidate(transactionHistoryProvider);
+      }
+    }
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -198,24 +233,43 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                     onEdit: () => _editDisplayName(user?.displayName),
                   ),
                   const SizedBox(height: CleverSpacing.space24),
-                  ProfileSectionCard(
-                    heading: l10n.profileSectionSubscriptionAndSecurity,
-                    rows: [
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_diamond.png',
-                        label: l10n.profileRowSubscription,
-                        onTap: () => context.push(AppRoutes.wallet),
-                        trailing: const _SubscriptionTrailing(),
+                  Opacity(
+                    opacity: 0.62,
+                    child: Text(
+                      l10n.profileSectionSubscription,
+                      style: CleverTypography.bodyStrong.copyWith(
+                        color: CleverColors.textPrimary,
                       ),
-                      if (_hasPasswordProvider)
+                    ),
+                  ),
+                  const SizedBox(height: CleverSpacing.space12),
+                  SubscriptionMembershipCard(
+                    isLoading:
+                        templatesAsync.isLoading && !templatesAsync.hasValue,
+                    isSubscribed: isSubscribed,
+                    subscriptionExpiry: firstTemplate?.subscriptionExpiry,
+                    subscriptionType: firstTemplate?.subscriptionType,
+                    usedFreeExports: firstTemplate?.currentUsage ?? 0,
+                    maxFreeExports: firstTemplate?.maxFreeGenerations ?? 2,
+                    onUpgrade: openUpgradePaywall,
+                    onManagePlan: managePlan,
+                    onOpenHistory: () =>
+                        context.push(AppRoutes.transactionHistory),
+                  ),
+                  if (_hasPasswordProvider) ...[
+                    const SizedBox(height: CleverSpacing.space24),
+                    ProfileSectionCard(
+                      heading: l10n.profileSectionSecurity,
+                      rows: [
                         ProfileRow(
                           iconAsset: 'assets/images/home/ic_password.png',
                           label: l10n.profileRowPassword,
                           onTap: _sendPasswordReset,
                           showDivider: false,
                         ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: CleverSpacing.space24),
                   ProfileSectionCard(
                     heading: l10n.profileSectionPreferences,
@@ -300,44 +354,6 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SubscriptionTrailing extends ConsumerWidget {
-  const _SubscriptionTrailing();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final templates = ref.watch(templatesProvider);
-    final isSubscribed =
-        templates.value?.any((t) => t.isSubscribed) ?? false;
-
-    if (!isSubscribed) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-      decoration: BoxDecoration(
-        color: CleverColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const TintedAssetIcon(
-            asset: 'assets/images/home/ic_crown.png',
-            color: CleverColors.textLink,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            l10n.proBadge,
-            style: CleverTypography.bodyStrong.copyWith(
-              color: CleverColors.textLink,
-            ),
-          ),
-        ],
       ),
     );
   }
