@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../auth/utils/auth_guard.dart';
@@ -43,8 +45,13 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   bool _isSyncing = false;
 
   bool get _hasPasswordProvider {
-    final user = FirebaseAuth.instance.currentUser;
-    return user?.providerData.any((p) => p.providerId == 'password') ?? false;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      return user?.providerData.any((p) => p.providerId == 'password') ??
+          false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _syncData() async {
@@ -136,48 +143,20 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     CustomSnackBar.showSuccess(context, l10n.profilePasswordResetSent);
   }
 
-  void _chooseLanguage() {
-    final ref = this.ref;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: CleverColors.textOnInverse,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CleverRadius.sheet),
-        ),
-      ),
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('indonesia'),
-              onTap: () {
-                ref
-                    .read(localeNotifierProvider.notifier)
-                    .setLocale(const Locale('id'));
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('english'),
-              onTap: () {
-                ref
-                    .read(localeNotifierProvider.notifier)
-                    .setLocale(const Locale('en'));
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+  void _setLanguage(Locale locale) {
+    if (ref.read(localeNotifierProvider).languageCode == locale.languageCode) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    ref.read(localeNotifierProvider.notifier).setLocale(locale);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authStateProvider).value;
+    final currentLocale = ref.watch(localeNotifierProvider);
+    final isIndonesian = currentLocale.languageCode == 'id';
     final templatesAsync = ref.watch(templatesProvider);
     final templates = templatesAsync.value ?? const [];
     final isSubscribed = templates.any((t) => t.isSubscribed);
@@ -278,15 +257,14 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                       ProfileRow(
                         iconAsset: 'assets/images/home/ic_globe.png',
                         label: l10n.profileRowLanguage,
-                        onTap: _chooseLanguage,
-                        trailing: Opacity(
-                          opacity: 0.62,
-                          child: Text(
-                            l10n.profileLanguageName,
-                            style: CleverTypography.body.copyWith(
-                              color: CleverColors.textPrimary,
-                            ),
-                          ),
+                        onTap: () => _setLanguage(
+                          isIndonesian
+                              ? const Locale('en')
+                              : const Locale('id'),
+                        ),
+                        trailing: _LanguageSegmentedToggle(
+                          isIndonesian: isIndonesian,
+                          onSelect: _setLanguage,
                         ),
                       ),
                       ProfileRow(
@@ -449,4 +427,102 @@ class _AccountCard extends StatelessWidget {
         'assets/images/home/avatar_fallback.png',
         fit: BoxFit.cover,
       );
+}
+
+class _LanguageSegmentedToggle extends StatelessWidget {
+  final bool isIndonesian;
+  final ValueChanged<Locale> onSelect;
+
+  const _LanguageSegmentedToggle({
+    required this.isIndonesian,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 92,
+      height: 32,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: CleverColors.bgCanvas,
+        borderRadius: BorderRadius.circular(CleverRadius.chip),
+        border: Border.all(
+          color: CleverColors.borderSubtle.withValues(alpha: 0.5),
+          width: 1,
+        ),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            alignment: isIndonesian
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
+            duration: CleverMotion.transition,
+            curve: CleverMotion.transitionCurve,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              heightFactor: 1.0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceInverse,
+                  borderRadius: BorderRadius.circular(CleverRadius.chip),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              _SegmentOption(
+                label: 'ID',
+                selected: isIndonesian,
+                onTap: () => onSelect(const Locale('id')),
+              ),
+              _SegmentOption(
+                label: 'EN',
+                selected: !isIndonesian,
+                onTap: () => onSelect(const Locale('en')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SegmentOption extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SegmentOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: CleverMotion.transition,
+            curve: CleverMotion.transitionCurve,
+            style: CleverTypography.caption.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+              color: selected
+                  ? CleverColors.textOnInverse
+                  : CleverColors.textSecondary,
+            ),
+            child: Text(label),
+          ),
+        ),
+      ),
+    );
+  }
 }

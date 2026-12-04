@@ -1,3 +1,4 @@
+import 'package:clever/core/providers/locale_provider.dart';
 import 'package:clever/core/router/app_router.dart';
 import 'package:clever/core/router/app_routes.dart';
 import 'package:clever/domain/entities/wallet_transaction.dart';
@@ -5,6 +6,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/l10n/generated/app_localizations_id.dart';
 import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
 import 'package:clever/presentation/onboarding/providers/onboarding_provider.dart';
+import 'package:clever/presentation/profile_settings/pages/profile_settings_page.dart';
 import 'package:clever/presentation/profile_settings/widgets/subscription_membership_card.dart';
 import 'package:clever/presentation/templates/providers/template_provider.dart';
 import 'package:clever/presentation/wallet/pages/transaction_history_page.dart';
@@ -16,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeTransactionHistoryNotifier extends TransactionHistoryNotifier {
   final List<WalletTransaction> items;
@@ -338,5 +341,58 @@ void main() {
         expect(find.text('belum ada transaksi'), findsOneWidget);
       },
     );
+  });
+
+  group('ProfileSettingsPage inline language toggle', () {
+    testWidgets('switches ID and EN inline without opening a bottom sheet', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      late WidgetRef capturedRef;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            templatesProvider.overrideWith((ref) async => const []),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              capturedRef = ref;
+              final locale = ref.watch(localeNotifierProvider);
+              return MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: locale,
+                home: ProfileSettingsPage(onClose: () {}),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(capturedRef.read(localeNotifierProvider).languageCode, 'en');
+      expect(find.text('ID'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(ListTile), findsNothing);
+
+      await tester.ensureVisible(find.text('ID'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ID'));
+      await tester.pumpAndSettle();
+
+      expect(capturedRef.read(localeNotifierProvider).languageCode, 'id');
+      expect(find.byType(BottomSheet), findsNothing);
+
+      await tester.ensureVisible(find.text('EN'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+
+      expect(capturedRef.read(localeNotifierProvider).languageCode, 'en');
+      expect(find.byType(BottomSheet), findsNothing);
+    });
   });
 }
