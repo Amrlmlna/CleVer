@@ -1,11 +1,11 @@
 {
-    "name": "cv_master",
-    "short_name": "cv_master",
+    "name": "CleVer",
+    "short_name": "CleVer",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#121212",
-    "theme_color": "#121212",
-    "description": "A new Flutter project.",
+    "background_color": "#EEEBDA",
+    "theme_color": "#282B4A",
+    "description": "CleVer - The Smart CV Builder.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

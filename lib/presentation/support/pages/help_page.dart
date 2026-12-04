@@ -121,7 +121,7 @@ class _HelpPageState extends State<HelpPage> {
                         Opacity(
                           opacity: 0.5,
                           child: Image.asset(
-                            'assets/icon/icon.png',
+                            'assets/icon/logo_mark.png',
                             width: 48,
                             height: 48,
                             errorBuilder: (context, error, stackTrace) =>
@@ -134,7 +134,7 @@ class _HelpPageState extends State<HelpPage> {
                         ),
                         const SizedBox(height: CleverSpacing.space12),
                         Text(
-                          'CV Master $_appVersion',
+                          'CleVer $_appVersion',
                           style: CleverTypography.caption.copyWith(
                             color: CleverColors.textSecondary,
                           ),
