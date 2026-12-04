@@ -1,12 +1,18 @@
 import 'dart:io';
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../router/app_routes.dart';
 import '../services/analytics_service.dart';
-import '../../presentation/wallet/widgets/subscription_paywall.dart';
+import '../utils/custom_snackbar.dart';
+import '../../presentation/paywall/models/paywall_models.dart';
+import '../../presentation/paywall/pages/paywall_page.dart';
+import '../../presentation/paywall/providers/paywall_controller.dart';
 
 class PaymentService {
   static String get _androidApiKey => dotenv.get('REVENUECAT_GOOGLE_KEY');
@@ -92,28 +98,54 @@ class PaymentService {
     return false;
   }
 
-  static Future<bool> presentPaywall(BuildContext context) async {
+  static Future<bool> presentPaywall(
+    BuildContext context, {
+    PaywallSource source = PaywallSource.postExport,
+    String? templateId,
+  }) async {
     try {
-      // Load offerings BEFORE showing the paywall
-      final offerings = await Purchases.getOfferings();
-      final packages = offerings.current?.availablePackages ?? [];
+      final catalog = await RevenueCatPaywallGateway().fetchCatalog();
 
-      if (packages.isEmpty) {
+      if (catalog.isEmpty) {
         _analytics.trackEvent(
           'paywall_error',
-          properties: {'reason': 'no_packages_available'},
+          properties: {'reason': 'no_packages_available', 'source': source.name},
         );
+        if (context.mounted) {
+          CustomSnackBar.showError(
+            context,
+            AppLocalizations.of(context)!.paywallErrorNoProducts,
+          );
+        }
         return false;
       }
 
       if (!context.mounted) return false;
-      final success = await SubscriptionPaywall.show(context, packages);
-      return success ?? false;
+      final action = await PaywallPage.show(
+        context,
+        catalog: catalog,
+        source: source,
+        templateId: templateId,
+      );
+
+      if (action == PaywallResultAction.purchasedOpenWallet &&
+          context.mounted &&
+          source != PaywallSource.wallet) {
+        context.go(AppRoutes.wallet);
+      }
+
+      return action != PaywallResultAction.dismissed;
     } catch (e) {
       _analytics.trackEvent(
         'paywall_error',
-        properties: {'error': e.toString()},
+        properties: {'error': e.toString(), 'source': source.name},
       );
+      if (context.mounted) {
+        CustomSnackBar.showError(
+          context,
+          AppLocalizations.of(context)!.paywallErrorGeneric,
+        );
+      }
       return false;
     }
   }

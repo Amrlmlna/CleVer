@@ -5465,6 +5465,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force'**
   String get legalTerms13List1Item4;
+
+  /// No description provided for @paywallHeadlineDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'your cv is ready.\none last step.'**
+  String get paywallHeadlineDefault;
+
+  /// No description provided for @paywallSubtitleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'unlock full access to send unlimited tailored applications.'**
+  String get paywallSubtitleDefault;
+
+  /// No description provided for @paywallHeadlineWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'one pass,\nevery application.'**
+  String get paywallHeadlineWallet;
+
+  /// No description provided for @paywallSubtitleWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'full access for all your job applications, no limits.'**
+  String get paywallSubtitleWallet;
+
+  /// No description provided for @paywallFeatureUnlimitedDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'unlimited pdf cv downloads'**
+  String get paywallFeatureUnlimitedDownloads;
+
+  /// No description provided for @paywallFeatureAllTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'all 9 professional templates'**
+  String get paywallFeatureAllTemplates;
+
+  /// No description provided for @paywallFeatureAiTailoring.
+  ///
+  /// In en, this message translates to:
+  /// **'ai tailoring for every role'**
+  String get paywallFeatureAiTailoring;
+
+  /// No description provided for @paywallFeatureAdFree.
+  ///
+  /// In en, this message translates to:
+  /// **'clean, ad-free experience'**
+  String get paywallFeatureAdFree;
+
+  /// No description provided for @paywallAnnualToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'annual plan'**
+  String get paywallAnnualToggleLabel;
+
+  /// No description provided for @paywallSavePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'save {percent}%'**
+  String paywallSavePercent(int percent);
+
+  /// No description provided for @paywallPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'per year'**
+  String get paywallPerYear;
+
+  /// No description provided for @paywallPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get paywallPerMonth;
+
+  /// No description provided for @paywallPerWeekShort.
+  ///
+  /// In en, this message translates to:
+  /// **'/week'**
+  String get paywallPerWeekShort;
+
+  /// No description provided for @paywallPer24hShort.
+  ///
+  /// In en, this message translates to:
+  /// **'/24 hours'**
+  String get paywallPer24hShort;
+
+  /// No description provided for @paywallEquivalentMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'only {price}/month'**
+  String paywallEquivalentMonthly(String price);
+
+  /// No description provided for @paywallPerDayFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/day · flexible'**
+  String paywallPerDayFlexible(String price);
+
+  /// No description provided for @paywallPerDayPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/day'**
+  String paywallPerDayPill(String price);
+
+  /// No description provided for @paywallOneTimePill.
+  ///
+  /// In en, this message translates to:
+  /// **'one-time'**
+  String get paywallOneTimePill;
+
+  /// No description provided for @paywallAnnualSavingsSubline.
+  ///
+  /// In en, this message translates to:
+  /// **'save {savings} vs monthly · ≈ {perApp} per application'**
+  String paywallAnnualSavingsSubline(String savings, String perApp);
+
+  /// No description provided for @paywallAnnualSavingsSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'save {savings} vs monthly'**
+  String paywallAnnualSavingsSimple(String savings);
+
+  /// No description provided for @paywallMonthlyNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'switch to annual above to save {savings}/year'**
+  String paywallMonthlyNudge(String savings);
+
+  /// No description provided for @paywallCtaAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'continue · {price}/year'**
+  String paywallCtaAnnual(String price);
+
+  /// No description provided for @paywallCtaMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'continue · {price}/month'**
+  String paywallCtaMonthly(String price);
+
+  /// No description provided for @paywallFooterPrepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'billed via Google Play · no auto-renewal'**
+  String get paywallFooterPrepaid;
+
+  /// No description provided for @paywallFooterAutoRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'billed via Google Play · auto-renews · cancel anytime'**
+  String get paywallFooterAutoRenew;
+
+  /// No description provided for @paywallRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'restore purchases'**
+  String get paywallRestore;
+
+  /// No description provided for @paywallTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'terms'**
+  String get paywallTerms;
+
+  /// No description provided for @paywallPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy'**
+  String get paywallPrivacy;
+
+  /// No description provided for @paywallDownsellPill.
+  ///
+  /// In en, this message translates to:
+  /// **'start small'**
+  String get paywallDownsellPill;
+
+  /// No description provided for @paywallDownsellHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'not ready for a year?\nstart with what you need.'**
+  String get paywallDownsellHeadline;
+
+  /// No description provided for @paywallTabWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get paywallTabWeekly;
+
+  /// No description provided for @paywallTab24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour pass'**
+  String get paywallTab24h;
+
+  /// No description provided for @paywallWeeklyCaptionAutoRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-renews weekly · cancel anytime'**
+  String get paywallWeeklyCaptionAutoRenew;
+
+  /// No description provided for @paywallWeeklyCaptionPrepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'full 7-day access · no auto-renewal'**
+  String get paywallWeeklyCaptionPrepaid;
+
+  /// No description provided for @paywall24hCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'full 24-hour access · no auto-renewal'**
+  String get paywall24hCaption;
+
+  /// No description provided for @paywallHintTry24h.
+  ///
+  /// In en, this message translates to:
+  /// **'only need it today? pick 24-hour pass · {price} one-time'**
+  String paywallHintTry24h(String price);
+
+  /// No description provided for @paywallHintTryWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'applying all week? pick weekly · {price}'**
+  String paywallHintTryWeekly(String price);
+
+  /// No description provided for @paywallCtaWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'get weekly · {price}'**
+  String paywallCtaWeekly(String price);
+
+  /// No description provided for @paywallCta24h.
+  ///
+  /// In en, this message translates to:
+  /// **'get 24-hour pass · {price}'**
+  String paywallCta24h(String price);
+
+  /// No description provided for @paywallBackToAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'back to annual'**
+  String get paywallBackToAnnual;
+
+  /// No description provided for @paywallNoThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'no, thanks'**
+  String get paywallNoThanks;
+
+  /// No description provided for @paywallSuccessPill.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ pass active'**
+  String get paywallSuccessPill;
+
+  /// No description provided for @paywallSuccessHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'welcome to Pro.'**
+  String get paywallSuccessHeadline;
+
+  /// No description provided for @paywallSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'all 9 templates & unlimited cv downloads are now unlocked.'**
+  String get paywallSuccessSubtitle;
+
+  /// No description provided for @paywallPlanLabelAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro · annual'**
+  String get paywallPlanLabelAnnual;
+
+  /// No description provided for @paywallPlanLabelMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro · monthly'**
+  String get paywallPlanLabelMonthly;
+
+  /// No description provided for @paywallPlanLabelWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro · weekly'**
+  String get paywallPlanLabelWeekly;
+
+  /// No description provided for @paywallPlanLabel24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro · 24-hour pass'**
+  String get paywallPlanLabel24h;
+
+  /// No description provided for @paywallSavingsChip.
+  ///
+  /// In en, this message translates to:
+  /// **'save {amount}'**
+  String paywallSavingsChip(String amount);
+
+  /// No description provided for @paywallActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'active until {date} · {price}'**
+  String paywallActiveUntil(String date, String price);
+
+  /// No description provided for @paywallSuccessCtaDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'download my cv now'**
+  String get paywallSuccessCtaDownload;
+
+  /// No description provided for @paywallSuccessCtaStart.
+  ///
+  /// In en, this message translates to:
+  /// **'start creating cv'**
+  String get paywallSuccessCtaStart;
+
+  /// No description provided for @paywallSuccessViewWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'view pass in wallet'**
+  String get paywallSuccessViewWallet;
+
+  /// No description provided for @paywallPendingPill.
+  ///
+  /// In en, this message translates to:
+  /// **'payment pending'**
+  String get paywallPendingPill;
+
+  /// No description provided for @paywallPendingHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'your payment is processing.'**
+  String get paywallPendingHeadline;
+
+  /// No description provided for @paywallPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'complete payment via Google Play. your Pro pass will unlock automatically once confirmed.'**
+  String get paywallPendingSubtitle;
+
+  /// No description provided for @paywallPendingCta.
+  ///
+  /// In en, this message translates to:
+  /// **'got it'**
+  String get paywallPendingCta;
+
+  /// No description provided for @paywallErrorNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'plans are unavailable right now. please try again shortly.'**
+  String get paywallErrorNoProducts;
+
+  /// No description provided for @paywallErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'couldn\'t complete purchase. please try again.'**
+  String get paywallErrorGeneric;
+
+  /// No description provided for @paywallRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'purchases restored!'**
+  String get paywallRestoreSuccess;
+
+  /// No description provided for @paywallRestoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'no active subscription found.'**
+  String get paywallRestoreEmpty;
+
+  /// No description provided for @templateQuotaRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} free'**
+  String templateQuotaRemaining(int count);
+
+  /// No description provided for @templateUnlockProBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'get Pro'**
+  String get templateUnlockProBadge;
+
+  /// No description provided for @templateLockedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'free exports used up'**
+  String get templateLockedBannerTitle;
+
+  /// No description provided for @templateLockedBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'go Pro to unlock all 9 templates with unlimited exports'**
+  String get templateLockedBannerSubtitle;
+
+  /// No description provided for @templateUnlockAllCta.
+  ///
+  /// In en, this message translates to:
+  /// **'unlock all templates · Pro'**
+  String get templateUnlockAllCta;
 }
 
 class _AppLocalizationsDelegate

@@ -275,8 +275,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.legal,
-        pageBuilder: (context, state) =>
-            _buildPage(const CleverLegalPage(doc: CleverLegalDoc.privacy), state),
+        pageBuilder: (context, state) => _buildPage(
+          CleverLegalPage(
+            doc: state.extra is CleverLegalDoc
+                ? state.extra! as CleverLegalDoc
+                : CleverLegalDoc.privacy,
+          ),
+          state,
+        ),
       ),
       GoRoute(
         path: AppRoutes.createJobInput,

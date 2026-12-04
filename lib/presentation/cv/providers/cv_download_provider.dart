@@ -11,6 +11,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/services/payment_service.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../data/utils/data_error_mapper.dart';
 import '../../../domain/entities/cv_data.dart';
@@ -266,7 +267,11 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           // Then present the paywall so they can upgrade
           Future.delayed(const Duration(milliseconds: 500), () async {
             if (context.mounted) {
-              final purchased = await PaymentService.presentPaywall(context);
+              final purchased = await PaymentService.presentPaywall(
+                context,
+                source: PaywallSource.exportLimit402,
+                templateId: styleId,
+              );
               if (purchased) {
                 ref.invalidate(templatesProvider);
               }

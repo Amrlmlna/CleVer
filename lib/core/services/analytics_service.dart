@@ -85,6 +85,81 @@ class AnalyticsService {
     );
   }
 
+  Future<void> trackPaywallOpened({
+    required String source,
+    String? templateId,
+    String? offeringId,
+    required String defaultTier,
+  }) async {
+    await trackEvent(
+      'paywall_opened',
+      properties: {
+        'source': source,
+        if (templateId != null) 'template_id': templateId,
+        if (offeringId != null) 'offering_id': offeringId,
+        'default_tier': defaultTier,
+      },
+    );
+  }
+
+  Future<void> trackPaywallPlanToggled({
+    required String tier,
+    required String source,
+  }) async {
+    await trackEvent(
+      'paywall_plan_toggled',
+      properties: {'tier': tier, 'source': source},
+    );
+  }
+
+  Future<void> trackPaywallPurchaseTapped({
+    required String packageId,
+    required String productId,
+    required bool fromDownsell,
+  }) async {
+    await trackEvent(
+      'paywall_purchase_tapped',
+      properties: {
+        'package_id': packageId,
+        'product_id': productId,
+        'from_downsell': fromDownsell,
+      },
+    );
+  }
+
+  Future<void> trackPaywallDownsellShown({
+    required String source,
+    String? offeringId,
+  }) async {
+    await trackEvent(
+      'paywall_downsell_shown',
+      properties: {
+        'source': source,
+        if (offeringId != null) 'offering_id': offeringId,
+      },
+    );
+  }
+
+  Future<void> trackPaywallDismissed({
+    required bool afterDownsell,
+    required String source,
+  }) async {
+    await trackEvent(
+      'paywall_dismissed',
+      properties: {
+        'after_downsell': afterDownsell,
+        'source': source,
+      },
+    );
+  }
+
+  Future<void> trackPaywallRestoreResult({required bool restored}) async {
+    await trackEvent(
+      'paywall_restore_result',
+      properties: {'restored': restored},
+    );
+  }
+
   Future<void> trackReviewInteraction(String choice) async {
     await trackEvent(
       'review_prompt_interaction',

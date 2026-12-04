@@ -10,6 +10,7 @@ import '../widgets/wallet_empty_state.dart';
 import '../utils/product_name_resolver.dart';
 import '../providers/transaction_provider.dart';
 import '../../../core/services/payment_service.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../../core/utils/subscription_formatter.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -74,12 +75,11 @@ class WalletPage extends ConsumerWidget {
                                 final purchased =
                                     await PaymentService.presentPaywall(
                                       context,
+                                      source: PaywallSource.wallet,
                                     );
                                 if (purchased) {
-                                  await Future.delayed(
-                                    const Duration(seconds: 2),
-                                  );
                                   ref.invalidate(templatesProvider);
+                                  ref.invalidate(transactionHistoryProvider);
                                 }
                               },
                               featureTitle: l10n.authWallBuyCredits,

@@ -1,0 +1,405 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+
+import '../../../core/services/analytics_service.dart';
+import '../models/paywall_models.dart';
+
+const String kJobHunterEntitlementId = 'job_hunter_pass';
+
+abstract interface class PaywallGateway {
+  Future<PaywallCatalog> fetchCatalog();
+
+  Future<PurchaseOutcome> purchase(
+    Package package, {
+    required PaywallPlanTier tier,
+    required PaywallCatalog catalog,
+  });
+
+  Future<bool> restorePurchases();
+}
+
+class RevenueCatPaywallGateway implements PaywallGateway {
+  static const _mainPlacementId = 'paywall_main';
+  static const _downsellPlacementId = 'paywall_downsell';
+
+  @override
+  Future<PaywallCatalog> fetchCatalog() async {
+    final results = await Future.wait([
+      _safePlacement(_mainPlacementId),
+      _safePlacement(_downsellPlacementId),
+      _safeCurrentOffering(),
+    ]);
+
+    return PaywallCatalog.fromOfferings(
+      mainOffering: results[0],
+      downsellOffering: results[1],
+      fallbackOffering: results[2],
+    );
+  }
+
+  Future<Offering?> _safePlacement(String placementId) async {
+    try {
+      return await Purchases.getCurrentOfferingForPlacement(placementId);
+    } catch (e) {
+      debugPrint('Placement fetch failed ($placementId): $e');
+      return null;
+    }
+  }
+
+  Future<Offering?> _safeCurrentOffering() async {
+    try {
+      final offerings = await Purchases.getOfferings();
+      return offerings.current;
+    } catch (e) {
+      debugPrint('Offerings fetch failed: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<PurchaseOutcome> purchase(
+    Package package, {
+    required PaywallPlanTier tier,
+    required PaywallCatalog catalog,
+  }) async {
+    try {
+      final changeInfo = await _resolveGoogleProductChangeInfo(package);
+      final result = await Purchases.purchase(
+        PurchaseParams.package(
+          package,
+          googleProductChangeInfo: changeInfo,
+        ),
+      );
+
+      final entitlement = result.customerInfo.entitlements.all[kJobHunterEntitlementId];
+      if (entitlement != null && entitlement.isActive) {
+        final expiry =
+            DateTime.tryParse(entitlement.expirationDate ?? '') ??
+            _fallbackExpiryForTier(tier);
+        String? compactSavings;
+        if (tier == PaywallPlanTier.annual && catalog.monthly != null) {
+          final savings = PaywallPriceFormatter.annualSavingsAmount(
+            package,
+            catalog.monthly!,
+          );
+          if (savings > 0) {
+            compactSavings = PaywallPriceFormatter.formatCompactSavings(
+              savings,
+              samplePriceString: package.storeProduct.priceString,
+              currencyCode: package.storeProduct.currencyCode,
+            );
+          }
+        }
+        return PurchaseSuccess(
+          PaywallSuccessData(
+            package: package,
+            tier: tier,
+            expirationDate: expiry,
+            savingsCompactAmount: compactSavings,
+          ),
+        );
+      }
+
+      return const PurchaseFailure('entitlement_not_active');
+    } on PlatformException catch (e) {
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      if (code == PurchasesErrorCode.purchaseCancelledError) {
+        return const PurchaseCancelled();
+      }
+      if (code == PurchasesErrorCode.paymentPendingError) {
+        return const PurchasePendingPayment();
+      }
+      return PurchaseFailure(e.message ?? code.toString());
+    } catch (e) {
+      return PurchaseFailure(e.toString());
+    }
+  }
+
+  Future<GoogleProductChangeInfo?> _resolveGoogleProductChangeInfo(
+    Package targetPackage,
+  ) async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    try {
+      final customerInfo = await Purchases.getCustomerInfo();
+      final entitlement =
+          customerInfo.entitlements.all[kJobHunterEntitlementId];
+      if (entitlement == null || !entitlement.isActive || !entitlement.willRenew) {
+        return null;
+      }
+      final currentProduct = entitlement.productIdentifier;
+      if (currentProduct.isEmpty ||
+          currentProduct == targetPackage.storeProduct.identifier) {
+        return null;
+      }
+      return GoogleProductChangeInfo(
+        currentProduct,
+        prorationMode: GoogleProrationMode.immediateWithTimeProration,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  DateTime _fallbackExpiryForTier(PaywallPlanTier tier) {
+    final now = DateTime.now();
+    return switch (tier) {
+      PaywallPlanTier.annual => now.add(const Duration(days: 365)),
+      PaywallPlanTier.monthly => now.add(const Duration(days: 30)),
+      PaywallPlanTier.weekly => now.add(const Duration(days: 7)),
+      PaywallPlanTier.dayPass => now.add(const Duration(hours: 24)),
+    };
+  }
+
+  @override
+  Future<bool> restorePurchases() async {
+    final info = await Purchases.restorePurchases();
+    return info.entitlements.all[kJobHunterEntitlementId]?.isActive ?? false;
+  }
+}
+
+class PaywallUiState {
+  final PaywallCatalog catalog;
+  final PaywallPlanTier selectedMainTier;
+  final PaywallPlanTier selectedDownsellTier;
+  final bool isBusy;
+  final bool hasShownDownsell;
+  final bool isAlreadySubscribed;
+  final PaywallSuccessData? successData;
+
+  const PaywallUiState({
+    required this.catalog,
+    required this.selectedMainTier,
+    required this.selectedDownsellTier,
+    this.isBusy = false,
+    this.hasShownDownsell = false,
+    this.isAlreadySubscribed = false,
+    this.successData,
+  });
+
+  bool get isAnnualSelected => selectedMainTier == PaywallPlanTier.annual;
+
+  Package? get activeMainPackage => switch (selectedMainTier) {
+    PaywallPlanTier.annual => catalog.annual ?? catalog.monthly,
+    PaywallPlanTier.monthly => catalog.monthly ?? catalog.annual,
+    _ => catalog.annual ?? catalog.monthly,
+  };
+
+  Package? get activeDownsellPackage => switch (selectedDownsellTier) {
+    PaywallPlanTier.weekly => catalog.weekly ?? catalog.dayPass,
+    PaywallPlanTier.dayPass => catalog.dayPass ?? catalog.weekly,
+    _ => catalog.weekly ?? catalog.dayPass,
+  };
+
+  bool get canShowDownsell =>
+      !hasShownDownsell && !isAlreadySubscribed && catalog.hasDownsellPlans;
+
+  PaywallUiState copyWith({
+    PaywallPlanTier? selectedMainTier,
+    PaywallPlanTier? selectedDownsellTier,
+    bool? isBusy,
+    bool? hasShownDownsell,
+    PaywallSuccessData? successData,
+  }) {
+    return PaywallUiState(
+      catalog: catalog,
+      selectedMainTier: selectedMainTier ?? this.selectedMainTier,
+      selectedDownsellTier: selectedDownsellTier ?? this.selectedDownsellTier,
+      isBusy: isBusy ?? this.isBusy,
+      hasShownDownsell: hasShownDownsell ?? this.hasShownDownsell,
+      isAlreadySubscribed: isAlreadySubscribed,
+      successData: successData ?? this.successData,
+    );
+  }
+}
+
+class PaywallController extends ChangeNotifier {
+  final PaywallGateway _gateway;
+  final AnalyticsService _analytics;
+  final VoidCallback _onEntitlementUnlocked;
+  final PaywallSource source;
+  final String? templateId;
+
+  PaywallUiState _state;
+  PaywallUiState get state => _state;
+
+  PaywallController({
+    required PaywallCatalog catalog,
+    required PaywallGateway gateway,
+    required AnalyticsService analytics,
+    required VoidCallback onEntitlementUnlocked,
+    required this.source,
+    this.templateId,
+    bool isAlreadySubscribed = false,
+  }) : _gateway = gateway,
+       _analytics = analytics,
+       _onEntitlementUnlocked = onEntitlementUnlocked,
+       _state = PaywallUiState(
+         catalog: catalog,
+         selectedMainTier: catalog.annual != null
+             ? PaywallPlanTier.annual
+             : PaywallPlanTier.monthly,
+         selectedDownsellTier: catalog.weekly != null
+             ? PaywallPlanTier.weekly
+             : PaywallPlanTier.dayPass,
+         isAlreadySubscribed: isAlreadySubscribed,
+       ) {
+    _analytics.trackPaywallOpened(
+      source: source.name,
+      templateId: templateId,
+      offeringId: catalog.mainOfferingId,
+      defaultTier: _state.selectedMainTier.name,
+    );
+  }
+
+  void setAnnual(bool annual) {
+    if (_state.isBusy) return;
+    final nextTier = annual ? PaywallPlanTier.annual : PaywallPlanTier.monthly;
+    if (annual && _state.catalog.annual == null) return;
+    if (!annual && _state.catalog.monthly == null) return;
+    if (_state.selectedMainTier == nextTier) return;
+
+    _state = _state.copyWith(selectedMainTier: nextTier);
+    notifyListeners();
+
+    _analytics.trackPaywallPlanToggled(
+      tier: nextTier.name,
+      source: source.name,
+    );
+  }
+
+  void selectDownsellTier(PaywallPlanTier tier) {
+    if (_state.isBusy) return;
+    if (tier == PaywallPlanTier.weekly && _state.catalog.weekly == null) return;
+    if (tier == PaywallPlanTier.dayPass && _state.catalog.dayPass == null) {
+      return;
+    }
+    if (_state.selectedDownsellTier == tier) return;
+
+    _state = _state.copyWith(selectedDownsellTier: tier);
+    notifyListeners();
+
+    _analytics.trackPaywallPlanToggled(
+      tier: tier.name,
+      source: '${source.name}_downsell',
+    );
+  }
+
+  void markDownsellShown() {
+    if (_state.hasShownDownsell) return;
+    _state = _state.copyWith(hasShownDownsell: true);
+    notifyListeners();
+    _analytics.trackPaywallDownsellShown(
+      source: source.name,
+      offeringId: _state.catalog.downsellOfferingId,
+    );
+  }
+
+  void recordDismissed({required bool afterDownsell}) {
+    _analytics.trackPaywallDismissed(
+      afterDownsell: afterDownsell,
+      source: source.name,
+    );
+  }
+
+  Future<PurchaseOutcome> purchase({required bool fromDownsell}) async {
+    final package = fromDownsell
+        ? _state.activeDownsellPackage
+        : _state.activeMainPackage;
+    final tier = fromDownsell
+        ? _state.selectedDownsellTier
+        : _state.selectedMainTier;
+    if (package == null || _state.isBusy) {
+      return const PurchaseCancelled();
+    }
+
+    _state = _state.copyWith(isBusy: true);
+    notifyListeners();
+
+    _analytics.trackPaywallPurchaseTapped(
+      packageId: package.identifier,
+      productId: package.storeProduct.identifier,
+      fromDownsell: fromDownsell,
+    );
+
+    final outcome = await _gateway.purchase(
+      package,
+      tier: tier,
+      catalog: _state.catalog,
+    );
+
+    switch (outcome) {
+      case PurchaseSuccess(:final data):
+        _onEntitlementUnlocked();
+        _analytics.trackEvent(
+          'subscription_purchased',
+          properties: {
+            'package': package.identifier,
+            'product_id': package.storeProduct.identifier,
+            'tier': tier.name,
+            'from_downsell': fromDownsell,
+            'source': source.name,
+          },
+        );
+        _analytics.trackPaywallInteraction(
+          'purchase_success',
+          templateId: templateId,
+          packageId: package.identifier,
+        );
+        _state = _state.copyWith(isBusy: false, successData: data);
+      case PurchaseCancelled():
+        _analytics.trackEvent(
+          'purchase_cancelled',
+          properties: {
+            'package': package.identifier,
+            'from_downsell': fromDownsell,
+          },
+        );
+        _state = _state.copyWith(isBusy: false);
+      case PurchasePendingPayment():
+        _analytics.trackEvent(
+          'purchase_pending_payment',
+          properties: {
+            'package': package.identifier,
+            'from_downsell': fromDownsell,
+          },
+        );
+        _state = _state.copyWith(isBusy: false);
+      case PurchaseFailure(:final message):
+        _analytics.trackEvent(
+          'purchase_failed',
+          properties: {
+            'package': package.identifier,
+            'error': message,
+          },
+        );
+        _state = _state.copyWith(isBusy: false);
+    }
+
+    notifyListeners();
+    return outcome;
+  }
+
+  Future<bool> restore() async {
+    if (_state.isBusy) return false;
+    _state = _state.copyWith(isBusy: true);
+    notifyListeners();
+
+    try {
+      final restored = await _gateway.restorePurchases();
+      if (restored) {
+        _onEntitlementUnlocked();
+      }
+      _analytics.trackPaywallRestoreResult(restored: restored);
+      return restored;
+    } catch (_) {
+      _analytics.trackPaywallRestoreResult(restored: false);
+      return false;
+    } finally {
+      _state = _state.copyWith(isBusy: false);
+      notifyListeners();
+    }
+  }
+}

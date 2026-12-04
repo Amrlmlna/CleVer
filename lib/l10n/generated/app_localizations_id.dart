@@ -3118,4 +3118,246 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get legalTerms13List1Item4 =>
       'Kitab Undang-Undang Hukum Perdata, Pasal 1320 dan Pasal 1338 tentang syarat sah dan kekuatan perjanjian';
+
+  @override
+  String get paywallHeadlineDefault => 'cv kamu udah jadi.\nsatu langkah lagi.';
+
+  @override
+  String get paywallSubtitleDefault =>
+      'buka akses penuh buat kirim semua lamaran tanpa batas.';
+
+  @override
+  String get paywallHeadlineWallet => 'satu pass,\nsemua lamaran.';
+
+  @override
+  String get paywallSubtitleWallet =>
+      'akses penuh buat semua lamaran kerja kamu, bebas batas.';
+
+  @override
+  String get paywallFeatureUnlimitedDownloads => 'download cv pdf tanpa batas';
+
+  @override
+  String get paywallFeatureAllTemplates => 'semua 9 template profesional';
+
+  @override
+  String get paywallFeatureAiTailoring => 'tailoring ai untuk tiap lowongan';
+
+  @override
+  String get paywallFeatureAdFree => 'pengalaman bersih tanpa iklan';
+
+  @override
+  String get paywallAnnualToggleLabel => 'paket tahunan';
+
+  @override
+  String paywallSavePercent(int percent) {
+    return 'hemat $percent%';
+  }
+
+  @override
+  String get paywallPerYear => 'per tahun';
+
+  @override
+  String get paywallPerMonth => 'per bulan';
+
+  @override
+  String get paywallPerWeekShort => '/minggu';
+
+  @override
+  String get paywallPer24hShort => '/24 jam';
+
+  @override
+  String paywallEquivalentMonthly(String price) {
+    return 'setara $price/bulan';
+  }
+
+  @override
+  String paywallPerDayFlexible(String price) {
+    return '$price/hari · fleksibel';
+  }
+
+  @override
+  String paywallPerDayPill(String price) {
+    return '$price/hari';
+  }
+
+  @override
+  String get paywallOneTimePill => 'sekali bayar';
+
+  @override
+  String paywallAnnualSavingsSubline(String savings, String perApp) {
+    return 'hemat $savings dari bulanan · ≈ $perApp per lamaran';
+  }
+
+  @override
+  String paywallAnnualSavingsSimple(String savings) {
+    return 'hemat $savings dari bulanan';
+  }
+
+  @override
+  String paywallMonthlyNudge(String savings) {
+    return 'nyalakan tahunan di atas buat hemat $savings setahun';
+  }
+
+  @override
+  String paywallCtaAnnual(String price) {
+    return 'lanjut · $price/tahun';
+  }
+
+  @override
+  String paywallCtaMonthly(String price) {
+    return 'lanjut · $price/bulan';
+  }
+
+  @override
+  String get paywallFooterPrepaid =>
+      'bayar via Google Play · tanpa perpanjang otomatis';
+
+  @override
+  String get paywallFooterAutoRenew =>
+      'bayar via Google Play · perpanjang otomatis · batalkan kapan saja';
+
+  @override
+  String get paywallRestore => 'pulihkan pembelian';
+
+  @override
+  String get paywallTerms => 'syarat';
+
+  @override
+  String get paywallPrivacy => 'privasi';
+
+  @override
+  String get paywallDownsellPill => 'mulai dari yang kecil';
+
+  @override
+  String get paywallDownsellHeadline =>
+      'belum siap setahun?\ncoba dulu sesuai butuhmu.';
+
+  @override
+  String get paywallTabWeekly => 'mingguan';
+
+  @override
+  String get paywallTab24h => 'pass 24 jam';
+
+  @override
+  String get paywallWeeklyCaptionAutoRenew =>
+      'perpanjang otomatis tiap minggu · batalkan kapan saja';
+
+  @override
+  String get paywallWeeklyCaptionPrepaid =>
+      'akses penuh 7 hari · tanpa perpanjang otomatis';
+
+  @override
+  String get paywall24hCaption =>
+      'akses penuh 24 jam · tanpa perpanjang otomatis';
+
+  @override
+  String paywallHintTry24h(String price) {
+    return 'butuh buat hari ini? pilih pass 24 jam · $price sekali bayar';
+  }
+
+  @override
+  String paywallHintTryWeekly(String price) {
+    return 'lamar sepanjang minggu? pilih mingguan · $price';
+  }
+
+  @override
+  String paywallCtaWeekly(String price) {
+    return 'ambil mingguan · $price';
+  }
+
+  @override
+  String paywallCta24h(String price) {
+    return 'ambil pass 24 jam · $price';
+  }
+
+  @override
+  String get paywallBackToAnnual => 'balik ke tahunan';
+
+  @override
+  String get paywallNoThanks => 'nggak, makasih';
+
+  @override
+  String get paywallSuccessPill => '✓ pass aktif';
+
+  @override
+  String get paywallSuccessHeadline => 'selamat, kamu sekarang Pro.';
+
+  @override
+  String get paywallSuccessSubtitle =>
+      'semua 9 template & download cv tanpa batas sudah terbuka.';
+
+  @override
+  String get paywallPlanLabelAnnual => 'Pro · tahunan';
+
+  @override
+  String get paywallPlanLabelMonthly => 'Pro · bulanan';
+
+  @override
+  String get paywallPlanLabelWeekly => 'Pro · mingguan';
+
+  @override
+  String get paywallPlanLabel24h => 'Pro · pass 24 jam';
+
+  @override
+  String paywallSavingsChip(String amount) {
+    return 'hemat $amount';
+  }
+
+  @override
+  String paywallActiveUntil(String date, String price) {
+    return 'aktif sampai $date · $price';
+  }
+
+  @override
+  String get paywallSuccessCtaDownload => 'download cv-ku sekarang';
+
+  @override
+  String get paywallSuccessCtaStart => 'mulai buat cv sekarang';
+
+  @override
+  String get paywallSuccessViewWallet => 'lihat pass di wallet';
+
+  @override
+  String get paywallPendingPill => 'menunggu pembayaran';
+
+  @override
+  String get paywallPendingHeadline => 'pembayaranmu lagi diproses.';
+
+  @override
+  String get paywallPendingSubtitle =>
+      'selesaikan pembayaran via Google Play. pass Pro kamu bakal aktif otomatis begitu terkonfirmasi.';
+
+  @override
+  String get paywallPendingCta => 'oke, mengerti';
+
+  @override
+  String get paywallErrorNoProducts =>
+      'paket belum tersedia saat ini. coba lagi sebentar ya.';
+
+  @override
+  String get paywallErrorGeneric => 'pembelian gagal diproses. coba lagi ya.';
+
+  @override
+  String get paywallRestoreSuccess => 'pembelian berhasil dipulihkan!';
+
+  @override
+  String get paywallRestoreEmpty => 'belum ada langganan aktif yang ditemukan.';
+
+  @override
+  String templateQuotaRemaining(int count) {
+    return '$count gratis';
+  }
+
+  @override
+  String get templateUnlockProBadge => 'buka Pro';
+
+  @override
+  String get templateLockedBannerTitle => 'kuota gratis sudah habis';
+
+  @override
+  String get templateLockedBannerSubtitle =>
+      'aktifkan Pro untuk pakai semua 9 template tanpa batas';
+
+  @override
+  String get templateUnlockAllCta => 'buka semua template · Pro';
 }

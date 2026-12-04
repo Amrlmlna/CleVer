@@ -9,6 +9,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../providers/paywall_provider.dart';
 import '../providers/review_check_provider.dart';
 import '../../../core/services/payment_service.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../dashboard/providers/dashboard_tutorial_provider.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
@@ -62,7 +63,10 @@ class _HomePageState extends ConsumerState<HomePage>
       final hasPendingPaywall = ref.read(pendingPaywallProvider);
       if (hasPendingPaywall) {
         ref.read(pendingPaywallProvider.notifier).state = false;
-        await PaymentService.presentPaywall(context);
+        await PaymentService.presentPaywall(
+          context,
+          source: PaywallSource.postExport,
+        );
       }
 
       final reviewSignal = ref.read(reviewCheckProvider);

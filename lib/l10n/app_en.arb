@@ -1166,5 +1166,190 @@
   "legalTerms13List1Item1": "Law No. 8 of 1999 on Consumer Protection, especially Article 18 on standard clauses",
   "legalTerms13List1Item2": "Law No. 27 of 2022 on Personal Data Protection",
   "legalTerms13List1Item3": "Law No. 1 of 2024 on the Second Amendment to the ITE Law",
-  "legalTerms13List1Item4": "Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force"
+  "legalTerms13List1Item4": "Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force",
+
+  "paywallHeadlineDefault": "your cv is ready.\none last step.",
+  "paywallSubtitleDefault": "unlock full access to send unlimited tailored applications.",
+  "paywallHeadlineWallet": "one pass,\nevery application.",
+  "paywallSubtitleWallet": "full access for all your job applications, no limits.",
+  "paywallFeatureUnlimitedDownloads": "unlimited pdf cv downloads",
+  "paywallFeatureAllTemplates": "all 9 professional templates",
+  "paywallFeatureAiTailoring": "ai tailoring for every role",
+  "paywallFeatureAdFree": "clean, ad-free experience",
+  "paywallAnnualToggleLabel": "annual plan",
+  "paywallSavePercent": "save {percent}%",
+  "@paywallSavePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallPerYear": "per year",
+  "paywallPerMonth": "per month",
+  "paywallPerWeekShort": "/week",
+  "paywallPer24hShort": "/24 hours",
+  "paywallEquivalentMonthly": "only {price}/month",
+  "@paywallEquivalentMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPerDayFlexible": "{price}/day · flexible",
+  "@paywallPerDayFlexible": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPerDayPill": "{price}/day",
+  "@paywallPerDayPill": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallOneTimePill": "one-time",
+  "paywallAnnualSavingsSubline": "save {savings} vs monthly · ≈ {perApp} per application",
+  "@paywallAnnualSavingsSubline": {
+    "placeholders": {
+      "savings": {
+        "type": "String"
+      },
+      "perApp": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallAnnualSavingsSimple": "save {savings} vs monthly",
+  "@paywallAnnualSavingsSimple": {
+    "placeholders": {
+      "savings": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallMonthlyNudge": "switch to annual above to save {savings}/year",
+  "@paywallMonthlyNudge": {
+    "placeholders": {
+      "savings": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCtaAnnual": "continue · {price}/year",
+  "@paywallCtaAnnual": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCtaMonthly": "continue · {price}/month",
+  "@paywallCtaMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallFooterPrepaid": "billed via Google Play · no auto-renewal",
+  "paywallFooterAutoRenew": "billed via Google Play · auto-renews · cancel anytime",
+  "paywallRestore": "restore purchases",
+  "paywallTerms": "terms",
+  "paywallPrivacy": "privacy",
+  "paywallDownsellPill": "start small",
+  "paywallDownsellHeadline": "not ready for a year?\nstart with what you need.",
+  "paywallTabWeekly": "weekly",
+  "paywallTab24h": "24-hour pass",
+  "paywallWeeklyCaptionAutoRenew": "auto-renews weekly · cancel anytime",
+  "paywallWeeklyCaptionPrepaid": "full 7-day access · no auto-renewal",
+  "paywall24hCaption": "full 24-hour access · no auto-renewal",
+  "paywallHintTry24h": "only need it today? pick 24-hour pass · {price} one-time",
+  "@paywallHintTry24h": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallHintTryWeekly": "applying all week? pick weekly · {price}",
+  "@paywallHintTryWeekly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCtaWeekly": "get weekly · {price}",
+  "@paywallCtaWeekly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCta24h": "get 24-hour pass · {price}",
+  "@paywallCta24h": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallBackToAnnual": "back to annual",
+  "paywallNoThanks": "no, thanks",
+  "paywallSuccessPill": "✓ pass active",
+  "paywallSuccessHeadline": "welcome to Pro.",
+  "paywallSuccessSubtitle": "all 9 templates & unlimited cv downloads are now unlocked.",
+  "paywallPlanLabelAnnual": "Pro · annual",
+  "paywallPlanLabelMonthly": "Pro · monthly",
+  "paywallPlanLabelWeekly": "Pro · weekly",
+  "paywallPlanLabel24h": "Pro · 24-hour pass",
+  "paywallSavingsChip": "save {amount}",
+  "@paywallSavingsChip": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallActiveUntil": "active until {date} · {price}",
+  "@paywallActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSuccessCtaDownload": "download my cv now",
+  "paywallSuccessCtaStart": "start creating cv",
+  "paywallSuccessViewWallet": "view pass in wallet",
+  "paywallPendingPill": "payment pending",
+  "paywallPendingHeadline": "your payment is processing.",
+  "paywallPendingSubtitle": "complete payment via Google Play. your Pro pass will unlock automatically once confirmed.",
+  "paywallPendingCta": "got it",
+  "paywallErrorNoProducts": "plans are unavailable right now. please try again shortly.",
+  "paywallErrorGeneric": "couldn't complete purchase. please try again.",
+  "paywallRestoreSuccess": "purchases restored!",
+  "paywallRestoreEmpty": "no active subscription found.",
+  "templateQuotaRemaining": "{count} free",
+  "@templateQuotaRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateUnlockProBadge": "get Pro",
+  "templateLockedBannerTitle": "free exports used up",
+  "templateLockedBannerSubtitle": "go Pro to unlock all 9 templates with unlimited exports",
+  "templateUnlockAllCta": "unlock all templates · Pro"
 }

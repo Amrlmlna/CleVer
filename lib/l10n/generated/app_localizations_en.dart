@@ -3120,4 +3120,245 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalTerms13List1Item4 =>
       'Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force';
+
+  @override
+  String get paywallHeadlineDefault => 'your cv is ready.\none last step.';
+
+  @override
+  String get paywallSubtitleDefault =>
+      'unlock full access to send unlimited tailored applications.';
+
+  @override
+  String get paywallHeadlineWallet => 'one pass,\nevery application.';
+
+  @override
+  String get paywallSubtitleWallet =>
+      'full access for all your job applications, no limits.';
+
+  @override
+  String get paywallFeatureUnlimitedDownloads => 'unlimited pdf cv downloads';
+
+  @override
+  String get paywallFeatureAllTemplates => 'all 9 professional templates';
+
+  @override
+  String get paywallFeatureAiTailoring => 'ai tailoring for every role';
+
+  @override
+  String get paywallFeatureAdFree => 'clean, ad-free experience';
+
+  @override
+  String get paywallAnnualToggleLabel => 'annual plan';
+
+  @override
+  String paywallSavePercent(int percent) {
+    return 'save $percent%';
+  }
+
+  @override
+  String get paywallPerYear => 'per year';
+
+  @override
+  String get paywallPerMonth => 'per month';
+
+  @override
+  String get paywallPerWeekShort => '/week';
+
+  @override
+  String get paywallPer24hShort => '/24 hours';
+
+  @override
+  String paywallEquivalentMonthly(String price) {
+    return 'only $price/month';
+  }
+
+  @override
+  String paywallPerDayFlexible(String price) {
+    return '$price/day · flexible';
+  }
+
+  @override
+  String paywallPerDayPill(String price) {
+    return '$price/day';
+  }
+
+  @override
+  String get paywallOneTimePill => 'one-time';
+
+  @override
+  String paywallAnnualSavingsSubline(String savings, String perApp) {
+    return 'save $savings vs monthly · ≈ $perApp per application';
+  }
+
+  @override
+  String paywallAnnualSavingsSimple(String savings) {
+    return 'save $savings vs monthly';
+  }
+
+  @override
+  String paywallMonthlyNudge(String savings) {
+    return 'switch to annual above to save $savings/year';
+  }
+
+  @override
+  String paywallCtaAnnual(String price) {
+    return 'continue · $price/year';
+  }
+
+  @override
+  String paywallCtaMonthly(String price) {
+    return 'continue · $price/month';
+  }
+
+  @override
+  String get paywallFooterPrepaid => 'billed via Google Play · no auto-renewal';
+
+  @override
+  String get paywallFooterAutoRenew =>
+      'billed via Google Play · auto-renews · cancel anytime';
+
+  @override
+  String get paywallRestore => 'restore purchases';
+
+  @override
+  String get paywallTerms => 'terms';
+
+  @override
+  String get paywallPrivacy => 'privacy';
+
+  @override
+  String get paywallDownsellPill => 'start small';
+
+  @override
+  String get paywallDownsellHeadline =>
+      'not ready for a year?\nstart with what you need.';
+
+  @override
+  String get paywallTabWeekly => 'weekly';
+
+  @override
+  String get paywallTab24h => '24-hour pass';
+
+  @override
+  String get paywallWeeklyCaptionAutoRenew =>
+      'auto-renews weekly · cancel anytime';
+
+  @override
+  String get paywallWeeklyCaptionPrepaid =>
+      'full 7-day access · no auto-renewal';
+
+  @override
+  String get paywall24hCaption => 'full 24-hour access · no auto-renewal';
+
+  @override
+  String paywallHintTry24h(String price) {
+    return 'only need it today? pick 24-hour pass · $price one-time';
+  }
+
+  @override
+  String paywallHintTryWeekly(String price) {
+    return 'applying all week? pick weekly · $price';
+  }
+
+  @override
+  String paywallCtaWeekly(String price) {
+    return 'get weekly · $price';
+  }
+
+  @override
+  String paywallCta24h(String price) {
+    return 'get 24-hour pass · $price';
+  }
+
+  @override
+  String get paywallBackToAnnual => 'back to annual';
+
+  @override
+  String get paywallNoThanks => 'no, thanks';
+
+  @override
+  String get paywallSuccessPill => '✓ pass active';
+
+  @override
+  String get paywallSuccessHeadline => 'welcome to Pro.';
+
+  @override
+  String get paywallSuccessSubtitle =>
+      'all 9 templates & unlimited cv downloads are now unlocked.';
+
+  @override
+  String get paywallPlanLabelAnnual => 'Pro · annual';
+
+  @override
+  String get paywallPlanLabelMonthly => 'Pro · monthly';
+
+  @override
+  String get paywallPlanLabelWeekly => 'Pro · weekly';
+
+  @override
+  String get paywallPlanLabel24h => 'Pro · 24-hour pass';
+
+  @override
+  String paywallSavingsChip(String amount) {
+    return 'save $amount';
+  }
+
+  @override
+  String paywallActiveUntil(String date, String price) {
+    return 'active until $date · $price';
+  }
+
+  @override
+  String get paywallSuccessCtaDownload => 'download my cv now';
+
+  @override
+  String get paywallSuccessCtaStart => 'start creating cv';
+
+  @override
+  String get paywallSuccessViewWallet => 'view pass in wallet';
+
+  @override
+  String get paywallPendingPill => 'payment pending';
+
+  @override
+  String get paywallPendingHeadline => 'your payment is processing.';
+
+  @override
+  String get paywallPendingSubtitle =>
+      'complete payment via Google Play. your Pro pass will unlock automatically once confirmed.';
+
+  @override
+  String get paywallPendingCta => 'got it';
+
+  @override
+  String get paywallErrorNoProducts =>
+      'plans are unavailable right now. please try again shortly.';
+
+  @override
+  String get paywallErrorGeneric =>
+      'couldn\'t complete purchase. please try again.';
+
+  @override
+  String get paywallRestoreSuccess => 'purchases restored!';
+
+  @override
+  String get paywallRestoreEmpty => 'no active subscription found.';
+
+  @override
+  String templateQuotaRemaining(int count) {
+    return '$count free';
+  }
+
+  @override
+  String get templateUnlockProBadge => 'get Pro';
+
+  @override
+  String get templateLockedBannerTitle => 'free exports used up';
+
+  @override
+  String get templateLockedBannerSubtitle =>
+      'go Pro to unlock all 9 templates with unlimited exports';
+
+  @override
+  String get templateUnlockAllCta => 'unlock all templates · Pro';
 }

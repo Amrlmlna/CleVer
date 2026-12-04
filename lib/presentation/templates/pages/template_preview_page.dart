@@ -8,6 +8,7 @@ import '../providers/template_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../../core/services/payment_service.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../home/providers/paywall_provider.dart';
@@ -169,7 +170,11 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           templateId: template.id,
           source: 'pdf_download_attempt',
         );
-        final purchased = await PaymentService.presentPaywall(context);
+        final purchased = await PaymentService.presentPaywall(
+          context,
+          source: PaywallSource.templateLocked,
+          templateId: template.id,
+        );
         if (purchased) {
           ref.invalidate(templatesProvider);
         }
