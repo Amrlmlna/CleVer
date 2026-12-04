@@ -1,11 +1,17 @@
+import 'package:clever/core/router/app_router.dart';
+import 'package:clever/core/router/app_routes.dart';
 import 'package:clever/domain/entities/wallet_transaction.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/l10n/generated/app_localizations_id.dart';
+import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
+import 'package:clever/presentation/onboarding/providers/onboarding_provider.dart';
 import 'package:clever/presentation/profile_settings/widgets/subscription_membership_card.dart';
+import 'package:clever/presentation/templates/providers/template_provider.dart';
 import 'package:clever/presentation/wallet/pages/transaction_history_page.dart';
 import 'package:clever/presentation/wallet/providers/transaction_provider.dart';
 import 'package:clever/presentation/wallet/utils/transaction_presenter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,6 +29,7 @@ class _FakeTransactionHistoryNotifier extends TransactionHistoryNotifier {
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
+    dotenv.testLoad(fileInput: 'BASE_URL=https://api.test/api');
     await initializeDateFormatting('id');
   });
 
@@ -290,5 +297,46 @@ void main() {
       expect(find.text('belum ada transaksi'), findsOneWidget);
       expect(find.text('lihat paket Pro'), findsOneWidget);
     });
+
+    testWidgets(
+      'routerProvider resolves AppRoutes.transactionHistory without GoException',
+      (tester) async {
+        late WidgetRef capturedRef;
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authStateProvider.overrideWith((ref) => const Stream.empty()),
+              onboardingProvider.overrideWith(
+                (ref) => OnboardingNotifier(initialState: true),
+              ),
+              templatesProvider.overrideWith((ref) async => const []),
+              transactionHistoryProvider.overrideWith(
+                () => _FakeTransactionHistoryNotifier(const []),
+              ),
+            ],
+            child: Consumer(
+              builder: (context, ref, _) {
+                capturedRef = ref;
+                final router = ref.watch(routerProvider);
+                return MaterialApp.router(
+                  routerConfig: router,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  locale: const Locale('id'),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        capturedRef.read(routerProvider).push(AppRoutes.transactionHistory);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TransactionHistoryPage), findsOneWidget);
+        expect(find.text('belum ada transaksi'), findsOneWidget);
+      },
+    );
   });
 }

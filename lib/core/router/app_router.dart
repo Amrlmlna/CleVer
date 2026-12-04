@@ -246,7 +246,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: AppRoutes.transactionHistory,
-        parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: (context, state) =>
             _buildPage(const TransactionHistoryPage(), state),
       ),
