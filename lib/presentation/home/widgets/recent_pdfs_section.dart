@@ -9,15 +9,17 @@ import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../../domain/entities/completed_cv.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
+import '../../drafts/providers/draft_provider.dart';
 import 'recent_pdf_card.dart';
 
 /// "pdf terbaru" — horizontal carousel of recently GENERATED documents
-/// (CompletedCV records, newest first, capped at 10), with loading, empty,
+/// (CompletedCV records, newest first, capped at 3), with loading, empty,
 /// and error states. Not drafts.
 class RecentPdfsSection extends ConsumerWidget {
   /// How many records the carousel shows — bounds Firestore/API reads.
-  static const int maxCards = 10;
+  static const int maxCards = 3;
 
   const RecentPdfsSection({super.key});
 
@@ -32,18 +34,23 @@ class RecentPdfsSection extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n.recentPdfsTitle,
-                style: CleverTypography.h4.copyWith(
-                  color: CleverColors.textPrimary,
+              Expanded(
+                child: Text(
+                  l10n.recentPdfsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: CleverTypography.h4.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
               TapFeedback.scale(
                 child: GestureDetector(
                   onTap: () {
                     AnalyticsService().trackRecentPdfViewAll();
+                    ref.read(draftsPendingTabProvider.notifier).state = 1;
                     context.go(AppRoutes.drafts);
                   },
                   child: Text(
@@ -63,7 +70,11 @@ class RecentPdfsSection extends ConsumerWidget {
           error: (error, stackTrace) => _RecentPdfsError(ref: ref),
           data: (cvs) {
             if (cvs.isEmpty) return const _RecentPdfsEmpty();
-            final shown = cvs.length > maxCards ? cvs.sublist(0, maxCards) : cvs;
+            final sorted = List<CompletedCV>.from(cvs)
+              ..sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+            final shown = sorted.length > maxCards
+                ? sorted.sublist(0, maxCards)
+                : sorted;
             return SizedBox(
               height: 264,
               child: ListView.separated(

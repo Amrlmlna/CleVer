@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_scroll_fade.dart';
 
 /// The drafts-page empty state, from the same art family as the home
 /// recent-PDFs one: illustration + h4 title + optional label subtitle.
@@ -15,7 +16,12 @@ class DraftsEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          CleverScrollFade.bottomFadeHeight(context),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

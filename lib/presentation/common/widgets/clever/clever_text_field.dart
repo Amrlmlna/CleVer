@@ -24,6 +24,7 @@ class CleverTextField extends StatefulWidget {
     this.textInputAction,
     this.validator,
     this.prefixIcon,
+    this.suffixIcon,
     this.focusNode,
     this.onSubmitted,
     this.onChanged,
@@ -42,6 +43,7 @@ class CleverTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
   final IconData? prefixIcon;
+  final Widget? suffixIcon;
   final FocusNode? focusNode;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
@@ -144,7 +146,7 @@ class _CleverTextFieldState extends State<CleverTextField> {
                   color: controlColor,
                 ),
               )
-            : null,
+            : widget.suffixIcon,
         filled: true,
         fillColor: fill,
         contentPadding: const EdgeInsets.symmetric(

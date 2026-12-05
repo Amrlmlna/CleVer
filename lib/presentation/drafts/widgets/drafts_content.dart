@@ -1,20 +1,31 @@
-import 'package:flutter/material.dart';
-import 'package:timeago/timeago.dart' as timeago;
+import 'dart:math' as math;
+
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/relative_time_formatter.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_pagination_bar.dart';
 import '../../common/widgets/clever/clever_pill.dart';
+import '../../common/widgets/clever/clever_scroll_fade.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import 'drafts_empty_state.dart';
 
 class DraftsContent extends StatefulWidget {
+  static const int foldersPerPage = 6;
+  static const int draftsPerPage = 8;
+
   final Map<String, List<CVData>> folders;
   final List<CVData> currentDrafts;
   final String? selectedFolderName;
   final String searchQuery;
+  final int? totalFolderCount;
   final bool isLoading;
   final String? errorMessage;
 
@@ -30,6 +41,7 @@ class DraftsContent extends StatefulWidget {
     required this.currentDrafts,
     required this.selectedFolderName,
     required this.searchQuery,
+    this.totalFolderCount,
     required this.isLoading,
     this.errorMessage,
     required this.onSearchChanged,
@@ -44,6 +56,12 @@ class DraftsContent extends StatefulWidget {
 }
 
 class _DraftsContentState extends State<DraftsContent> {
+  int _folderPage = 0;
+  int _draftPage = 0;
+
+  late final ScrollController _folderScrollController = ScrollController();
+  late final ScrollController _draftScrollController = ScrollController();
+
   // The controller owns the field's text: rebuilding the field with a fresh
   // controller (as the old inline TextField did) dropped the cursor and the
   // typed query on every parent rebuild.
@@ -54,23 +72,60 @@ class _DraftsContentState extends State<DraftsContent> {
   @override
   void didUpdateWidget(covariant DraftsContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.searchQuery != oldWidget.searchQuery &&
-        widget.searchQuery != _searchController.text) {
-      _searchController.value = TextEditingValue(
-        text: widget.searchQuery,
-        selection: TextSelection.collapsed(offset: widget.searchQuery.length),
-      );
+    if (widget.searchQuery != oldWidget.searchQuery) {
+      _folderPage = 0;
+      if (_folderScrollController.hasClients) {
+        _folderScrollController.jumpTo(0);
+      }
+      if (widget.searchQuery != _searchController.text) {
+        _searchController.value = TextEditingValue(
+          text: widget.searchQuery,
+          selection: TextSelection.collapsed(offset: widget.searchQuery.length),
+        );
+      }
+    }
+    if (widget.selectedFolderName != oldWidget.selectedFolderName) {
+      _draftPage = 0;
+      if (_draftScrollController.hasClients) {
+        _draftScrollController.jumpTo(0);
+      }
     }
   }
 
   @override
   void dispose() {
+    _folderScrollController.dispose();
+    _draftScrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
+  void _goToFolderPage(int page) {
+    setState(() => _folderPage = page);
+    if (_folderScrollController.hasClients) {
+      _folderScrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _goToDraftPage(int page) {
+    setState(() => _draftPage = page);
+    if (_draftScrollController.hasClients) {
+      _draftScrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return PopScope(
       canPop: widget.selectedFolderName == null,
       onPopInvokedWithResult: (didPop, result) {
@@ -79,244 +134,492 @@ class _DraftsContentState extends State<DraftsContent> {
           widget.onFolderSelected(null);
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.selectedFolderName == null) ...[
-              CleverTextField(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.selectedFolderName == null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: CleverTextField(
                 controller: _searchController,
-                hintText: AppLocalizations.of(context)!.searchJob,
+                hintText: l10n.searchJob,
                 surface: CleverFieldSurface.raised,
                 prefixIcon: Icons.search,
+                suffixIcon: widget.searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          widget.onSearchChanged('');
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
                 onChanged: widget.onSearchChanged,
               ),
-              const SizedBox(height: CleverSpacing.space12),
-            ],
-            Expanded(child: _buildContent(context)),
+            ),
+            const SizedBox(height: CleverSpacing.space12),
           ],
-        ),
+          Expanded(child: _buildContent(context)),
+        ],
       ),
     );
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     if (widget.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: CleverScrollFade.bottomFadeHeight(context),
+        ),
+        child: const Center(
+          child: CupertinoActivityIndicator(
+            radius: 14,
+            color: CleverColors.textPrimary,
+          ),
+        ),
+      );
     }
 
     if (widget.errorMessage != null) {
-      return Center(child: Text('Error: ${widget.errorMessage}'));
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          CleverScrollFade.bottomFadeHeight(context),
+        ),
+        child: Center(
+          child: Text(
+            'Error: ${widget.errorMessage}',
+            textAlign: TextAlign.center,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textDanger,
+            ),
+          ),
+        ),
+      );
     }
 
     if (widget.selectedFolderName != null) {
       return _buildDraftList(context, widget.currentDrafts);
-    } else {
-      if (widget.folders.isEmpty) {
-        return DraftsEmptyState(
-          title: AppLocalizations.of(context)!.noDrafts,
-          subtitle: AppLocalizations.of(context)!.draftsEmptySubtitle,
-        );
-      }
-      return _buildFolderGrid(context, widget.folders);
     }
+
+    if (widget.folders.isEmpty) {
+      if (widget.searchQuery.trim().isNotEmpty) {
+        return DraftsEmptyState(title: l10n.noMatchingJobs);
+      }
+      return DraftsEmptyState(
+        title: l10n.noDrafts,
+        subtitle: l10n.draftsEmptySubtitle,
+      );
+    }
+
+    return _buildFolderGrid(context, widget.folders);
+  }
+
+  DateTime _latestFolderDate(List<CVData> drafts) {
+    var latest = drafts.first.createdAt;
+    for (var i = 1; i < drafts.length; i++) {
+      if (drafts[i].createdAt.isAfter(latest)) {
+        latest = drafts[i].createdAt;
+      }
+    }
+    return latest;
   }
 
   Widget _buildFolderGrid(
     BuildContext context,
     Map<String, List<CVData>> folders,
   ) {
-    final keys = folders.keys.toList()..sort();
+    final l10n = AppLocalizations.of(context)!;
+    final keys = folders.keys.toList()
+      ..sort((a, b) {
+        final dateCompare = _latestFolderDate(
+          folders[b]!,
+        ).compareTo(_latestFolderDate(folders[a]!));
+        if (dateCompare != 0) return dateCompare;
+        return a.toLowerCase().compareTo(b.toLowerCase());
+      });
 
     if (keys.isEmpty) {
-      return DraftsEmptyState(
-        title: AppLocalizations.of(context)!.noMatchingJobs,
-      );
+      return DraftsEmptyState(title: l10n.noMatchingJobs);
     }
 
-    return GridView.builder(
-      padding: EdgeInsets.zero,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.85,
-      ),
-      itemCount: keys.length,
-      itemBuilder: (context, index) {
-        final title = keys[index];
-        final count = folders[title]!.length;
+    final totalPages = (keys.length / DraftsContent.foldersPerPage).ceil();
+    final effectivePage = _folderPage.clamp(0, totalPages - 1);
+    final startIndex = effectivePage * DraftsContent.foldersPerPage;
+    final endIndex = math.min(
+      startIndex + DraftsContent.foldersPerPage,
+      keys.length,
+    );
+    final pageKeys = keys.sublist(startIndex, endIndex);
+    final isFiltering = widget.searchQuery.trim().isNotEmpty;
 
-        return InkWell(
-          onTap: () => widget.onFolderSelected(title),
-          onLongPress: () =>
-              _showFolderOptions(context, title, folders[title]!),
-          borderRadius: BorderRadius.circular(CleverRadius.card),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: CleverColors.surfaceSelected,
-              borderRadius: BorderRadius.circular(CleverRadius.card),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CleverPill(
-                      label: count.toString().padLeft(2, '0'),
-                      selected: true,
-                      labelStyle: CleverTypography.micro,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                    ),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: const BoxDecoration(
-                        color: CleverColors.surfaceInverse,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.arrow_outward_rounded,
-                        color: CleverColors.textOnDark,
-                        size: 16,
-                      ),
-                    ),
-                  ],
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  isFiltering && widget.totalFolderCount != null
+                      ? l10n.draftsFolderFilteredCount(
+                          keys.length,
+                          widget.totalFolderCount!,
+                        )
+                      : l10n.draftsFolderCount(keys.length),
+                  style: CleverTypography.microWeight(
+                    FontWeight.w600,
+                  ).copyWith(color: CleverColors.textSecondary),
                 ),
-                const Spacer(),
+              ),
+              if (totalPages > 1)
                 Text(
-                  title,
-                  style: CleverTypography.h4.copyWith(
-                    color: CleverColors.textPrimary,
+                  l10n.paginationPageOf(effectivePage + 1, totalPages),
+                  style: CleverTypography.microWeight(
+                    FontWeight.w600,
+                  ).copyWith(color: CleverColors.textPrimary),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: CleverSpacing.space8),
+        Expanded(
+          child: CleverScrollFade(
+            child: CustomScrollView(
+              controller: _folderScrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.92,
+                        ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final title = pageKeys[index];
+                      final folderDrafts = folders[title]!;
+                      final count = folderDrafts.length;
+                      final latestDate = _latestFolderDate(folderDrafts);
+
+                      return TapFeedback.scale(
+                        child: Material(
+                          color: CleverColors.surfaceSelected,
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.card,
+                          ),
+                          child: InkWell(
+                            onTap: () => widget.onFolderSelected(title),
+                            onLongPress: () => _showFolderOptions(
+                              context,
+                              title,
+                              folderDrafts,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              CleverRadius.card,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(18),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      CleverPill(
+                                        label: count.toString().padLeft(2, '0'),
+                                        selected: true,
+                                        labelStyle: CleverTypography.micro,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 7,
+                                        ),
+                                      ),
+                                      Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: const BoxDecoration(
+                                          color: CleverColors.surfaceInverse,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.arrow_outward_rounded,
+                                          color: CleverColors.textOnDark,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    title,
+                                    style: CleverTypography.h4.copyWith(
+                                      color: CleverColors.textPrimary,
+                                    ),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: CleverSpacing.space8),
+                                  Text(
+                                    formatRelativeTime(latestDate, l10n),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: CleverTypography.micro.copyWith(
+                                      color: CleverColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }, childCount: pageKeys.length),
                   ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: CleverSpacing.space8),
-                Text(
-                  'DRAFTS',
-                  style: CleverTypography.micro.copyWith(
-                    color: CleverColors.textSecondary,
+                if (totalPages > 1)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: CleverPaginationBar(
+                        currentPage: effectivePage,
+                        totalPages: totalPages,
+                        rangeLabel: l10n.paginationRange(
+                          startIndex + 1,
+                          endIndex,
+                          keys.length,
+                        ),
+                        onPageChanged: _goToFolderPage,
+                      ),
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: CleverScrollFade.bottomNavClearance(context),
                   ),
                 ),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
   Widget _buildDraftList(BuildContext context, List<CVData> drafts) {
+    final l10n = AppLocalizations.of(context)!;
+
     if (drafts.isEmpty) {
-      return DraftsEmptyState(
-        title: AppLocalizations.of(context)!.folderEmpty,
-      );
+      return DraftsEmptyState(title: l10n.folderEmpty);
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 24),
-      itemCount: drafts.length,
-      separatorBuilder: (context, index) =>
-          const SizedBox(height: CleverSpacing.space16),
-      itemBuilder: (context, index) {
-        final draft = drafts[index];
-        final version = drafts.length - index;
-        final templateName = _getTemplateName(context, draft.styleId);
+    final sortedDrafts = List<CVData>.from(drafts)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-        return Dismissible(
-          key: Key(draft.id),
-          direction: DismissDirection.endToStart,
-          background: Container(
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 24),
-            decoration: BoxDecoration(
-              color: CleverColors.bgDanger,
-              borderRadius: BorderRadius.circular(CleverRadius.button),
-            ),
-            child: const Icon(
-              Icons.delete_outline_rounded,
-              color: CleverColors.textOnDark,
-            ),
-          ),
-          onDismissed: (_) => widget.onDraftDeleted(draft.id),
-          child: InkWell(
-            onTap: () => widget.onDraftSelected(draft),
-            onLongPress: () => _showOptions(context, draft),
-            borderRadius: BorderRadius.circular(CleverRadius.button),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceSelected,
-                borderRadius: BorderRadius.circular(CleverRadius.button),
+    final totalPages =
+        (sortedDrafts.length / DraftsContent.draftsPerPage).ceil();
+    final effectivePage = _draftPage.clamp(0, totalPages - 1);
+    final startIndex = effectivePage * DraftsContent.draftsPerPage;
+    final endIndex = math.min(
+      startIndex + DraftsContent.draftsPerPage,
+      sortedDrafts.length,
+    );
+    final pageDrafts = sortedDrafts.sublist(startIndex, endIndex);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.draftsItemCount(sortedDrafts.length),
+                  style: CleverTypography.microWeight(
+                    FontWeight.w600,
+                  ).copyWith(color: CleverColors.textSecondary),
+                ),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: CleverColors.surfaceInverse,
-                      borderRadius: BorderRadius.circular(CleverRadius.field),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'V${version.toString().padLeft(2, '0')}',
-                        style: CleverTypography.micro.copyWith(
-                          color: CleverColors.textOnDark,
+              if (totalPages > 1)
+                Text(
+                  l10n.paginationPageOf(effectivePage + 1, totalPages),
+                  style: CleverTypography.microWeight(
+                    FontWeight.w600,
+                  ).copyWith(color: CleverColors.textPrimary),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: CleverSpacing.space8),
+        Expanded(
+          child: CleverScrollFade(
+            child: CustomScrollView(
+              controller: _draftScrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+                  sliver: SliverList.separated(
+                    itemCount: pageDrafts.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: CleverSpacing.space12),
+                    itemBuilder: (context, index) {
+                      final draft = pageDrafts[index];
+                      final version =
+                          sortedDrafts.length - (startIndex + index);
+                      final templateName = _getTemplateName(
+                        context,
+                        draft.styleId,
+                      );
+
+                      return Dismissible(
+                        key: Key(draft.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 24),
+                          decoration: BoxDecoration(
+                            color: CleverColors.bgDanger,
+                            borderRadius: BorderRadius.circular(
+                              CleverRadius.button,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: CleverColors.textOnDark,
+                          ),
                         ),
+                        onDismissed: (_) => widget.onDraftDeleted(draft.id),
+                        child: TapFeedback.scale(
+                          child: Material(
+                            color: CleverColors.surfaceSelected,
+                            borderRadius: BorderRadius.circular(
+                              CleverRadius.button,
+                            ),
+                            child: InkWell(
+                              onTap: () => widget.onDraftSelected(draft),
+                              onLongPress: () => _showOptions(context, draft),
+                              borderRadius: BorderRadius.circular(
+                                CleverRadius.button,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: CleverColors.surfaceInverse,
+                                        borderRadius: BorderRadius.circular(
+                                          CleverRadius.field,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'V${version.toString().padLeft(2, '0')}',
+                                          style: CleverTypography.micro
+                                              .copyWith(
+                                                color: CleverColors.textOnDark,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: CleverSpacing.space16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            templateName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: CleverTypography.bodyStrong
+                                                .copyWith(
+                                                  color:
+                                                      CleverColors.textPrimary,
+                                                ),
+                                          ),
+                                          const SizedBox(
+                                            height: CleverSpacing.space4,
+                                          ),
+                                          Text(
+                                            formatRelativeTime(
+                                              draft.createdAt,
+                                              l10n,
+                                            ),
+                                            style: CleverTypography.micro
+                                                .copyWith(
+                                                  color: CleverColors
+                                                      .textSecondary,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: CleverSpacing.space12),
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: CleverColors.surfaceInverse,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.arrow_outward_rounded,
+                                        color: CleverColors.textOnDark,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                if (totalPages > 1)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: CleverPaginationBar(
+                        currentPage: effectivePage,
+                        totalPages: totalPages,
+                        rangeLabel: l10n.paginationRange(
+                          startIndex + 1,
+                          endIndex,
+                          sortedDrafts.length,
+                        ),
+                        onPageChanged: _goToDraftPage,
                       ),
                     ),
                   ),
-                  const SizedBox(width: CleverSpacing.space16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          templateName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: CleverTypography.bodyStrong.copyWith(
-                            color: CleverColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: CleverSpacing.space4),
-                        Text(
-                          timeago.format(draft.createdAt),
-                          style: CleverTypography.micro.copyWith(
-                            color: CleverColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: CleverScrollFade.bottomNavClearance(context),
                   ),
-                  const SizedBox(width: CleverSpacing.space12),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: CleverColors.surfaceInverse,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_outward_rounded,
-                      color: CleverColors.textOnDark,
-                      size: 16,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 

@@ -97,7 +97,7 @@ class CleverPageHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: 24),
                       ],
-                      Flexible(
+                      Expanded(
                         child: Text(
                           title,
                           style:
@@ -110,7 +110,7 @@ class CleverPageHeader extends StatelessWidget {
                         ),
                       ),
                       if (trailing != null) ...[
-                        const Spacer(),
+                        const SizedBox(width: 12),
                         trailing!,
                       ],
                     ],

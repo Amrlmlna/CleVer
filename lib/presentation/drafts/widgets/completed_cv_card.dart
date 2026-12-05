@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
@@ -24,31 +25,36 @@ class CompletedCVCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDownloading = ref.watch(downloadingCVsProvider).contains(cv.id);
 
-    return GestureDetector(
-      onTap: () => handleCompletedCVTap(context, ref, cv),
-      onLongPress: () => _showOptions(context, ref),
-      child: Stack(
-        children: [
-          CleverCvCard(cv: cv),
-          if (isDownloading)
-            Positioned.fill(
-              child: Container(
-                color: CleverColors.textPrimary.withValues(alpha: 0.4),
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: const AlwaysStoppedAnimation(
-                        CleverColors.textOnDark,
+    return TapFeedback.scale(
+      child: GestureDetector(
+        onTap: () => handleCompletedCVTap(context, ref, cv),
+        onLongPress: () => _showOptions(context, ref),
+        child: Stack(
+          children: [
+            CleverCvCard(cv: cv),
+            if (isDownloading)
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(CleverRadius.card),
+                  child: Container(
+                    color: CleverColors.textPrimary.withValues(alpha: 0.4),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(
+                            CleverColors.textOnDark,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -32,7 +32,7 @@ class CleverCvCard extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: const EdgeInsets.only(top: 11, left: 10, right: 9, bottom: 31),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 14),
       decoration: BoxDecoration(
         color: CleverColors.surfaceInverse,
         borderRadius: BorderRadius.circular(CleverRadius.card),
@@ -52,6 +52,7 @@ class CleverCvCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerRight,
             child: Opacity(
@@ -80,7 +81,7 @@ class _Preview extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(CleverRadius.field),
       child: AspectRatio(
-        aspectRatio: 186 / 172,
+        aspectRatio: 186 / 164,
         child: Container(
           color: CleverColors.surfaceSelected,
           child: Stack(

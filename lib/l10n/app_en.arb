@@ -1332,5 +1332,54 @@
   "previewEditPhotoShort": "edit",
   "slideToExport": "slide to export",
   "justNow": "just now",
-  "copyLabel": "copy"
+  "copyLabel": "copy",
+  "paginationRange": "{start}–{end} of {total}",
+  "@paginationRange": {
+    "placeholders": {
+      "start": { "type": "int" },
+      "end": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "paginationPageOf": "page {current}/{total}",
+  "@paginationPageOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "paginationPrevious": "previous page",
+  "paginationNext": "next page",
+  "draftsFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@draftsFolderCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "draftsFolderFilteredCount": "{shown} of {total} folders",
+  "@draftsFolderFilteredCount": {
+    "placeholders": {
+      "shown": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "draftsItemCount": "{count, plural, =1{1 draft} other{{count} drafts}}",
+  "@draftsItemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "pdfItemCount": "{count} pdf",
+  "@pdfItemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "pdfItemFilteredCount": "{shown} of {total} pdf",
+  "@pdfItemFilteredCount": {
+    "placeholders": {
+      "shown": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  }
 }

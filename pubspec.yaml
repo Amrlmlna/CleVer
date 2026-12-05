@@ -42,7 +42,6 @@ dependencies:
   shared_preferences: ^2.2.0
   uuid: ^4.0.0
   equatable: ^2.0.5
-  timeago: ^3.7.1
   http: ^1.6.0
   http_parser: ^4.1.0
   posthog_flutter: ^5.0.0

@@ -1183,5 +1183,14 @@
   "previewEditPhotoShort": "ubah",
   "slideToExport": "geser untuk ekspor",
   "justNow": "baru saja",
-  "copyLabel": "salin"
+  "copyLabel": "salin",
+  "paginationRange": "{start}–{end} dari {total}",
+  "paginationPageOf": "hal {current}/{total}",
+  "paginationPrevious": "halaman sebelumnya",
+  "paginationNext": "halaman berikutnya",
+  "draftsFolderCount": "{count} folder",
+  "draftsFolderFilteredCount": "{shown} dari {total} folder",
+  "draftsItemCount": "{count} draf",
+  "pdfItemCount": "{count} pdf",
+  "pdfItemFilteredCount": "{shown} dari {total} pdf"
 }

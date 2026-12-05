@@ -19,6 +19,10 @@ final draftsProvider = AsyncNotifierProvider<DraftsNotifier, List<CVData>>(
   DraftsNotifier.new,
 );
 
+/// Optional one-shot tab index requested before navigating to DraftsPage
+/// (0 = drafts, 1 = generated PDFs). Consumed once by DraftsPage.
+final draftsPendingTabProvider = StateProvider<int?>((ref) => null);
+
 class DraftsNotifier extends AsyncNotifier<List<CVData>> {
   late final DraftRepository _repository;
 

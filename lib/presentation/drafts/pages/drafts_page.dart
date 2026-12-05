@@ -33,7 +33,19 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    final pendingTab = ref.read(draftsPendingTabProvider);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: pendingTab?.clamp(0, 1) ?? 0,
+    );
+    if (pendingTab != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(draftsPendingTabProvider.notifier).state = null;
+        }
+      });
+    }
   }
 
   @override
@@ -107,6 +119,14 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
   Widget build(BuildContext context) {
     final draftsAsync = ref.watch(draftsProvider);
 
+    ref.listen<int?>(draftsPendingTabProvider, (_, next) {
+      if (next != null) {
+        setState(() => _selectedFolder = null);
+        _tabController.animateTo(next.clamp(0, 1));
+        ref.read(draftsPendingTabProvider.notifier).state = null;
+      }
+    });
+
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
       body: Column(
@@ -130,7 +150,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           // --- TAB BAR SECTION ---
           if (_selectedFolder == null) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
               // The pill follows the controller so a swipe between the tabs
               // keeps the toggle in sync.
               child: AnimatedBuilder(
@@ -152,17 +172,14 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
               ),
             ),
           ] else
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
                 _buildDraftsTab(draftsAsync),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: CompletedCVsGrid(),
-                ),
+                const CompletedCVsGrid(),
               ],
             ),
           ),
@@ -199,10 +216,17 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
         onFolderDeleted: _handleFolderDelete,
       ),
       data: (drafts) {
-        final filteredDrafts = _searchQuery.isEmpty
+        final totalFolderCount = drafts
+            .map((d) => d.jobTitle.isNotEmpty ? d.jobTitle : 'Tanpa Judul')
+            .toSet()
+            .length;
+        final normalizedQuery = _searchQuery.trim().toLowerCase();
+        final filteredDrafts = normalizedQuery.isEmpty
             ? drafts
             : drafts
-                  .where((d) => d.jobTitle.toLowerCase().contains(_searchQuery))
+                  .where(
+                    (d) => d.jobTitle.toLowerCase().contains(normalizedQuery),
+                  )
                   .toList();
         final Map<String, List<CVData>> folders = {};
         for (var draft in filteredDrafts) {
@@ -225,9 +249,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           currentDrafts: currentDrafts,
           selectedFolderName: _selectedFolder,
           searchQuery: _searchQuery,
+          totalFolderCount: totalFolderCount,
           isLoading: false,
-          onSearchChanged: (val) =>
-              setState(() => _searchQuery = val.toLowerCase()),
+          onSearchChanged: (val) => setState(() => _searchQuery = val),
           onFolderSelected: (val) => setState(() => _selectedFolder = val),
           onDraftSelected: _handleDraftSelection,
           onDraftDeleted: (id) => _handleDelete(id, currentDrafts.length),
