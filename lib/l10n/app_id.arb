@@ -1268,5 +1268,11 @@
   "txFooterProcessedByStore": "pembayaran diproses lewat Google Play",
   "txEmptyTitle": "belum ada transaksi",
   "txEmptySubtitle": "riwayat pembelian dan perpanjangan paket Pro kamu bakal muncul di sini.",
-  "txEmptyCta": "lihat paket Pro"
+  "txEmptyCta": "lihat paket Pro",
+  "previewWithPhoto": "dengan foto",
+  "previewWithoutPhoto": "tanpa foto",
+  "previewEditPhotoShort": "ubah",
+  "slideToExport": "geser untuk ekspor",
+  "justNow": "baru saja",
+  "copyLabel": "salin"
 }

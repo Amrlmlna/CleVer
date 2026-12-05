@@ -6155,6 +6155,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'explore Pro plans'**
   String get txEmptyCta;
+
+  /// No description provided for @previewWithPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'with photo'**
+  String get previewWithPhoto;
+
+  /// No description provided for @previewWithoutPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'no photo'**
+  String get previewWithoutPhoto;
+
+  /// No description provided for @previewEditPhotoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'edit'**
+  String get previewEditPhotoShort;
+
+  /// No description provided for @slideToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'slide to export'**
+  String get slideToExport;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get justNow;
+
+  /// No description provided for @copyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'copy'**
+  String get copyLabel;
 }
 
 class _AppLocalizationsDelegate

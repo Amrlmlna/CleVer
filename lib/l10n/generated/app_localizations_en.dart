@@ -3515,4 +3515,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txEmptyCta => 'explore Pro plans';
+
+  @override
+  String get previewWithPhoto => 'with photo';
+
+  @override
+  String get previewWithoutPhoto => 'no photo';
+
+  @override
+  String get previewEditPhotoShort => 'edit';
+
+  @override
+  String get slideToExport => 'slide to export';
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String get copyLabel => 'copy';
 }

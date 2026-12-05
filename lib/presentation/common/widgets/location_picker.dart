@@ -108,42 +108,67 @@ class _LocationPickerState extends State<LocationPicker> {
                   },
 
               optionsViewBuilder: (context, onSelected, options) {
+                final itemList = options.toList(growable: false);
                 return Align(
                   alignment: Alignment.topLeft,
-                  child: Material(
-                    elevation: 4.0,
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(12),
-                      ),
-                    ),
-                    child: Container(
-                      width: constraints.maxWidth,
-                      constraints: const BoxConstraints(maxHeight: 250),
-                      child: ListView.builder(
-                        padding: EdgeInsets.zero,
-                        itemCount: options.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final option = options.elementAt(index);
-                          return ListTile(
-                            title: Text(
-                              option['label']!,
-                              style: Theme.of(context).textTheme.bodyMedium,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Container(
+                        width: constraints.maxWidth,
+                        constraints: const BoxConstraints(maxHeight: 240),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: CleverColors.surfaceRaised,
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.field,
+                          ),
+                          border: Border.all(
+                            color: CleverColors.borderSubtle,
+                            width: CleverStrokes.hairline,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: CleverColors.surfaceInverse.withValues(
+                                alpha: 0.08,
+                              ),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
                             ),
-                            leading: Icon(
-                              Icons.place,
-                              size: 16,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.6),
-                            ),
-                            onTap: () => onSelected(option),
-                            hoverColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withValues(alpha: 0.05),
-                          );
-                        },
+                          ],
+                        ),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          shrinkWrap: true,
+                          itemCount: itemList.length,
+                          separatorBuilder: (_, _) => const Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: CleverColors.borderSubtle,
+                          ),
+                          itemBuilder: (BuildContext context, int index) {
+                            final option = itemList[index];
+                            return InkWell(
+                              onTap: () => onSelected(option),
+                              hoverColor: CleverColors.surfaceSelected.withValues(
+                                alpha: 0.5,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                child: Text(
+                                  option['label']!,
+                                  style: CleverTypography.label.copyWith(
+                                    color: CleverColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

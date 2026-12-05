@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/entities/skill.dart';
 import '../../../common/widgets/clever/clever_nav_action_bar.dart';
@@ -108,17 +109,12 @@ class CleverSkillsStep extends ConsumerWidget {
   }
 }
 
-/// Legacy-parity snackbar shim.
+/// Snackbar shim routing to the Clever 2.0 bottom toast.
 class CustomSnackBarHelper {
   static void showExists(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          AppLocalizations.of(context)!.cvDataExists,
-          style: CleverTypography.body.copyWith(color: CleverColors.textOnDark),
-        ),
-        backgroundColor: CleverColors.bgDanger,
-      ),
+    CustomSnackBar.showWarning(
+      context,
+      AppLocalizations.of(context)!.cvDataExists,
     );
   }
 }

@@ -6,6 +6,7 @@ import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_dictate_panel.dart';
@@ -422,30 +423,13 @@ DateTime _parseCertDate(String raw) {
   return DateTime.tryParse(dateStr) ?? DateTime.now();
 }
 
-/// Legacy-parity snackbar shim (the certification form has no rewrite
-/// backend call yet — kept for copy parity with the other sheets).
+/// Snackbar shim routing to the Clever 2.0 bottom toast.
 class CustomSnackBarHelper {
   static void showWarning(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: CleverTypography.body.copyWith(color: CleverColors.textOnDark),
-        ),
-        backgroundColor: CleverColors.bgDanger,
-      ),
-    );
+    CustomSnackBar.showWarning(context, message);
   }
 
   static void showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: CleverTypography.body.copyWith(color: CleverColors.textOnDark),
-        ),
-        backgroundColor: CleverColors.bgDanger,
-      ),
-    );
+    CustomSnackBar.showError(context, message);
   }
 }

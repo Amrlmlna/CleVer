@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_gender_chips.dart';
 import '../../../common/widgets/clever/clever_nav_action_bar.dart';
@@ -65,16 +66,9 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
 
   void _submit() {
     if (_name.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.fillNameError,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textOnDark,
-            ),
-          ),
-          backgroundColor: CleverColors.bgDanger,
-        ),
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.fillNameError,
       );
       return;
     }

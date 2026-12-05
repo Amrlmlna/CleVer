@@ -1,21 +1,29 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../../../core/services/storage_service.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../core/utils/image_normalizer.dart';
-import '../../profile/providers/profile_provider.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../profile/providers/profile_provider.dart';
 
+/// Unified studio photo dock docked at the bottom of `PreviewStage`:
+/// left avatar + edit pill and right 2-way `tanpa foto` / `dengan foto` switch.
 class PhotoToggleSettings extends ConsumerStatefulWidget {
   final String? photoUrl;
   final bool usePhoto;
   final Function(bool) onToggleChanged;
   final Function(bool) onUploadingChanged;
+  final String? userInitials;
 
   const PhotoToggleSettings({
     super.key,
@@ -23,6 +31,7 @@ class PhotoToggleSettings extends ConsumerStatefulWidget {
     required this.usePhoto,
     required this.onToggleChanged,
     required this.onUploadingChanged,
+    this.userInitials,
   });
 
   @override
@@ -104,6 +113,7 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
   }
 
   void _openPhotoPicker() {
+    if (_isUploading) return;
     final l10n = AppLocalizations.of(context)!;
 
     showCleverMediaSheet(
@@ -118,204 +128,178 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasPhoto = widget.photoUrl != null && widget.photoUrl!.isNotEmpty;
-    final colorScheme = Theme.of(context).colorScheme;
+    final initials = (widget.userInitials ?? '').trim();
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      child: _isUploading
-          ? _buildUploadingState(l10n, colorScheme)
-          : (!hasPhoto
-                ? _buildEmptyState(l10n, colorScheme)
-                : _buildFilledState(l10n, colorScheme)),
-    );
-  }
-
-  Widget _buildEmptyState(AppLocalizations l10n, ColorScheme colorScheme) {
-    return InkWell(
-      onTap: _openPhotoPicker,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-            width: 1.5,
-          ),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colorScheme.onSurface,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.add_a_photo_outlined,
-                color: colorScheme.surface,
-                size: 28,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.includeProfilePhoto,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-                letterSpacing: -0.5,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.uploadInstruction,
-              style: TextStyle(
-                fontSize: 12,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUploadingState(AppLocalizations l10n, ColorScheme colorScheme) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
+        color: CleverColors.bgCanvas,
+        borderRadius: BorderRadius.circular(CleverRadius.chip),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-          width: 1.5,
+          color: CleverColors.borderSubtle,
+          width: CleverStrokes.hairline,
         ),
       ),
-      child: Column(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SizedBox(
-            width: 32,
-            height: 32,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onSurface),
+          GestureDetector(
+            onTap: _openPhotoPicker,
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
+              decoration: BoxDecoration(
+                color: CleverColors.surfaceSelected,
+                borderRadius: BorderRadius.circular(CleverRadius.chip),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.surfaceField,
+                      shape: BoxShape.circle,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _isUploading
+                        ? const Center(
+                            child: SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: CleverColors.textPrimary,
+                              ),
+                            ),
+                          )
+                        : hasPhoto
+                        ? CachedNetworkImage(
+                            imageUrl: widget.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, _, _) => _AvatarFallback(
+                              initials: initials,
+                            ),
+                          )
+                        : _AvatarFallback(initials: initials),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.previewEditPhotoShort,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      height: 14 / 11,
+                      fontWeight: FontWeight.w600,
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.edit_outlined,
+                    size: 12,
+                    color: CleverColors.textPrimary,
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.uploadingPhoto,
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _SegmentPill(
+                    label: l10n.previewWithoutPhoto,
+                    selected: !widget.usePhoto,
+                    onTap: () => widget.onToggleChanged(false),
+                  ),
+                  const SizedBox(width: 2),
+                  _SegmentPill(
+                    label: l10n.previewWithPhoto,
+                    selected: widget.usePhoto,
+                    onTap: () => widget.onToggleChanged(true),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildFilledState(AppLocalizations l10n, ColorScheme colorScheme) {
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-          width: 1.5,
+class _AvatarFallback extends StatelessWidget {
+  const _AvatarFallback({required this.initials});
+
+  final String initials;
+
+  @override
+  Widget build(BuildContext context) {
+    if (initials.isNotEmpty) {
+      return Center(
+        child: Text(
+          initials,
+          style: GoogleFonts.inter(
+            fontSize: 11,
+            height: 14 / 11,
+            fontWeight: FontWeight.w600,
+            color: CleverColors.textPrimary,
+          ),
         ),
+      );
+    }
+    return const Center(
+      child: Icon(
+        Icons.add_a_photo_outlined,
+        size: 15,
+        color: CleverColors.textPrimary,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: _openPhotoPicker,
-              child: Stack(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: colorScheme.onSurface.withValues(alpha: 0.1),
-                        width: 2,
-                      ),
-                      image: DecorationImage(
-                        image: CachedNetworkImageProvider(widget.photoUrl!),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colorScheme.outlineVariant.withValues(
-                            alpha: 0.2,
-                          ),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        size: 14,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.includeProfilePhoto,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      letterSpacing: -0.5,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.usingMasterPhoto,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Switch.adaptive(
-              value: widget.usePhoto,
-              onChanged: widget.onToggleChanged,
-              activeTrackColor: colorScheme.onSurface,
-              activeThumbColor: colorScheme.surface,
-              inactiveTrackColor: colorScheme.onSurface.withValues(alpha: 0.1),
-              inactiveThumbColor: colorScheme.onSurfaceVariant,
-            ),
-          ],
+    );
+  }
+}
+
+class _SegmentPill extends StatelessWidget {
+  const _SegmentPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        height: 36,
+        padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? CleverColors.surfaceInverse : Colors.transparent,
+          borderRadius: BorderRadius.circular(CleverRadius.chip),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            height: 16 / 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected
+                ? CleverColors.textOnDark
+                : CleverColors.textSecondary,
+          ),
         ),
       ),
     );

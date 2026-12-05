@@ -3512,4 +3512,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get txEmptyCta => 'lihat paket Pro';
+
+  @override
+  String get previewWithPhoto => 'dengan foto';
+
+  @override
+  String get previewWithoutPhoto => 'tanpa foto';
+
+  @override
+  String get previewEditPhotoShort => 'ubah';
+
+  @override
+  String get slideToExport => 'geser untuk ekspor';
+
+  @override
+  String get justNow => 'baru saja';
+
+  @override
+  String get copyLabel => 'salin';
 }

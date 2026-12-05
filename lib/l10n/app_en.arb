@@ -1424,5 +1424,11 @@
   "txFooterProcessedByStore": "payments processed via Google Play",
   "txEmptyTitle": "no transactions yet",
   "txEmptySubtitle": "your Pro purchases and renewal history will show up here.",
-  "txEmptyCta": "explore Pro plans"
+  "txEmptyCta": "explore Pro plans",
+  "previewWithPhoto": "with photo",
+  "previewWithoutPhoto": "no photo",
+  "previewEditPhotoShort": "edit",
+  "slideToExport": "slide to export",
+  "justNow": "just now",
+  "copyLabel": "copy"
 }

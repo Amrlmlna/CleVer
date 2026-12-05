@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/clever/clever_colors.dart';
-import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/onboarding_auth_capture_provider.dart';
@@ -134,17 +133,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 }
 
-/// Legacy-parity snackbar shim (success styling matches the Clever look).
+/// Snackbar shim routing to the Clever 2.0 bottom toast.
 class CustomSnackBarHelper {
   static void showSuccess(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: CleverTypography.body.copyWith(color: CleverColors.textOnDark),
-        ),
-        backgroundColor: CleverColors.bgSuccess,
-      ),
-    );
+    CustomSnackBar.showSuccess(context, message);
   }
 }

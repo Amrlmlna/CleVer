@@ -264,9 +264,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
         loadingOpen = false;
       }
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('${l10n.unknownError}: $e')));
+        CustomSnackBar.showError(context, '${l10n.unknownError}: $e');
       }
     } finally {
       ocrService.dispose();

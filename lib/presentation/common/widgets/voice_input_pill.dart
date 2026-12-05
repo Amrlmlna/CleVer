@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/custom_snackbar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
@@ -93,10 +93,9 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
 
     if (!_speechAvailable) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.voiceSpeechUnavailable),
-          ),
+        CustomSnackBar.showWarning(
+          context,
+          AppLocalizations.of(context)!.voiceSpeechUnavailable,
         );
       }
       return;
@@ -143,11 +142,9 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
       widget.onParsed(result);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.voiceParseError),
-            backgroundColor: AppColors.error,
-          ),
+        CustomSnackBar.showError(
+          context,
+          AppLocalizations.of(context)!.voiceParseError,
         );
       }
     } finally {
