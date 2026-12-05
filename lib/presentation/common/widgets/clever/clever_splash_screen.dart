@@ -5,14 +5,16 @@ import 'package:lottie/lottie.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 
-/// Dedicated launch screen that plays the snapping-fingers Lottie mark
-/// unobstructed before heavy app bootstrap begins.
+/// Dedicated launch splash layer that plays the snapping-fingers Lottie mark
+/// unobstructed, then fades out cleanly once [fadeOut] is triggered.
 class CleverSplashScreen extends StatefulWidget {
   const CleverSplashScreen({
     super.key,
     required this.onAnimationComplete,
-    this.startDelay = const Duration(milliseconds: 150),
-    this.endHold = const Duration(milliseconds: 200),
+    this.fadeOut = false,
+    this.onDismissed,
+    this.startDelay = const Duration(milliseconds: 50),
+    this.fadeOutDuration = const Duration(milliseconds: 200),
   });
 
   static const String assetPath = 'assets/Lottie/SplashLogoSnap.json';
@@ -22,8 +24,10 @@ class CleverSplashScreen extends StatefulWidget {
   static const double logoSize = 214;
 
   final VoidCallback onAnimationComplete;
+  final bool fadeOut;
+  final VoidCallback? onDismissed;
   final Duration startDelay;
-  final Duration endHold;
+  final Duration fadeOutDuration;
 
   @override
   State<CleverSplashScreen> createState() => _CleverSplashScreenState();
@@ -59,34 +63,48 @@ class _CleverSplashScreenState extends State<CleverSplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: Center(
-        child: Lottie.asset(
-          CleverSplashScreen.assetPath,
-          controller: _controller,
-          width: CleverSplashScreen.logoSize,
-          height: CleverSplashScreen.logoSize,
-          fit: BoxFit.contain,
-          repeat: false,
-          frameBuilder: (context, child, composition) =>
-              composition != null ? child : _staticFallback(),
-          onLoaded: (composition) {
-            if (!mounted) return;
-            _controller.duration = composition.duration;
-            _timer?.cancel();
-            _timer = Timer(widget.startDelay, () {
-              if (!mounted) return;
-              _controller.forward(from: 0).whenComplete(() {
+    return IgnorePointer(
+      ignoring: widget.fadeOut,
+      child: AnimatedOpacity(
+        opacity: widget.fadeOut ? 0 : 1,
+        duration: widget.fadeOutDuration,
+        curve: Curves.easeOut,
+        onEnd: () {
+          if (widget.fadeOut) {
+            widget.onDismissed?.call();
+          }
+        },
+        child: ColoredBox(
+          color: CleverColors.bgCanvas,
+          child: Center(
+            child: Lottie.asset(
+              CleverSplashScreen.assetPath,
+              controller: _controller,
+              width: CleverSplashScreen.logoSize,
+              height: CleverSplashScreen.logoSize,
+              fit: BoxFit.contain,
+              repeat: false,
+              frameBuilder: (context, child, composition) =>
+                  composition != null ? child : _staticFallback(),
+              onLoaded: (composition) {
                 if (!mounted) return;
-                _timer = Timer(widget.endHold, _finish);
-              });
-            });
-          },
-          errorBuilder: (_, _, _) {
-            WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
-            return _staticFallback();
-          },
+                _controller.duration = composition.duration;
+                _timer?.cancel();
+                if (widget.startDelay <= Duration.zero) {
+                  _controller.forward(from: 0).whenComplete(_finish);
+                  return;
+                }
+                _timer = Timer(widget.startDelay, () {
+                  if (!mounted) return;
+                  _controller.forward(from: 0).whenComplete(_finish);
+                });
+              },
+              errorBuilder: (_, _, _) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
+                return _staticFallback();
+              },
+            ),
+          ),
         ),
       ),
     );

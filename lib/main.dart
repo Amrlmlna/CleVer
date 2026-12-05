@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +8,6 @@ import 'core/router/app_router.dart';
 import 'data/utils/data_error_mapper.dart';
 import 'presentation/common/widgets/clever/clever_offline_screen.dart';
 import 'presentation/common/widgets/clever/clever_splash_screen.dart';
-
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'presentation/onboarding/providers/onboarding_provider.dart';
 import 'presentation/profile/providers/profile_provider.dart';
@@ -96,10 +96,12 @@ class _BootstrapResult {
   const _BootstrapResult({
     required this.onboardingCompleted,
     required this.initialProfile,
+    required this.initialLocale,
   });
 
   final bool onboardingCompleted;
   final UserProfile? initialProfile;
+  final Locale? initialLocale;
 }
 
 class CleverApp extends StatefulWidget {
@@ -112,79 +114,139 @@ class CleverApp extends StatefulWidget {
 class _CleverAppState extends State<CleverApp> {
   _BootstrapResult? _bootstrap;
   bool _bootstrapping = false;
+  bool _animationDone = false;
+  bool _mountApp = false;
+  bool _fadeSplash = false;
+  bool _splashDismissed = false;
 
   @override
   void initState() {
     super.initState();
     PaintingBinding.instance.imageCache.maximumSizeBytes = 150 * 1024 * 1024;
+    // Kick off bootstrap after the first splash frame is scheduled so .env,
+    // Firebase, and SharedPreferences run concurrently with the Lottie playback.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runBootstrap());
   }
 
-  Future<void> _startBootstrapOnce() async {
-    if (_bootstrapping || _bootstrap != null) return;
+  Future<void> _runBootstrap() async {
+    if (_bootstrapping || _bootstrap != null || !mounted) return;
     _bootstrapping = true;
-
-    try {
-      await dotenv.load(fileName: '.env');
-    } catch (e) {
-      debugPrint('Error loading .env: $e');
-    }
-
-    try {
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
-      }
-      FirebaseMessaging.onBackgroundMessage(
-        NotificationService.firebaseMessagingBackgroundHandler,
-      );
-    } catch (e) {
-      debugPrint('Error initializing Firebase: $e');
-    }
 
     bool onboardingCompleted = false;
     UserProfile? initialProfile;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
-      final profileJson = prefs.getString('master_profile_data');
-      if (profileJson != null) {
-        initialProfile = UserProfile.fromJson(jsonDecode(profileJson));
-      }
-    } catch (e) {
-      debugPrint('Error loading bootstrap preferences: $e');
-    }
+    Locale? initialLocale;
+
+    await Future.wait([
+      () async {
+        try {
+          await dotenv.load(fileName: '.env');
+        } catch (e) {
+          debugPrint('Error loading .env: $e');
+        }
+      }(),
+      () async {
+        try {
+          if (Firebase.apps.isEmpty) {
+            await Firebase.initializeApp();
+          }
+          FirebaseMessaging.onBackgroundMessage(
+            NotificationService.firebaseMessagingBackgroundHandler,
+          );
+        } catch (e) {
+          debugPrint('Error initializing Firebase: $e');
+        }
+      }(),
+      () async {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
+          final profileJson = prefs.getString('master_profile_data');
+          if (profileJson != null) {
+            initialProfile = UserProfile.fromJson(jsonDecode(profileJson));
+          }
+          final savedLocaleCode = prefs.getString('language_code');
+          if (savedLocaleCode != null && savedLocaleCode.isNotEmpty) {
+            initialLocale = Locale(savedLocaleCode);
+          }
+        } catch (e) {
+          debugPrint('Error loading bootstrap preferences: $e');
+        }
+      }(),
+    ]);
 
     if (!mounted) return;
-    setState(() {
-      _bootstrap = _BootstrapResult(
-        onboardingCompleted: onboardingCompleted,
-        initialProfile: initialProfile,
-      );
+    _bootstrap = _BootstrapResult(
+      onboardingCompleted: onboardingCompleted,
+      initialProfile: initialProfile,
+      initialLocale: initialLocale,
+    );
+    _maybeRevealApp();
+  }
+
+  void _onSplashAnimationComplete() {
+    _animationDone = true;
+    _maybeRevealApp();
+  }
+
+  void _maybeRevealApp() {
+    if (!_animationDone || _bootstrap == null || _mountApp || !mounted) {
+      return;
+    }
+    setState(() => _mountApp = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() => _fadeSplash = true);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final bootstrap = _bootstrap;
-    if (bootstrap == null) {
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: CleverTheme.lightTheme,
-        home: CleverSplashScreen(onAnimationComplete: _startBootstrapOnce),
-      );
-    }
 
-    return ProviderScope(
-      overrides: [
-        onboardingProvider.overrideWith((ref) {
-          return OnboardingNotifier(
-            initialState: bootstrap.onboardingCompleted,
-          );
-        }),
-        masterProfileProvider.overrideWith((ref) {
-          return MasterProfileNotifier(initialState: bootstrap.initialProfile);
-        }),
-      ],
-      child: const MyApp(),
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_mountApp && bootstrap != null)
+              ProviderScope(
+                key: const ValueKey('app_root'),
+                overrides: [
+                  onboardingProvider.overrideWith((ref) {
+                    return OnboardingNotifier(
+                      initialState: bootstrap.onboardingCompleted,
+                    );
+                  }),
+                  masterProfileProvider.overrideWith((ref) {
+                    return MasterProfileNotifier(
+                      initialState: bootstrap.initialProfile,
+                    );
+                  }),
+                  if (bootstrap.initialLocale != null)
+                    localeNotifierProvider.overrideWith(
+                      (_) => LocaleNotifier(
+                        initialLocale: bootstrap.initialLocale,
+                      ),
+                    ),
+                ],
+                child: const MyApp(),
+              ),
+            if (!_splashDismissed)
+              CleverSplashScreen(
+                fadeOut: _fadeSplash,
+                onAnimationComplete: _onSplashAnimationComplete,
+                onDismissed: () {
+                  if (mounted) {
+                    setState(() => _splashDismissed = true);
+                  }
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -197,6 +259,8 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
+  Timer? _bgServicesTimer;
+
   @override
   void initState() {
     super.initState();
@@ -207,8 +271,19 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(completedCVSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
       ref.read(paymentSyncProvider).init();
-      _initBackgroundServices();
+      // Defer heavy third-party SDK init (RevenueCat, AdMob, Notifications)
+      // until after HomePage has completed its reveal transition.
+      _bgServicesTimer = Timer(
+        const Duration(milliseconds: 600),
+        _initBackgroundServices,
+      );
     });
+  }
+
+  @override
+  void dispose() {
+    _bgServicesTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _initBackgroundServices() async {

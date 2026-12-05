@@ -93,17 +93,20 @@ void main() {
   );
 
   testWidgets(
-    'CleverSplashScreen plays full animation + hold and calls onAnimationComplete once',
+    'CleverSplashScreen plays full animation, notifies once, and calls onDismissed after fadeOut',
     (WidgetTester tester) async {
       var completed = 0;
+      var dismissed = 0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: CleverSplashScreen(
-            onAnimationComplete: () => completed++,
-          ),
+      Widget buildHost({required bool fadeOut}) => MaterialApp(
+        home: CleverSplashScreen(
+          fadeOut: fadeOut,
+          onAnimationComplete: () => completed++,
+          onDismissed: () => dismissed++,
         ),
       );
+
+      await tester.pumpWidget(buildHost(fadeOut: false));
 
       // Allow AssetLottie load to complete; callback must not have fired yet.
       await tester.pump();
@@ -111,16 +114,21 @@ void main() {
       expect(find.byType(LottieBuilder), findsOneWidget);
       expect(completed, 0);
 
-      // Fire startDelay (150ms) and advance mid-way through the 850ms animation.
-      await tester.pump(const Duration(milliseconds: 160));
+      // Fire startDelay (50ms) and advance mid-way through the 850ms animation.
+      await tester.pump(const Duration(milliseconds: 60));
       await tester.pump(const Duration(milliseconds: 500));
       expect(completed, 0);
 
-      // Finish the 850ms animation, flush .whenComplete(), and fire endHold (200ms).
+      // Finish the 850ms animation; onAnimationComplete fires once.
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
       expect(completed, 1);
+      expect(dismissed, 0);
+
+      // Trigger fadeOut and advance past fadeOutDuration (200ms).
+      await tester.pumpWidget(buildHost(fadeOut: true));
+      await tester.pump(const Duration(milliseconds: 220));
+      expect(dismissed, 1);
     },
   );
 }

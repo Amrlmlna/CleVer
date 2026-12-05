@@ -4,9 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/ip_location_service.dart';
 
 class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(const Locale('en'));
+  LocaleNotifier({Locale? initialLocale})
+    : _hasInitialLocale = initialLocale != null,
+      super(initialLocale ?? const Locale('en'));
+
+  final bool _hasInitialLocale;
 
   Future<void> init() async {
+    if (_hasInitialLocale) return;
+
     final prefs = await SharedPreferences.getInstance();
     final savedCode = prefs.getString('language_code');
 
