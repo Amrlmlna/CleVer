@@ -52,6 +52,13 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
   void initState() {
     super.initState();
     _pageController = PageController(viewportFraction: 0.80, initialPage: 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AnalyticsService().trackMomentumStep(
+        'template_preview',
+        properties: {'template_id': ref.read(cvCreationProvider).selectedStyle},
+      );
+    });
   }
 
   @override
@@ -185,10 +192,6 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           return;
         }
 
-        AnalyticsService().trackPaywallViewed(
-          templateId: template.id,
-          source: 'pdf_download_attempt',
-        );
         final purchased = await PaymentService.presentPaywall(
           context,
           source: PaywallSource.templateLocked,
@@ -214,20 +217,23 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           locale: effectiveLocale,
           usePhoto: _usePhoto,
           onSuccess: () async {
-            if (mounted) {
-              if (!template.isSubscribed) {
-                ref.read(pendingPaywallProvider.notifier).state = true;
-              }
+            if (!mounted) return;
+            final container = ProviderScope.containerOf(context, listen: false);
 
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('has_generated_at_least_one_cv', true);
-
-              ref.read(reviewCheckProvider.notifier).state++;
-
-              if (mounted) {
-                context.go(AppRoutes.home);
-              }
+            if (!template.isSubscribed) {
+              container.read(pendingPaywallProvider.notifier).state = true;
             }
+
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setBool('has_generated_at_least_one_cv', true);
+
+            if (mounted) {
+              context.go(AppRoutes.home);
+            }
+
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              container.read(reviewCheckProvider.notifier).state++;
+            });
           },
         );
   }
@@ -239,11 +245,6 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final creationState = ref.watch(cvCreationProvider);
     final downloadState = ref.watch(cvDownloadProvider);
     final profile = ref.watch(profileControllerProvider).currentProfile;
-
-    AnalyticsService().trackMomentumStep(
-      'template_preview',
-      properties: {'template_id': creationState.selectedStyle},
-    );
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,

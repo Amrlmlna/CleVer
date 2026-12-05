@@ -5,6 +5,7 @@ import 'package:clever/presentation/common/widgets/in_app_notification.dart';
 import 'package:clever/presentation/common/widgets/location_picker.dart';
 import 'package:clever/presentation/common/widgets/swipe_to_confirm_button.dart';
 import 'package:clever/presentation/dashboard/widgets/dashboard_tutorial_factory.dart';
+import 'package:clever/presentation/onboarding/providers/clever_welcome_provider.dart';
 import 'package:clever/presentation/templates/widgets/photo_required_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -327,5 +328,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(InkWell), findsWidgets);
+  });
+
+  testWidgets('CoachMarkPopoverCard supports upward caret for single-step OCR', (
+    tester,
+  ) async {
+    var closed = false;
+    var finished = false;
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 322,
+              child: CoachMarkPopoverCard(
+                title: 'pindai lowongan',
+                description: 'ambil detail pekerjaan lewat kamera atau pdf.',
+                stepIndex: 0,
+                totalSteps: 1,
+                nextLabel: 'siap!',
+                caretDirection: CoachMarkCaretDirection.up,
+                onClose: () => closed = true,
+                onNext: () => finished = true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('pindai lowongan'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNothing);
+
+    await tester.tap(find.text('siap!'));
+    expect(finished, isTrue);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    expect(closed, isTrue);
+  });
+
+  test('CleverWelcomeState.fromJson preserves consented=false safely', () {
+    expect(CleverWelcomeState.fromJson({'consented': false}).consented, isFalse);
+    expect(CleverWelcomeState.fromJson({'consented': true}).consented, isTrue);
+    expect(CleverWelcomeState.fromJson(const {}).consented, isFalse);
   });
 }

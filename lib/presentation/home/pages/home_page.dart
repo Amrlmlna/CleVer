@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/review_service.dart';
@@ -31,11 +32,12 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final isNewUserFlow = ref.read(onboardingAuthCaptureProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AnalyticsService().trackHomepageViewed(
-        isNewUserFlow: ref.read(onboardingAuthCaptureProvider),
-      );
-      AnalyticsService().debugWarmup(); // Force PostHog property ingestion
+      AnalyticsService().trackHomepageViewed(isNewUserFlow: isNewUserFlow);
+      if (kDebugMode) {
+        AnalyticsService().debugWarmup();
+      }
       _checkAndShowSequentialPrompts();
     });
   }

@@ -60,16 +60,6 @@ class AnalyticsService {
     );
   }
 
-  Future<void> trackPaywallViewed({String? templateId, String? source}) async {
-    await trackEvent(
-      'paywall_viewed_post_generation',
-      properties: {
-        if (templateId != null) 'template_id': templateId,
-        if (source != null) 'source': source,
-      },
-    );
-  }
-
   Future<void> trackPaywallInteraction(
     String action, {
     String? templateId,
@@ -176,6 +166,16 @@ class AnalyticsService {
     await trackEvent(
       'cv_export_started',
       properties: {'template_id': templateId},
+    );
+  }
+
+  Future<void> trackCvExportSucceeded({
+    required String templateId,
+    required String locale,
+  }) async {
+    await trackEvent(
+      'cv_export_succeeded',
+      properties: {'template_id': templateId, 'locale': locale},
     );
   }
 

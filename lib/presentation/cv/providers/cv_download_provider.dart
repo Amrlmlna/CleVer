@@ -152,6 +152,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
             result,
             cvData,
             styleId,
+            effectiveLocale,
             onSuccess,
           );
           _localCache[cacheKey] = path;
@@ -176,6 +177,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
                   result,
                   cvData,
                   styleId,
+                  effectiveLocale,
                   onSuccess,
                 );
                 _localCache[cacheKey] = path;
@@ -195,6 +197,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     PDFGenerationResult result,
     CVData cvData,
     String styleId,
+    String locale,
     VoidCallback? onSuccess,
   ) async {
     final completedCV = await PDFExportService.finalizeExport(
@@ -204,6 +207,11 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
       styleId: styleId,
       remotePdfUrl: result.pdfUrl,
       remotePath: result.remotePath,
+    );
+
+    AnalyticsService().trackCvExportSucceeded(
+      templateId: styleId,
+      locale: locale,
     );
 
     await ref.read(completedCVProvider.notifier).addCompletedCV(completedCV);

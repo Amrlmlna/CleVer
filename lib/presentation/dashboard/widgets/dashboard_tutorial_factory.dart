@@ -7,6 +7,8 @@ import '../../../core/services/tutorial_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 
+enum CoachMarkCaretDirection { up, down }
+
 class DashboardTutorialFactory {
   static TutorialCoachMark create({
     required BuildContext context,
@@ -30,7 +32,7 @@ class DashboardTutorialFactory {
             align: ContentAlign.top,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             builder: (contentContext, controller) {
-              return _AnchoredSpeechBubble(
+              return AnchoredCoachMarkBubble(
                 targetKey: draftsKey,
                 title: l10n.tutorialDraftsTitle,
                 description: l10n.tutorialDraftsDesc,
@@ -56,7 +58,7 @@ class DashboardTutorialFactory {
             align: ContentAlign.top,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             builder: (contentContext, controller) {
-              return _AnchoredSpeechBubble(
+              return AnchoredCoachMarkBubble(
                 targetKey: profileKey,
                 title: l10n.tutorialProfileTitle,
                 description: l10n.tutorialProfileDesc,
@@ -100,8 +102,9 @@ class DashboardTutorialFactory {
   }
 }
 
-class _AnchoredSpeechBubble extends StatelessWidget {
-  const _AnchoredSpeechBubble({
+class AnchoredCoachMarkBubble extends StatelessWidget {
+  const AnchoredCoachMarkBubble({
+    super.key,
     required this.targetKey,
     required this.title,
     required this.description,
@@ -111,6 +114,8 @@ class _AnchoredSpeechBubble extends StatelessWidget {
     required this.onClose,
     required this.onNext,
     this.onPrevious,
+    this.caretDirection = CoachMarkCaretDirection.down,
+    this.horizontalInset = 16.0,
   });
 
   final GlobalKey targetKey;
@@ -122,6 +127,8 @@ class _AnchoredSpeechBubble extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback? onPrevious;
   final VoidCallback onNext;
+  final CoachMarkCaretDirection caretDirection;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +141,10 @@ class _AnchoredSpeechBubble extends StatelessWidget {
         if (renderObj is RenderBox && renderObj.hasSize) {
           final globalCenterX =
               renderObj.localToGlobal(Offset(renderObj.size.width / 2, 0)).dx;
-          caretCenterX = (globalCenterX - 16).clamp(28.0, width - 28.0);
+          caretCenterX = (globalCenterX - horizontalInset).clamp(
+            28.0,
+            width - 28.0,
+          );
         }
 
         return CoachMarkPopoverCard(
@@ -144,6 +154,7 @@ class _AnchoredSpeechBubble extends StatelessWidget {
           totalSteps: totalSteps,
           nextLabel: nextLabel,
           caretCenterX: caretCenterX,
+          caretDirection: caretDirection,
           onClose: onClose,
           onPrevious: onPrevious,
           onNext: onNext,
@@ -155,7 +166,7 @@ class _AnchoredSpeechBubble extends StatelessWidget {
 
 /// Speech-bubble coach-mark popover card matching Figma Frame 5 (`844:1763`):
 /// warm header gradient wash, `×` close button, `x/y` counter, circular `<`
-/// back button, dark Midnight CTA pill, and downward triangular caret.
+/// back button, dark Midnight CTA pill, and directional triangular caret.
 class CoachMarkPopoverCard extends StatelessWidget {
   const CoachMarkPopoverCard({
     super.key,
@@ -168,6 +179,7 @@ class CoachMarkPopoverCard extends StatelessWidget {
     required this.onNext,
     this.onPrevious,
     this.caretCenterX,
+    this.caretDirection = CoachMarkCaretDirection.down,
   });
 
   final String title;
@@ -179,6 +191,7 @@ class CoachMarkPopoverCard extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback onNext;
   final double? caretCenterX;
+  final CoachMarkCaretDirection caretDirection;
 
   static const double _caretWidth = 20;
   static const double _caretHeight = 11;
@@ -197,10 +210,45 @@ class CoachMarkPopoverCard extends StatelessWidget {
           (maxWidth - 24.0).clamp(24.0, double.infinity),
         );
 
+        final caretWidget = Transform.translate(
+          offset: caretDirection == CoachMarkCaretDirection.up
+              ? const Offset(0, 1)
+              : const Offset(0, -1),
+          child: SizedBox(
+            height: _caretHeight,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: (caretX - (_caretWidth / 2)).clamp(
+                    0.0,
+                    (maxWidth - _caretWidth).clamp(0.0, double.infinity),
+                  ),
+                ),
+                child: CustomPaint(
+                  size: const Size(_caretWidth, _caretHeight),
+                  painter: caretDirection == CoachMarkCaretDirection.up
+                      ? _UpCaretPainter(
+                          color: Color.lerp(
+                            CleverColors.surfaceOnDark,
+                            CleverColors.surfaceField,
+                            0.48,
+                          )!,
+                        )
+                      : const _DownCaretPainter(
+                          color: CleverColors.surfaceOnDark,
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (caretDirection == CoachMarkCaretDirection.up) caretWidget,
             Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
@@ -358,29 +406,7 @@ class CoachMarkPopoverCard extends StatelessWidget {
                 ],
               ),
             ),
-            Transform.translate(
-              offset: const Offset(0, -1),
-              child: SizedBox(
-                height: _caretHeight,
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: (caretX - (_caretWidth / 2)).clamp(
-                        0.0,
-                        (maxWidth - _caretWidth).clamp(0.0, double.infinity),
-                      ),
-                    ),
-                    child: CustomPaint(
-                      size: const Size(_caretWidth, _caretHeight),
-                      painter: const _DownCaretPainter(
-                        color: CleverColors.surfaceOnDark,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            if (caretDirection == CoachMarkCaretDirection.down) caretWidget,
           ],
         );
       },
@@ -405,5 +431,25 @@ class _DownCaretPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DownCaretPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _UpCaretPainter extends CustomPainter {
+  const _UpCaretPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(size.width / 2, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _UpCaretPainter oldDelegate) =>
       oldDelegate.color != color;
 }

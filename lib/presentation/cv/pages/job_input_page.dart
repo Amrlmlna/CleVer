@@ -6,8 +6,10 @@ import '../../../core/services/tutorial_service.dart';
 
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/utils/auth_guard.dart';
+import '../../dashboard/widgets/dashboard_tutorial_factory.dart';
 import '../providers/job_input_controller.dart';
 import '../widgets/job/job_input_content.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
@@ -102,57 +104,38 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
     _tutorialCoachMark = TutorialCoachMark(
       targets: [
         TargetFocus(
-          identify: "scan_button",
+          identify: 'scan_button',
           keyTarget: _scanButtonKey,
-          alignSkip: Alignment.bottomCenter,
+          shape: ShapeLightFocus.RRect,
+          radius: CleverRadius.chip,
+          enableOverlayTab: false,
+          enableTargetTab: true,
           contents: [
             TargetContent(
               align: ContentAlign.bottom,
-              builder: (context, controller) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.tutorialJobOcrTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20.0,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.tutorialJobOcrDesc,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 20),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: ElevatedButton(
-                      onPressed: () => controller.next(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(l10n.tutorialFinish),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              builder: (contentContext, controller) => AnchoredCoachMarkBubble(
+                targetKey: _scanButtonKey,
+                caretDirection: CoachMarkCaretDirection.up,
+                title: l10n.tutorialJobOcrTitle,
+                description: l10n.tutorialJobOcrDesc,
+                stepIndex: 0,
+                totalSteps: 1,
+                nextLabel: l10n.tutorialFinish,
+                onClose: controller.skip,
+                onNext: controller.next,
               ),
             ),
           ],
         ),
       ],
       onClickTarget: (target) {
-        if (target.identify == "scan_button") _showScanDialog();
+        if (target.identify == 'scan_button') _showScanDialog();
       },
-      colorShadow: Colors.black,
-      textSkip: l10n.skipIntro,
-      paddingFocus: 10,
-      opacityShadow: 0.8,
+      colorShadow: CleverColors.surfaceInverse,
+      opacityShadow: 0.64,
+      paddingFocus: 6,
+      hideSkip: true,
       onFinish: () => TutorialService().markJobOcrAsShown(),
       onSkip: () {
         TutorialService().markJobOcrAsShown();

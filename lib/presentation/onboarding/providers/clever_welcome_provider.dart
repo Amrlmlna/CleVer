@@ -89,7 +89,7 @@ class CleverWelcomeState {
             in json['reasons'] is List ? json['reasons']! as List : const [])
           if (_enumOrNull(CleverReason.values, name) case final r?) r,
       },
-      consented: json['consented'] is bool,
+      consented: json['consented'] == true,
     );
   }
 
