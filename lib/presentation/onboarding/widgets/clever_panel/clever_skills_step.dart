@@ -101,20 +101,13 @@ class CleverSkillsStep extends ConsumerWidget {
       (s) => s.name.toLowerCase() == result.name.toLowerCase(),
     );
     if (isDuplicate) {
-      CustomSnackBarHelper.showExists(context);
+      CustomSnackBar.showWarning(
+        context,
+        AppLocalizations.of(context)!.cvDataExists,
+      );
       return;
     }
 
     ref.read(onboardingFormProvider.notifier).updateSkills([...skills, result]);
-  }
-}
-
-/// Snackbar shim routing to the Clever 2.0 bottom toast.
-class CustomSnackBarHelper {
-  static void showExists(BuildContext context) {
-    CustomSnackBar.showWarning(
-      context,
-      AppLocalizations.of(context)!.cvDataExists,
-    );
   }
 }

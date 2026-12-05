@@ -60,7 +60,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     notifier.skipToFinal();
 
     if (mounted) {
-      CustomSnackBarHelper.showSuccess(
+      CustomSnackBar.showSuccess(
         context,
         AppLocalizations.of(context)!.cvImportedSuccess,
       );
@@ -130,12 +130,5 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         CleverCompleteStep(onFinish: _finishOnboarding),
       ],
     );
-  }
-}
-
-/// Snackbar shim routing to the Clever 2.0 bottom toast.
-class CustomSnackBarHelper {
-  static void showSuccess(BuildContext context, String message) {
-    CustomSnackBar.showSuccess(context, message);
   }
 }

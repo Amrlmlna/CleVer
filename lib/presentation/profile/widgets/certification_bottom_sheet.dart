@@ -155,7 +155,7 @@ class _CertificationBottomSheetState
 
   Future<void> _rewriteDescription() async {
     if (_descController.text.isEmpty) {
-      CustomSnackBarHelper.showWarning(
+      CustomSnackBar.showWarning(
         context,
         AppLocalizations.of(context)!.fillDescriptionFirst,
       );
@@ -192,7 +192,7 @@ class _CertificationBottomSheetState
     } catch (e) {
       if (mounted) {
         setState(() => _isRewriting = false);
-        CustomSnackBarHelper.showError(
+        CustomSnackBar.showError(
           context,
           AppLocalizations.of(context)!.rewriteFailed('$e'),
         );
@@ -421,15 +421,4 @@ DateTime _parseCertDate(String raw) {
     if (parsed != null) return parsed;
   }
   return DateTime.tryParse(dateStr) ?? DateTime.now();
-}
-
-/// Snackbar shim routing to the Clever 2.0 bottom toast.
-class CustomSnackBarHelper {
-  static void showWarning(BuildContext context, String message) {
-    CustomSnackBar.showWarning(context, message);
-  }
-
-  static void showError(BuildContext context, String message) {
-    CustomSnackBar.showError(context, message);
-  }
 }

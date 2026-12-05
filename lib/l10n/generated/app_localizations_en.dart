@@ -147,9 +147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'delete';
 
   @override
-  String get exitWithoutSaving => 'Discard';
-
-  @override
   String get failed => 'failed';
 
   @override
@@ -244,9 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startNow => 'start now';
 
   @override
-  String get stayHere => 'Cancel';
-
-  @override
   String get syncAnywhere => 'access from any device, auto-sync';
 
   @override
@@ -267,12 +261,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get untilNow => 'until now';
-
-  @override
-  String get uploadInstruction => 'tap to upload your professional photo';
-
-  @override
-  String get uploadingPhoto => 'uploading photo...';
 
   @override
   String get validatingLink => 'validating link...';
@@ -386,9 +374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUp => 'sign up';
 
   @override
-  String get unlockFeatures => 'activate job hunter pass';
-
-  @override
   String get userNotLoggedIn => 'user not logged in';
 
   @override
@@ -465,9 +450,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactHint => 'so we can get back to you...';
-
-  @override
-  String get contactOptional => 'email / whatsapp (optional)';
 
   @override
   String get degree => 'degree / major';
@@ -840,9 +822,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'you can edit everything anytime in your profile.';
 
   @override
-  String get cleverImportingTitle => 'importing';
-
-  @override
   String get cvDataExists => 'cv data already exists in your profile.';
 
   @override
@@ -1151,16 +1130,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drafts => 'drafts';
 
   @override
-  String get exportPdf => 'export pdf';
-
-  @override
   String get fetchingTemplates => 'curating best templates';
 
   @override
   String get folderEmpty => 'folder is empty';
-
-  @override
-  String get includeProfilePhoto => 'include profile photo';
 
   @override
   String get jobListScannerHint =>
@@ -1168,9 +1141,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locked => 'locked';
-
-  @override
-  String get loadingTemplatesBadge => 'loading templates';
 
   @override
   String get myCVs => 'my cvs';
@@ -1191,9 +1161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchGeneratedCvs => 'search generated cvs...';
 
   @override
-  String get premium => 'premium';
-
-  @override
   String get previewTemplate => 'preview template';
 
   @override
@@ -1211,13 +1178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usingMasterPhoto => 'using master profile photo';
-
-  @override
   String get viewDrafts => 'view drafts';
-
-  @override
-  String get generateCvFree => 'generate';
 
   @override
   String get cvExport => 'cv export';
@@ -1244,9 +1205,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeletedGoodbye => 'account successfully deleted. goodbye!';
-
-  @override
-  String get cleverUser => 'clever user';
 
   @override
   String get bugReport => 'bug report';
@@ -1326,9 +1284,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get message => 'message';
-
-  @override
-  String get recentTransactions => 'recent transactions';
 
   @override
   String get recentPdfsEmptySubtitle => 'your recent cvs will appear here.';
@@ -1454,9 +1409,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'notifications';
 
   @override
-  String get photoSettings => 'photo settings';
-
-  @override
   String photoUpdateError(String error) {
     return 'error uploading photo: $error';
   }
@@ -1472,9 +1424,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'privacy policy';
 
   @override
-  String get proBadge => 'pro';
-
-  @override
   String get profile => 'profile';
 
   @override
@@ -1482,9 +1431,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileEditNameTitle => 'edit name';
-
-  @override
-  String get profileLanguageName => 'english';
 
   @override
   String get profilePasswordResetSent => 'reset link sent to your email';
@@ -1502,9 +1448,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRowPassword => 'password';
 
   @override
-  String get profileRowSubscription => 'subscription';
-
-  @override
   String get profileRowTermsPrivacy => 'privacy & terms';
 
   @override
@@ -1517,21 +1460,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSectionPreferences => 'preferences';
 
   @override
-  String get profileSectionSubscriptionAndSecurity => 'subscription & security';
-
-  @override
   String get profileSettingsTitle => 'settings';
 
   @override
   String get profileSavedSuccess =>
       'profile saved! will be used for your next cv.';
-
-  @override
-  String get saveChangesMessage =>
-      'You have unsaved changes. Would you like to save them before leaving?';
-
-  @override
-  String get saveChangesTitle => 'Unsaved Changes';
 
   @override
   String get saveProfile => 'save profile';
@@ -1547,13 +1480,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wallet => 'wallet';
-
-  @override
-  String get noTransactionsYet => 'no transactions yet';
-
-  @override
-  String get walletEmptySubtitle =>
-      'your transactions will show up here once you buy or use credits';
 
   @override
   String get failedToLoadTransactions => 'failed to load transactions';
@@ -1621,31 +1547,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobHunterPass => 'job hunter pass';
 
   @override
-  String get getJobHunterPassNow => 'subscribe';
-
-  @override
-  String get paywallHeadline => 'Land Your Dream Job';
-
-  @override
-  String get bestValue => 'Best Value';
-
-  @override
-  String get downsellHeadline => 'Just Need It Today?';
-
-  @override
-  String get downsellCta => 'Try It for 24 Hours';
-
-  @override
-  String get downsellTrust => 'No auto-renew · One-time pass';
-
-  @override
-  String get noThanks => 'No thanks';
-
-  @override
-  String get paywallSimpleBenefit =>
-      'access all features and templates unlimited. no ads';
-
-  @override
   String get product24hTitle => '24 Hour Pass';
 
   @override
@@ -1688,40 +1589,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productLifetimeDesc => 'One-time payment · Forever';
 
   @override
-  String get passLifetime => 'lifetime';
-
-  @override
-  String get activate => 'activate';
-
-  @override
-  String subscriptionExpiryCount(String time) {
-    return 'expires in $time';
-  }
-
-  @override
-  String get upgradeNow => 'upgrade now';
-
-  @override
   String get deviceLimitReached =>
       'Device limit reached. Free exports are limited to 2 per device.';
-
-  @override
-  String get lifetimeAccessActive => 'You have Lifetime Access!';
-
-  @override
-  String get lifetimeAccessActiveDesc =>
-      'Enjoy unlimited CV generation and premium templates forever. No further actions needed.';
-
-  @override
-  String get upgradeToLifetime => 'Upgrade to Lifetime';
-
-  @override
-  String get upgradeToLifetimeDesc =>
-      'Get unlimited access forever and stop recurring billing.';
-
-  @override
-  String get cancelRecurringWarning =>
-      'You currently have an active subscription. Confirm now to instantly upgrade to Lifetime!';
 
   @override
   String get almostThere => 'almost there...';
@@ -3187,11 +3056,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String paywallAnnualSavingsSubline(String savings, String perApp) {
     return 'save $savings vs monthly · ≈ $perApp per application';
-  }
-
-  @override
-  String paywallAnnualSavingsSimple(String savings) {
-    return 'save $savings vs monthly';
   }
 
   @override

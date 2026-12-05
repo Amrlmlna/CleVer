@@ -141,9 +141,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get delete => 'hapus';
 
   @override
-  String get exitWithoutSaving => 'Abaikan';
-
-  @override
   String get failed => 'gagal';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get startNow => 'mulai sekarang';
 
   @override
-  String get stayHere => 'Batal';
-
-  @override
   String get syncAnywhere => 'akses dari device manapun, sync otomatis';
 
   @override
@@ -261,13 +255,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get untilNow => 'sampai sekarang';
-
-  @override
-  String get uploadInstruction =>
-      'ketuk untuk mengunggah foto profesional anda';
-
-  @override
-  String get uploadingPhoto => 'mengunggah foto...';
 
   @override
   String get validatingLink => 'memvalidasi link...';
@@ -381,9 +368,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get signUp => 'daftar';
 
   @override
-  String get unlockFeatures => 'aktifkan job hunter pass';
-
-  @override
   String get userNotLoggedIn => 'pengguna tidak masuk';
 
   @override
@@ -461,9 +445,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contactHint => 'biar kami bisa bales...';
-
-  @override
-  String get contactOptional => 'email / whatsapp (opsional)';
 
   @override
   String get degree => 'gelar / jurusan';
@@ -839,9 +820,6 @@ class AppLocalizationsId extends AppLocalizations {
       'semua data bisa kamu ubah kapan saja di profil.';
 
   @override
-  String get cleverImportingTitle => 'sedang mengimpor';
-
-  @override
   String get cvDataExists => 'data cv sudah ada di profilmu.';
 
   @override
@@ -1145,16 +1123,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get drafts => 'draf';
 
   @override
-  String get exportPdf => 'eksport pdf';
-
-  @override
   String get fetchingTemplates => 'memilih template terbaik';
 
   @override
   String get folderEmpty => 'folder kosong';
-
-  @override
-  String get includeProfilePhoto => 'sertakan foto profil';
 
   @override
   String get jobListScannerHint =>
@@ -1162,9 +1134,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get locked => 'terkunci';
-
-  @override
-  String get loadingTemplatesBadge => 'memuat template';
 
   @override
   String get myCVs => 'cv saya';
@@ -1185,9 +1154,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchGeneratedCvs => 'cari cv yang dihasilkan...';
 
   @override
-  String get premium => 'premium';
-
-  @override
   String get previewTemplate => 'pratinjau template';
 
   @override
@@ -1205,13 +1171,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get usingMasterPhoto => 'menggunakan foto master profile';
-
-  @override
   String get viewDrafts => 'lihat draft';
-
-  @override
-  String get generateCvFree => 'buat cv';
 
   @override
   String get cvExport => 'ekspor cv';
@@ -1238,9 +1198,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get accountDeletedGoodbye => 'akun berhasil dihapus. sampai jumpa!';
-
-  @override
-  String get cleverUser => 'pengguna clever';
 
   @override
   String get bugReport => 'lapor bug';
@@ -1315,9 +1272,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get message => 'pesan';
-
-  @override
-  String get recentTransactions => 'transaksi terakhir';
 
   @override
   String get recentPdfsEmptySubtitle => 'cv terbaru kamu akan muncul di sini.';
@@ -1443,9 +1397,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get notifications => 'notifikasi';
 
   @override
-  String get photoSettings => 'pengaturan foto';
-
-  @override
   String photoUpdateError(String error) {
     return 'gagal mengunggah foto: $error';
   }
@@ -1461,9 +1412,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get privacyPolicy => 'kebijakan privasi';
 
   @override
-  String get proBadge => 'pro';
-
-  @override
   String get profile => 'profil';
 
   @override
@@ -1471,9 +1419,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileEditNameTitle => 'edit nama';
-
-  @override
-  String get profileLanguageName => 'indonesia';
 
   @override
   String get profilePasswordResetSent => 'tautan reset dikirim ke email kamu';
@@ -1491,9 +1436,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileRowPassword => 'password';
 
   @override
-  String get profileRowSubscription => 'langganan';
-
-  @override
   String get profileRowTermsPrivacy => 'privasi dan ketentuan';
 
   @override
@@ -1506,21 +1448,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileSectionPreferences => 'preferensi';
 
   @override
-  String get profileSectionSubscriptionAndSecurity => 'langganan dan keamanan';
-
-  @override
   String get profileSettingsTitle => 'pengaturan';
 
   @override
   String get profileSavedSuccess =>
       'profil disimpan! bakal dipake buat cv-mu selanjutnya.';
-
-  @override
-  String get saveChangesMessage =>
-      'Ada perubahan yang belum disimpan. Ingin simpan dulu sebelum keluar?';
-
-  @override
-  String get saveChangesTitle => 'Perubahan Belum Tersimpan';
 
   @override
   String get saveProfile => 'simpan profil';
@@ -1536,13 +1468,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wallet => 'premium';
-
-  @override
-  String get noTransactionsYet => 'belum ada transaksi';
-
-  @override
-  String get walletEmptySubtitle =>
-      'transaksimu akan muncul di sini setelah kamu membeli atau menggunakan kredit';
 
   @override
   String get failedToLoadTransactions => 'gagal memuat transaksi';
@@ -1610,31 +1535,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get jobHunterPass => 'job hunter pass';
 
   @override
-  String get getJobHunterPassNow => 'berlangganan';
-
-  @override
-  String get paywallHeadline => 'Raih Pekerjaan Impianmu';
-
-  @override
-  String get bestValue => 'Nilai Terbaik';
-
-  @override
-  String get downsellHeadline => 'Butuh Buat Hari Ini Aja?';
-
-  @override
-  String get downsellCta => 'Coba Selama 24 Jam';
-
-  @override
-  String get downsellTrust => 'Tanpa perpanjangan otomatis · Sekali beli';
-
-  @override
-  String get noThanks => 'Tidak, terima kasih';
-
-  @override
-  String get paywallSimpleBenefit =>
-      'akses semua fitur dan template secara unlimited. tanpa iklan';
-
-  @override
   String get product24hTitle => 'Pass 24 Jam';
 
   @override
@@ -1677,40 +1577,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get productLifetimeDesc => 'Sekali bayar · Selamanya';
 
   @override
-  String get passLifetime => 'selamanya';
-
-  @override
-  String get activate => 'aktifkan';
-
-  @override
-  String subscriptionExpiryCount(String time) {
-    return 'berakhir dalam $time';
-  }
-
-  @override
-  String get upgradeNow => 'upgrade';
-
-  @override
   String get deviceLimitReached =>
       'Batas perangkat tercapai. Ekspor gratis dibatasi 2 per perangkat.';
-
-  @override
-  String get lifetimeAccessActive => 'Akses Selamanya Aktif!';
-
-  @override
-  String get lifetimeAccessActiveDesc =>
-      'Nikmati pembuatan CV tanpa batas dan template premium selamanya. Tidak perlu tindakan lebih lanjut.';
-
-  @override
-  String get upgradeToLifetime => 'Upgrade ke Akses Selamanya';
-
-  @override
-  String get upgradeToLifetimeDesc =>
-      'Dapatkan akses tanpa batas selamanya dan hentikan tagihan berulang.';
-
-  @override
-  String get cancelRecurringWarning =>
-      'Kamu masih memiliki langganan aktif. Konfirmasi sekarang untuk langsung beralih ke Akses Selamanya!';
 
   @override
   String get almostThere => 'sesaat lagi...';
@@ -3182,11 +3050,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String paywallAnnualSavingsSubline(String savings, String perApp) {
     return 'hemat $savings dari bulanan · ≈ $perApp per lamaran';
-  }
-
-  @override
-  String paywallAnnualSavingsSimple(String savings) {
-    return 'hemat $savings dari bulanan';
   }
 
   @override

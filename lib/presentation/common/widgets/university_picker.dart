@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/universities_data.dart';
-import '../../../../core/theme/clever/clever_colors.dart';
-import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../core/constants/universities_data.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import 'clever/clever_text_field.dart';

@@ -272,12 +272,6 @@ abstract class AppLocalizations {
   /// **'delete'**
   String get delete;
 
-  /// No description provided for @exitWithoutSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get exitWithoutSaving;
-
   /// No description provided for @failed.
   ///
   /// In en, this message translates to:
@@ -464,12 +458,6 @@ abstract class AppLocalizations {
   /// **'start now'**
   String get startNow;
 
-  /// No description provided for @stayHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get stayHere;
-
   /// No description provided for @syncAnywhere.
   ///
   /// In en, this message translates to:
@@ -511,18 +499,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'until now'**
   String get untilNow;
-
-  /// No description provided for @uploadInstruction.
-  ///
-  /// In en, this message translates to:
-  /// **'tap to upload your professional photo'**
-  String get uploadInstruction;
-
-  /// No description provided for @uploadingPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'uploading photo...'**
-  String get uploadingPhoto;
 
   /// No description provided for @validatingLink.
   ///
@@ -734,12 +710,6 @@ abstract class AppLocalizations {
   /// **'sign up'**
   String get signUp;
 
-  /// No description provided for @unlockFeatures.
-  ///
-  /// In en, this message translates to:
-  /// **'activate job hunter pass'**
-  String get unlockFeatures;
-
   /// No description provided for @userNotLoggedIn.
   ///
   /// In en, this message translates to:
@@ -889,12 +859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'so we can get back to you...'**
   String get contactHint;
-
-  /// No description provided for @contactOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'email / whatsapp (optional)'**
-  String get contactOptional;
 
   /// No description provided for @degree.
   ///
@@ -1574,12 +1538,6 @@ abstract class AppLocalizations {
   /// **'you can edit everything anytime in your profile.'**
   String get cleverCompleteFootnote;
 
-  /// Import loading screen title per staging
-  ///
-  /// In en, this message translates to:
-  /// **'importing'**
-  String get cleverImportingTitle;
-
   /// No description provided for @cvDataExists.
   ///
   /// In en, this message translates to:
@@ -2106,12 +2064,6 @@ abstract class AppLocalizations {
   /// **'drafts'**
   String get drafts;
 
-  /// No description provided for @exportPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'export pdf'**
-  String get exportPdf;
-
   /// No description provided for @fetchingTemplates.
   ///
   /// In en, this message translates to:
@@ -2124,12 +2076,6 @@ abstract class AppLocalizations {
   /// **'folder is empty'**
   String get folderEmpty;
 
-  /// No description provided for @includeProfilePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'include profile photo'**
-  String get includeProfilePhoto;
-
   /// No description provided for @jobListScannerHint.
   ///
   /// In en, this message translates to:
@@ -2141,12 +2087,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'locked'**
   String get locked;
-
-  /// No description provided for @loadingTemplatesBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'loading templates'**
-  String get loadingTemplatesBadge;
 
   /// No description provided for @myCVs.
   ///
@@ -2184,12 +2124,6 @@ abstract class AppLocalizations {
   /// **'search generated cvs...'**
   String get searchGeneratedCvs;
 
-  /// No description provided for @premium.
-  ///
-  /// In en, this message translates to:
-  /// **'premium'**
-  String get premium;
-
   /// No description provided for @previewTemplate.
   ///
   /// In en, this message translates to:
@@ -2220,23 +2154,11 @@ abstract class AppLocalizations {
   /// **'error loading templates: {error}'**
   String templateLoadError(Object error);
 
-  /// No description provided for @usingMasterPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'using master profile photo'**
-  String get usingMasterPhoto;
-
   /// No description provided for @viewDrafts.
   ///
   /// In en, this message translates to:
   /// **'view drafts'**
   String get viewDrafts;
-
-  /// No description provided for @generateCvFree.
-  ///
-  /// In en, this message translates to:
-  /// **'generate'**
-  String get generateCvFree;
 
   /// No description provided for @cvExport.
   ///
@@ -2279,12 +2201,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'account successfully deleted. goodbye!'**
   String get accountDeletedGoodbye;
-
-  /// No description provided for @cleverUser.
-  ///
-  /// In en, this message translates to:
-  /// **'clever user'**
-  String get cleverUser;
 
   /// No description provided for @bugReport.
   ///
@@ -2417,12 +2333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'message'**
   String get message;
-
-  /// No description provided for @recentTransactions.
-  ///
-  /// In en, this message translates to:
-  /// **'recent transactions'**
-  String get recentTransactions;
 
   /// No description provided for @recentPdfsEmptySubtitle.
   ///
@@ -2604,12 +2514,6 @@ abstract class AppLocalizations {
   /// **'notifications'**
   String get notifications;
 
-  /// No description provided for @photoSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'photo settings'**
-  String get photoSettings;
-
   /// No description provided for @photoUpdateError.
   ///
   /// In en, this message translates to:
@@ -2634,12 +2538,6 @@ abstract class AppLocalizations {
   /// **'privacy policy'**
   String get privacyPolicy;
 
-  /// No description provided for @proBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'pro'**
-  String get proBadge;
-
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
@@ -2657,12 +2555,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'edit name'**
   String get profileEditNameTitle;
-
-  /// No description provided for @profileLanguageName.
-  ///
-  /// In en, this message translates to:
-  /// **'english'**
-  String get profileLanguageName;
 
   /// No description provided for @profilePasswordResetSent.
   ///
@@ -2694,12 +2586,6 @@ abstract class AppLocalizations {
   /// **'password'**
   String get profileRowPassword;
 
-  /// No description provided for @profileRowSubscription.
-  ///
-  /// In en, this message translates to:
-  /// **'subscription'**
-  String get profileRowSubscription;
-
   /// No description provided for @profileRowTermsPrivacy.
   ///
   /// In en, this message translates to:
@@ -2724,12 +2610,6 @@ abstract class AppLocalizations {
   /// **'preferences'**
   String get profileSectionPreferences;
 
-  /// No description provided for @profileSectionSubscriptionAndSecurity.
-  ///
-  /// In en, this message translates to:
-  /// **'subscription & security'**
-  String get profileSectionSubscriptionAndSecurity;
-
   /// No description provided for @profileSettingsTitle.
   ///
   /// In en, this message translates to:
@@ -2741,18 +2621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'profile saved! will be used for your next cv.'**
   String get profileSavedSuccess;
-
-  /// No description provided for @saveChangesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You have unsaved changes. Would you like to save them before leaving?'**
-  String get saveChangesMessage;
-
-  /// No description provided for @saveChangesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unsaved Changes'**
-  String get saveChangesTitle;
 
   /// No description provided for @saveProfile.
   ///
@@ -2783,18 +2651,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'wallet'**
   String get wallet;
-
-  /// No description provided for @noTransactionsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'no transactions yet'**
-  String get noTransactionsYet;
-
-  /// No description provided for @walletEmptySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'your transactions will show up here once you buy or use credits'**
-  String get walletEmptySubtitle;
 
   /// No description provided for @failedToLoadTransactions.
   ///
@@ -2916,54 +2772,6 @@ abstract class AppLocalizations {
   /// **'job hunter pass'**
   String get jobHunterPass;
 
-  /// No description provided for @getJobHunterPassNow.
-  ///
-  /// In en, this message translates to:
-  /// **'subscribe'**
-  String get getJobHunterPassNow;
-
-  /// No description provided for @paywallHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Land Your Dream Job'**
-  String get paywallHeadline;
-
-  /// No description provided for @bestValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Best Value'**
-  String get bestValue;
-
-  /// No description provided for @downsellHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Just Need It Today?'**
-  String get downsellHeadline;
-
-  /// No description provided for @downsellCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Try It for 24 Hours'**
-  String get downsellCta;
-
-  /// No description provided for @downsellTrust.
-  ///
-  /// In en, this message translates to:
-  /// **'No auto-renew · One-time pass'**
-  String get downsellTrust;
-
-  /// No description provided for @noThanks.
-  ///
-  /// In en, this message translates to:
-  /// **'No thanks'**
-  String get noThanks;
-
-  /// No description provided for @paywallSimpleBenefit.
-  ///
-  /// In en, this message translates to:
-  /// **'access all features and templates unlimited. no ads'**
-  String get paywallSimpleBenefit;
-
   /// No description provided for @product24hTitle.
   ///
   /// In en, this message translates to:
@@ -3036,65 +2844,11 @@ abstract class AppLocalizations {
   /// **'One-time payment · Forever'**
   String get productLifetimeDesc;
 
-  /// No description provided for @passLifetime.
-  ///
-  /// In en, this message translates to:
-  /// **'lifetime'**
-  String get passLifetime;
-
-  /// No description provided for @activate.
-  ///
-  /// In en, this message translates to:
-  /// **'activate'**
-  String get activate;
-
-  /// No description provided for @subscriptionExpiryCount.
-  ///
-  /// In en, this message translates to:
-  /// **'expires in {time}'**
-  String subscriptionExpiryCount(String time);
-
-  /// No description provided for @upgradeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'upgrade now'**
-  String get upgradeNow;
-
   /// No description provided for @deviceLimitReached.
   ///
   /// In en, this message translates to:
   /// **'Device limit reached. Free exports are limited to 2 per device.'**
   String get deviceLimitReached;
-
-  /// No description provided for @lifetimeAccessActive.
-  ///
-  /// In en, this message translates to:
-  /// **'You have Lifetime Access!'**
-  String get lifetimeAccessActive;
-
-  /// No description provided for @lifetimeAccessActiveDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Enjoy unlimited CV generation and premium templates forever. No further actions needed.'**
-  String get lifetimeAccessActiveDesc;
-
-  /// No description provided for @upgradeToLifetime.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Lifetime'**
-  String get upgradeToLifetime;
-
-  /// No description provided for @upgradeToLifetimeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Get unlimited access forever and stop recurring billing.'**
-  String get upgradeToLifetimeDesc;
-
-  /// No description provided for @cancelRecurringWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'You currently have an active subscription. Confirm now to instantly upgrade to Lifetime!'**
-  String get cancelRecurringWarning;
 
   /// No description provided for @almostThere.
   ///
@@ -5579,12 +5333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'save {savings} vs monthly · ≈ {perApp} per application'**
   String paywallAnnualSavingsSubline(String savings, String perApp);
-
-  /// No description provided for @paywallAnnualSavingsSimple.
-  ///
-  /// In en, this message translates to:
-  /// **'save {savings} vs monthly'**
-  String paywallAnnualSavingsSimple(String savings);
 
   /// No description provided for @paywallMonthlyNudge.
   ///

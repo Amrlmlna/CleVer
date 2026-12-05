@@ -1,6 +1,5 @@
 {
   "@@locale": "id",
-
   "years": "{count, plural, other{{count} tahun}}",
   "@years": {
     "placeholders": {
@@ -79,7 +78,6 @@
   "untitled": "tanpa judul",
   "openPDF": "buka pdf",
   "delete": "hapus",
-  "exitWithoutSaving": "Abaikan",
   "failed": "gagal",
   "gender": "jenis kelamin",
   "viewAll": "lihat semua",
@@ -111,7 +109,6 @@
   "selectDate": "pilih tanggal",
   "skipIntro": "lewati",
   "startNow": "mulai sekarang",
-  "stayHere": "Batal",
   "syncAnywhere": "akses dari device manapun, sync otomatis",
   "syncData": "sinkronisasi data",
   "typeHere": "ketik di sini...",
@@ -119,8 +116,6 @@
   "unknownErrorDesc": "terjadi kesalahan, tapi kami tidak yakin apa penyebabnya.",
   "update": "perbarui",
   "untilNow": "sampai sekarang",
-  "uploadInstruction": "ketuk untuk mengunggah foto profesional anda",
-  "uploadingPhoto": "mengunggah foto...",
   "validatingLink": "memvalidasi link...",
   "writeSomething": "tulis sesuatu dong",
   "year": "tahun",
@@ -129,7 +124,6 @@
   "cleverNo": "tidak",
   "total": "total",
   "searchResult": "hasil pencarian",
-
   "alreadyHaveAccount": "sudah punya akun?",
   "authWallBuyCredits": "masuk untuk dapat pass",
   "authWallBuyCreditsDesc": "kamu perlu masuk untuk mengaktifkan job hunter pass",
@@ -157,7 +151,6 @@
   "resendEmail": "kirim ulang email verifikasi",
   "sendResetLink": "kirim tautan reset",
   "signUp": "daftar",
-  "unlockFeatures": "aktifkan job hunter pass",
   "userNotLoggedIn": "pengguna tidak masuk",
   "verificationEmailSent": "email verifikasi terkirim!",
   "verificationSentTo": "link verifikasi telah dikirim ke {email}. silakan cek kotak masuk dan folder spam anda.",
@@ -177,7 +170,6 @@
   "cleverGoogleSignIn": "Masuk dengan Google",
   "cleverEmailInvalid": "masukkan email yang valid",
   "cleverConsentLine": "Saya sudah membaca Kebijakan Privasi dan S&K",
-
   "addCertification": "tambah sertifikasi",
   "addEducation": "tambah pendidikan",
   "addExperience": "tambah pengalaman",
@@ -191,7 +183,6 @@
   "company": "perusahaan",
   "companyHint": "nama perusahaan (opsional)",
   "contactHint": "biar kami bisa bales...",
-  "contactOptional": "email / whatsapp (opsional)",
   "degree": "gelar / jurusan",
   "descriptionHint": "jelaskan tanggung jawab utama dan pencapaianmu...",
   "education": "pendidikan",
@@ -305,11 +296,6 @@
   "cleverCompleteCount": "{count} entri",
   "cleverCompleteRowHeader": "header — nama, kontak, tanggal lahir",
   "cleverCompleteFootnote": "semua data bisa kamu ubah kapan saja di profil.",
-  "cleverImportingTitle": "sedang mengimpor",
-  "@cleverImportingTitle": {
-    "description": "Import loading screen title per staging"
-  },
-
   "cvDataExists": "data cv sudah ada di profilmu.",
   "cvImportedSuccess": "cv berhasil diimport! mari lengkapi profilmu.",
   "importCV": "import cv",
@@ -365,7 +351,6 @@
   "ocrOrganizingData": "mengisi form otomatis",
   "scanJobPosting": "pindai lowongan kerja",
   "searchJob": "cari folder...",
-
   "cv": "cv",
   "aiAnalysisTitle": "analisis ai",
   "aiTailoringOptions": "opsi penyesuaian ai",
@@ -477,37 +462,29 @@
   "generateCVFirst": "buat cv pertama anda untuk melihatnya di sini",
   "draftsEmptySubtitle": "mulai bikin cv — draftnya bakal muncul di sini.",
   "drafts": "draf",
-  "exportPdf": "eksport pdf",
   "fetchingTemplates": "memilih template terbaik",
   "folderEmpty": "folder kosong",
-  "includeProfilePhoto": "sertakan foto profil",
   "jobListScannerHint": "nemu lowongan di sini? screenshot terus pake smart scanner kita buat rapihin data seketika!",
   "locked": "terkunci",
-  "loadingTemplatesBadge": "memuat template",
   "myCVs": "cv saya",
   "myDrafts": "draft saya",
   "navCareerBank": "career bank",
   "noDrafts": "belum ada draft.",
   "noMatchingPdfs": "ga ada pdf yang cocok.",
   "searchGeneratedCvs": "cari cv yang dihasilkan...",
-  "premium": "premium",
   "previewTemplate": "pratinjau template",
   "reviewData": "tinjau data",
   "reviewedByAI": "data & summary telah disesuaikan oleh ai",
   "selectTemplate": "pilih template",
   "templateLoadError": "gagal memuat template: {error}",
-  "usingMasterPhoto": "menggunakan foto master profile",
   "viewDrafts": "lihat draft",
-  "generateCvFree": "buat cv",
   "cvExport": "ekspor cv",
   "freeExportsLeft": "sisa {count} ekspor gratis",
   "templateRequiresPhoto": "template ini membutuhkan gambar",
   "templateRequiresPhotoDesc": "kamu memilih versi template dengan foto profil, tapi belum ada foto yang diunggah.",
   "useStyleWithoutPhoto": "gunakan versi template tanpa foto",
-
   "accountDeleteError": "gagal menghapus akun: {error}",
   "accountDeletedGoodbye": "akun berhasil dihapus. sampai jumpa!",
-  "cleverUser": "pengguna clever",
   "bugReport": "lapor bug",
   "completeProfileFirst": "lengkapi profil dulu untuk hasil terbaik",
   "confirmDelete": "konfirmasi penghapusan",
@@ -540,7 +517,6 @@
   "feedback": "masukan",
   "feedbackSubtitle": "ceritakan pengalamanmu atau laporkan masalah.",
   "message": "pesan",
-  "recentTransactions": "transaksi terakhir",
   "recentPdfsEmptySubtitle": "cv terbaru kamu akan muncul di sini.",
   "recentPdfsEmptyTitle": "belum ada cv terbaru",
   "recentPdfsError": "gagal memuat cv terbaru.",
@@ -606,7 +582,6 @@
   "notificationChannelGeneralTitle": "peringatan umum",
   "notificationNew": "notifikasi baru",
   "notifications": "notifikasi",
-  "photoSettings": "pengaturan foto",
   "photoUpdateError": "gagal mengunggah foto: {error}",
   "@photoUpdateError": {
     "placeholders": {
@@ -618,33 +593,25 @@
   "photoUpdateSuccess": "foto profil berhasil diperbarui!",
   "profilePhotoExportTooltip": "foto ini akan digunakan untuk setiap ekspor pdf yang menyertakan foto.",
   "privacyPolicy": "kebijakan privasi",
-  "proBadge": "pro",
   "profile": "profil",
   "profileEditNameSaved": "nama diperbarui",
   "profileEditNameTitle": "edit nama",
-  "profileLanguageName": "indonesia",
   "profilePasswordResetSent": "tautan reset dikirim ke email kamu",
   "profileRowFeedback": "umpan balik",
   "profileRowHelpCenter": "pusat bantuan",
   "profileRowLanguage": "bahasa",
   "profileRowPassword": "password",
-  "profileRowSubscription": "langganan",
   "profileRowTermsPrivacy": "privasi dan ketentuan",
   "profileSectionHelp": "bantuan",
   "profileSectionOthers": "lainnya",
   "profileSectionPreferences": "preferensi",
-  "profileSectionSubscriptionAndSecurity": "langganan dan keamanan",
   "profileSettingsTitle": "pengaturan",
   "profileSavedSuccess": "profil disimpan! bakal dipake buat cv-mu selanjutnya.",
-  "saveChangesMessage": "Ada perubahan yang belum disimpan. Ingin simpan dulu sebelum keluar?",
-  "saveChangesTitle": "Perubahan Belum Tersimpan",
   "saveProfile": "simpan profil",
   "sendFeedback": "kirim masukan",
   "suggestionsBugs": "saran & bug",
   "termsOfService": "syarat & ketentuan",
   "wallet": "premium",
-  "noTransactionsYet": "belum ada transaksi",
-  "walletEmptySubtitle": "transaksimu akan muncul di sini setelah kamu membeli atau menggunakan kredit",
   "failedToLoadTransactions": "gagal memuat transaksi",
   "transactionHistory": "riwayat transaksi",
   "reviewPromptTitle": "suka dengan CV barumu?",
@@ -659,21 +626,12 @@
   "tutorialProfileDesc": "rutin update dan kelola master profile kamu disini biar bikin cv makin low effort!.",
   "tutorialNext": "lanjut",
   "tutorialFinish": "siap!",
-
   "active": "aktif",
   "activePass": "pass aktif",
   "free": "gratis",
   "membershipStatus": "status keanggotaan",
   "subscriptionWarning": "anda memiliki job hunter pass yang aktif. menghapus akun akan menghentikan akses anda segera dan tidak dapat dikembalikan.",
   "jobHunterPass": "job hunter pass",
-  "getJobHunterPassNow": "berlangganan",
-  "paywallHeadline": "Raih Pekerjaan Impianmu",
-  "bestValue": "Nilai Terbaik",
-  "downsellHeadline": "Butuh Buat Hari Ini Aja?",
-  "downsellCta": "Coba Selama 24 Jam",
-  "downsellTrust": "Tanpa perpanjangan otomatis · Sekali beli",
-  "noThanks": "Tidak, terima kasih",
-  "paywallSimpleBenefit": "akses semua fitur dan template secara unlimited. tanpa iklan",
   "product24hTitle": "Pass 24 Jam",
   "product24hDesc": "Akses penuh selama 24 jam",
   "product3dTitle": "Pass 3 Hari",
@@ -707,24 +665,7 @@
   },
   "productLifetimeTitle": "Akses Selamanya",
   "productLifetimeDesc": "Sekali bayar · Selamanya",
-  "passLifetime": "selamanya",
-  "activate": "aktifkan",
-  "subscriptionExpiryCount": "berakhir dalam {time}",
-  "@subscriptionExpiryCount": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeNow": "upgrade",
   "deviceLimitReached": "Batas perangkat tercapai. Ekspor gratis dibatasi 2 per perangkat.",
-  "lifetimeAccessActive": "Akses Selamanya Aktif!",
-  "lifetimeAccessActiveDesc": "Nikmati pembuatan CV tanpa batas dan template premium selamanya. Tidak perlu tindakan lebih lanjut.",
-  "upgradeToLifetime": "Upgrade ke Akses Selamanya",
-  "upgradeToLifetimeDesc": "Dapatkan akses tanpa batas selamanya dan hentikan tagihan berulang.",
-  "cancelRecurringWarning": "Kamu masih memiliki langganan aktif. Konfirmasi sekarang untuk langsung beralih ke Akses Selamanya!",
-
   "almostThere": "sesaat lagi...",
   "analyzeProfileError": "gagal menganalisis profil: {error}",
   "category": "kategori",
@@ -762,11 +703,9 @@
   "voiceAnalyzing": "menganalisa...",
   "voiceAlmostDone": "hampir selesai...",
   "voiceSpeechUnavailable": "Layanan pengenalan suara tidak tersedia",
-
   "legalVersionLine": "Versi 1.0  ·  Berlaku 1 November 2026",
   "legalPrivacyDocName": "Kebijakan Privasi",
   "legalTermsDocName": "Syarat & Ketentuan",
-
   "legalPrivacy01Label": "Ringkasan",
   "legalPrivacy01Title": "Ringkasan dalam 30 detik",
   "legalPrivacy01SlideTitle": "Ringkasan dalam 30 detik",
@@ -775,7 +714,6 @@
   "legalPrivacy01Body2": "Yang kami lakukan: memakai data itu untuk membuat, menyimpan, dan mengekspor CV-mu; memproses pembayaran; menjaga layanan tetap aman; dan memahami bagian mana yang perlu diperbaiki.",
   "legalPrivacy01Body3": "Yang tidak kami lakukan: kami tidak menjual data pribadimu, tidak memakai isi CV-mu untuk melatih model AI publik, dan tidak mengirim CV-mu ke perusahaan atau perekrut mana pun. Kamu yang memutuskan kapan dan ke mana CV dikirim.",
   "legalPrivacy01Body4": "Kami memproses data berdasarkan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (“UU PDP”), dan menyiapkan praktik kami agar selaras dengan Peraturan Pemerintah No. 33 Tahun 2026 yang mulai berlaku 16 Januari 2027.",
-
   "legalPrivacy02Label": "Kendali data",
   "legalPrivacy02Title": "Siapa yang mengendalikan data kamu",
   "legalPrivacy02SlideTitle": "Siapa yang memegang datamu",
@@ -784,7 +722,6 @@
   "legalPrivacy02Body2": "Kontak untuk semua urusan privasi:\nEmail: cvfast-contact@gmail.com\nSubjek email yang disarankan: “Privasi CleverCV — [jenis permintaan]”",
   "legalPrivacy02Body3": "Permintaan hak, pertanyaan, dan laporan insiden ditangani oleh tim privasi kami melalui alamat tersebut. Kami tidak memungut biaya untuk permintaan yang wajar.",
   "legalPrivacy02Body4": "Batas yang perlu kamu tahu: saat dokumen ini diterbitkan, Clever Labs belum mencantumkan alamat badan usaha dan nomor registrasi penyelenggara sistem elektronik di halaman ini. Kami menandainya sebagai hal yang harus dilengkapi sebelum publikasi produksi dan tidak mengarangnya di sini.",
-
   "legalPrivacy03Label": "Data yang dikumpulkan",
   "legalPrivacy03Title": "Data apa yang kami kumpulkan",
   "legalPrivacy03SlideTitle": "Data apa yang kami ambil",
@@ -822,7 +759,6 @@
   "legalPrivacy03List3Item3Detail": "status hak akses langganan yang tersinkron dari toko aplikasi.",
   "legalPrivacy03Head4": "3.4  Data yang tidak kami ambil",
   "legalPrivacy03Body1": "Kami tidak mengakses kontak, SMS, kalender, riwayat panggilan, file di perangkat selain yang kamu pilih sendiri, atau lokasi GPS presisi. Mikrofon hanya aktif selama kamu menekan tombol dikte.",
-
   "legalPrivacy04Label": "Dasar hukum",
   "legalPrivacy04Title": "Mengapa kami memproses data kamu",
   "legalPrivacy04SlideTitle": "Kenapa kami memprosesnya",
@@ -848,7 +784,6 @@
   "legalPrivacy04List1Item9Detail": "Dasar hukum: kewajiban hukum.",
   "legalPrivacy04Body2": "Data pribadi spesifik. Tanggal lahir, jenis kelamin, foto, nilai akademik, dan riwayat karier dapat tergolong data pribadi yang bersifat spesifik menurut UU PDP. Untuk data seperti ini kami mengandalkan persetujuanmu yang diberikan saat kamu mengisi formulir, dan kamu dapat menariknya kapan saja. Menarik persetujuan tidak membatalkan pemrosesan yang sudah dilakukan, tetapi kami akan berhenti memproses data tersebut untuk tujuan yang kamu tolak.",
   "legalPrivacy04Body3": "Menolak atau menarik persetujuan. Kalau kamu menolak pemrosesan yang menjadi syarat layanan, sebagian fitur tidak bisa dipakai — misalnya kami tidak bisa membuat CV tanpa data pengalamanmu. Kami akan menjelaskan konsekuensinya saat kamu meminta.",
-
   "legalPrivacy05Label": "AI",
   "legalPrivacy05Title": "AI, dan apa yang terjadi pada tulisanmu",
   "legalPrivacy05SlideTitle": "Tulisanmu dan AI",
@@ -868,7 +803,6 @@
   "legalPrivacy05List1Item6Detail": "kami tidak memakai hasil AI untuk mengambil keputusan otomatis yang berdampak hukum atau signifikan terhadapmu, seperti menolak lamaran kerja. Semua hasil AI adalah saran yang harus kamu periksa.",
   "legalPrivacy05List1Item7": "Kesalahan AI",
   "legalPrivacy05List1Item7Detail": "model bahasa bisa menghasilkan informasi yang keliru, termasuk mengarang pengalaman atau angka. Kamu bertanggung jawab memeriksa CV sebelum mengirimkannya ke perekrut.",
-
   "legalPrivacy06Label": "Pihak ketiga",
   "legalPrivacy06Title": "Siapa lagi yang memproses data kamu",
   "legalPrivacy06SlideTitle": "Siapa lagi yang ikut memproses",
@@ -896,7 +830,6 @@
   "legalPrivacy06List1Item10Detail": "Untuk apa: mengubah ucapan menjadi teks.\nData utama: audio sementara.",
   "legalPrivacy06Body2": "Yang tidak kami lakukan: kami tidak menjual data pribadi, tidak membagikan isi CV ke jaringan perekrut, dan tidak mengizinkan penyedia iklan membaca isi CV-mu.",
   "legalPrivacy06Body3": "Tautan pihak ketiga. Aplikasi dapat membuka tautan ke situs lain, misalnya situs lowongan atau kebijakan toko aplikasi. Situs tersebut punya kebijakan privasi sendiri yang tidak kami kendalikan.",
-
   "legalPrivacy07Label": "Transfer internasional",
   "legalPrivacy07Title": "Data yang keluar dari Indonesia",
   "legalPrivacy07SlideTitle": "Data yang keluar dari Indonesia",
@@ -905,7 +838,6 @@
   "legalPrivacy07Body2": "Dasar transfer mengikuti Pasal 56 UU PDP: kami memastikan penerima terikat perjanjian pemrosesan data yang memberi tingkat pelindungan setara, termasuk klausul kontraktual standar Uni Eropa (SCC) untuk pengguna di EEA dan UK.",
   "legalPrivacy07Body3": "Risiko yang jujur: hukum negara lain dapat meminta akses data. Kami memilih penyedia yang menolak permintaan tanpa dasar hukum yang sah dan mempublikasikan laporan transparansi, tetapi kami tidak bisa menjanjikan bahwa permintaan tersebut tidak akan pernah terjadi.",
   "legalPrivacy07Body4": "Kamu dapat meminta informasi lebih lanjut tentang pengamanan transfer melalui kontak privasi.",
-
   "legalPrivacy08Label": "Retensi",
   "legalPrivacy08Title": "Berapa lama kami menyimpannya",
   "legalPrivacy08SlideTitle": "Berapa lama kami menyimpannya",
@@ -933,7 +865,6 @@
   "legalPrivacy08Body1": "Setelah masa simpan berakhir, kami menghapus atau memusnahkan data dan memberitahukannya kepadamu sesuai Pasal 45 UU PDP.",
   "legalPrivacy08CalloutTitle": "Yang masih perlu diperbaiki",
   "legalPrivacy08CalloutBody": "Draf yang tersimpan di server dan catatan penggunaan perangkat belum selalu ikut terhapus saat akun dihapus. Kami mencantumkan ini di matriks kepatuhan internal sebagai pekerjaan yang harus selesai sebelum rilis, dan tidak mengklaim sebaliknya di sini.",
-
   "legalPrivacy09Label": "Hak pengguna",
   "legalPrivacy09Title": "Hak kamu",
   "legalPrivacy09SlideTitle": "Hak kamu atas datamu",
@@ -951,7 +882,6 @@
   "legalPrivacy09Body2": "Cara meminta: kirim email ke cvfast-contact@gmail.com dengan subjek “Privasi CleverCV — [jenis permintaan]”. Kami akan meminta bukti identitas secukupnya untuk memastikan data tidak diberikan kepada orang yang salah.",
   "legalPrivacy09Body3": "Waktu tanggapan: 3 × 24 jam untuk perbaikan data, dan paling lambat 14 hari kerja untuk permintaan lain. Kalau kami butuh waktu lebih, kami akan memberi tahu alasannya.",
   "legalPrivacy09Body4": "Pengguna di EEA dan UK. Kamu juga berhak berdasarkan GDPR dan UK GDPR untuk mengakses, memperbaiki, menghapus, membatasi, memindahkan data, menolak pemrosesan, dan mengajukan keluhan ke otoritas pelindungan data di negara tempatmu tinggal. Kami menanggapi permintaan GDPR dalam 1 bulan. Kami tidak melakukan pengambilan keputusan otomatis yang berdampak signifikan terhadapmu.",
-
   "legalPrivacy10Label": "Keamanan",
   "legalPrivacy10Title": "Bagaimana kami menjaga keamanan",
   "legalPrivacy10SlideTitle": "Cara kami menjaganya",
@@ -963,7 +893,6 @@
   "legalPrivacy10List1Item5": "Kami mencatat aktivitas sistem untuk mendeteksi penyalahgunaan.",
   "legalPrivacy10Body1": "Kalau terjadi kegagalan pelindungan data, kami akan memberi tahu kamu dan lembaga pengawas secara tertulis paling lambat 3 × 24 jam sejak diketahui, sesuai Pasal 46 UU PDP, dan menjelaskan data apa yang terdampak serta langkah yang bisa kamu ambil.",
   "legalPrivacy10Body2": "Peranmu: jaga kerahasiaan kata sandi, aktifkan kunci layar perangkat, dan jangan membagikan tautan CV yang bersifat pribadi. Kalau kamu menduga akunmu diambil alih, hubungi kami segera.",
-
   "legalPrivacy11Label": "Usia minimum",
   "legalPrivacy11Title": "Pengguna di bawah 18 tahun",
   "legalPrivacy11SlideTitle": "Kalau kamu di bawah 18",
@@ -975,7 +904,6 @@
   "legalPrivacy11List1Item5": "Jika kami mengetahui bahwa data anak di bawah 13 tahun dikumpulkan tanpa dasar yang sah, kami akan menghapusnya.",
   "legalPrivacy11CalloutTitle": "Yang perlu diperbaiki",
   "legalPrivacy11CalloutBody": "Aplikasi belum memiliki gerbang verifikasi usia. Kami mencantumkannya sebagai penghalang rilis, bukan sebagai kontrol yang sudah berjalan.",
-
   "legalPrivacy12Label": "Versi dokumen",
   "legalPrivacy12Title": "Perubahan, versi, dan kontak",
   "legalPrivacy12SlideTitle": "Versi dan perubahan",
@@ -990,7 +918,6 @@
   "legalPrivacy12List2Item2": "PP No. 33 Tahun 2026 tentang Peraturan Pelaksanaan UU PDP — berlaku 16 Januari 2027",
   "legalPrivacy12List2Item3": "UU No. 1 Tahun 2024 tentang Perubahan Kedua UU ITE — peraturan.bpk.go.id/Details/274494",
   "legalPrivacy12List2Item4": "UU No. 8 Tahun 1999 tentang Perlindungan Konsumen, Pasal 18",
-
   "legalTerms01Label": "Ringkasan",
   "legalTerms01Title": "Ringkasan",
   "legalTerms01SlideTitle": "Sebelum kamu mulai",
@@ -1000,7 +927,6 @@
   "legalTerms01List1Item3": "Sebagian fitur berbayar. Harga dan ketentuan pembelian ditampilkan di Google Play atau App Store sebelum kamu membayar.",
   "legalTerms01List1Item4": "AI bisa salah. Periksa setiap CV sebelum dikirim ke perekrut.",
   "legalTerms01List1Item5": "Kamu dapat menghapus akun kapan saja dari dalam aplikasi.",
-
   "legalTerms02Label": "Definisi",
   "legalTerms02Title": "Definisi",
   "legalTerms02SlideTitle": "Istilah yang kami pakai",
@@ -1017,7 +943,6 @@
   "legalTerms02List1Item5Detail": "paket akses berbayar dengan durasi tertentu.",
   "legalTerms02List1Item6": "Toko Aplikasi",
   "legalTerms02List1Item6Detail": "Google Play Store atau Apple App Store.",
-
   "legalTerms03Label": "Akun",
   "legalTerms03Title": "Akun dan kelayakan",
   "legalTerms03SlideTitle": "Akun dan kelayakan",
@@ -1027,7 +952,6 @@
   "legalTerms03List1Item3": "Satu orang sebaiknya menggunakan satu akun. Kamu bertanggung jawab menjaga kerahasiaan kata sandi dan perangkatmu.",
   "legalTerms03List1Item4": "Kamu bertanggung jawab atas semua aktivitas yang terjadi melalui Akunmu. Beri tahu kami segera jika mencurigai akses tanpa izin.",
   "legalTerms03List1Item5": "Kami dapat meminta verifikasi tambahan jika terdapat indikasi penyalahgunaan, penipuan, atau pelanggaran syarat ini.",
-
   "legalTerms04Label": "Layanan",
   "legalTerms04Title": "Layanan yang kami sediakan",
   "legalTerms04SlideTitle": "Layanan yang kami sediakan",
@@ -1044,7 +968,6 @@
   "legalTerms04List2Item3": "bahwa Keluaran AI bebas dari kesalahan atau cocok untuk posisi tertentu;",
   "legalTerms04List2Item4": "bahwa templat tertentu akan tersedia selamanya.",
   "legalTerms04Body2": "Fitur uji coba. Sebagian fitur dapat ditandai sebagai beta. Fitur beta bisa berubah atau dihentikan tanpa pemberitahuan panjang, dan kami akan berusaha memberi tahu sebelum menghentikannya secara permanen.",
-
   "legalTerms05Label": "AI",
   "legalTerms05Title": "AI dan Keluaran AI",
   "legalTerms05SlideTitle": "AI dan Keluaran AI",
@@ -1054,7 +977,6 @@
   "legalTerms05List1Item3": "Kami tidak menggunakan hasil AI untuk membuat keputusan otomatis yang berdampak hukum terhadapmu, misalnya menolak akses atau menetapkan skor kelayakan kerja.",
   "legalTerms05List1Item4": "Kamu tidak boleh mengandalkan CleverCV sebagai satu-satunya sumber kebenaran atas riwayat hidupmu. Data yang kamu masukkan harus dapat kamu buktikan jika perekrut memintanya.",
   "legalTerms05List1Item5": "Kami dapat membatasi jumlah permintaan AI per akun untuk menjaga kestabilan layanan dan mencegah penyalahgunaan.",
-
   "legalTerms06Label": "Langganan",
   "legalTerms06Title": "Langganan, pembayaran, dan pengembalian dana",
   "legalTerms06SlideTitle": "Langganan dan dana kembali",
@@ -1071,7 +993,6 @@
   "legalTerms06List1Item5Detail": "Kami dapat mengubah harga untuk periode berikutnya. Perubahan tidak berlaku surut dan akan ditampilkan di Toko Aplikasi sebelum kamu membayar.",
   "legalTerms06List1Item6": "Penghapusan akun dengan langganan aktif",
   "legalTerms06List1Item6Detail": "Menghapus akun akan menghilangkan akses ke sisa periode yang sudah dibayar. Aplikasi akan memperingatkanmu sebelum melanjutkan. Pengembalian dana mengikuti kebijakan Toko Aplikasi dan hukum yang berlaku.",
-
   "legalTerms07Label": "Konten Kamu",
   "legalTerms07Title": "Konten Kamu",
   "legalTerms07SlideTitle": "Konten Kamu",
@@ -1085,7 +1006,6 @@
   "legalTerms07List1Item3Detail": "Kami tidak memakai isi CV-mu untuk melatih model AI publik dan tidak menjualnya.",
   "legalTerms07List1Item4": "Penyimpanan",
   "legalTerms07List1Item4Detail": "Kamu bertanggung jawab menyimpan salinan CV yang penting. Kami bukan layanan pencadangan dan tidak menjamin pemulihan data yang telah kamu hapus.",
-
   "legalTerms08Label": "Penggunaan dilarang",
   "legalTerms08Title": "Penggunaan yang dilarang",
   "legalTerms08SlideTitle": "Penggunaan yang dilarang",
@@ -1101,7 +1021,6 @@
   "legalTerms08List1Item8": "menggunakan Layanan untuk spam, penipuan, atau menyamar sebagai pihak lain;",
   "legalTerms08List1Item9": "mengganggu keamanan atau integritas Layanan.",
   "legalTerms08Body2": "Pelanggaran dapat menyebabkan penangguhan atau penghentian akun sesuai bagian 10.",
-
   "legalTerms09Label": "Kekayaan intelektual",
   "legalTerms09Title": "Kekayaan intelektual",
   "legalTerms09SlideTitle": "Kekayaan intelektual",
@@ -1110,7 +1029,6 @@
   "legalTerms09List1Item2": "Kami memberimu lisensi terbatas, tidak dapat dialihkan, dan tidak eksklusif untuk memakai Layanan sesuai syarat ini. Lisensi ini berhenti jika akunmu ditutup.",
   "legalTerms09List1Item3": "Kamu tidak boleh menggunakan merek atau logo kami tanpa izin tertulis.",
   "legalTerms09List1Item4": "Masukan. Jika kamu mengirim saran atau laporan, kamu mengizinkan kami memakainya untuk memperbaiki Layanan tanpa kewajiban membayar. Kami tidak akan mempublikasikan identitasmu tanpa izin.",
-
   "legalTerms10Label": "Penangguhan akun",
   "legalTerms10Title": "Penangguhan, penghentian, dan penghapusan akun",
   "legalTerms10SlideTitle": "Penangguhan dan penghapusan",
@@ -1119,7 +1037,6 @@
   "legalTerms10List1Item2": "Kami dapat menangguhkan Akun jika ada indikasi pelanggaran berat, penipuan, ancaman keamanan, atau kewajiban hukum. Kecuali keadaan mendesak atau diwajibkan hukum, kami akan: memberi tahu alasan penangguhan; memberi kesempatan untuk memperbaiki dalam waktu yang wajar; menjelaskan cara mengajukan keberatan.",
   "legalTerms10List1Item3": "Penghentian Layanan. Jika kami menghentikan Layanan secara keseluruhan, kami akan memberi pemberitahuan paling lambat 30 hari sebelumnya dan, bila memungkinkan, membantumu mengekspor CV. Hak atas sisa periode berbayar diselesaikan sesuai hukum yang berlaku.",
   "legalTerms10List1Item4": "Kami tidak menghapus Akun hanya karena kamu menyampaikan keluhan atau meminta hak privasimu.",
-
   "legalTerms11Label": "Batas tanggung jawab",
   "legalTerms11Title": "Batas tanggung jawab",
   "legalTerms11SlideTitle": "Kalau ada masalah",
@@ -1129,7 +1046,6 @@
   "legalTerms11List1Item3": "Yang tidak kami batasi. Tidak ada bagian dari syarat ini yang membatasi tanggung jawab kami atas: kerugian yang timbul dari kesengajaan atau kelalaian berat kami; kematian atau cedera badan; penipuan; hak konsumen yang tidak dapat dikesampingkan menurut UU No. 8 Tahun 1999.",
   "legalTerms11List1Item4": "Jika kami lalai menjalankan Layanan sesuai perjanjian, kami bertanggung jawab atas kerugian langsung yang wajar dan dapat dibuktikan, sejauh diizinkan hukum.",
   "legalTerms11List1Item5": "Kamu bertanggung jawab atas kerugian yang timbul karena kamu memberikan data yang melanggar hak orang lain atau memakai Layanan secara melanggar hukum.",
-
   "legalTerms12Label": "Hukum yang berlaku",
   "legalTerms12Title": "Hukum yang berlaku dan penyelesaian sengketa",
   "legalTerms12SlideTitle": "Hukum dan sengketa",
@@ -1140,7 +1056,6 @@
   "legalTerms12List1Item4": "Bahasa. Versi Bahasa Indonesia adalah versi yang mengikat. Terjemahan, jika tersedia, hanya untuk kemudahan.",
   "legalTerms12List1Item5": "Keterpisahan. Jika satu ketentuan dinyatakan tidak sah, ketentuan lain tetap berlaku.",
   "legalTerms12List1Item6": "Perubahan syarat. Kami dapat memperbarui syarat ini. Perubahan material diberitahukan paling lambat 14 hari sebelum berlaku. Melanjutkan penggunaan berarti kamu menerima versi baru; jika tidak setuju, kamu dapat berhenti dan menghapus akun.",
-
   "legalTerms13Label": "Kontak",
   "legalTerms13Title": "Kontak",
   "legalTerms13SlideTitle": "Kontak",
@@ -1153,7 +1068,6 @@
   "legalTerms13List1Item2": "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi",
   "legalTerms13List1Item3": "UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE",
   "legalTerms13List1Item4": "Kitab Undang-Undang Hukum Perdata, Pasal 1320 dan Pasal 1338 tentang syarat sah dan kekuatan perjanjian",
-
   "paywallHeadlineDefault": "cv kamu udah jadi.\nsatu langkah lagi.",
   "paywallSubtitleDefault": "buka akses penuh buat kirim semua lamaran tanpa batas.",
   "paywallHeadlineWallet": "satu pass,\nsemua lamaran.",
@@ -1173,7 +1087,6 @@
   "paywallPerDayPill": "{price}/hari",
   "paywallOneTimePill": "sekali bayar",
   "paywallAnnualSavingsSubline": "hemat {savings} dari bulanan · ≈ {perApp} per lamaran",
-  "paywallAnnualSavingsSimple": "hemat {savings} dari bulanan",
   "paywallMonthlyNudge": "nyalakan tahunan di atas buat hemat {savings} setahun",
   "paywallCtaAnnual": "lanjut · {price}/tahun",
   "paywallCtaMonthly": "lanjut · {price}/bulan",

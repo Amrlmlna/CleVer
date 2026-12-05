@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "years": "{count, plural, =1{1 year} other{{count} years}}",
   "@years": {
     "placeholders": {
@@ -79,7 +78,6 @@
   "untitled": "untitled",
   "openPDF": "open pdf",
   "delete": "delete",
-  "exitWithoutSaving": "Discard",
   "failed": "failed",
   "gender": "gender",
   "viewAll": "view all",
@@ -111,7 +109,6 @@
   "selectDate": "select date",
   "skipIntro": "skip",
   "startNow": "start now",
-  "stayHere": "Cancel",
   "syncAnywhere": "access from any device, auto-sync",
   "syncData": "sync data",
   "typeHere": "type here...",
@@ -119,8 +116,6 @@
   "unknownErrorDesc": "something went wrong, but we aren't sure what.",
   "update": "update",
   "untilNow": "until now",
-  "uploadInstruction": "tap to upload your professional photo",
-  "uploadingPhoto": "uploading photo...",
   "validatingLink": "validating link...",
   "writeSomething": "please write something",
   "year": "year",
@@ -129,7 +124,6 @@
   "cleverNo": "no",
   "total": "total",
   "searchResult": "search results",
-
   "alreadyHaveAccount": "already have an account?",
   "authWallBuyCredits": "sign in to get pass",
   "authWallBuyCreditsDesc": "an account is required to activate a job hunter pass",
@@ -157,7 +151,6 @@
   "resendEmail": "resend verification email",
   "sendResetLink": "send reset link",
   "signUp": "sign up",
-  "unlockFeatures": "activate job hunter pass",
   "userNotLoggedIn": "user not logged in",
   "verificationEmailSent": "verification email sent!",
   "verificationSentTo": "a verification link has been sent to {email}. please check your inbox and spam folder.",
@@ -177,7 +170,6 @@
   "cleverGoogleSignIn": "Sign in with Google",
   "cleverEmailInvalid": "enter a valid email",
   "cleverConsentLine": "I have read the Privacy Policy & Terms",
-
   "addCertification": "add certification",
   "addEducation": "add education",
   "addExperience": "add experience",
@@ -191,7 +183,6 @@
   "company": "company",
   "companyHint": "company name (optional)",
   "contactHint": "so we can get back to you...",
-  "contactOptional": "email / whatsapp (optional)",
   "degree": "degree / major",
   "descriptionHint": "explain your main responsibilities and achievements...",
   "education": "education",
@@ -319,11 +310,6 @@
       }
     }
   },
-  "cleverImportingTitle": "importing",
-  "@cleverImportingTitle": {
-    "description": "Import loading screen title per staging"
-  },
-
   "cvDataExists": "cv data already exists in your profile.",
   "cvImportedSuccess": "cv imported successfully! let's complete your profile.",
   "importCV": "import cv",
@@ -379,7 +365,6 @@
   "ocrOrganizingData": "auto-filling your form",
   "scanJobPosting": "scan job posting",
   "searchJob": "search for jobs...",
-
   "cv": "cv",
   "aiAnalysisTitle": "ai analysis",
   "aiTailoringOptions": "ai tailoring options",
@@ -491,37 +476,29 @@
   "generateCVFirst": "generate your first cv to see it here",
   "draftsEmptySubtitle": "start creating a cv — your drafts will show up here.",
   "drafts": "drafts",
-  "exportPdf": "export pdf",
   "fetchingTemplates": "curating best templates",
   "folderEmpty": "folder is empty",
-  "includeProfilePhoto": "include profile photo",
   "jobListScannerHint": "found a job here? take a screenshot and use our smart scanner to instantly auto-fill your cv!",
   "locked": "locked",
-  "loadingTemplatesBadge": "loading templates",
   "myCVs": "my cvs",
   "myDrafts": "my drafts",
   "navCareerBank": "career bank",
   "noDrafts": "no drafts yet.",
   "noMatchingPdfs": "no pdfs match your search.",
   "searchGeneratedCvs": "search generated cvs...",
-  "premium": "premium",
   "previewTemplate": "preview template",
   "reviewData": "review data",
   "reviewedByAI": "data & summary tailored by ai",
   "selectTemplate": "select template",
   "templateLoadError": "error loading templates: {error}",
-  "usingMasterPhoto": "using master profile photo",
   "viewDrafts": "view drafts",
-  "generateCvFree": "generate",
   "cvExport": "cv export",
   "freeExportsLeft": "{count} free exports left",
   "templateRequiresPhoto": "this template needs a photo",
   "templateRequiresPhotoDesc": "you selected a style with a profile photo, but no photo has been uploaded yet.",
   "useStyleWithoutPhoto": "use style without photo",
-
   "accountDeleteError": "failed to delete account: {error}",
   "accountDeletedGoodbye": "account successfully deleted. goodbye!",
-  "cleverUser": "clever user",
   "bugReport": "bug report",
   "completeProfileFirst": "complete profile first for best results",
   "confirmDelete": "confirm deletion",
@@ -554,7 +531,6 @@
   "feedback": "feedback",
   "feedbackSubtitle": "share your experience or report an issue.",
   "message": "message",
-  "recentTransactions": "recent transactions",
   "recentPdfsEmptySubtitle": "your recent cvs will appear here.",
   "recentPdfsEmptyTitle": "no recent cvs yet",
   "recentPdfsError": "couldn't load recent cvs.",
@@ -620,7 +596,6 @@
   "notificationChannelGeneralTitle": "general alerts",
   "notificationNew": "new notification",
   "notifications": "notifications",
-  "photoSettings": "photo settings",
   "photoUpdateError": "error uploading photo: {error}",
   "@photoUpdateError": {
     "placeholders": {
@@ -632,33 +607,25 @@
   "photoUpdateSuccess": "profile photo updated successfully!",
   "profilePhotoExportTooltip": "this photo will be used for every pdf export that includes a photo.",
   "privacyPolicy": "privacy policy",
-  "proBadge": "pro",
   "profile": "profile",
   "profileEditNameSaved": "name updated",
   "profileEditNameTitle": "edit name",
-  "profileLanguageName": "english",
   "profilePasswordResetSent": "reset link sent to your email",
   "profileRowFeedback": "feedback",
   "profileRowHelpCenter": "help center",
   "profileRowLanguage": "language",
   "profileRowPassword": "password",
-  "profileRowSubscription": "subscription",
   "profileRowTermsPrivacy": "privacy & terms",
   "profileSectionHelp": "help",
   "profileSectionOthers": "others",
   "profileSectionPreferences": "preferences",
-  "profileSectionSubscriptionAndSecurity": "subscription & security",
   "profileSettingsTitle": "settings",
   "profileSavedSuccess": "profile saved! will be used for your next cv.",
-  "saveChangesMessage": "You have unsaved changes. Would you like to save them before leaving?",
-  "saveChangesTitle": "Unsaved Changes",
   "saveProfile": "save profile",
   "sendFeedback": "send feedback",
   "suggestionsBugs": "suggestions & bugs",
   "termsOfService": "terms of service",
   "wallet": "wallet",
-  "noTransactionsYet": "no transactions yet",
-  "walletEmptySubtitle": "your transactions will show up here once you buy or use credits",
   "failedToLoadTransactions": "failed to load transactions",
   "transactionHistory": "transaction history",
   "reviewPromptTitle": "Loving your new CV?",
@@ -673,21 +640,12 @@
   "tutorialProfileDesc": "Manage your Master Profile here to keep your base CV data up to date.",
   "tutorialNext": "Next",
   "tutorialFinish": "Got it!",
-
   "active": "active",
   "activePass": "active pass",
   "free": "free",
   "membershipStatus": "membership status",
   "subscriptionWarning": "you have an active job hunter pass. deleting your account will terminate your access immediately and cannot be refunded.",
   "jobHunterPass": "job hunter pass",
-  "getJobHunterPassNow": "subscribe",
-  "paywallHeadline": "Land Your Dream Job",
-  "bestValue": "Best Value",
-  "downsellHeadline": "Just Need It Today?",
-  "downsellCta": "Try It for 24 Hours",
-  "downsellTrust": "No auto-renew · One-time pass",
-  "noThanks": "No thanks",
-  "paywallSimpleBenefit": "access all features and templates unlimited. no ads",
   "product24hTitle": "24 Hour Pass",
   "product24hDesc": "Full access for 24 hours",
   "product3dTitle": "3 Day Pass",
@@ -721,24 +679,7 @@
   },
   "productLifetimeTitle": "Lifetime Access",
   "productLifetimeDesc": "One-time payment · Forever",
-  "passLifetime": "lifetime",
-  "activate": "activate",
-  "subscriptionExpiryCount": "expires in {time}",
-  "@subscriptionExpiryCount": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeNow": "upgrade now",
   "deviceLimitReached": "Device limit reached. Free exports are limited to 2 per device.",
-  "lifetimeAccessActive": "You have Lifetime Access!",
-  "lifetimeAccessActiveDesc": "Enjoy unlimited CV generation and premium templates forever. No further actions needed.",
-  "upgradeToLifetime": "Upgrade to Lifetime",
-  "upgradeToLifetimeDesc": "Get unlimited access forever and stop recurring billing.",
-  "cancelRecurringWarning": "You currently have an active subscription. Confirm now to instantly upgrade to Lifetime!",
-
   "almostThere": "almost there...",
   "analyzeProfileError": "failed to analyze profile: {error}",
   "category": "category",
@@ -776,11 +717,9 @@
   "voiceAnalyzing": "analyzing...",
   "voiceAlmostDone": "almost done...",
   "voiceSpeechUnavailable": "Speech recognition unavailable",
-
   "legalVersionLine": "Version 1.0  ·  Effective November 1, 2026",
   "legalPrivacyDocName": "Privacy Policy",
   "legalTermsDocName": "Terms & Conditions",
-
   "legalPrivacy01Label": "Summary",
   "legalPrivacy01Title": "The 30-second summary",
   "legalPrivacy01SlideTitle": "The 30-second summary",
@@ -789,7 +728,6 @@
   "legalPrivacy01Body2": "What we do: use that data to create, store, and export your CV; process payments; keep the service safe; and understand which parts need improvement.",
   "legalPrivacy01Body3": "What we don’t do: we don’t sell your personal data, don’t use your CV content to train public AI models, and don’t send your CV to any company or recruiter. You decide when and where your CV is sent.",
   "legalPrivacy01Body4": "We process data under Law No. 27 of 2022 on Personal Data Protection (“UU PDP”), and we are preparing our practices to align with Government Regulation No. 33 of 2026, effective January 16, 2027.",
-
   "legalPrivacy02Label": "Data control",
   "legalPrivacy02Title": "Who controls your data",
   "legalPrivacy02SlideTitle": "Who holds your data",
@@ -798,7 +736,6 @@
   "legalPrivacy02Body2": "Contact for all privacy matters:\nEmail: cvfast-contact@gmail.com\nSuggested email subject: “CleverCV Privacy — [type of request]”",
   "legalPrivacy02Body3": "Rights requests, questions, and incident reports are handled by our privacy team through that address. We don’t charge for reasonable requests.",
   "legalPrivacy02Body4": "A limit you should know: at the time this document was published, Clever Labs had not yet listed its business address and electronic system operator registration number on this page. We flag it as something to complete before production release rather than inventing it here.",
-
   "legalPrivacy03Label": "Data we collect",
   "legalPrivacy03Title": "What data we collect",
   "legalPrivacy03SlideTitle": "What data we take",
@@ -836,7 +773,6 @@
   "legalPrivacy03List3Item3Detail": "subscription entitlement status synced from the app store.",
   "legalPrivacy03Head4": "3.4  Data we don’t take",
   "legalPrivacy03Body1": "We don’t access contacts, SMS, calendar, call history, files on your device other than the ones you pick yourself, or precise GPS location. The microphone is only active while you hold the dictate button.",
-
   "legalPrivacy04Label": "Legal basis",
   "legalPrivacy04Title": "Why we process your data",
   "legalPrivacy04SlideTitle": "Why we process it",
@@ -862,7 +798,6 @@
   "legalPrivacy04List1Item9Detail": "Legal basis: legal obligation.",
   "legalPrivacy04Body2": "Specific personal data. Date of birth, gender, photos, academic grades, and career history may qualify as specific personal data under the PDP Law. For such data we rely on the consent you give when filling in forms, and you can withdraw it anytime. Withdrawing consent doesn’t undo processing already carried out, but we will stop processing that data for the purposes you rejected.",
   "legalPrivacy04Body3": "Rejecting or withdrawing consent. If you refuse processing that is required for the service, some features can’t be used — for example we can’t build a CV without your experience data. We’ll explain the consequences when you ask.",
-
   "legalPrivacy05Label": "AI",
   "legalPrivacy05Title": "AI, and what happens to your writing",
   "legalPrivacy05SlideTitle": "Your writing and AI",
@@ -882,7 +817,6 @@
   "legalPrivacy05List1Item6Detail": "we don’t use AI results to make automated decisions with legal or significant impact on you, such as rejecting job applications. All AI output is advice you must review.",
   "legalPrivacy05List1Item7": "AI errors",
   "legalPrivacy05List1Item7Detail": "language models can produce incorrect information, including invented experience or numbers. You are responsible for checking your CV before sending it to recruiters.",
-
   "legalPrivacy06Label": "Third parties",
   "legalPrivacy06Title": "Who else processes your data",
   "legalPrivacy06SlideTitle": "Who else processes it",
@@ -910,7 +844,6 @@
   "legalPrivacy06List1Item10Detail": "Purpose: turning speech into text.\nMain data: temporary audio.",
   "legalPrivacy06Body2": "What we don’t do: we don’t sell personal data, don’t share CV content with recruiter networks, and don’t let ad providers read your CV content.",
   "legalPrivacy06Body3": "Third-party links. The app may open links to other sites, such as job boards or app store policies. Those sites have their own privacy policies that we don’t control.",
-
   "legalPrivacy07Label": "International transfers",
   "legalPrivacy07Title": "Data leaving Indonesia",
   "legalPrivacy07SlideTitle": "Data leaving Indonesia",
@@ -919,7 +852,6 @@
   "legalPrivacy07Body2": "The transfer basis follows Article 56 of the PDP Law: we ensure recipients are bound by data processing agreements providing an equivalent level of protection, including EU Standard Contractual Clauses (SCC) for users in the EEA and UK.",
   "legalPrivacy07Body3": "The honest risk: other countries’ laws can demand access to data. We pick providers that reject requests without a lawful basis and publish transparency reports, but we can’t promise such requests will never happen.",
   "legalPrivacy07Body4": "You can ask for more information about transfer safeguards through the privacy contact.",
-
   "legalPrivacy08Label": "Retention",
   "legalPrivacy08Title": "How long we keep it",
   "legalPrivacy08SlideTitle": "How long we keep it",
@@ -947,7 +879,6 @@
   "legalPrivacy08Body1": "When the retention period ends, we delete or destroy the data and notify you as required by Article 45 of the PDP Law.",
   "legalPrivacy08CalloutTitle": "Still needs fixing",
   "legalPrivacy08CalloutBody": "Drafts stored on the server and device usage notes aren’t always deleted when an account is deleted. We list this in our internal compliance matrix as work that must be done before release, and we don’t claim otherwise here.",
-
   "legalPrivacy09Label": "User rights",
   "legalPrivacy09Title": "Your rights",
   "legalPrivacy09SlideTitle": "Your rights over your data",
@@ -965,7 +896,6 @@
   "legalPrivacy09Body2": "How to request: email cvfast-contact@gmail.com with the subject “CleverCV Privacy — [type of request]”. We’ll ask for enough identity proof to make sure data isn’t given to the wrong person.",
   "legalPrivacy09Body3": "Response time: 3 × 24 hours for data correction, and at most 14 working days for other requests. If we need more time, we’ll tell you why.",
   "legalPrivacy09Body4": "Users in the EEA and UK. You also have rights under the GDPR and UK GDPR to access, correct, delete, restrict, port data, object to processing, and complain to the data protection authority where you live. We respond to GDPR requests within 1 month. We don’t make automated decisions with significant impact on you.",
-
   "legalPrivacy10Label": "Security",
   "legalPrivacy10Title": "How we keep it secure",
   "legalPrivacy10SlideTitle": "How we protect it",
@@ -977,7 +907,6 @@
   "legalPrivacy10List1Item5": "We log system activity to detect abuse.",
   "legalPrivacy10Body1": "If a data protection failure happens, we notify you and the supervisory authority in writing within 3 × 24 hours of becoming aware, per Article 46 of the PDP Law, explaining what data was affected and what steps you can take.",
   "legalPrivacy10Body2": "Your role: keep your password secret, enable your device’s screen lock, and don’t share private CV links. If you suspect your account was taken over, contact us immediately.",
-
   "legalPrivacy11Label": "Minimum age",
   "legalPrivacy11Title": "Users under 18",
   "legalPrivacy11SlideTitle": "If you’re under 18",
@@ -989,7 +918,6 @@
   "legalPrivacy11List1Item5": "If we learn that a child under 13’s data was collected without a lawful basis, we will delete it.",
   "legalPrivacy11CalloutTitle": "Needs fixing",
   "legalPrivacy11CalloutBody": "The app doesn’t have an age-verification gate yet. We list it as a release blocker, not as a control that’s already running.",
-
   "legalPrivacy12Label": "Document versions",
   "legalPrivacy12Title": "Changes, versions, and contact",
   "legalPrivacy12SlideTitle": "Version and changes",
@@ -1004,7 +932,6 @@
   "legalPrivacy12List2Item2": "Government Regulation No. 33 of 2026 on the PDP Law Implementing Regulation — effective January 16, 2027",
   "legalPrivacy12List2Item3": "Law No. 1 of 2024 on the Second Amendment to the ITE Law — peraturan.bpk.go.id/Details/274494",
   "legalPrivacy12List2Item4": "Law No. 8 of 1999 on Consumer Protection, Article 18",
-
   "legalTerms01Label": "Summary",
   "legalTerms01Title": "Summary",
   "legalTerms01SlideTitle": "Before you start",
@@ -1014,7 +941,6 @@
   "legalTerms01List1Item3": "Some features are paid. Prices and purchase terms are shown on Google Play or the App Store before you pay.",
   "legalTerms01List1Item4": "AI can be wrong. Check every CV before sending it to recruiters.",
   "legalTerms01List1Item5": "You can delete your account anytime from within the app.",
-
   "legalTerms02Label": "Definitions",
   "legalTerms02Title": "Definitions",
   "legalTerms02SlideTitle": "Terms we use",
@@ -1031,7 +957,6 @@
   "legalTerms02List1Item5Detail": "a paid access package with a specific duration.",
   "legalTerms02List1Item6": "App Store",
   "legalTerms02List1Item6Detail": "Google Play Store or Apple App Store.",
-
   "legalTerms03Label": "Account",
   "legalTerms03Title": "Account and eligibility",
   "legalTerms03SlideTitle": "Account and eligibility",
@@ -1041,7 +966,6 @@
   "legalTerms03List1Item3": "One person should use one account. You are responsible for keeping your password and device secret.",
   "legalTerms03List1Item4": "You are responsible for all activity that happens through your Account. Tell us immediately if you suspect unauthorized access.",
   "legalTerms03List1Item5": "We may request additional verification if there are indications of abuse, fraud, or violation of these terms.",
-
   "legalTerms04Label": "Service",
   "legalTerms04Title": "The service we provide",
   "legalTerms04SlideTitle": "The service we provide",
@@ -1058,7 +982,6 @@
   "legalTerms04List2Item3": "that AI Output is error-free or fits a particular position;",
   "legalTerms04List2Item4": "that specific templates will be available forever.",
   "legalTerms04Body2": "Beta features. Some features may be marked beta. Beta features can change or stop without long notice, and we’ll try to warn before shutting them down permanently.",
-
   "legalTerms05Label": "AI",
   "legalTerms05Title": "AI and AI Output",
   "legalTerms05SlideTitle": "AI and AI Output",
@@ -1068,7 +991,6 @@
   "legalTerms05List1Item3": "We don’t use AI results to make automated decisions with legal impact on you, such as denying access or setting employability scores.",
   "legalTerms05List1Item4": "You must not rely on CleverCV as the single source of truth about your life history. The data you enter must be provable if a recruiter asks.",
   "legalTerms05List1Item5": "We may limit the number of AI requests per account to keep the service stable and prevent abuse.",
-
   "legalTerms06Label": "Subscription",
   "legalTerms06Title": "Subscriptions, payments, and refunds",
   "legalTerms06SlideTitle": "Subscriptions and refunds",
@@ -1085,7 +1007,6 @@
   "legalTerms06List1Item5Detail": "We may change prices for the next period. Changes don’t apply retroactively and will be shown on the App Store before you pay.",
   "legalTerms06List1Item6": "Deleting an account with an active subscription",
   "legalTerms06List1Item6Detail": "Deleting your account removes access to the remainder of the paid period. The app will warn you before continuing. Refunds follow App Store policy and applicable law.",
-
   "legalTerms07Label": "Your Content",
   "legalTerms07Title": "Your Content",
   "legalTerms07SlideTitle": "Your Content",
@@ -1099,7 +1020,6 @@
   "legalTerms07List1Item3Detail": "We don’t use your CV content to train public AI models and we don’t sell it.",
   "legalTerms07List1Item4": "Storage",
   "legalTerms07List1Item4Detail": "You’re responsible for keeping copies of important CVs. We’re not a backup service and don’t guarantee recovery of data you’ve deleted.",
-
   "legalTerms08Label": "Prohibited use",
   "legalTerms08Title": "Prohibited use",
   "legalTerms08SlideTitle": "Prohibited use",
@@ -1115,7 +1035,6 @@
   "legalTerms08List1Item8": "use the Service for spam, fraud, or impersonation;",
   "legalTerms08List1Item9": "disrupt the security or integrity of the Service.",
   "legalTerms08Body2": "Violations can lead to account suspension or termination per section 10.",
-
   "legalTerms09Label": "Intellectual property",
   "legalTerms09Title": "Intellectual property",
   "legalTerms09SlideTitle": "Intellectual property",
@@ -1124,7 +1043,6 @@
   "legalTerms09List1Item2": "We grant you a limited, non-transferable, non-exclusive license to use the Service under these terms. The license ends when your account is closed.",
   "legalTerms09List1Item3": "You must not use our brand or logo without written permission.",
   "legalTerms09List1Item4": "Feedback. If you send suggestions or reports, you allow us to use them to improve the Service without payment. We won’t publish your identity without permission.",
-
   "legalTerms10Label": "Account suspension",
   "legalTerms10Title": "Suspension, termination, and account deletion",
   "legalTerms10SlideTitle": "Suspension and deletion",
@@ -1133,7 +1051,6 @@
   "legalTerms10List1Item2": "We may suspend an Account if there are indications of serious violations, fraud, security threats, or legal obligations. Unless urgent or legally required, we will: tell you the reason for suspension; give you a reasonable chance to fix it; explain how to object.",
   "legalTerms10List1Item3": "Service termination. If we shut down the Service entirely, we’ll notify you at most 30 days in advance and, where possible, help you export your CV. Rights to remaining paid periods are settled under applicable law.",
   "legalTerms10List1Item4": "We don’t delete an Account just because you filed a complaint or asked for your privacy rights.",
-
   "legalTerms11Label": "Limitation of liability",
   "legalTerms11Title": "Limitation of liability",
   "legalTerms11SlideTitle": "If there’s a problem",
@@ -1143,7 +1060,6 @@
   "legalTerms11List1Item3": "What we don’t limit. Nothing in these terms limits our liability for: losses arising from our intent or gross negligence; death or bodily injury; fraud; consumer rights that can’t be excluded under Law No. 8 of 1999.",
   "legalTerms11List1Item4": "If we fail to run the Service as agreed, we’re liable for direct losses that are reasonable and provable, to the extent allowed by law.",
   "legalTerms11List1Item5": "You’re responsible for losses arising from data you provided that violates others’ rights or from unlawful use of the Service.",
-
   "legalTerms12Label": "Governing law",
   "legalTerms12Title": "Governing law and dispute resolution",
   "legalTerms12SlideTitle": "Law and disputes",
@@ -1154,7 +1070,6 @@
   "legalTerms12List1Item4": "Language. The Indonesian version is the binding version. Translations, if available, are for convenience only.",
   "legalTerms12List1Item5": "Severability. If one provision is held invalid, the others remain in force.",
   "legalTerms12List1Item6": "Changes to terms. We may update these terms. Material changes are announced at most 14 days before taking effect. Continuing to use means you accept the new version; if you disagree, you can stop and delete your account.",
-
   "legalTerms13Label": "Contact",
   "legalTerms13Title": "Contact",
   "legalTerms13SlideTitle": "Contact",
@@ -1167,7 +1082,6 @@
   "legalTerms13List1Item2": "Law No. 27 of 2022 on Personal Data Protection",
   "legalTerms13List1Item3": "Law No. 1 of 2024 on the Second Amendment to the ITE Law",
   "legalTerms13List1Item4": "Indonesian Civil Code, Articles 1320 and 1338 on contract validity and binding force",
-
   "paywallHeadlineDefault": "your cv is ready.\none last step.",
   "paywallSubtitleDefault": "unlock full access to send unlimited tailored applications.",
   "paywallHeadlineWallet": "one pass,\nevery application.",
@@ -1221,14 +1135,6 @@
         "type": "String"
       },
       "perApp": {
-        "type": "String"
-      }
-    }
-  },
-  "paywallAnnualSavingsSimple": "save {savings} vs monthly",
-  "@paywallAnnualSavingsSimple": {
-    "placeholders": {
-      "savings": {
         "type": "String"
       }
     }
