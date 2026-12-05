@@ -1476,19 +1476,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionHistory => 'riwayat transaksi';
 
   @override
-  String get reviewPromptTitle => 'suka dengan CV barumu?';
-
-  @override
-  String get reviewPromptContent =>
-      'dukunganmu bikin Clever tetap hidup. kalau kamu senang, ulasan singkat darimu sangat berarti buat kami!';
-
-  @override
-  String get reviewPromptPositive => 'ya, saya suka!';
-
-  @override
-  String get reviewPromptNegative => 'perlu diperbaiki';
-
-  @override
   String get tutorialJobOcrTitle => 'scan lowongan kerja';
 
   @override

@@ -160,13 +160,6 @@ class AnalyticsService {
     );
   }
 
-  Future<void> trackReviewInteraction(String choice) async {
-    await trackEvent(
-      'review_prompt_interaction',
-      properties: {'choice': choice},
-    );
-  }
-
   // MARK: - Momentum Flow
 
   Future<void> trackMomentumStep(

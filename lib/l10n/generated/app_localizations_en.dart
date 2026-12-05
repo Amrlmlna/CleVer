@@ -1488,19 +1488,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionHistory => 'transaction history';
 
   @override
-  String get reviewPromptTitle => 'Loving your new CV?';
-
-  @override
-  String get reviewPromptContent =>
-      'Your support keeps CleVer running. If you\'re happy, a quick review means the world to us!';
-
-  @override
-  String get reviewPromptPositive => 'I love it!';
-
-  @override
-  String get reviewPromptNegative => 'Needs improvement';
-
-  @override
   String get tutorialJobOcrTitle => 'Scan Job Postings';
 
   @override

@@ -83,7 +83,7 @@ class _HomePageState extends ConsumerState<HomePage>
   Future<void> _triggerReviewAndTutorials() async {
     if (!mounted) return;
 
-    await ReviewService().requestReviewWithBlur(context);
+    await ReviewService().maybeRequestReview();
 
     if (!mounted) return;
     final hasGenerated = await ReviewService().hasGeneratedAtLeastOneCv();

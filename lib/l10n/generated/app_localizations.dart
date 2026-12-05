@@ -2664,30 +2664,6 @@ abstract class AppLocalizations {
   /// **'transaction history'**
   String get transactionHistory;
 
-  /// No description provided for @reviewPromptTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Loving your new CV?'**
-  String get reviewPromptTitle;
-
-  /// No description provided for @reviewPromptContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Your support keeps CleVer running. If you\'re happy, a quick review means the world to us!'**
-  String get reviewPromptContent;
-
-  /// No description provided for @reviewPromptPositive.
-  ///
-  /// In en, this message translates to:
-  /// **'I love it!'**
-  String get reviewPromptPositive;
-
-  /// No description provided for @reviewPromptNegative.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs improvement'**
-  String get reviewPromptNegative;
-
   /// No description provided for @tutorialJobOcrTitle.
   ///
   /// In en, this message translates to:
