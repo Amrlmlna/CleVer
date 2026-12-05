@@ -514,7 +514,7 @@ class PaywallSheetHandle extends StatelessWidget {
 }
 
 /// Minimalist falling confetti micro-feedback using Clever tokens & paywall accents.
-/// Replaces the legacy `ConfettiOverlay` (`AppColors`) while keeping its fluid
+/// Replaces the legacy `ConfettiOverlay` while keeping its fluid
 /// circle + rotated ribbon physics across a finite 4s animation.
 class PaywallConfettiOverlay extends StatefulWidget {
   final bool show;

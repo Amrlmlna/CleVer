@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
-import 'core/theme/app_theme.dart';
+import 'core/theme/clever/clever_theme.dart';
 import 'core/router/app_router.dart';
 import 'data/utils/data_error_mapper.dart';
 import 'presentation/common/widgets/clever/clever_offline_screen.dart';
@@ -224,8 +224,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     return MaterialApp.router(
       title: 'CV Master',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: CleverTheme.lightTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
       builder: (context, child) => CleverSplashOverlay(

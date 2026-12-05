@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../profile/pages/section_edit_page.dart';
 import '../../profile/widgets/profile_stacked_sections.dart';
 import '../../profile/models/profile_section_data.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class PowerPlusNavigationHandler {
@@ -22,10 +22,10 @@ class PowerPlusNavigationHandler {
         sectionData = ProfileSectionData(
           title: l10n.experience,
           icon: Icons.work_outline,
-          bgColor: AppColors.vibrantYellow,
-          textColor: Colors.black,
-          iconBgColor: Colors.black,
-          iconColor: Colors.white,
+          bgColor: CleverColors.surfaceRaised,
+          textColor: CleverColors.textPrimary,
+          iconBgColor: CleverColors.surfaceInverse,
+          iconColor: CleverColors.textOnInverse,
           child: const SizedBox.shrink(),
         );
         break;
@@ -33,10 +33,10 @@ class PowerPlusNavigationHandler {
         sectionData = ProfileSectionData(
           title: l10n.educationHistory,
           icon: Icons.school_outlined,
-          bgColor: AppColors.vibrantBlack,
-          textColor: Colors.white,
-          iconBgColor: Colors.white,
-          iconColor: Colors.black,
+          bgColor: CleverColors.bgOnboarding,
+          textColor: CleverColors.textOnInverse,
+          iconBgColor: CleverColors.textOnInverse,
+          iconColor: CleverColors.textPrimary,
           child: const SizedBox.shrink(),
         );
         break;
@@ -44,10 +44,10 @@ class PowerPlusNavigationHandler {
         sectionData = ProfileSectionData(
           title: l10n.certifications,
           icon: Icons.card_membership,
-          bgColor: AppColors.vibrantGreen,
-          textColor: Colors.black,
-          iconBgColor: Colors.white,
-          iconColor: Colors.black,
+          bgColor: CleverColors.bgAction,
+          textColor: CleverColors.textOnAction,
+          iconBgColor: CleverColors.textOnInverse,
+          iconColor: CleverColors.textPrimary,
           child: const SizedBox.shrink(),
         );
         break;
@@ -55,10 +55,10 @@ class PowerPlusNavigationHandler {
         sectionData = ProfileSectionData(
           title: l10n.skills,
           icon: Icons.code,
-          bgColor: AppColors.vibrantBlue,
-          textColor: Colors.white,
-          iconBgColor: Colors.white,
-          iconColor: Colors.black,
+          bgColor: CleverColors.surfaceSuccess,
+          textColor: CleverColors.textSuccess,
+          iconBgColor: CleverColors.textOnInverse,
+          iconColor: CleverColors.textPrimary,
           child: const SizedBox.shrink(),
         );
         break;
