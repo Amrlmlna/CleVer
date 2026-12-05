@@ -62,3 +62,4 @@ app.*.map.json
 ../backend/
 
 .figwright-assets/
+lib/l10n/generated/

@@ -1,4 +1,4 @@
-import 'package:clever/l10n/generated/app_localizations.dart';
+  import 'package:clever/l10n/generated/app_localizations.dart';
 
 import 'clever_legal_doc.dart';
 
