@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -166,13 +167,9 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
                     clipBehavior: Clip.antiAlias,
                     child: _isUploading
                         ? const Center(
-                            child: SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: CleverColors.textPrimary,
-                              ),
+                            child: CupertinoActivityIndicator(
+                              radius: 8,
+                              color: CleverColors.surfaceInverse,
                             ),
                           )
                         : hasPhoto

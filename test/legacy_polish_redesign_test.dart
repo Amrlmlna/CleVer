@@ -1,12 +1,14 @@
 import 'package:clever/core/utils/custom_snackbar.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/common/pages/error_page.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_lottery_text.dart';
 import 'package:clever/presentation/common/widgets/in_app_notification.dart';
 import 'package:clever/presentation/common/widgets/location_picker.dart';
 import 'package:clever/presentation/common/widgets/swipe_to_confirm_button.dart';
 import 'package:clever/presentation/dashboard/widgets/dashboard_tutorial_factory.dart';
 import 'package:clever/presentation/onboarding/providers/clever_welcome_provider.dart';
 import 'package:clever/presentation/templates/widgets/photo_required_bottom_sheet.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -373,4 +375,45 @@ void main() {
     expect(CleverWelcomeState.fromJson({'consented': true}).consented, isTrue);
     expect(CleverWelcomeState.fromJson(const {}).consented, isFalse);
   });
+
+  testWidgets(
+    'SwipeToConfirmButton loading state renders iOS spinner and CleverLotteryText',
+    (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 354,
+                child: SwipeToConfirmButton(
+                  isLoading: true,
+                  onConfirm: () {},
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CupertinoActivityIndicator(radius: 10),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: CleverLotteryText(
+                          messages: ['membuat pdf', 'memproses data'],
+                          slotHeight: 24,
+                          style: TextStyle(fontSize: 13.5),
+                        ),
+                      ),
+                      SizedBox(width: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+      expect(find.byType(CleverLotteryText), findsOneWidget);
+      expect(find.text('membuat pdf'), findsOneWidget);
+    },
+  );
 }

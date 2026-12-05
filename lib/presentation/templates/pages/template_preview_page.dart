@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,6 +21,7 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_lottery_text.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/swipe_to_confirm_button.dart';
 import '../../cv/providers/cv_download_provider.dart';
@@ -245,6 +246,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final creationState = ref.watch(cvCreationProvider);
     final downloadState = ref.watch(cvDownloadProvider);
     final profile = ref.watch(profileControllerProvider).currentProfile;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -372,9 +374,31 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                   ),
                 );
               },
-              loading: () => const Center(
-                child: CircularProgressIndicator(
-                  color: CleverColors.textPrimary,
+              loading: () => Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CupertinoActivityIndicator(
+                        radius: 13,
+                        animating: !reduceMotion,
+                        color: CleverColors.surfaceInverse,
+                      ),
+                      const SizedBox(height: 14),
+                      CleverLotteryText(
+                        messages: [l10n.loadingPreview.toLowerCase()],
+                        enabled: !reduceMotion,
+                        slotHeight: 26,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          height: 20 / 14,
+                          fontWeight: FontWeight.w500,
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               error: (err, stack) => Padding(
@@ -436,7 +460,9 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             orElse: () => currentTemplates.first,
           );
     final isGenerating = downloadState.status == DownloadStatus.generating;
+    final isBusy = isGenerating || _isUploading;
     final canSlide = !templatesAsync.isLoading && currentTemplate != null;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     String? subLabel;
     if (currentTemplate != null) {
@@ -453,20 +479,39 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
         child: SwipeToConfirmButton(
-          isLoading: isGenerating || _isUploading,
+          isLoading: isBusy,
           onConfirm: canSlide ? _handleDownload : null,
-          child: isGenerating
-              ? TypewriterText(
-                  strings: [
-                    l10n.generatingPdfBadge.toLowerCase(),
-                    l10n.processingData.toLowerCase(),
-                    l10n.finalizingPdf.toLowerCase(),
+          child: isBusy
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CupertinoActivityIndicator(
+                      radius: 10,
+                      animating: !reduceMotion,
+                      color: CleverColors.surfaceInverse,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: CleverLotteryText(
+                        messages: isGenerating
+                            ? [
+                                l10n.generatingPdfBadge.toLowerCase(),
+                                l10n.processingData.toLowerCase(),
+                                l10n.finalizingPdf.toLowerCase(),
+                              ]
+                            : [l10n.processingData.toLowerCase()],
+                        enabled: !reduceMotion,
+                        slotHeight: 24,
+                        style: GoogleFonts.inter(
+                          fontSize: 13.5,
+                          height: 18 / 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: CleverColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
                   ],
-                  style: GoogleFonts.inter(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: CleverColors.textPrimary,
-                  ),
                 )
               : Column(
                   mainAxisSize: MainAxisSize.min,
