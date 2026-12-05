@@ -1,13 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lottie/lottie.dart';
 import 'core/theme/clever/clever_theme.dart';
 import 'core/router/app_router.dart';
 import 'data/utils/data_error_mapper.dart';
 import 'presentation/common/widgets/clever/clever_offline_screen.dart';
-import 'presentation/common/widgets/clever/clever_splash_overlay.dart';
+import 'presentation/common/widgets/clever/clever_splash_screen.dart';
 
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,53 +29,10 @@ import 'core/services/app_update_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
-void main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-
-  await dotenv.load(fileName: ".env");
-  await Firebase.initializeApp();
-  FirebaseMessaging.onBackgroundMessage(
-    NotificationService.firebaseMessagingBackgroundHandler,
-  );
-
-  final prefs = await SharedPreferences.getInstance();
-  final onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
-
-  UserProfile? initialProfile;
-  final profileJson = prefs.getString('master_profile_data');
-  if (profileJson != null) {
-    try {
-      initialProfile = UserProfile.fromJson(jsonDecode(profileJson));
-    } catch (e) {
-      debugPrint('Error loading profile: $e');
-    }
-  }
-
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   _configureGlobalErrorWidget();
-
-  LottieComposition? splashComposition;
-  try {
-    splashComposition = await AssetLottie(CleverSplashOverlay.assetPath).load();
-  } catch (e) {
-    debugPrint('Error preloading splash Lottie: $e');
-  }
-
-  runApp(
-    RestartWidget(
-      child: ProviderScope(
-        overrides: [
-          onboardingProvider.overrideWith((ref) {
-            return OnboardingNotifier(initialState: onboardingCompleted);
-          }),
-          masterProfileProvider.overrideWith((ref) {
-            return MasterProfileNotifier(initialState: initialProfile);
-          }),
-        ],
-        child: BootstrapApp(splashComposition: splashComposition),
-      ),
-    ),
-  );
+  runApp(const RestartWidget(child: CleverApp()));
 }
 
 /// Replaces Flutter's raw red-text error page: network-family failures
@@ -137,40 +92,111 @@ void _configureGlobalErrorWidget() {
   };
 }
 
-class BootstrapApp extends StatefulWidget {
-  const BootstrapApp({super.key, this.splashComposition});
+class _BootstrapResult {
+  const _BootstrapResult({
+    required this.onboardingCompleted,
+    required this.initialProfile,
+  });
 
-  final LottieComposition? splashComposition;
-
-  @override
-  State<BootstrapApp> createState() => _BootstrapAppState();
+  final bool onboardingCompleted;
+  final UserProfile? initialProfile;
 }
 
-class _BootstrapAppState extends State<BootstrapApp> {
+class CleverApp extends StatefulWidget {
+  const CleverApp({super.key});
+
+  @override
+  State<CleverApp> createState() => _CleverAppState();
+}
+
+class _CleverAppState extends State<CleverApp> {
+  _BootstrapResult? _bootstrap;
+  bool _bootstrapping = false;
+
   @override
   void initState() {
     super.initState();
     PaintingBinding.instance.imageCache.maximumSizeBytes = 150 * 1024 * 1024;
   }
 
+  Future<void> _startBootstrapOnce() async {
+    if (_bootstrapping || _bootstrap != null) return;
+    _bootstrapping = true;
+
+    try {
+      await dotenv.load(fileName: '.env');
+    } catch (e) {
+      debugPrint('Error loading .env: $e');
+    }
+
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
+      }
+      FirebaseMessaging.onBackgroundMessage(
+        NotificationService.firebaseMessagingBackgroundHandler,
+      );
+    } catch (e) {
+      debugPrint('Error initializing Firebase: $e');
+    }
+
+    bool onboardingCompleted = false;
+    UserProfile? initialProfile;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
+      final profileJson = prefs.getString('master_profile_data');
+      if (profileJson != null) {
+        initialProfile = UserProfile.fromJson(jsonDecode(profileJson));
+      }
+    } catch (e) {
+      debugPrint('Error loading bootstrap preferences: $e');
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _bootstrap = _BootstrapResult(
+        onboardingCompleted: onboardingCompleted,
+        initialProfile: initialProfile,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MyApp(splashComposition: widget.splashComposition);
+    final bootstrap = _bootstrap;
+    if (bootstrap == null) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: CleverTheme.lightTheme,
+        home: CleverSplashScreen(onAnimationComplete: _startBootstrapOnce),
+      );
+    }
+
+    return ProviderScope(
+      overrides: [
+        onboardingProvider.overrideWith((ref) {
+          return OnboardingNotifier(
+            initialState: bootstrap.onboardingCompleted,
+          );
+        }),
+        masterProfileProvider.overrideWith((ref) {
+          return MasterProfileNotifier(initialState: bootstrap.initialProfile);
+        }),
+      ],
+      child: const MyApp(),
+    );
   }
 }
 
 class MyApp extends ConsumerStatefulWidget {
-  const MyApp({super.key, this.splashComposition});
-
-  final LottieComposition? splashComposition;
+  const MyApp({super.key});
 
   @override
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
-  bool _backgroundServicesStarted = false;
-
   @override
   void initState() {
     super.initState();
@@ -181,13 +207,8 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(completedCVSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
       ref.read(paymentSyncProvider).init();
+      _initBackgroundServices();
     });
-  }
-
-  void _startBackgroundServicesOnce() {
-    if (_backgroundServicesStarted) return;
-    _backgroundServicesStarted = true;
-    _initBackgroundServices();
   }
 
   Future<void> _initBackgroundServices() async {
@@ -227,12 +248,8 @@ class _MyAppState extends ConsumerState<MyApp> {
       theme: CleverTheme.lightTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
-      builder: (context, child) => CleverSplashOverlay(
-        preloadedComposition: widget.splashComposition,
-        onSplashReady: FlutterNativeSplash.remove,
-        onSplashComplete: _startBackgroundServicesOnce,
-        child: ConnectivityGate(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: (context, child) =>
+          ConnectivityGate(child: child ?? const SizedBox.shrink()),
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
