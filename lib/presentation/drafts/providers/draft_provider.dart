@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../../domain/repositories/draft_repository.dart';
@@ -5,6 +6,7 @@ import '../../../data/repositories/draft_repository_impl.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/datasources/local_draft_datasource.dart';
+import 'draft_sync_provider.dart';
 
 final localDraftDataSourceProvider = Provider<LocalDraftDataSource>((ref) {
   return LocalDraftDataSource();
@@ -36,6 +38,7 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await _repository.saveDraft(cv);
+      unawaited(ref.read(draftSyncProvider).syncDraftNow(cv));
       return _repository.getDrafts();
     });
   }
@@ -87,7 +90,9 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
       styleId: creationState.selectedStyle,
       createdAt: DateTime.now(),
       jobTitle: creationState.jobInput!.jobTitle,
+      company: creationState.jobInput!.company,
       jobDescription: creationState.jobInput!.jobDescription ?? '',
+      contentLocale: creationState.contentLocale,
       analysis: creationState.analysis,
     );
 

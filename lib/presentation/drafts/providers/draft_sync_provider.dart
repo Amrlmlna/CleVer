@@ -14,13 +14,16 @@ final apiDraftRepositoryProvider = Provider<ApiDraftRepository>((ref) {
 });
 
 final draftSyncProvider = Provider<DraftSyncManager>((ref) {
-  return DraftSyncManager(ref);
+  final manager = DraftSyncManager(ref);
+  ref.onDispose(manager.dispose);
+  return manager;
 });
 
 class DraftSyncManager {
   final Ref _ref;
   Timer? _heartbeatTimer;
   List<CVData>? _lastSyncedDrafts;
+  bool _isSyncing = false;
   static const String _syncKey = 'last_synced_drafts_json';
 
   late final ApiDraftRepository _apiRepo;
@@ -103,14 +106,44 @@ class DraftSyncManager {
         }
       }
 
+      final sortedCloud = List<CVData>.from(cloudDrafts)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
       final mergedList = mergedMap.values.toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
       await _ref.read(draftsProvider.notifier).saveAllDrafts(mergedList);
 
-      await _updateLastSyncedCache(mergedList);
+      // Record only what is actually in the cloud so local-only or newer
+      // local drafts upload on the immediate heartbeat below.
+      await _updateLastSyncedCache(sortedCloud);
+
+      if (!const DeepCollectionEquality().equals(mergedList, sortedCloud)) {
+        await _heartbeat();
+      }
     } catch (e) {
       debugPrint("[DraftSyncManager] Initial fetch/merge error: $e");
+    }
+  }
+
+  Future<void> syncDraftNow(CVData draft) async {
+    try {
+      final user = _ref.read(authStateProvider).value;
+      if (user == null) return;
+
+      await _apiRepo.saveDraft(user.uid, draft);
+
+      final updated = List<CVData>.from(_lastSyncedDrafts ?? const <CVData>[]);
+      final existingIndex = updated.indexWhere((d) => d.id == draft.id);
+      if (existingIndex != -1) {
+        updated[existingIndex] = draft;
+      } else {
+        updated.insert(0, draft);
+      }
+      updated.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      await _updateLastSyncedCache(updated);
+    } catch (e) {
+      debugPrint("[DraftSyncManager] Immediate save error: $e");
     }
   }
 
@@ -152,17 +185,19 @@ class DraftSyncManager {
   }
 
   Future<void> _heartbeat() async {
-    final draftsAsync = _ref.read(draftsProvider);
-    final user = _ref.read(authStateProvider).value;
+    if (_isSyncing) return;
+    _isSyncing = true;
+    try {
+      final draftsAsync = _ref.read(draftsProvider);
+      final user = _ref.read(authStateProvider).value;
 
-    if (user == null) return;
+      if (user == null) return;
 
-    final currentDrafts = draftsAsync.value;
-    if (currentDrafts == null) return;
+      final currentDrafts = draftsAsync.value;
+      if (currentDrafts == null) return;
 
-    final Function eq = const DeepCollectionEquality().equals;
-    if (!eq(currentDrafts, _lastSyncedDrafts)) {
-      try {
+      final Function eq = const DeepCollectionEquality().equals;
+      if (!eq(currentDrafts, _lastSyncedDrafts)) {
         if (_lastSyncedDrafts != null) {
           final currentIds = currentDrafts.map((d) => d.id).toSet();
           for (final oldDraft in _lastSyncedDrafts!) {
@@ -177,9 +212,11 @@ class DraftSyncManager {
         }
 
         await _updateLastSyncedCache(currentDrafts);
-      } catch (e) {
-        debugPrint("[DraftSyncManager] Heartbeat sync error: $e");
       }
+    } catch (e) {
+      debugPrint("[DraftSyncManager] Heartbeat sync error: $e");
+    } finally {
+      _isSyncing = false;
     }
   }
 

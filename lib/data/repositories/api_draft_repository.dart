@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../datasources/remote_library_datasource.dart';
 import '../../domain/entities/cv_data.dart';
 import '../utils/data_error_mapper.dart';
@@ -30,7 +31,15 @@ class ApiDraftRepository {
   Future<List<CVData>> getDrafts(String uid) async {
     try {
       final docs = await dataSource.listDrafts();
-      return docs.map((doc) => CVData.fromJson(doc)).toList();
+      final drafts = <CVData>[];
+      for (final doc in docs) {
+        try {
+          drafts.add(CVData.fromJson(doc));
+        } catch (e) {
+          debugPrint('[ApiDraftRepository] Skipping malformed draft ${doc['id']}: $e');
+        }
+      }
+      return drafts;
     } catch (e) {
       throw DataErrorMapper.map(e);
     }

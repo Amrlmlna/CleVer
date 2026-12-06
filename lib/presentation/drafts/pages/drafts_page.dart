@@ -58,7 +58,11 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     final notifier = ref.read(cvCreationProvider.notifier);
 
     notifier.setJobInput(
-      JobInput(jobTitle: draft.jobTitle, jobDescription: ''),
+      JobInput(
+        jobTitle: draft.jobTitle,
+        company: draft.company,
+        jobDescription: draft.jobDescription,
+      ),
     );
 
     notifier.setUserProfile(draft.userProfile);
@@ -68,6 +72,8 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     notifier.setAnalysis(draft.analysis);
 
     notifier.setStyle(draft.styleId);
+
+    notifier.setContentLocale(draft.contentLocale);
 
     notifier.setCurrentDraftId(draft.id);
 

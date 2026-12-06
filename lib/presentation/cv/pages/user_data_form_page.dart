@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../providers/cv_generation_provider.dart';
+import '../../drafts/providers/draft_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../widgets/form/user_data_form_content.dart';
 import '../widgets/review/analysis_sheet.dart';
@@ -111,6 +113,53 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     super.dispose();
   }
 
+  UserProfile _buildCurrentProfile({bool applyDefaultSkills = false}) {
+    return UserProfile(
+      fullName: _nameController.text,
+      email: _emailController.text,
+      phoneNumber: _phoneController.text,
+      location: _locationController.text,
+      birthDate: _birthDateController.text,
+      gender: _genderController.text,
+      experience: _experience,
+      education: _education,
+      skills: _skills.isNotEmpty || !applyDefaultSkills
+          ? _skills
+          : const [
+              Skill(name: 'Leadership', category: SkillCategory.soft),
+              Skill(name: 'Communication', category: SkillCategory.soft),
+            ],
+      certifications: _certifications,
+      photoUrl:
+          ref.read(cvCreationProvider).userProfile?.photoUrl ??
+          ref.read(masterProfileProvider)?.photoUrl,
+    );
+  }
+
+  void _persistEditsToBank() {
+    unawaited(
+      ref
+          .read(masterProfileProvider.notifier)
+          .mergeProfile(_buildCurrentProfile()),
+    );
+  }
+
+  Future<void> _syncDraft({UserProfile? profileOverride}) async {
+    final profile = profileOverride ?? _buildCurrentProfile();
+    final summary = _summaryController.text;
+    final current = ref.read(cvCreationProvider);
+    if (current.userProfile == profile && current.summary == summary) {
+      return;
+    }
+
+    final notifier = ref.read(cvCreationProvider.notifier);
+    notifier.setUserProfile(profile);
+    notifier.setSummary(summary);
+    await ref
+        .read(draftsProvider.notifier)
+        .saveFromState(ref.read(cvCreationProvider));
+  }
+
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
 
@@ -137,29 +186,8 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
       return;
     }
 
-    final profile = UserProfile(
-      fullName: _nameController.text,
-      email: _emailController.text,
-      phoneNumber: _phoneController.text,
-      location: _locationController.text,
-      birthDate: _birthDateController.text,
-      gender: _genderController.text,
-      experience: _experience,
-      education: _education,
-      skills: _skills.isNotEmpty
-          ? _skills
-          : [
-              const Skill(name: 'Leadership', category: SkillCategory.soft),
-              const Skill(
-                name: 'Communication',
-                category: SkillCategory.soft,
-              ),
-            ],
-      certifications: _certifications,
-    );
-
-    ref.read(cvCreationProvider.notifier).setUserProfile(profile);
-    ref.read(cvCreationProvider.notifier).setSummary(_summaryController.text);
+    final profile = _buildCurrentProfile(applyDefaultSkills: true);
+    await _syncDraft(profileOverride: profile);
 
     final hasChanges = await ref
         .read(masterProfileProvider.notifier)
@@ -231,6 +259,8 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
                 onSkillsChanged: (val) => setState(() => _skills = val),
                 onCertificationsChanged: (val) =>
                     setState(() => _certifications = val),
+                onSaveToBank: _persistEditsToBank,
+                onDraftChanged: _syncDraft,
               ),
             ),
           ),

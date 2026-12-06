@@ -50,6 +50,8 @@ class UserDataFormContent extends ConsumerStatefulWidget {
   final ValueChanged<List<Education>> onEducationChanged;
   final ValueChanged<List<Skill>> onSkillsChanged;
   final ValueChanged<List<Certification>> onCertificationsChanged;
+  final VoidCallback? onSaveToBank;
+  final Future<void> Function()? onDraftChanged;
 
   const UserDataFormContent({
     super.key,
@@ -69,6 +71,8 @@ class UserDataFormContent extends ConsumerStatefulWidget {
     required this.onEducationChanged,
     required this.onSkillsChanged,
     required this.onCertificationsChanged,
+    this.onSaveToBank,
+    this.onDraftChanged,
   });
 
   @override
@@ -92,7 +96,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _open(Future<void> Function() sheet) async {
     await sheet();
     // Previews read the controllers/lists — refresh once the editor closes.
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+      if (widget.onDraftChanged != null) {
+        unawaited(widget.onDraftChanged!());
+      }
+    }
   }
 
   /// Decision 1.4: "simpan" in a section sheet writes content edits back
@@ -100,19 +109,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   /// stay CV-only). The ✕ / back path skips this, so those edits live in
   /// the CV draft only. Silent — no snackbar on every save.
   void _persistEditsToBank() {
-    final profile = UserProfile(
-      fullName: widget.nameController.text,
-      email: widget.emailController.text,
-      phoneNumber: widget.phoneController.text,
-      location: widget.locationController.text,
-      birthDate: widget.birthDateController.text,
-      gender: widget.genderController.text,
-      experience: widget.experience,
-      education: widget.education,
-      skills: widget.skills,
-      certifications: widget.certifications,
-    );
-    unawaited(ref.read(masterProfileProvider.notifier).mergeProfile(profile));
+    widget.onSaveToBank?.call();
   }
 
   // ---------- row taps ----------

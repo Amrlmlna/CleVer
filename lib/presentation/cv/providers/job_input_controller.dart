@@ -102,7 +102,7 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         jobDescription: description,
       );
 
-      ref.read(cvCreationProvider.notifier).setJobInput(jobInput);
+      ref.read(cvCreationProvider.notifier).startNewCV(jobInput);
 
       final repository = ref.read(cvRepositoryProvider);
       final locale = ref.read(localeNotifierProvider);

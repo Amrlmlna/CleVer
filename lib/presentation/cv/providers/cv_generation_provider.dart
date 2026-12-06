@@ -16,6 +16,8 @@ final cvRepositoryProvider = Provider<CVRepository>((ref) {
   return CVRepositoryImpl(remoteDataSource: dataSource);
 });
 
+const Object _unset = Object();
+
 class CVCreationState {
   final JobInput? jobInput;
   final UserProfile? userProfile;
@@ -39,23 +41,31 @@ class CVCreationState {
 
   CVCreationState copyWith({
     JobInput? jobInput,
-    UserProfile? userProfile,
-    String? summary,
-    TailorAnalysis? analysis,
+    Object? userProfile = _unset,
+    Object? summary = _unset,
+    Object? analysis = _unset,
     String? selectedStyle,
-    String? currentDraftId,
+    Object? currentDraftId = _unset,
     TailoringOptions? tailoringOptions,
-    String? contentLocale,
+    Object? contentLocale = _unset,
   }) {
     return CVCreationState(
       jobInput: jobInput ?? this.jobInput,
-      userProfile: userProfile ?? this.userProfile,
-      summary: summary ?? this.summary,
-      analysis: analysis ?? this.analysis,
+      userProfile: identical(userProfile, _unset)
+          ? this.userProfile
+          : userProfile as UserProfile?,
+      summary: identical(summary, _unset) ? this.summary : summary as String?,
+      analysis: identical(analysis, _unset)
+          ? this.analysis
+          : analysis as TailorAnalysis?,
       selectedStyle: selectedStyle ?? this.selectedStyle,
-      currentDraftId: currentDraftId ?? this.currentDraftId,
+      currentDraftId: identical(currentDraftId, _unset)
+          ? this.currentDraftId
+          : currentDraftId as String?,
       tailoringOptions: tailoringOptions ?? this.tailoringOptions,
-      contentLocale: contentLocale ?? this.contentLocale,
+      contentLocale: identical(contentLocale, _unset)
+          ? this.contentLocale
+          : contentLocale as String?,
     );
   }
 }
@@ -64,6 +74,14 @@ class CVCreationNotifier extends Notifier<CVCreationState> {
   @override
   CVCreationState build() {
     return const CVCreationState();
+  }
+
+  void startNewCV(JobInput input) {
+    state = CVCreationState(
+      jobInput: input,
+      selectedStyle: state.selectedStyle,
+      tailoringOptions: state.tailoringOptions,
+    );
   }
 
   void setJobInput(JobInput input) {
@@ -86,7 +104,7 @@ class CVCreationNotifier extends Notifier<CVCreationState> {
     state = state.copyWith(selectedStyle: style);
   }
 
-  void setCurrentDraftId(String id) {
+  void setCurrentDraftId(String? id) {
     state = state.copyWith(currentDraftId: id);
   }
 
@@ -94,7 +112,7 @@ class CVCreationNotifier extends Notifier<CVCreationState> {
     state = state.copyWith(tailoringOptions: options);
   }
 
-  void setContentLocale(String locale) {
+  void setContentLocale(String? locale) {
     state = state.copyWith(contentLocale: locale);
   }
 }
