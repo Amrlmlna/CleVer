@@ -45,6 +45,12 @@ class _CleverCareerBankIntroPageState
   /// only real edits are worth a confirmation.
   bool _touched = false;
 
+  @override
+  void dispose() {
+    _sheet.dispose();
+    super.dispose();
+  }
+
   Future<void> _openSheet() async {
     setState(() => _touched = false);
     // Legacy parity: the panel mount used to fire the first data_input hit.
