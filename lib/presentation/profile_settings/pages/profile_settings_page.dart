@@ -330,7 +330,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
               ProfileRow(
                 iconAsset: 'assets/images/home/ic_logout.png',
                 label: l10n.logOut,
-                onTap: () => AccountActions.signOut(context, ref),
+                onTap: () => AccountActions.confirmAndSignOut(context, ref),
               ),
               ProfileRow(
                 iconAsset: 'assets/images/home/ic_trash.png',

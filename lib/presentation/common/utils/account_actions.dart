@@ -19,6 +19,7 @@ import '../../onboarding/providers/clever_welcome_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../profile/providers/profile_sync_provider.dart';
+import '../widgets/clever/clever_confirm_sheet.dart';
 import '../../templates/providers/template_provider.dart';
 import '../../wallet/providers/transaction_provider.dart';
 
@@ -73,6 +74,21 @@ abstract final class AccountActions {
       rootNav.popUntil((route) => route.isFirst);
     }
     router.go(AppRoutes.onboarding);
+  }
+
+  static Future<void> confirmAndSignOut(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: l10n.logOutConfirmTitle,
+      message: l10n.logOutConfirmMessage,
+      confirmLabel: l10n.logOut,
+    );
+    if (confirmed != true || !context.mounted) return;
+    await signOut(context, ref);
   }
 
   static Future<void> showDeleteAccountFlow(

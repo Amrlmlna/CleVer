@@ -568,6 +568,8 @@
   "homeGreetingFallback": "halo",
   "howCanWeHelp": "apa yang bisa kami bantu?",
   "logOut": "keluar",
+  "logOutConfirmTitle": "keluar dari akun?",
+  "logOutConfirmMessage": "kamu perlu masuk lagi untuk mengakses profil dan cv yang tersimpan.",
   "masterProfileUpdated": "master profile berhasil diperbarui",
   "noMatchingJobs": "ga ada lowongan yang cocok.",
   "notifChipAll": "semua",

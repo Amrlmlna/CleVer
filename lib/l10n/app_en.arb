@@ -582,6 +582,8 @@
   "homeGreetingFallback": "hello",
   "howCanWeHelp": "how can we help you?",
   "logOut": "log out",
+  "logOutConfirmTitle": "log out?",
+  "logOutConfirmMessage": "you'll need to sign in again to access your profile and saved cvs.",
   "masterProfileUpdated": "master profile updated successfully",
   "noMatchingJobs": "no matching jobs found.",
   "notifChipAll": "all",

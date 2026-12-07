@@ -1,10 +1,14 @@
 import 'package:clever/core/providers/locale_provider.dart';
 import 'package:clever/core/router/app_router.dart';
 import 'package:clever/core/router/app_routes.dart';
+import 'package:clever/domain/entities/app_user.dart';
 import 'package:clever/domain/entities/wallet_transaction.dart';
+import 'package:clever/domain/repositories/auth_repository.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/l10n/generated/app_localizations_id.dart';
 import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_confirm_sheet.dart';
+import 'package:clever/presentation/common/widgets/tinted_asset_icon.dart';
 import 'package:clever/presentation/onboarding/providers/onboarding_provider.dart';
 import 'package:clever/presentation/profile_settings/pages/profile_settings_page.dart';
 import 'package:clever/presentation/profile_settings/widgets/subscription_membership_card.dart';
@@ -27,6 +31,24 @@ class _FakeTransactionHistoryNotifier extends TransactionHistoryNotifier {
 
   @override
   Future<List<WalletTransaction>> build() async => items;
+}
+
+class _FakeAuthRepository implements AuthRepository {
+  int signOutCalls = 0;
+
+  @override
+  Stream<AppUser?> get authStateChanges => const Stream.empty();
+
+  @override
+  AppUser? get currentUser => null;
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
 void main() {
@@ -394,5 +416,92 @@ void main() {
       expect(capturedRef.read(localeNotifierProvider).languageCode, 'en');
       expect(find.byType(BottomSheet), findsNothing);
     });
+  });
+
+  group('ProfileSettingsPage sign-out confirmation & root sheets', () {
+    testWidgets(
+      'tapping log out shows CleverConfirmSheet on root navigator and dismisses without signing out',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final fakeAuthRepo = _FakeAuthRepository();
+        final nestedNavKey = GlobalKey<NavigatorState>();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+              authStateProvider.overrideWith((ref) => Stream.value(null)),
+              templatesProvider.overrideWith((ref) async => const []),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: Stack(
+                children: [
+                  Navigator(
+                    key: nestedNavKey,
+                    onGenerateRoute: (_) => MaterialPageRoute<void>(
+                      builder: (_) => ProfileSettingsPage(onClose: () {}),
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: SizedBox(key: Key('fake_bottom_nav'), height: 80),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final rootNav = Navigator.of(
+          tester.element(find.byKey(const Key('fake_bottom_nav'))),
+        );
+        final nestedNav = nestedNavKey.currentState!;
+
+        final logOutFinder = find.text('log out');
+        await tester.ensureVisible(logOutFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(logOutFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CleverConfirmSheet), findsOneWidget);
+        expect(find.text('log out?'), findsOneWidget);
+        expect(
+          find.text(
+            "you'll need to sign in again to access your profile and saved cvs.",
+          ),
+          findsOneWidget,
+        );
+        expect(rootNav.canPop(), isTrue);
+        expect(nestedNav.canPop(), isFalse);
+
+        // Dismiss via close icon: signOut must NOT be called.
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CleverConfirmSheet), findsNothing);
+        expect(fakeAuthRepo.signOutCalls, 0);
+
+        // Edit display name sheet also opens on the root navigator above bottom nav.
+        final editIconFinder = find.byWidgetPredicate(
+          (w) =>
+              w is TintedAssetIcon &&
+              w.asset == 'assets/images/home/ic_edit_pencil.png',
+        );
+        await tester.ensureVisible(editIconFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(editIconFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text('edit name'), findsOneWidget);
+        expect(rootNav.canPop(), isTrue);
+        expect(nestedNav.canPop(), isFalse);
+      },
+    );
   });
 }
