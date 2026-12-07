@@ -34,21 +34,24 @@ class CleverDictatePanel extends ConsumerStatefulWidget {
     required this.entityType,
     required this.items,
     required this.onParsed,
+    this.speech,
   });
 
   final String entityType;
   final List<CleverDictateItem> items;
   final void Function(Map<String, dynamic> data) onParsed;
+  final SpeechToText? speech;
 
   @override
   ConsumerState<CleverDictatePanel> createState() => _CleverDictatePanelState();
 }
 
 class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
-  final SpeechToText _speech = SpeechToText();
+  late final SpeechToText _speech = widget.speech ?? SpeechToText();
   bool _speechAvailable = false;
   bool _listening = false;
   bool _processing = false;
+  bool _cancelled = false;
   String _transcript = '';
   String? _error;
 
@@ -60,6 +63,8 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
 
   @override
   void dispose() {
+    _cancelled = true;
+    _listening = false;
     try {
       _speech.stop();
       _speech.cancel();
@@ -79,7 +84,11 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
           }
         },
         onStatus: (status) {
-          if (status == 'notListening' && _listening && mounted) {
+          if (status == 'notListening' &&
+              _listening &&
+              !_cancelled &&
+              !_processing &&
+              mounted) {
             _stopAndProcess();
           }
         },
@@ -97,6 +106,7 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
       );
       return;
     }
+    _cancelled = false;
     setState(() {
       _transcript = '';
       _error = null;
@@ -104,27 +114,54 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
     });
     await _speech.listen(
       onResult: (result) {
-        if (mounted) setState(() => _transcript = result.recognizedWords);
+        if (mounted && _listening && !_cancelled) {
+          setState(() => _transcript = result.recognizedWords);
+        }
       },
       listenFor: const Duration(seconds: 30),
       pauseFor: const Duration(seconds: 5),
     );
   }
 
+  Future<void> _cancelListening() async {
+    _cancelled = true;
+    _listening = false;
+    if (mounted) {
+      setState(() {
+        _transcript = '';
+      });
+    }
+    try {
+      await _speech.cancel();
+    } catch (_) {
+      try {
+        await _speech.stop();
+      } catch (_) {}
+    }
+  }
+
   Future<void> _stopAndProcess() async {
+    if (!_listening || _processing || _cancelled) return;
+    final transcript = _transcript.trim();
+    _listening = false;
+    if (mounted) {
+      setState(() {
+        _processing = transcript.isNotEmpty;
+      });
+    }
     await _speech.stop();
-    if (!mounted) return;
-    setState(() {
-      _listening = false;
-      _processing = _transcript.isNotEmpty;
-    });
-    if (_transcript.isEmpty) return;
+    if (!mounted || _cancelled || transcript.isEmpty) {
+      if (mounted && _processing) {
+        setState(() => _processing = false);
+      }
+      return;
+    }
 
     try {
       final result = await ref
           .read(remoteCVDataSourceProvider)
-          .parseEntity(text: _transcript, entityType: widget.entityType);
-      if (mounted) widget.onParsed(result);
+          .parseEntity(text: transcript, entityType: widget.entityType);
+      if (mounted && !_cancelled) widget.onParsed(result);
     } catch (_) {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context)!.voiceParseError);
@@ -159,10 +196,7 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
               if (_listening)
                 _TranscriptRow(
                   transcript: _transcript,
-                  onCancel: () async {
-                    await _speech.stop();
-                    if (mounted) setState(() => _listening = false);
-                  },
+                  onCancel: _cancelListening,
                   onConfirm: _stopAndProcess,
                 )
               else if (_processing)

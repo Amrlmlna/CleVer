@@ -14,12 +14,14 @@ class VoiceInputPill extends ConsumerStatefulWidget {
   final String entityType;
   final OnEntityParsed onParsed;
   final bool isCompact;
+  final SpeechToText? speech;
 
   const VoiceInputPill({
     super.key,
     required this.entityType,
     required this.onParsed,
     this.isCompact = false,
+    this.speech,
   });
 
   @override
@@ -28,7 +30,7 @@ class VoiceInputPill extends ConsumerStatefulWidget {
 
 class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
     with SingleTickerProviderStateMixin {
-  final SpeechToText _speechToText = SpeechToText();
+  late final SpeechToText _speechToText = widget.speech ?? SpeechToText();
   bool _isListening = false;
   bool _isProcessing = false;
   bool _speechAvailable = false;
@@ -53,7 +55,9 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
 
   @override
   void dispose() {
-    if (_isListening) {
+    final wasListening = _isListening;
+    _isListening = false;
+    if (wasListening) {
       _speechToText.stop();
     }
     _animationController.dispose();
@@ -72,10 +76,11 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
           }
         },
         onStatus: (status) {
-          if (status == 'notListening' && _isListening) {
-            if (mounted) {
-              _stopListeningAndProcess();
-            }
+          if (status == 'notListening' &&
+              _isListening &&
+              !_isProcessing &&
+              mounted) {
+            _stopListeningAndProcess();
           }
         },
       );
@@ -109,6 +114,7 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
 
     await _speechToText.listen(
       onResult: (result) {
+        if (!mounted || !_isListening) return;
         setState(() {
           _lastWords = result.recognizedWords;
         });
@@ -120,29 +126,40 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
   }
 
   void _stopListeningAndProcess() async {
-    await _speechToText.stop();
+    if (!_isListening || _isProcessing) return;
+    final words = _lastWords.trim();
+    _isListening = false;
 
     if (mounted) {
       setState(() {
-        _isListening = false;
-        if (_lastWords.isNotEmpty) {
+        if (words.isNotEmpty) {
           _isProcessing = true;
         }
       });
-      if (_lastWords.isEmpty) {
+      if (words.isEmpty) {
         _animationController.reverse();
       }
     }
 
-    if (_lastWords.isEmpty) return;
+    await _speechToText.stop();
+
+    if (!mounted || words.isEmpty) {
+      if (mounted && _isProcessing) {
+        setState(() => _isProcessing = false);
+        _animationController.reverse();
+      }
+      return;
+    }
 
     try {
       final dataSource = ref.read(remoteCVDataSourceProvider);
       final result = await dataSource.parseEntity(
-        text: _lastWords,
+        text: words,
         entityType: widget.entityType,
       );
-      widget.onParsed(result);
+      if (mounted) {
+        widget.onParsed(result);
+      }
     } catch (e) {
       if (mounted) {
         CustomSnackBar.showError(
