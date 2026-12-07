@@ -15,6 +15,7 @@ import '../../cv/providers/cv_generation_provider.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
 import '../../drafts/providers/draft_provider.dart';
 import '../../drafts/providers/draft_sync_provider.dart';
+import '../../onboarding/providers/clever_welcome_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../profile/providers/profile_sync_provider.dart';
@@ -45,6 +46,7 @@ abstract final class AccountActions {
       await prefs.remove(key);
     }
 
+    await container.read(cleverWelcomeProvider.notifier).reset();
     container.read(notificationProvider.notifier).clearAll();
     container.invalidate(transactionHistoryProvider);
     container.invalidate(templatesProvider);
