@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -20,27 +20,41 @@ class PaymentService {
   static String get _iosApiKey => dotenv.env['REVENUECAT_IOS_KEY'] ?? '';
 
   static final _analytics = AnalyticsService();
+  static Future<void>? _initFuture;
 
-  static Future<void> init() async {
+  static Future<void> ensureInitialized() => _initFuture ?? init();
+
+  static Future<void> init() {
+    final existing = _initFuture;
+    if (existing != null) return existing;
+
+    final future = _doInit();
+    _initFuture = future;
+    return future;
+  }
+
+  static Future<void> _doInit() async {
     try {
-      await Purchases.setLogLevel(LogLevel.debug);
+      await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.warn);
 
       PurchasesConfiguration configuration;
       if (!kIsWeb && Platform.isAndroid) {
-        configuration = PurchasesConfiguration(_androidApiKey);
+        configuration = PurchasesConfiguration(_androidApiKey)
+          ..pendingTransactionsForPrepaidPlansEnabled = true;
       } else if (!kIsWeb && Platform.isIOS) {
         configuration = PurchasesConfiguration(_iosApiKey);
       } else {
         return;
       }
 
-      await Purchases.configure(configuration);
-
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        await Purchases.logIn(user.uid);
+        configuration.appUserID = user.uid;
       }
+
+      await Purchases.configure(configuration);
     } catch (e) {
+      _initFuture = null;
       _analytics.trackEvent(
         'payment_service_init_error',
         properties: {'error': e.toString()},
@@ -105,6 +119,7 @@ class PaymentService {
     String? templateId,
   }) async {
     try {
+      await ensureInitialized();
       final catalog = await RevenueCatPaywallGateway().fetchCatalog();
 
       if (catalog.isEmpty) {
@@ -155,6 +170,7 @@ class PaymentService {
   /// falling back to the Paywall so the user can inspect or switch plans.
   static Future<bool> openSubscriptionManagement(BuildContext context) async {
     try {
+      await ensureInitialized();
       final info = await Purchases.getCustomerInfo();
       final managementUrl = info.managementURL;
       if (managementUrl != null && managementUrl.isNotEmpty) {
@@ -178,6 +194,7 @@ class PaymentService {
 
   static Future<void> login(String uid) async {
     try {
+      await ensureInitialized();
       await Purchases.logIn(uid);
     } catch (e) {
       _analytics.trackEvent(
@@ -189,6 +206,7 @@ class PaymentService {
 
   static Future<void> logout() async {
     try {
+      await ensureInitialized();
       await Purchases.logOut();
     } catch (e) {
       _analytics.trackEvent(

@@ -215,7 +215,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return PopScope(
-      canPop: _allowImmediatePop,
+      canPop: _allowImmediatePop || _controller.state.activeMainPackage == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
           _handleExitAttempt();
@@ -227,7 +227,36 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
           final state = _controller.state;
           final activePkg = state.activeMainPackage;
           if (activePkg == null) {
-            return const SizedBox.shrink();
+            return Scaffold(
+              backgroundColor: CleverColors.bgCanvas,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => _finish(PaywallResultAction.dismissed),
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(CleverSpacing.space24),
+                          child: Text(
+                            l10n.paywallErrorNoProducts,
+                            textAlign: TextAlign.center,
+                            style: CleverTypography.body.copyWith(
+                              color: CleverColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
 
           final isAnnual = state.isAnnualSelected;

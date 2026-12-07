@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -28,12 +28,14 @@ class AdService {
       return;
     }
     try {
-      // Register test device
-      await MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(
-          testDeviceIds: ['C02FA2EAD35709DDBBC81E7F501323C1'],
-        ),
-      );
+      if (kDebugMode) {
+        // Register test device in debug builds only
+        await MobileAds.instance.updateRequestConfiguration(
+          RequestConfiguration(
+            testDeviceIds: ['C02FA2EAD35709DDBBC81E7F501323C1'],
+          ),
+        );
+      }
 
       await MobileAds.instance.initialize();
       debugPrint('[AdService] SDK Initialized successfully');

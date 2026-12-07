@@ -49,6 +49,10 @@ class _TransactionHistoryPageState
       } else {
         CustomSnackBar.showInfo(context, l10n.paywallRestoreEmpty);
       }
+    } catch (_) {
+      if (mounted) {
+        CustomSnackBar.showError(context, l10n.paywallErrorGeneric);
+      }
     } finally {
       if (mounted) setState(() => _isRestoring = false);
     }

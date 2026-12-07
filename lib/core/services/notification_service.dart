@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -8,6 +10,17 @@ import '../../data/datasources/remote_library_datasource.dart';
 import 'notification_controller.dart';
 
 class NotificationService {
+  static StreamSubscription<User?>? _authSub;
+
+  static Future<void> syncFcmToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      await _saveFcmToken(token);
+    } catch (e) {
+      debugPrint('Failed to sync FCM token: $e');
+    }
+  }
+
   static Future<void> init({
     String? cvChannelName,
     String? cvChannelDesc,
@@ -39,7 +52,7 @@ class NotificationService {
           playSound: true,
         ),
       ],
-      debug: true,
+      debug: kDebugMode,
     );
 
     await AwesomeNotifications().setListeners(
@@ -66,7 +79,7 @@ class NotificationService {
         channelKey: 'cv_generation',
         channelName: cvChannelName,
         channelDescription: cvChannelDesc,
-        defaultColor: const Color(0xFF000000),
+        defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.High,
         channelShowBadge: true,
         onlyAlertOnce: true,
@@ -79,7 +92,7 @@ class NotificationService {
         channelKey: 'general_alerts',
         channelName: generalChannelName,
         channelDescription: generalChannelDesc,
-        defaultColor: const Color(0xFF000000),
+        defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.Default,
         channelShowBadge: true,
         playSound: true,
@@ -105,6 +118,14 @@ class NotificationService {
 
     // Listen for token refresh (tokens can rotate periodically)
     messaging.onTokenRefresh.listen(_saveFcmToken);
+
+    // Sync token as soon as a user signs in (covers brand-new first session)
+    await _authSub?.cancel();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) {
+        unawaited(syncFcmToken());
+      }
+    });
 
     // Check if the app was opened via a notification when it was terminated
     RemoteMessage? initialMessage = await messaging.getInitialMessage();

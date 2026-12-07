@@ -130,8 +130,16 @@ class RevenueCatPaywallGateway implements PaywallGateway {
         return null;
       }
       final currentProduct = entitlement.productIdentifier;
+      final currentBase = currentProduct.split(':').first;
+      final targetBase = targetPackage.storeProduct.identifier.split(':').first;
       if (currentProduct.isEmpty ||
-          currentProduct == targetPackage.storeProduct.identifier) {
+          currentProduct == targetPackage.storeProduct.identifier ||
+          currentBase == targetBase) {
+        return null;
+      }
+      // Google Play does not allow subscription replacement / time proration
+      // into prepaid plans — treat prepaid target as a direct purchase.
+      if (PaywallPriceFormatter.isPrepaid(targetPackage)) {
         return null;
       }
       return GoogleProductChangeInfo(
@@ -224,6 +232,19 @@ class PaywallController extends ChangeNotifier {
 
   PaywallUiState _state;
   PaywallUiState get state => _state;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _safeNotify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   PaywallController({
     required PaywallCatalog catalog,
@@ -262,7 +283,7 @@ class PaywallController extends ChangeNotifier {
     if (_state.selectedMainTier == nextTier) return;
 
     _state = _state.copyWith(selectedMainTier: nextTier);
-    notifyListeners();
+    _safeNotify();
 
     _analytics.trackPaywallPlanToggled(
       tier: nextTier.name,
@@ -279,7 +300,7 @@ class PaywallController extends ChangeNotifier {
     if (_state.selectedDownsellTier == tier) return;
 
     _state = _state.copyWith(selectedDownsellTier: tier);
-    notifyListeners();
+    _safeNotify();
 
     _analytics.trackPaywallPlanToggled(
       tier: tier.name,
@@ -290,7 +311,7 @@ class PaywallController extends ChangeNotifier {
   void markDownsellShown() {
     if (_state.hasShownDownsell) return;
     _state = _state.copyWith(hasShownDownsell: true);
-    notifyListeners();
+    _safeNotify();
     _analytics.trackPaywallDownsellShown(
       source: source.name,
       offeringId: _state.catalog.downsellOfferingId,
@@ -316,7 +337,7 @@ class PaywallController extends ChangeNotifier {
     }
 
     _state = _state.copyWith(isBusy: true);
-    notifyListeners();
+    _safeNotify();
 
     _analytics.trackPaywallPurchaseTapped(
       packageId: package.identifier,
@@ -329,6 +350,7 @@ class PaywallController extends ChangeNotifier {
       tier: tier,
       catalog: _state.catalog,
     );
+    if (_disposed) return outcome;
 
     switch (outcome) {
       case PurchaseSuccess(:final data):
@@ -378,17 +400,18 @@ class PaywallController extends ChangeNotifier {
         _state = _state.copyWith(isBusy: false);
     }
 
-    notifyListeners();
+    _safeNotify();
     return outcome;
   }
 
   Future<bool> restore() async {
     if (_state.isBusy) return false;
     _state = _state.copyWith(isBusy: true);
-    notifyListeners();
+    _safeNotify();
 
     try {
       final restored = await _gateway.restorePurchases();
+      if (_disposed) return restored;
       if (restored) {
         _onEntitlementUnlocked();
       }
@@ -399,7 +422,7 @@ class PaywallController extends ChangeNotifier {
       return false;
     } finally {
       _state = _state.copyWith(isBusy: false);
-      notifyListeners();
+      _safeNotify();
     }
   }
 }

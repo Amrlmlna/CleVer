@@ -90,7 +90,9 @@ class DownsellSheet extends StatelessWidget {
                 );
         }
 
-        return ClipRRect(
+        return PopScope(
+          canPop: !state.isBusy,
+          child: ClipRRect(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(CleverRadius.sheet),
           ),
@@ -299,6 +301,7 @@ class DownsellSheet extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           ),
         );
       },
