@@ -47,6 +47,7 @@ abstract final class TransactionPresenter {
     AppLocalizations l10n, {
     DateTime? now,
     String? localeTag,
+    bool isLatestSubscriptionEvent = true,
   }) {
     final current = now ?? DateTime.now();
     final rawProduct = '${txn.productDisplayName ?? ''} ${txn.productId ?? ''}'
@@ -77,7 +78,11 @@ abstract final class TransactionPresenter {
     final timeStr = _formatTimestamp(txn.timestamp, localeTag);
     final subtitle = '$eventLabel · $timeStr';
 
-    final visualState = _resolveVisualState(txn, current);
+    final visualState = _resolveVisualState(
+      txn,
+      current,
+      isLatestSubscriptionEvent: isLatestSubscriptionEvent,
+    );
     final isLifetime =
         visualState == TransactionVisualState.active &&
         isLifetimeExpiry(txn.expiryDate, current);
@@ -175,8 +180,9 @@ abstract final class TransactionPresenter {
 
   static TransactionVisualState _resolveVisualState(
     WalletTransaction txn,
-    DateTime now,
-  ) {
+    DateTime now, {
+    bool isLatestSubscriptionEvent = true,
+  }) {
     final status = txn.status?.toLowerCase();
     final event = txn.eventType?.toUpperCase();
 
@@ -186,6 +192,9 @@ abstract final class TransactionPresenter {
     if (status == 'expired' ||
         event == 'EXPIRATION' ||
         (txn.expiryDate != null && !txn.expiryDate!.isAfter(now))) {
+      return TransactionVisualState.expired;
+    }
+    if (!isLatestSubscriptionEvent) {
       return TransactionVisualState.expired;
     }
     return TransactionVisualState.active;

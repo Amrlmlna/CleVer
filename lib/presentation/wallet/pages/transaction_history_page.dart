@@ -131,6 +131,15 @@ class _TransactionHistoryPageState
             transactions,
             localeTag: localeTag,
           );
+          String? latestSubId;
+          DateTime? latestSubTime;
+          for (final txn in transactions) {
+            if (txn.type == 'cv_export') continue;
+            if (latestSubTime == null || txn.timestamp.isAfter(latestSubTime)) {
+              latestSubTime = txn.timestamp;
+              latestSubId = txn.id;
+            }
+          }
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -147,6 +156,7 @@ class _TransactionHistoryPageState
                   _MonthTransactionGroupCard(
                     group: groups[i],
                     localeTag: localeTag,
+                    latestSubscriptionId: latestSubId,
                   ),
                   const SizedBox(height: 20),
                 ],
@@ -207,10 +217,12 @@ class _TransactionHistoryPageState
 class _MonthTransactionGroupCard extends StatelessWidget {
   final TransactionMonthGroup group;
   final String localeTag;
+  final String? latestSubscriptionId;
 
   const _MonthTransactionGroupCard({
     required this.group,
     required this.localeTag,
+    required this.latestSubscriptionId,
   });
 
   @override
@@ -244,6 +256,8 @@ class _MonthTransactionGroupCard extends StatelessWidget {
                     group.transactions[i],
                     l10n,
                     localeTag: localeTag,
+                    isLatestSubscriptionEvent:
+                        group.transactions[i].id == latestSubscriptionId,
                   ),
                 ),
                 if (i < group.transactions.length - 1)

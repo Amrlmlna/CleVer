@@ -149,6 +149,14 @@ class _EmptyTxNotifier extends TransactionHistoryNotifier {
   Future<List<WalletTransaction>> build() async => const [];
 }
 
+class _StaticTxNotifier extends TransactionHistoryNotifier {
+  final List<WalletTransaction> items;
+  _StaticTxNotifier(this.items);
+
+  @override
+  Future<List<WalletTransaction>> build() async => items;
+}
+
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -205,6 +213,28 @@ void main() {
         expect(find.textContaining('free exports left'), findsNothing);
       },
     );
+    test('refreshTemplatesAfterPurchase retries until subscription unlocks', () async {
+      var calls = 0;
+      final result = await refreshTemplatesAfterPurchase(
+        invalidate: () {},
+        readFuture: () async {
+          calls++;
+          return [
+            CVTemplate(
+              id: 'ats',
+              name: 'ATS',
+              description: 'ATS',
+              thumbnailUrl: '',
+              isSubscribed: calls >= 3,
+            ),
+          ];
+        },
+        retryDelays: const [Duration.zero, Duration.zero, Duration.zero],
+      );
+
+      expect(calls, 3);
+      expect(result.single.isSubscribed, isTrue);
+    });
   });
 
   group('Paywall High fixes', () {
@@ -217,7 +247,7 @@ void main() {
       annualPkg = _pkg(
         identifier: r'$rc_annual',
         type: PackageType.annual,
-        productId: 'job_hunter_pass:annual',
+        productId: 'pro_yearly:pro-yearly',
         price: 199000,
         priceString: 'Rp199.000',
         isPrepaid: false,
@@ -225,7 +255,7 @@ void main() {
       monthlyPkg = _pkg(
         identifier: r'$rc_monthly',
         type: PackageType.monthly,
-        productId: 'job_hunter_pass:monthly',
+        productId: 'pro_monthly:pro-monthly',
         price: 50000,
         priceString: 'Rp50.000',
         isPrepaid: false,
@@ -233,7 +263,7 @@ void main() {
       weeklyPkg = _pkg(
         identifier: r'$rc_weekly',
         type: PackageType.weekly,
-        productId: 'job_hunter_pass:weekly',
+        productId: 'pro_weekly:pro-weekly',
         price: 29000,
         priceString: 'Rp29.000',
         isPrepaid: false,
@@ -241,7 +271,7 @@ void main() {
       dayPassPkg = _pkg(
         identifier: '24h',
         type: PackageType.custom,
-        productId: 'job_hunter_pass:24h',
+        productId: 'access_24h:access-24h',
         price: 12000,
         priceString: 'Rp12.000',
         isPrepaid: true,
@@ -275,33 +305,94 @@ void main() {
       expect(unlocked, 1);
     });
 
-    test('buildGoogleProductChangeInfo allows switching base plans sharing one subscription ID', () {
-      final change = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
-        currentProductIdentifier: 'job_hunter_pass:monthly',
+    test('buildGoogleProductChangeInfo suppresses same base product and allows cross-product switch', () {
+      // Cross-product switch (pro_monthly -> pro_yearly:pro-yearly) returns change info.
+      final crossProduct = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
+        currentProductIdentifier: 'pro_monthly',
         isActive: true,
         willRenew: true,
         targetPackage: annualPkg,
       );
-      expect(change, isNotNull);
-      expect(change!.oldProductIdentifier, 'job_hunter_pass:monthly');
+      expect(crossProduct, isNotNull);
+      expect(crossProduct!.oldProductIdentifier, 'pro_monthly');
 
-      // Same product identifier returns null.
-      final same = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
-        currentProductIdentifier: 'job_hunter_pass:annual',
+      // Same base product (pro_yearly vs pro_yearly:pro-yearly) returns null.
+      final sameBase = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
+        currentProductIdentifier: 'pro_yearly',
         isActive: true,
         willRenew: true,
         targetPackage: annualPkg,
       );
-      expect(same, isNull);
+      expect(sameBase, isNull);
+
+      // Identical product identifier returns null.
+      final sameExact = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
+        currentProductIdentifier: 'pro_yearly:pro-yearly',
+        isActive: true,
+        willRenew: true,
+        targetPackage: annualPkg,
+      );
+      expect(sameExact, isNull);
 
       // Prepaid target returns null.
       final prepaid = RevenueCatPaywallGateway.buildGoogleProductChangeInfo(
-        currentProductIdentifier: 'job_hunter_pass:monthly',
+        currentProductIdentifier: 'pro_monthly',
         isActive: true,
         willRenew: true,
         targetPackage: dayPassPkg,
       );
       expect(prepaid, isNull);
+    });
+
+    test('RevenueCatPaywallGateway.purchase short-circuits already-active same plan without calling Play Billing', () async {
+      var playBillingCalled = false;
+      const activeEntitlement = EntitlementInfo(
+        kJobHunterEntitlementId,
+        true,
+        true,
+        '2026-12-01T00:00:00Z',
+        '2026-12-01T00:00:00Z',
+        'pro_yearly',
+        false,
+        expirationDate: '2027-12-01T00:00:00Z',
+      );
+      final activeCustomerInfo = CustomerInfo(
+        const EntitlementInfos(
+          {kJobHunterEntitlementId: activeEntitlement},
+          {kJobHunterEntitlementId: activeEntitlement},
+        ),
+        const {},
+        const ['pro_yearly'],
+        const ['pro_yearly'],
+        const [],
+        '2026-12-01T00:00:00Z',
+        'user-1',
+        const {},
+        '2026-12-08T00:00:00Z',
+      );
+
+      final gateway = RevenueCatPaywallGateway(
+        getCustomerInfo: () async => activeCustomerInfo,
+        executePurchase: (_) async {
+          playBillingCalled = true;
+          throw StateError('Play Billing must not be invoked for active same plan');
+        },
+      );
+
+      final outcome = await gateway.purchase(
+        annualPkg,
+        tier: PaywallPlanTier.annual,
+        catalog: PaywallCatalog(annual: annualPkg, monthly: monthlyPkg),
+      );
+
+      expect(playBillingCalled, isFalse);
+      expect(outcome, isA<PurchaseSuccess>());
+      final success = outcome as PurchaseSuccess;
+      expect(success.data.tier, PaywallPlanTier.annual);
+      expect(
+        success.data.expirationDate,
+        DateTime.parse('2027-12-01T00:00:00Z'),
+      );
     });
 
     testWidgets(
@@ -486,6 +577,104 @@ void main() {
       ).format(utcTime.toLocal()).toLowerCase();
       expect(groups.single.label, expectedMonth);
     });
+
+    testWidgets(
+      'TransactionHistoryPage only marks the newest INITIAL_PURCHASE row as active when duplicated',
+      (tester) async {
+        final futureExpiry = DateTime.now().add(const Duration(days: 30));
+        final items = [
+          WalletTransaction(
+            id: 'tx-old',
+            type: 'subscription_update',
+            amount: 0,
+            productId: 'pro_yearly:pro-yearly',
+            eventType: 'INITIAL_PURCHASE',
+            status: 'active',
+            timestamp: DateTime(2026, 12, 1, 10, 0),
+            expiryDate: futureExpiry,
+          ),
+          WalletTransaction(
+            id: 'tx-new',
+            type: 'subscription_update',
+            amount: 0,
+            productId: 'pro_yearly:pro-yearly',
+            eventType: 'INITIAL_PURCHASE',
+            status: 'active',
+            timestamp: DateTime(2026, 12, 5, 10, 0),
+            expiryDate: futureExpiry,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              transactionHistoryProvider.overrideWith(
+                () => _StaticTxNotifier(items),
+              ),
+            ],
+            child: const MaterialApp(
+              locale: Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TransactionHistoryPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('aktif'), findsOneWidget);
+        expect(find.text('berakhir'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'TransactionHistoryPage marks zero rows active when a newer EXPIRATION sits on top of INITIAL_PURCHASE',
+      (tester) async {
+        final futureExpiry = DateTime.now().add(const Duration(days: 30));
+        final items = [
+          WalletTransaction(
+            id: 'tx-purchase',
+            type: 'subscription_update',
+            amount: 0,
+            productId: 'pro_yearly:pro-yearly',
+            eventType: 'INITIAL_PURCHASE',
+            status: 'active',
+            timestamp: DateTime(2026, 12, 1, 10, 0),
+            expiryDate: futureExpiry,
+          ),
+          WalletTransaction(
+            id: 'tx-expired',
+            type: 'subscription_update',
+            amount: 0,
+            productId: 'pro_yearly:pro-yearly',
+            eventType: 'EXPIRATION',
+            status: 'expired',
+            timestamp: DateTime(2026, 12, 6, 10, 0),
+            expiryDate: DateTime(2026, 12, 6, 10, 0),
+          ),
+        ];
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              transactionHistoryProvider.overrideWith(
+                () => _StaticTxNotifier(items),
+              ),
+            ],
+            child: const MaterialApp(
+              locale: Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TransactionHistoryPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('aktif'), findsNothing);
+        expect(find.text('berakhir'), findsNWidgets(2));
+      },
+    );
   });
 
   group('CV Review High fixes', () {
