@@ -103,9 +103,6 @@ abstract final class AccountActions {
       context,
       title: l10n.deleteAccountQuestion,
       description: description,
-      icon: isSubscribed
-          ? Icons.warning_amber_rounded
-          : Icons.delete_sweep_rounded,
       primaryButtonLabel: isUnverifiedPassword ? null : l10n.deleteAccount,
       showEmailHelpers: isUnverifiedPassword,
       requireEmailVerification: isUnverifiedPassword,

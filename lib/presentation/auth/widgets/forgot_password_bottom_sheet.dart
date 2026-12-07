@@ -8,6 +8,7 @@ import '../../../core/utils/custom_snackbar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 
 class ForgotPasswordBottomSheet extends ConsumerStatefulWidget {
@@ -96,16 +97,7 @@ class _ForgotPasswordBottomSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 47,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+            const CleverSheetHandle(),
             const SizedBox(height: CleverSpacing.space24),
             Text(
               l10n.forgotPassword,

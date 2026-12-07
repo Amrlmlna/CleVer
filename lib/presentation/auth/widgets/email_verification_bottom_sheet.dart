@@ -15,7 +15,6 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
   final String? title;
   final String? description;
-  final IconData? icon;
   final Widget? extensionContent;
   final FutureOr<void> Function()? onVerified;
   final String? primaryButtonLabel;
@@ -27,7 +26,6 @@ class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
     super.key,
     this.title,
     this.description,
-    this.icon,
     this.extensionContent,
     this.onVerified,
     this.primaryButtonLabel,
@@ -40,7 +38,6 @@ class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     String? title,
     String? description,
-    IconData? icon,
     Widget? extensionContent,
     FutureOr<void> Function()? onVerified,
     String? primaryButtonLabel,
@@ -61,7 +58,6 @@ class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
       builder: (context) => EmailVerificationBottomSheet(
         title: title,
         description: description,
-        icon: icon,
         extensionContent: extensionContent,
         onVerified: onVerified,
         primaryButtonLabel: primaryButtonLabel,

@@ -11,6 +11,7 @@ import '../../../core/services/analytics_service.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_divider.dart';
 import '../../common/widgets/clever/clever_google_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../../profile/providers/profile_sync_provider.dart';
 import '../providers/auth_state_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
@@ -153,16 +154,7 @@ class _AuthWallBottomSheetState extends ConsumerState<AuthWallBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 47,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+          const CleverSheetHandle(),
           const SizedBox(height: CleverSpacing.space24),
           Text(
             widget.featureTitle ?? l10n.loginToSave,

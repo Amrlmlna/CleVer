@@ -32,5 +32,3 @@ final userPhotoUrlProvider = Provider<String?>((ref) {
   final authState = ref.watch(authStateProvider);
   return authState.value?.photoUrl;
 });
-
-final isPremiumProvider = StateProvider<bool>((ref) => false);
