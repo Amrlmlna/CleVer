@@ -16,6 +16,7 @@ class CleverButton extends StatefulWidget {
     this.height = CleverSizes.actionBar,
     this.labelStyle,
     this.busy = false,
+    this.expand = true,
   });
 
   final String label;
@@ -28,6 +29,10 @@ class CleverButton extends StatefulWidget {
   /// are disabled — for save/submit actions. Backwards compatible: every
   /// existing call site stays idle by default.
   final bool busy;
+
+  /// When true (default), stretches to fill parent width. Pass false for
+  /// centered/intrinsic-width pill CTAs.
+  final bool expand;
 
   @override
   State<CleverButton> createState() => _CleverButtonState();
@@ -68,53 +73,56 @@ class _CleverButtonState extends State<CleverButton> {
         ? CleverColors.textOnDark.withValues(alpha: 0.15)
         : CleverColors.surfaceInverse.withValues(alpha: 0.12);
 
-    return SizedBox(
-      width: double.infinity,
-      child: ButtonStates(
-        controller: _states,
-        duration: const Duration(milliseconds: 200),
-        loadingBuilder: (_) => Center(
-          child: SizedBox.square(
-            dimension: widget.height * 0.44,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              strokeCap: StrokeCap.round,
-              color: foreground,
-            ),
+    final content = ButtonStates(
+      controller: _states,
+      duration: const Duration(milliseconds: 200),
+      loadingBuilder: (_) => Center(
+        child: SizedBox.square(
+          dimension: widget.height * 0.44,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            strokeCap: StrokeCap.round,
+            color: foreground,
           ),
-        ),
-        child: ElevatedButton(
-          onPressed: widget.busy ? null : widget.onTap,
-          style: ButtonStyle(
-            elevation: const WidgetStatePropertyAll(0),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            minimumSize: WidgetStatePropertyAll(Size.fromHeight(widget.height)),
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: CleverSpacing.space24),
-            ),
-            textStyle: WidgetStatePropertyAll(
-              widget.labelStyle ?? CleverTypography.h4,
-            ),
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(CleverRadius.button),
-              ),
-            ),
-            overlayColor: WidgetStatePropertyAll(overlay),
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.disabled)
-                  ? CleverColors.stateDisabled
-                  : fill,
-            ),
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.disabled)
-                  ? CleverColors.textOnDark
-                  : foreground,
-            ),
-          ),
-          child: Text(widget.label),
         ),
       ),
+      child: ElevatedButton(
+        onPressed: widget.busy ? null : widget.onTap,
+        style: ButtonStyle(
+          elevation: const WidgetStatePropertyAll(0),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          minimumSize: WidgetStatePropertyAll(
+            widget.expand
+                ? Size.fromHeight(widget.height)
+                : Size(0, widget.height),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: CleverSpacing.space24),
+          ),
+          textStyle: WidgetStatePropertyAll(
+            widget.labelStyle ?? CleverTypography.h4,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(CleverRadius.button),
+            ),
+          ),
+          overlayColor: WidgetStatePropertyAll(overlay),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? CleverColors.stateDisabled
+                : fill,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? CleverColors.textOnDark
+                : foreground,
+          ),
+        ),
+        child: Text(widget.label),
+      ),
     );
+
+    return widget.expand ? SizedBox(width: double.infinity, child: content) : content;
   }
 }

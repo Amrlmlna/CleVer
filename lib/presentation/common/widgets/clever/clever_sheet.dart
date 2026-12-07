@@ -36,19 +36,31 @@ class CleverSheet extends StatelessWidget {
                 top: CleverSpacing.space16,
                 bottom: CleverSpacing.space12,
               ),
-              child: Center(
-                child: Container(
-                  width: 47,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: handleColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              child: CleverSheetHandle(color: handleColor),
             ),
           child,
         ],
+      ),
+    );
+  }
+}
+
+/// Centered 47×4 drag handle pill shared by every Clever bottom sheet.
+class CleverSheetHandle extends StatelessWidget {
+  const CleverSheetHandle({super.key, this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 47,
+        height: 4,
+        decoration: BoxDecoration(
+          color: color ?? CleverColors.surfaceInverse.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
   }
@@ -74,17 +86,7 @@ class CleverSheetHeader extends StatelessWidget {
       height: 36,
       child: Stack(
         children: [
-          Center(
-            child: Container(
-              width: 47,
-              height: 4,
-              decoration: BoxDecoration(
-                color: handleColor ??
-                    CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+          CleverSheetHandle(color: handleColor),
           Positioned(
             top: 0,
             right: 0,

@@ -9,10 +9,20 @@ class CleverProgressBar extends StatelessWidget {
     super.key,
     required this.index,
     required this.total,
+    this.height = 4,
+    this.trackColor = CleverColors.surfaceSelected,
+    this.fillColor = CleverColors.surfaceInverse,
+    this.labelText,
+    this.labelStyle,
   });
 
   final int index;
   final int total;
+  final double height;
+  final Color trackColor;
+  final Color fillColor;
+  final String? labelText;
+  final TextStyle? labelStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -22,25 +32,22 @@ class CleverProgressBar extends StatelessWidget {
       children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(height / 2),
             child: Container(
-              height: 4,
-              color: CleverColors.surfaceSelected,
+              height: height,
+              color: trackColor,
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: fraction,
-                child: Container(
-                  height: double.infinity,
-                  color: CleverColors.surfaceInverse,
-                ),
+                child: Container(height: double.infinity, color: fillColor),
               ),
             ),
           ),
         ),
         const SizedBox(width: CleverSpacing.space8),
         Text(
-          '$index/$total',
-          style: CleverTypography.label.copyWith(
+          labelText ?? '$index/$total',
+          style: (labelStyle ?? CleverTypography.label).copyWith(
             color: CleverColors.textPrimary,
           ),
         ),
