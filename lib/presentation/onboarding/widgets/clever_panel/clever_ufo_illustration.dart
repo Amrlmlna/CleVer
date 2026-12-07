@@ -26,6 +26,7 @@ class CleverUfoIllustration extends StatelessWidget {
                   child: Image.asset(
                     'assets/images/ufo_tags.png',
                     width: 444.66,
+                    cacheWidth: 900,
                     fit: BoxFit.fill,
                   ),
                 ),
@@ -51,7 +52,11 @@ class CleverUfoIllustration extends StatelessWidget {
           Positioned(
             left: 145.53,
             top: 0,
-            child: Image.asset('assets/images/ufo_icon.png', width: 109.18),
+            child: Image.asset(
+              'assets/images/ufo_icon.png',
+              width: 109.18,
+              cacheWidth: 330,
+            ),
           ),
         ],
       ),

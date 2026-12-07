@@ -364,6 +364,7 @@ class _SlideContent extends StatelessWidget {
                       ),
                       child: Image.asset(
                         section.doodle,
+                        cacheWidth: 576,
                         fit: BoxFit.contain,
                       ),
                     ),

@@ -65,6 +65,7 @@ class CleverPageHeader extends StatelessWidget {
               child: Image.asset(
                 'assets/images/home/header_doodle_blob.png',
                 width: 172,
+                cacheWidth: 516,
                 opacity: AlwaysStoppedAnimation<double>(
                   hasCustomBg ? 0.12 : 0.35,
                 ),
@@ -78,6 +79,7 @@ class CleverPageHeader extends StatelessWidget {
               child: Image.asset(
                 'assets/images/home/header_doodle_sketch.png',
                 width: 224,
+                cacheWidth: 672,
                 opacity: AlwaysStoppedAnimation<double>(
                   hasCustomBg ? 0.12 : 0.27,
                 ),

@@ -299,6 +299,20 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(completedCVSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
       ref.read(paymentSyncProvider).init();
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/header_doodle_blob.png'),
+          width: 516,
+        ),
+        context,
+      );
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/header_doodle_sketch.png'),
+          width: 672,
+        ),
+        context,
+      );
       // Defer heavy third-party SDK init (RevenueCat, AdMob, Notifications)
       // until after HomePage has completed its reveal transition.
       _bgServicesTimer = Timer(

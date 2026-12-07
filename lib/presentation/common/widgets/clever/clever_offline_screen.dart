@@ -38,6 +38,7 @@ class CleverOfflineScreen extends StatelessWidget {
                 Image.asset(
                   'assets/images/no_internet.png',
                   width: 240,
+                  cacheWidth: 720,
                   filterQuality: FilterQuality.medium,
                 ),
                 const SizedBox(height: 32),

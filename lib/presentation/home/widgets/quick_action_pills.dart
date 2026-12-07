@@ -123,6 +123,7 @@ class _QuickActionPill extends StatelessWidget {
                   bottom: 0,
                   child: Image.asset(
                     texture,
+                    cacheHeight: 160,
                     fit: BoxFit.contain,
                     opacity: const AlwaysStoppedAnimation<double>(0.1),
                   ),

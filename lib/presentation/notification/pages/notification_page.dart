@@ -201,6 +201,7 @@ class _EmptyState extends StatelessWidget {
           Image.asset(
             'assets/images/home/empty_notifications.png',
             width: 190,
+            cacheWidth: 570,
             fit: BoxFit.contain,
           ),
           const SizedBox(height: 16),
