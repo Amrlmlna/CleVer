@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../domain/entities/cv_data.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/services/analytics_service.dart';
@@ -23,8 +25,19 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
   static const String _kDraftCompanyKey = 'draft_job_company';
   static const String _kDraftDescKey = 'draft_job_desc';
 
+  /// Monotonic counter shared across AutoDispose controller lifetimes so a
+  /// newer tailor request always supersedes any older in-flight tailor.
+  static int _latestTailorRequestId = 0;
+
+  bool _disposed = false;
+
   @override
-  Future<void> build() async {}
+  Future<void> build() async {
+    _disposed = false;
+    ref.onDispose(() {
+      _disposed = true;
+    });
+  }
 
   Future<Map<String, String>> loadDrafts() async {
     final prefs = await SharedPreferences.getInstance();
@@ -67,6 +80,12 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
       return;
     }
 
+    final requestId = ++_latestTailorRequestId;
+    final creationNotifier = ref.read(cvCreationProvider.notifier);
+    final draftsNotifier = ref.read(draftsProvider.notifier);
+    final repository = ref.read(cvRepositoryProvider);
+    final locale = ref.read(localeNotifierProvider);
+
     // The tailoring screen can be dismissed early ("batal" or system back);
     // the push future reports that so a late result neither pops the
     // job-input page nor navigates on against a cancelled wait.
@@ -102,53 +121,89 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         jobDescription: description,
       );
 
-      ref.read(cvCreationProvider.notifier).startNewCV(jobInput);
+      creationNotifier.startNewCV(jobInput);
 
-      final repository = ref.read(cvRepositoryProvider);
-      final locale = ref.read(localeNotifierProvider);
-      final creationState = ref.read(cvCreationProvider);
-
+      final initialCreationState = ref.read(cvCreationProvider);
       final effectiveLocale =
-          creationState.tailoringOptions.outputLanguage ?? locale.languageCode;
+          initialCreationState.tailoringOptions.outputLanguage ??
+          locale.languageCode;
 
-      ref.read(cvCreationProvider.notifier).setContentLocale(effectiveLocale);
+      creationNotifier.setContentLocale(effectiveLocale);
+
+      final requestSnapshot = initialCreationState.copyWith(
+        contentLocale: effectiveLocale,
+      );
 
       final tailoredResult = await repository.tailorProfile(
         masterProfile: masterProfile,
         jobInput: jobInput,
         locale: effectiveLocale,
-        options: creationState.tailoringOptions,
+        options: requestSnapshot.tailoringOptions,
         onStage: (stage) {
           final label = _mapTailorStage(stage, l10n);
-          if (label != null && loadingVisible) {
+          if (label != null &&
+              loadingVisible &&
+              requestId == _latestTailorRequestId) {
             stageLabel.value = label;
           }
         },
       );
 
-      unawaited(AnalyticsService().trackCvTailorSucceeded());
       settled = true;
+      // A newer tailor request superseded this in-flight call — ignore the
+      // stale response completely so it cannot overwrite cvCreationProvider or
+      // save a mixed draft.
+      if (requestId != _latestTailorRequestId) {
+        return;
+      }
 
-      // Autosave (approved decision): the moment tailoring succeeds the
-      // tailored state becomes a resumable draft — even when the loading
-      // screen was dismissed early and nobody is watching.
-      final creationNotifier = ref.read(cvCreationProvider.notifier);
-      creationNotifier.setUserProfile(tailoredResult.profile);
-      creationNotifier.setSummary(tailoredResult.summary);
-      creationNotifier.setAnalysis(tailoredResult.analysis);
-      await ref
-          .read(draftsProvider.notifier)
-          .saveFromState(ref.read(cvCreationProvider));
+      unawaited(AnalyticsService().trackCvTailorSucceeded());
 
-      if (context.mounted && loadingVisible) {
-        Navigator.of(context).pop();
-        await clearDrafts();
-        if (context.mounted) {
-          context.push('/create/user-data', extra: tailoredResult);
+      final completedState = requestSnapshot.copyWith(
+        userProfile: tailoredResult.profile,
+        summary: tailoredResult.summary,
+        analysis: tailoredResult.analysis,
+      );
+
+      if (!_disposed && context.mounted && loadingVisible) {
+        creationNotifier.setUserProfile(tailoredResult.profile);
+        creationNotifier.setSummary(tailoredResult.summary);
+        creationNotifier.setAnalysis(tailoredResult.analysis);
+        await draftsNotifier.saveFromState(completedState);
+
+        if (requestId == _latestTailorRequestId &&
+            context.mounted &&
+            loadingVisible) {
+          Navigator.of(context).pop();
+          await clearDrafts();
+          if (requestId == _latestTailorRequestId && context.mounted) {
+            context.push('/create/user-data', extra: tailoredResult);
+          }
         }
+      } else {
+        // Autosave (approved decision): when dismissed/popped early with no
+        // newer request, persist Request's own snapshot directly as a resumable
+        // draft without touching cvCreationProvider or a disposed `ref`.
+        await draftsNotifier.saveDraft(
+          CVData(
+            id: completedState.currentDraftId ?? const Uuid().v4(),
+            userProfile: tailoredResult.profile,
+            summary: tailoredResult.summary,
+            styleId: completedState.selectedStyle,
+            createdAt: DateTime.now(),
+            jobTitle: jobInput.jobTitle,
+            company: jobInput.company,
+            jobDescription: jobInput.jobDescription ?? '',
+            contentLocale: effectiveLocale,
+            analysis: tailoredResult.analysis,
+          ),
+        );
       }
     } catch (e) {
       settled = true;
+      if (requestId != _latestTailorRequestId) {
+        return;
+      }
       unawaited(
         AnalyticsService().trackCvTailorFailed(
           reason: e is DataError
