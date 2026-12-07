@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../common/widgets/clever/clever_nav_action_bar.dart';
 import '../../common/widgets/clever/clever_option_tile.dart';
 import '../../common/widgets/clever/clever_progress_bar.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
@@ -31,43 +34,61 @@ class CleverWelcomeQuestionnairePage extends ConsumerWidget {
     final notifier = ref.read(cleverWelcomeProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            const Positioned.fill(child: _GlowBlobs()),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 32),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 21),
-                  child: CleverProgressBar(index: state.step + 1, total: 8),
-                ),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: CleverMotion.transition,
-                    switchInCurve: CleverMotion.transitionCurve,
-                    child: _StepBody(
-                      key: ValueKey(state.step),
-                      step: state.step,
+    ref.listen<int>(cleverWelcomeProvider.select((s) => s.step), (prev, next) {
+      if (prev != next) {
+        unawaited(
+          AnalyticsService()
+              .trackOnboardingStep('welcome', next)
+              .catchError((_) {}),
+        );
+      }
+    });
+
+    return PopScope(
+      canPop: state.step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && state.step > 0) {
+          notifier.back();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: CleverColors.bgCanvas,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              const Positioned.fill(child: _GlowBlobs()),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 32),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 21),
+                    child: CleverProgressBar(index: state.step + 1, total: 8),
+                  ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: CleverMotion.transition,
+                      switchInCurve: CleverMotion.transitionCurve,
+                      child: _StepBody(
+                        key: ValueKey(state.step),
+                        step: state.step,
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: _BottomNav(
-                    state: state,
-                    notifier: notifier,
-                    onCompleted: onCompleted,
-                    l10n: l10n,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: _BottomNav(
+                      state: state,
+                      notifier: notifier,
+                      onCompleted: onCompleted,
+                      l10n: l10n,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
-          ],
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -276,28 +297,33 @@ class _SocialProofStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final marker = '100';
     final markerIndex = headline.indexOf(marker);
+    final baseStyle = CleverTypography.h1.copyWith(
+      color: CleverColors.textPrimary,
+    );
 
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 26),
-        child: Text.rich(
-          TextSpan(
-            text: headline.substring(0, markerIndex),
-            children: [
-              TextSpan(
-                text: marker,
-                style: CleverTypography.h1.copyWith(
-                  color: CleverColors.textAccent,
+        child: markerIndex < 0
+            ? Text(headline, style: baseStyle, textAlign: TextAlign.center)
+            : Text.rich(
+                TextSpan(
+                  text: headline.substring(0, markerIndex),
+                  children: [
+                    TextSpan(
+                      text: marker,
+                      style: CleverTypography.h1.copyWith(
+                        color: CleverColors.textAccent,
+                      ),
+                    ),
+                    TextSpan(
+                      text: headline.substring(markerIndex + marker.length),
+                    ),
+                  ],
+                  style: baseStyle,
                 ),
+                textAlign: TextAlign.center,
               ),
-              TextSpan(text: headline.substring(markerIndex + marker.length)),
-            ],
-            style: CleverTypography.h1.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-          ),
-          textAlign: TextAlign.center,
-        ),
       ),
     );
   }

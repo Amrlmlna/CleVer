@@ -28,6 +28,16 @@ class _CleverBudgetPickerState extends State<CleverBudgetPicker> {
       FixedExtentScrollController(initialItem: widget.selectedIndex);
 
   @override
+  void didUpdateWidget(CleverBudgetPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex &&
+        _controller.hasClients &&
+        _controller.selectedItem != widget.selectedIndex) {
+      _controller.jumpToItem(widget.selectedIndex);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

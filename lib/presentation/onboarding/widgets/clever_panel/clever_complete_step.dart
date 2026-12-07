@@ -22,6 +22,9 @@ class CleverCompleteStep extends ConsumerWidget {
     final formData = ref.watch(
       onboardingFormProvider.select((s) => s.formData),
     );
+    final isSaving = ref.watch(
+      onboardingFormProvider.select((s) => s.isSaving),
+    );
 
     final filled = [
       formData.fullName.isNotEmpty,
@@ -162,8 +165,13 @@ class CleverCompleteStep extends ConsumerWidget {
           const SizedBox(height: CleverSpacing.space16),
           CleverNavActionBar(
             tone: CleverNavTone.cream,
+            onBack: isSaving
+                ? null
+                : () => ref.read(onboardingFormProvider.notifier).prevPage(),
             nextLabel: l10n.startNow,
-            onNext: onFinish,
+            onNext: () {
+              if (!isSaving) onFinish();
+            },
           ),
         ],
       ),

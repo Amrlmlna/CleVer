@@ -38,7 +38,7 @@ class _CleverCareerBankIntroPageState
     curve: Curves.fastOutSlowIn,
   );
 
-  bool get _sheetOpen => _sheet.isCompleted;
+  bool _sheetOpen = false;
 
   /// True once the user edits anything while the sheet is open. Prefilled
   /// and restored-draft data do not count — with the draft auto-persisting,
@@ -46,7 +46,21 @@ class _CleverCareerBankIntroPageState
   bool _touched = false;
 
   @override
+  void initState() {
+    super.initState();
+    _sheet.addStatusListener(_handleSheetStatus);
+  }
+
+  void _handleSheetStatus(AnimationStatus status) {
+    final open = status != AnimationStatus.dismissed;
+    if (open != _sheetOpen && mounted) {
+      setState(() => _sheetOpen = open);
+    }
+  }
+
+  @override
   void dispose() {
+    _sheet.removeStatusListener(_handleSheetStatus);
     _sheet.dispose();
     super.dispose();
   }
@@ -98,9 +112,12 @@ class _CleverCareerBankIntroPageState
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final screenH = MediaQuery.sizeOf(context).height;
 
-    // Track real edits: only formData changes count as touching the panel.
+    // Track real edits: only user-driven formData changes count as touching
+    // the panel (async draft hydration does not).
     ref.listen<OnboardingState>(onboardingFormProvider, (prev, next) {
-      if (prev != null && prev.formData != next.formData) {
+      if (prev != null &&
+          prev.formData != next.formData &&
+          !next.isDraftHydrated) {
         _touched = true;
       }
     });
@@ -109,7 +126,11 @@ class _CleverCareerBankIntroPageState
       canPop: !_sheetOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        _closeSheet();
+        if (ref.read(onboardingFormProvider).currentPage > 0) {
+          ref.read(onboardingFormProvider.notifier).prevPage();
+        } else {
+          _closeSheet();
+        }
       },
       child: Scaffold(
         backgroundColor: CleverColors.bgCanvas,

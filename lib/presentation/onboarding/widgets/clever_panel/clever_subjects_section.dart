@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,6 +10,7 @@ import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../data/datasources/ocr_datasource.dart';
 import '../../../../domain/entities/subject.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../auth/utils/auth_guard.dart';
 import '../../../common/widgets/clever/clever_button.dart';
 import '../../../common/widgets/clever/clever_sheet.dart';
 import '../../../common/widgets/clever/clever_text_field.dart';
@@ -214,6 +216,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
   /// loading screen. "batal" only dismisses the screen; the scan keeps
   /// running and its result still lands.
   Future<void> _scanKHS(ImageSource? source) async {
+    if (Firebase.apps.isNotEmpty && !AuthGuard.check(context)) return;
     final l10n = AppLocalizations.of(context)!;
     final ocrService = OCRDataSource();
     var loadingOpen = false;
@@ -291,6 +294,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
   /// Same staging sheet as the CV import (method choice) scan entry —
   /// handle, centred title + subtitle, upload photo / file cards.
   void _showScanOptions(BuildContext sheetContext) {
+    if (Firebase.apps.isNotEmpty && !AuthGuard.check(sheetContext)) return;
     final l10n = AppLocalizations.of(context)!;
 
     showCleverMediaSheet(

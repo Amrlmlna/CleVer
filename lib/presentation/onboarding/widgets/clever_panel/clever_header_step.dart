@@ -31,7 +31,10 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
   late final _name = TextEditingController();
   late final _email = TextEditingController();
   late final _phone = TextEditingController();
+  late final _location = TextEditingController();
   DateTime? _birthDate;
+  bool _namePrefilled = false;
+  bool _emailPrefilled = false;
 
   @override
   void initState() {
@@ -40,6 +43,7 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
     _name.text = existing.fullName;
     _email.text = existing.email;
     _phone.text = existing.phoneNumber ?? '';
+    _location.text = existing.location ?? '';
     _birthDate = DateTime.tryParse(existing.birthDate ?? '');
     _prefillFromAuth();
   }
@@ -49,6 +53,7 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
     _name.dispose();
     _email.dispose();
     _phone.dispose();
+    _location.dispose();
     super.dispose();
   }
 
@@ -58,9 +63,11 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
     if (user == null) return;
     if (_name.text.isEmpty && (user.displayName?.isNotEmpty ?? false)) {
       _name.text = user.displayName!;
+      _namePrefilled = true;
     }
     if (_email.text.isEmpty && (user.email?.isNotEmpty ?? false)) {
       _email.text = user.email!;
+      _emailPrefilled = true;
     }
   }
 
@@ -115,16 +122,22 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
     );
 
     // Hydrate controllers if _restoreDraft() finishes after initState().
+    // Draft values override auth prefill so user edits survive restarts.
     ref.listen<OnboardingState>(onboardingFormProvider, (prev, next) {
       final data = next.formData;
-      if (_name.text.isEmpty && data.fullName.isNotEmpty) {
+      if ((_name.text.isEmpty || _namePrefilled) && data.fullName.isNotEmpty) {
         _name.text = data.fullName;
+        _namePrefilled = false;
       }
-      if (_email.text.isEmpty && data.email.isNotEmpty) {
+      if ((_email.text.isEmpty || _emailPrefilled) && data.email.isNotEmpty) {
         _email.text = data.email;
+        _emailPrefilled = false;
       }
       if (_phone.text.isEmpty && (data.phoneNumber?.isNotEmpty ?? false)) {
         _phone.text = data.phoneNumber!;
+      }
+      if (_location.text.isEmpty && (data.location?.isNotEmpty ?? false)) {
+        _location.text = data.location!;
       }
       if (_birthDate == null && (data.birthDate?.isNotEmpty ?? false)) {
         final parsed = DateTime.tryParse(data.birthDate!);
@@ -162,9 +175,10 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
                     controller: _name,
                     hint: l10n.fullName,
                     icon: Icons.person_outline,
-                    onChanged: (text) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateName(text),
+                    onChanged: (text) {
+                      _namePrefilled = false;
+                      ref.read(onboardingFormProvider.notifier).updateName(text);
+                    },
                   ),
                   const SizedBox(height: CleverSpacing.space24),
                   _Field(
@@ -182,9 +196,12 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
                     hint: l10n.email,
                     icon: Icons.mail_outline,
                     keyboardType: TextInputType.emailAddress,
-                    onChanged: (text) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateEmail(text),
+                    onChanged: (text) {
+                      _emailPrefilled = false;
+                      ref
+                          .read(onboardingFormProvider.notifier)
+                          .updateEmail(text);
+                    },
                   ),
                   const SizedBox(height: CleverSpacing.space32),
                   _LabeledField(
@@ -207,10 +224,20 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
                     tooltip: l10n.cleverTooltipGender,
                     child: CleverGenderChips(
                       selected: gender,
+                      onDark: true,
                       onSelect: (value) => ref
                           .read(onboardingFormProvider.notifier)
                           .updateGender(value),
                     ),
+                  ),
+                  const SizedBox(height: CleverSpacing.space24),
+                  _Field(
+                    controller: _location,
+                    hint: l10n.locationHint,
+                    icon: Icons.location_on_outlined,
+                    onChanged: (text) => ref
+                        .read(onboardingFormProvider.notifier)
+                        .updateLocation(text),
                   ),
                 ],
               ),

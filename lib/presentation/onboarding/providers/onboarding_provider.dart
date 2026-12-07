@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../domain/entities/user_profile.dart';
@@ -40,21 +41,28 @@ class OnboardingState {
   final UserProfile formData;
   final bool isSaving;
 
+  /// True only for the emission produced by async draft hydration so listeners
+  /// (e.g. unsaved-edit trackers) can distinguish restored data from user edits.
+  final bool isDraftHydrated;
+
   OnboardingState({
     required this.currentPage,
     required this.formData,
     this.isSaving = false,
+    this.isDraftHydrated = false,
   });
 
   OnboardingState copyWith({
     int? currentPage,
     UserProfile? formData,
     bool? isSaving,
+    bool? isDraftHydrated,
   }) {
     return OnboardingState(
       currentPage: currentPage ?? this.currentPage,
       formData: formData ?? this.formData,
       isSaving: isSaving ?? this.isSaving,
+      isDraftHydrated: isDraftHydrated ?? this.isDraftHydrated,
     );
   }
 
@@ -108,11 +116,13 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
   }
 
   static const String _draftKey = 'onboarding_form_draft';
+  bool _hasUserEdited = false;
 
   /// Central mutation point: every change persists a draft so the panel
   /// state survives sheet dismissal and app kills.
   void _commit(OnboardingState next) {
-    state = next;
+    _hasUserEdited = true;
+    state = next.copyWith(isDraftHydrated: false);
     _persistDraft();
   }
 
@@ -124,9 +134,11 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
   Future<void> _restoreDraft() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_draftKey);
-    if (raw == null || !mounted) return;
+    if (raw == null || !mounted || _hasUserEdited) return;
     try {
-      state = OnboardingState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      state = OnboardingState.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      ).copyWith(isDraftHydrated: true);
     } catch (_) {
       // Corrupt or outdated draft: start fresh.
       await prefs.remove(_draftKey);
@@ -207,7 +219,21 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
   }
 
   void populateFromImport(UserProfile profile) {
-    _commit(state.copyWith(formData: profile));
+    final current = state.formData;
+    String? pickOpt(String? incoming, String? existing) =>
+        (incoming != null && incoming.trim().isNotEmpty) ? incoming : existing;
+
+    final merged = profile.copyWith(
+      fullName: profile.fullName.trim().isNotEmpty
+          ? profile.fullName
+          : current.fullName,
+      email: profile.email.trim().isNotEmpty ? profile.email : current.email,
+      phoneNumber: pickOpt(profile.phoneNumber, current.phoneNumber),
+      location: pickOpt(profile.location, current.location),
+      birthDate: pickOpt(profile.birthDate, current.birthDate),
+      gender: pickOpt(profile.gender, current.gender),
+    );
+    _commit(state.copyWith(formData: merged));
   }
 
   void skipToFinal() {
@@ -223,6 +249,7 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
   /// Discards the in-progress panel draft (used by the confirmation sheet's
   /// "discard" action before closing).
   Future<void> discardDraft() async {
+    _hasUserEdited = true;
     await _clearDraft();
     if (!mounted) return;
     state = OnboardingState(
@@ -238,15 +265,16 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
     );
   }
 
-  Future<void> submit() async {
+  Future<void> submit({VoidCallback? beforeComplete}) async {
     state = state.copyWith(isSaving: true);
 
     try {
       await ref
           .read(masterProfileProvider.notifier)
           .saveProfile(state.formData);
-      await ref.read(onboardingProvider.notifier).completeOnboarding();
       await _clearDraft();
+      beforeComplete?.call();
+      await ref.read(onboardingProvider.notifier).completeOnboarding();
     } finally {
       if (mounted) {
         state = state.copyWith(isSaving: false);

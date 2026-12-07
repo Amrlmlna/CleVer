@@ -58,12 +58,27 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Future<void> _finishOnboarding() async {
-    await ref.read(onboardingFormProvider.notifier).submit();
-    AnalyticsService().trackEvent('onboarding_completed');
+    final authCaptureNotifier = ref.read(
+      onboardingAuthCaptureProvider.notifier,
+    );
+    try {
+      await ref
+          .read(onboardingFormProvider.notifier)
+          .submit(
+            beforeComplete: () {
+              authCaptureNotifier.state = true;
+            },
+          );
+      AnalyticsService().trackEvent('onboarding_completed');
 
-    if (mounted) {
-      ref.read(onboardingAuthCaptureProvider.notifier).state = true;
-      context.go(AppRoutes.home);
+      if (mounted) {
+        context.go(AppRoutes.home);
+      }
+    } catch (e) {
+      authCaptureNotifier.state = false;
+      if (mounted) {
+        CustomSnackBar.showError(context, e.toString());
+      }
     }
   }
 

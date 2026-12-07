@@ -77,7 +77,7 @@ class CleverWelcomeState {
 
   factory CleverWelcomeState.fromJson(Map<String, dynamic> json) {
     return CleverWelcomeState(
-      step: _asInt(json['step'], 0),
+      step: _asInt(json['step'], 0).clamp(0, stepCount - 1),
       persona: _enumOrNull(CleverPersona.values, json['persona']),
       budget:
           _enumOrNull(CleverBudget.values, json['budget']) ??
@@ -117,7 +117,6 @@ class CleverWelcomeNotifier extends StateNotifier<CleverWelcomeState> {
   }
 
   static const _storageKey = 'clever_welcome_state_v1';
-  bool _hydrated = false;
   int _epoch = 0;
 
   Future<void> _restore() async {
@@ -134,7 +133,6 @@ class CleverWelcomeNotifier extends StateNotifier<CleverWelcomeState> {
         // Corrupt or outdated payload: start fresh.
       }
     }
-    _hydrated = true;
   }
 
   Future<void> _persist() async {
@@ -178,14 +176,14 @@ class CleverWelcomeNotifier extends StateNotifier<CleverWelcomeState> {
 
   Future<void> reset() async {
     _epoch++;
-    _hydrated = true;
     state = const CleverWelcomeState();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_storageKey);
   }
 
   void _update(CleverWelcomeState next) {
+    _epoch++;
     state = next;
-    if (_hydrated) _persist();
+    _persist();
   }
 }
