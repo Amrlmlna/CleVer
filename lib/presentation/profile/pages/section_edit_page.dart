@@ -7,7 +7,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
-import '../../common/widgets/tinted_asset_icon.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../models/profile_section_data.dart';
 import '../widgets/personal_info_form.dart';
 import '../widgets/experience_list_form.dart';
@@ -324,119 +324,41 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
         if (didPop) return;
         _handlePop();
       },
-      child: Scaffold(
-        backgroundColor: CleverColors.bgCanvas,
-        body: Column(
-          children: [
-            Hero(
-              tag: 'section_card_${widget.title}',
-              child: Material(
-                type: MaterialType.transparency,
-                child: Container(
-                  width: double.infinity,
-                  height: MediaQuery.of(context).padding.top + 140,
-                  decoration: BoxDecoration(
-                    color: widget.bgColor,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(40),
-                      bottomRight: Radius.circular(40),
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(40),
-                      bottomRight: Radius.circular(40),
-                    ),
-                    // Brush texture bleeding off the band's bottom-right
-                    // corner (same bleed as the page-band doodles), tinted
-                    // with the section's text color so it reads on every
-                    // band color.
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Positioned(
-                          right: -30,
-                          bottom: -60,
-                          child: Opacity(
-                            opacity: 0.1,
-                            child: TintedAssetIcon(
-                              asset: 'assets/images/home/brush_create_cv.png',
-                              color: widget.textColor,
-                              size: 220,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(24, 0, 24, 28),
-                            child: Row(
-                              children: [
-                                GestureDetector(
-                                  onTap: _handlePop,
-                                  child: Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: const BoxDecoration(
-                                      color: CleverColors.textOnInverse,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.arrow_back_rounded,
-                                      color: CleverColors.textPrimary,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Text(
-                                    widget.title,
-                                    style: CleverTypography.h4.copyWith(
-                                      color: widget.textColor,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: widget.iconBgColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    widget.icon,
-                                    color: widget.iconColor,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+      child: CleverPageScaffold(
+        title: widget.title,
+        onClose: _handlePop,
+        headerBackgroundColor: widget.bgColor,
+        headerForegroundColor: widget.textColor,
+        headerHeroTag: 'section_card_${widget.title}',
+        headerTrailing: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: widget.iconBgColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            widget.icon,
+            color: widget.iconColor,
+            size: 20,
+          ),
+        ),
+        scrollable: true,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        contentPadding: const EdgeInsets.all(CleverSpacing.space24),
+        body: _buildSectionForm(profileState),
+        bottomBarPadding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+        bottomBarDecoration: BoxDecoration(
+          color: CleverColors.bgCanvas,
+          boxShadow: [
+            BoxShadow(
+              color: CleverColors.textPrimary.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -4),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  24,
-                  24,
-                  24 + (hasChanges ? 0 : MediaQuery.paddingOf(context).bottom),
-                ),
-                child: _buildSectionForm(profileState),
-              ),
-            ),
-            if (hasChanges) _buildStickySaveBar(profileState.isSaving),
           ],
         ),
+        bottomBar: hasChanges ? _buildStickySaveBar(profileState.isSaving) : null,
       ),
     );
   }
@@ -444,61 +366,45 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   Widget _buildStickySaveBar(bool isSaving) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-      decoration: BoxDecoration(
-        color: CleverColors.bgCanvas,
-        boxShadow: [
-          BoxShadow(
-            color: CleverColors.textPrimary.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: widget.sectionType == SectionType.personalInfo
-            ? Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _discardAndLeave,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        foregroundColor: CleverColors.textPrimary,
-                        side: const BorderSide(
-                          color: CleverColors.borderSubtle,
-                          width: CleverStrokes.hairline,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            CleverRadius.field,
-                          ),
-                        ),
-                        textStyle: CleverTypography.bodyStrong,
+    return widget.sectionType == SectionType.personalInfo
+        ? Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _discardAndLeave,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    foregroundColor: CleverColors.textPrimary,
+                    side: const BorderSide(
+                      color: CleverColors.borderSubtle,
+                      width: CleverStrokes.hairline,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        CleverRadius.field,
                       ),
-                      child: Text(l10n.cancel),
                     ),
+                    textStyle: CleverTypography.bodyStrong,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: _SaveButton(
-                      label: l10n.saveProfile,
-                      isSaving: isSaving,
-                      onTap: _handleSave,
-                    ),
-                  ),
-                ],
-              )
-            : _SaveButton(
-                label: l10n.saveProfile,
-                isSaving: isSaving,
-                onTap: _handleSave,
+                  child: Text(l10n.cancel),
+                ),
               ),
-      ),
-    );
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: _SaveButton(
+                  label: l10n.saveProfile,
+                  isSaving: isSaving,
+                  onTap: _handleSave,
+                ),
+              ),
+            ],
+          )
+        : _SaveButton(
+            label: l10n.saveProfile,
+            isSaving: isSaving,
+            onTap: _handleSave,
+          );
   }
 }
 
