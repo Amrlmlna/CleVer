@@ -28,7 +28,7 @@ class JobInputContent extends StatefulWidget {
 }
 
 class _JobInputContentState extends State<JobInputContent> {
-  String _hintText = '';
+  final ValueNotifier<String> _hintText = ValueNotifier<String>('');
   int _currentStringIndex = 0;
   int _charIndex = 0;
   bool _isDeleting = false;
@@ -65,6 +65,7 @@ class _JobInputContentState extends State<JobInputContent> {
   void dispose() {
     widget.titleController.removeListener(_syncTypingAnimation);
     _stopTypingAnimation();
+    _hintText.dispose();
     super.dispose();
   }
 
@@ -91,40 +92,38 @@ class _JobInputContentState extends State<JobInputContent> {
         return;
       }
 
-      setState(() {
-        final currentString = _jobExamples[_currentStringIndex];
+      final currentString = _jobExamples[_currentStringIndex];
 
-        if (_isDeleting) {
-          if (_charIndex > 0) {
-            _charIndex--;
-          } else {
-            _isDeleting = false;
-            _currentStringIndex =
-                (_currentStringIndex + 1) % _jobExamples.length;
-          }
+      if (_isDeleting) {
+        if (_charIndex > 0) {
+          _charIndex--;
         } else {
-          if (_charIndex < currentString.length) {
-            _charIndex++;
-          } else {
+          _isDeleting = false;
+          _currentStringIndex =
+              (_currentStringIndex + 1) % _jobExamples.length;
+        }
+      } else {
+        if (_charIndex < currentString.length) {
+          _charIndex++;
+        } else {
+          _isDeleting = true;
+        }
+      }
+
+      if (_charIndex == currentString.length && !_isDeleting) {
+        _typingTimer?.cancel();
+        _typingTimer = null;
+        _pauseTimer?.cancel();
+        _pauseTimer = Timer(const Duration(seconds: 2), () {
+          _pauseTimer = null;
+          if (mounted && widget.titleController.text.isEmpty) {
             _isDeleting = true;
+            _startTypingAnimation();
           }
-        }
-
-        if (_charIndex == currentString.length && !_isDeleting) {
-          _typingTimer?.cancel();
-          _typingTimer = null;
-          _pauseTimer?.cancel();
-          _pauseTimer = Timer(const Duration(seconds: 2), () {
-            _pauseTimer = null;
-            if (mounted && widget.titleController.text.isEmpty) {
-              _isDeleting = true;
-              _startTypingAnimation();
-            }
-          });
-        } else {
-          _hintText = currentString.substring(0, _charIndex);
-        }
-      });
+        });
+      } else {
+        _hintText.value = currentString.substring(0, _charIndex);
+      }
     });
   }
 
@@ -137,10 +136,13 @@ class _JobInputContentState extends State<JobInputContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            JobInputHeroCard(
-              controller: widget.titleController,
-              companyController: widget.companyController,
-              hintText: _hintText,
+            ValueListenableBuilder<String>(
+              valueListenable: _hintText,
+              builder: (context, hintText, _) => JobInputHeroCard(
+                controller: widget.titleController,
+                companyController: widget.companyController,
+                hintText: hintText,
+              ),
             ),
             const SizedBox(height: 24),
             JobDescriptionField(controller: widget.descController),

@@ -48,11 +48,12 @@ class CleverPageHeader extends StatelessWidget {
     final fgColor = foregroundColor ?? CleverColors.textOnInverse;
     final hasCustomBg = backgroundColor != null;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(
-        bottom: Radius.circular(CleverRadius.sheet),
-      ),
-      child: Container(
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(CleverRadius.sheet),
+        ),
+        child: Container(
         height: 170,
         color: bgColor,
         child: Stack(
@@ -125,7 +126,8 @@ class CleverPageHeader extends StatelessWidget {
                 ),
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

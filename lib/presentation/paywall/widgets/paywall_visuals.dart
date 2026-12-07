@@ -55,9 +55,11 @@ class PaywallPrismaticBackdrop extends StatelessWidget {
         duration: CleverMotion.transition,
         curve: CleverMotion.transitionCurve,
         builder: (context, value, _) {
-          return CustomPaint(
-            painter: _FullScreenPrismaticPainter(intensity: value),
-            child: const SizedBox.expand(),
+          return RepaintBoundary(
+            child: CustomPaint(
+              painter: _FullScreenPrismaticPainter(intensity: value),
+              child: const SizedBox.expand(),
+            ),
           );
         },
       ),

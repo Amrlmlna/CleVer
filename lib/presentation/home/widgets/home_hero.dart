@@ -89,10 +89,12 @@ class HomeHero extends ConsumerWidget {
                   ),
                   const SizedBox(height: 51),
                   Center(
-                    child: Lottie.asset(
-                      'assets/Lottie/SignInFormAuthLoadingAnimatedFace.json',
-                      width: 160,
-                      fit: BoxFit.contain,
+                    child: RepaintBoundary(
+                      child: Lottie.asset(
+                        'assets/Lottie/SignInFormAuthLoadingAnimatedFace.json',
+                        width: 160,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ],

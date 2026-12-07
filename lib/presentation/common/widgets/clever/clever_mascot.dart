@@ -92,11 +92,13 @@ class CleverMascot extends StatelessWidget {
             top: _faceOffset.dy,
             child: variant == CleverMascotVariant.welcomeStep7
                 ? Image.asset(_step7FaceAsset, width: _faceWidth)
-                : Lottie.asset(
-                    _faceAssets[variant]!,
-                    width: _faceWidth,
-                    repeat: repeat,
-                    filterQuality: FilterQuality.medium,
+                : RepaintBoundary(
+                    child: Lottie.asset(
+                      _faceAssets[variant]!,
+                      width: _faceWidth,
+                      repeat: repeat,
+                      filterQuality: FilterQuality.medium,
+                    ),
                   ),
           ),
         ],
