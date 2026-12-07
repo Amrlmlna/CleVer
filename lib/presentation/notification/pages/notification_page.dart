@@ -41,7 +41,7 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CleverPageHeader(title: l10n.notifications),
+            CleverPageHeader(title: l10n.notifications, showBack: true),
             const SizedBox(height: CleverSpacing.space24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 27),

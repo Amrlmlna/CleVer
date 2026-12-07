@@ -20,6 +20,8 @@ import '../../auth/utils/auth_guard.dart';
 import '../../common/utils/account_actions.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
+import '../../drafts/providers/completed_cv_sync_provider.dart';
+import '../../drafts/providers/draft_sync_provider.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../profile/providers/profile_sync_provider.dart';
 import '../../templates/providers/template_provider.dart';
@@ -59,9 +61,23 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
 
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isSyncing = true);
     try {
-      await ref.read(profileSyncProvider).initialCloudFetch(user.uid);
+      await ref.read(profileSyncProvider).syncProfileNow();
+      await Future.wait([
+        ref.read(profileSyncProvider).initialCloudFetch(user.uid),
+        ref.read(draftSyncProvider).initialCloudFetch(user.uid),
+        ref.read(completedCVSyncProvider).initialCloudFetch(user.uid),
+      ]);
+      ref.invalidate(templatesProvider);
+      if (mounted) {
+        CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+      }
+    } catch (_) {
+      if (mounted) {
+        CustomSnackBar.showError(context, l10n.errorGeneric);
+      }
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -313,9 +329,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                       ProfileRow(
                         iconAsset: 'assets/images/home/ic_logout.png',
                         label: l10n.logOut,
-                        onTap: () async {
-                          await ref.read(authRepositoryProvider).signOut();
-                        },
+                        onTap: () => AccountActions.signOut(context, ref),
                       ),
                       ProfileRow(
                         iconAsset: 'assets/images/home/ic_trash.png',

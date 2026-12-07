@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../profile/providers/profile_sync_provider.dart';
 import '../../profile/utils/cv_import_handler.dart';
 import '../../../domain/entities/user_profile.dart';
 
@@ -55,20 +57,30 @@ class QuickActionPills extends ConsumerWidget {
                   'assets/images/home/brush_import_main.png',
                   'assets/images/home/brush_import_tail.png',
                 ],
-                onTap: () {
-                  CVImportHandler.showImportDialog(
-                    context: context,
-                    ref: ref,
-                    onImportSuccess: (UserProfile importedProfile) async {
-                      await ref
-                          .read(masterProfileProvider.notifier)
-                          .mergeProfile(importedProfile);
-                      if (context.mounted) {
-                        context.go(AppRoutes.profile);
-                      }
-                    },
-                  );
-                },
+                onTap: AuthGuard.protected(
+                  context,
+                  () {
+                    CVImportHandler.showImportDialog(
+                      context: context,
+                      ref: ref,
+                      onImportSuccess: (UserProfile importedProfile) async {
+                        await ref
+                            .read(masterProfileProvider.notifier)
+                            .mergeProfile(importedProfile);
+                        unawaited(
+                          ref
+                              .read(profileSyncProvider)
+                              .syncProfileNow()
+                              .catchError((_) {}),
+                        );
+                        if (context.mounted) {
+                          context.go(AppRoutes.profile);
+                        }
+                      },
+                    );
+                  },
+                  featureTitle: l10n.importFromCV,
+                ),
               ),
             ),
           ),

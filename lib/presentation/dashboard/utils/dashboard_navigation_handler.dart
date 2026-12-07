@@ -6,6 +6,7 @@ import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/utils/custom_snackbar.dart';
 
 class DashboardNavigationHandler {
   static Future<void> onTabTap({
@@ -34,7 +35,20 @@ class DashboardNavigationHandler {
           if (shouldLeave == null) return;
 
           if (shouldLeave) {
-            await ref.read(profileControllerProvider.notifier).saveProfile();
+            try {
+              final saved = await ref
+                  .read(profileControllerProvider.notifier)
+                  .saveProfile();
+              if (!saved && context.mounted) {
+                CustomSnackBar.showWarning(context, l10n.requiredField);
+                return;
+              }
+            } catch (_) {
+              if (context.mounted) {
+                CustomSnackBar.showError(context, l10n.errorGeneric);
+              }
+              return;
+            }
           } else {
             ref.read(profileControllerProvider.notifier).discardChanges();
           }

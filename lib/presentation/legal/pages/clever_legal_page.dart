@@ -43,9 +43,10 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
       : CleverLegalDoc.privacy;
 
   void _switchDoc() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => CleverLegalPage(doc: _other)),
-    );
+    setState(() => _doc = _other);
+    if (_controller.hasClients) {
+      _controller.jumpToPage(0);
+    }
   }
 
   void _openReader(int sectionNumber) {

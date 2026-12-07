@@ -145,9 +145,7 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
             ),
           ),
         ),
-        Positioned(
-          bottom: MediaQuery.of(context).padding.bottom + 12,
-          right: 16,
+        Positioned.fill(
           child: FloatingActionCircle(navigationShell: widget.navigationShell),
         ),
       ],

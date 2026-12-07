@@ -44,56 +44,60 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
 
   @override
   Widget build(BuildContext context) {
-    // Sibling of the shell Scaffold — no Material ancestor otherwise, which
-    // renders menu Text with the yellow double-underline.
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.bottomRight,
-        children: [
-          // Blur scrim: covers the whole shell while the menu is open.
-          if (_isOpen)
-            Positioned(
-              top: -2000,
-              left: -1000,
-              right: -1000,
-              bottom: -1000,
-              child: GestureDetector(
-                onTap: _toggleMenu,
-                behavior: HitTestBehavior.opaque,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: Container(color: CleverColors.scrim),
-                ),
-              ),
-            ),
+    final bottomOffset = MediaQuery.paddingOf(context).bottom + 12;
 
-          // Section menu — padded above the 58px toggle (Stack children
-          // overlap; they do not stack vertically).
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 400),
-            switchInCurve: Curves.easeOutBack,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
-                child: child,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Blur scrim: covers the entire shell so taps anywhere dismiss the menu.
+        if (_isOpen)
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _toggleMenu,
+              behavior: HitTestBehavior.opaque,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                child: Container(color: CleverColors.scrim),
               ),
             ),
-            child: _isOpen
-                ? Padding(
-                    key: const ValueKey('fab_menu'),
-                    padding: const EdgeInsets.only(bottom: 70),
-                    child: _SectionMenu(onSelected: _handleSectionClick),
-                  )
-                : const SizedBox.shrink(key: ValueKey('fab_closed')),
           ),
 
-          _buildToggle(),
-        ],
-      ),
+        // Anchor menu + toggle in the bottom-right corner inside Material so
+        // menu labels inherit default ink styling without yellow underlines.
+        Positioned(
+          bottom: bottomOffset,
+          right: 16,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomRight,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  switchInCurve: Curves.easeOutBack,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: _isOpen
+                      ? Padding(
+                          key: const ValueKey('fab_menu'),
+                          padding: const EdgeInsets.only(bottom: 70),
+                          child: _SectionMenu(onSelected: _handleSectionClick),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('fab_closed')),
+                ),
+                _buildToggle(),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -164,19 +168,16 @@ class _SectionMenu extends StatelessWidget {
             iconAsset: 'assets/images/home/ic_section_experience.png',
             onTap: () => onSelected(SectionType.experience),
           ),
-          _divider(),
           _MenuRow(
             label: l10n.education,
             iconAsset: 'assets/images/home/ic_section_education.png',
             onTap: () => onSelected(SectionType.education),
           ),
-          _divider(),
           _MenuRow(
             label: l10n.certifications,
             iconAsset: 'assets/images/home/ic_section_certification.png',
             onTap: () => onSelected(SectionType.certifications),
           ),
-          _divider(),
           _MenuRow(
             label: l10n.skills,
             iconAsset: 'assets/images/home/ic_section_skills.png',
@@ -187,11 +188,6 @@ class _SectionMenu extends StatelessWidget {
       ),
     );
   }
-
-  Widget _divider() => Container(
-        height: 1,
-        color: CleverColors.textOnInverse.withValues(alpha: 0.1),
-      );
 }
 
 class _MenuRow extends StatelessWidget {

@@ -13,6 +13,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../core/config/api_config.dart';
+import '../../../core/utils/custom_snackbar.dart';
 
 class FeedbackPage extends StatefulWidget {
   const FeedbackPage({super.key});
@@ -49,39 +50,50 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
     setState(() => _isLoading = true);
 
-    await Future.delayed(const Duration(seconds: 1));
-
+    var submitted = false;
     try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/feedback'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'type': _feedbackType,
-          'message': _msgController.text,
-          'contact': _contactController.text,
-        }),
-      );
+      final response = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/feedback'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'type': _feedbackType,
+              'message': _msgController.text.trim(),
+              'contact': _contactController.text.trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
-      if (response.statusCode != 200 && response.statusCode != 201) {
+      submitted = response.statusCode == 200 || response.statusCode == 201;
+      if (!submitted) {
         debugPrint('Feedback API Error: ${response.statusCode}');
       }
     } catch (e) {
       debugPrint('Feedback Network Error: $e');
     }
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (!submitted) {
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.errorGeneric,
+      );
+      return;
+    }
+
     AnalyticsService().trackEvent(
       'feedback_sent',
       properties: {'type': _feedbackType},
     );
 
-    if (mounted) {
-      setState(() => _isLoading = false);
-      SuccessBottomSheet.show(
-        context: context,
-        title: AppLocalizations.of(context)!.thankYou,
-        message: AppLocalizations.of(context)!.feedbackThanksMessage,
-        onConfirm: () => Navigator.pop(context),
-      );
-    }
+    SuccessBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context)!.thankYou,
+      message: AppLocalizations.of(context)!.feedbackThanksMessage,
+      onConfirm: () => Navigator.pop(context),
+    );
   }
 
   @override
@@ -159,7 +171,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
                             hintText: l10n.messageDetail,
                             surface: CleverFieldSurface.raised,
                             maxLines: 5,
-                            validator: (v) => (v == null || v.isEmpty)
+                            validator: (v) =>
+                                (v == null || v.trim().length < 5)
                                 ? l10n.writeSomething
                                 : null,
                           ),
