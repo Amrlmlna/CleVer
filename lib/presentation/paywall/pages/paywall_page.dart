@@ -63,27 +63,27 @@ class PaywallPage extends ConsumerStatefulWidget {
           analytics: analytics,
         ),
         transitionsBuilder: (context, animation, _, child) {
+          final isReverse = animation.status == AnimationStatus.reverse;
           if (CleverMotion.reduceMotion(context)) {
             return FadeTransition(
-              opacity: CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOut,
+              opacity: animation.drive(
+                CurveTween(curve: isReverse ? Curves.easeIn : Curves.easeOut),
               ),
               child: child,
             );
           }
-          final curve = CurvedAnimation(
-            parent: animation,
-            curve: CleverMotion.drawer,
-            reverseCurve: CleverMotion.exitCurve,
-          );
+          final curve = isReverse
+              ? CleverMotion.exitCurve
+              : CleverMotion.drawer;
           return FadeTransition(
-            opacity: curve,
+            opacity: animation.drive(CurveTween(curve: curve)),
             child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.05),
-                end: Offset.zero,
-              ).animate(curve),
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: const Offset(0, 0.05),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: curve)),
+              ),
               child: child,
             ),
           );

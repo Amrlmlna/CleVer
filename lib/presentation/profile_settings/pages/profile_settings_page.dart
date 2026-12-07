@@ -152,6 +152,11 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     ref.read(localeNotifierProvider.notifier).setLocale(locale);
   }
 
+  void _setSoundEffects(bool enabled) {
+    CleverFeedback.selection();
+    ref.read(soundEffectsProvider.notifier).setEnabled(enabled);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -272,20 +277,10 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                     ? Icons.volume_up_rounded
                     : Icons.volume_off_rounded,
                 label: l10n.profileRowSoundEffects,
-                onTap: () {
-                  CleverFeedback.selection();
-                  ref
-                      .read(soundEffectsProvider.notifier)
-                      .setEnabled(!soundEnabled);
-                },
+                onTap: () => _setSoundEffects(!soundEnabled),
                 trailing: _SoundEffectsToggle(
                   enabled: soundEnabled,
-                  onToggle: (val) {
-                    CleverFeedback.selection();
-                    ref
-                        .read(soundEffectsProvider.notifier)
-                        .setEnabled(val);
-                  },
+                  onToggle: _setSoundEffects,
                 ),
               ),
               ProfileRow(

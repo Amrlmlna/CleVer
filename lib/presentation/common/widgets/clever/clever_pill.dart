@@ -4,6 +4,7 @@ import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_motion.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
 /// A fully rounded pill: midnight when selected, surfaceSelected when not.
@@ -46,7 +47,9 @@ class CleverPill extends StatelessWidget {
             CleverTypography.h4,
           );
 
-    final pill = Container(
+    final pill = AnimatedContainer(
+      duration: CleverMotion.fast,
+      curve: CleverMotion.easeOut,
       padding: padding ?? defaultPadding,
       decoration: BoxDecoration(
         color: selected

@@ -42,27 +42,25 @@ class PassActivatedSheet extends StatelessWidget {
         return PassActivatedSheet(data: data, source: source);
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final isReverse = animation.status == AnimationStatus.reverse;
         if (CleverMotion.reduceMotion(context)) {
           return FadeTransition(
-            opacity: CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOut,
+            opacity: animation.drive(
+              CurveTween(curve: isReverse ? Curves.easeIn : Curves.easeOut),
             ),
             child: child,
           );
         }
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: CleverMotion.drawer,
-          reverseCurve: CleverMotion.exitCurve,
-        );
+        final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.drawer;
         return FadeTransition(
-          opacity: curved,
+          opacity: animation.drive(CurveTween(curve: curve)),
           child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.08),
-              end: Offset.zero,
-            ).animate(curved),
+            position: animation.drive(
+              Tween<Offset>(
+                begin: const Offset(0, 0.08),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: curve)),
+            ),
             child: child,
           ),
         );

@@ -52,18 +52,29 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Blur scrim: covers the entire shell so taps anywhere dismiss the menu.
-        if (_isOpen)
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: _toggleMenu,
-              behavior: HitTestBehavior.opaque,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: Container(color: CleverColors.scrim),
-              ),
+        // Blur scrim: fades smoothly and releases GPU blur when closed.
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_isOpen,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              reverseDuration: const Duration(milliseconds: 140),
+              switchInCurve: CleverMotion.easeOut,
+              switchOutCurve: CleverMotion.exitCurve,
+              child: _isOpen
+                  ? GestureDetector(
+                      key: const ValueKey('fab_scrim'),
+                      onTap: _toggleMenu,
+                      behavior: HitTestBehavior.opaque,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        child: Container(color: CleverColors.scrim),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('fab_scrim_closed')),
             ),
           ),
+        ),
 
         // Anchor menu + toggle in the bottom-right corner inside Material so
         // menu labels inherit default ink styling without yellow underlines.
@@ -78,6 +89,7 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
               children: [
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 220),
+                  reverseDuration: const Duration(milliseconds: 150),
                   switchInCurve: CleverMotion.easeOut,
                   switchOutCurve: CleverMotion.exitCurve,
                   transitionBuilder: (child, animation) => FadeTransition(

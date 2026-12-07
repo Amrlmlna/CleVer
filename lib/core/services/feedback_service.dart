@@ -16,11 +16,14 @@ abstract final class CleverFeedback {
   static const String _pingAsset = 'audio/notification_ping.wav';
   static const String _chimeAsset = 'audio/success_chime.wav';
 
-  static bool soundEnabled = true;
+  static bool _soundEnabled = true;
+  static bool get soundEnabled => _soundEnabled;
+
   static DateTime? _lastSoundAt;
   static bool _contextConfigured = false;
-  static AudioPlayer? _pingPlayer;
-  static AudioPlayer? _chimePlayer;
+
+  // ponytail: single app-lifetime AudioPlayer; _cooldown serializes cues.
+  static AudioPlayer? _player;
 
   @visibleForTesting
   static void Function(String cueName)? debugPlaySoundOverride;
@@ -28,17 +31,12 @@ abstract final class CleverFeedback {
   @visibleForTesting
   static DateTime Function() clock = DateTime.now;
 
-  static Future<void> init() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      soundEnabled = prefs.getBool(prefsKey) ?? true;
-    } catch (_) {
-      soundEnabled = true;
-    }
+  static void hydrateSoundEnabled(bool enabled) {
+    _soundEnabled = enabled;
   }
 
   static Future<void> setSoundEnabled(bool enabled) async {
-    soundEnabled = enabled;
+    _soundEnabled = enabled;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(prefsKey, enabled);
@@ -56,9 +54,7 @@ abstract final class CleverFeedback {
   }
 
   /// Tactile confirmation for routine save/sync toasts (no audio).
-  static void success() {
-    _safeHaptic(HapticFeedback.lightImpact);
-  }
+  static void success() => tap();
 
   /// Tactile alert for error and warning toasts (no audio).
   static void error() {
@@ -68,14 +64,14 @@ abstract final class CleverFeedback {
   /// In-app notification arrival: light haptic + gentle bell ping.
   static void notification() {
     _safeHaptic(HapticFeedback.lightImpact);
-    _playCue('notification_ping', _pingAsset, isChime: false);
+    _playCue('notification_ping', _pingAsset);
   }
 
   /// Rare milestone cue (CV exported, Pro pass activated, major completion):
   /// medium haptic + warm ascending chime.
   static void celebrate() {
     _safeHaptic(HapticFeedback.mediumImpact);
-    _playCue('success_chime', _chimeAsset, isChime: true);
+    _playCue('success_chime', _chimeAsset);
   }
 
   static void _safeHaptic(Future<void> Function() fn) {
@@ -84,12 +80,8 @@ abstract final class CleverFeedback {
     } catch (_) {}
   }
 
-  static void _playCue(
-    String cueName,
-    String assetPath, {
-    required bool isChime,
-  }) {
-    if (!soundEnabled) return;
+  static void _playCue(String cueName, String assetPath) {
+    if (!_soundEnabled) return;
 
     final now = clock();
     if (_lastSoundAt != null && now.difference(_lastSoundAt!) < _cooldown) {
@@ -103,28 +95,22 @@ abstract final class CleverFeedback {
       return;
     }
 
-    unawaited(_playNative(assetPath, isChime: isChime));
+    unawaited(_playNative(assetPath));
   }
 
-  static Future<void> _playNative(
-    String assetPath, {
-    required bool isChime,
-  }) async {
+  static Future<void> _playNative(String assetPath) async {
     try {
       if (!_contextConfigured) {
-        _contextConfigured = true;
         final ctx = AudioContextConfig(
           focus: AudioContextConfigFocus.mixWithOthers,
           respectSilence: true,
         ).build();
         await AudioPlayer.global.setAudioContext(ctx);
+        _contextConfigured = true;
       }
 
-      final player = isChime
-          ? (_chimePlayer ??= AudioPlayer()
-              ..setPlayerMode(PlayerMode.lowLatency))
-          : (_pingPlayer ??= AudioPlayer()
-              ..setPlayerMode(PlayerMode.lowLatency));
+      final player = _player ??= AudioPlayer()
+        ..setPlayerMode(PlayerMode.lowLatency);
 
       await player.stop();
       await player.play(AssetSource(assetPath), volume: 0.75);
@@ -136,7 +122,7 @@ abstract final class CleverFeedback {
 
   @visibleForTesting
   static void resetForTesting() {
-    soundEnabled = true;
+    _soundEnabled = true;
     _lastSoundAt = null;
     debugPlaySoundOverride = null;
     clock = DateTime.now;

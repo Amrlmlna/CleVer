@@ -2,7 +2,6 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_motion.dart';
@@ -70,6 +69,7 @@ class _CleverTextFieldState extends State<CleverTextField>
   late bool _obscured = widget.obscureText;
   FocusNode? _localFocusNode;
   bool _wasFocused = false;
+  bool _reduceMotion = false;
 
   late final AnimationController _focusController = AnimationController(
     vsync: this,
@@ -92,6 +92,12 @@ class _CleverTextFieldState extends State<CleverTextField>
       _focusController.value = 1.0;
     }
     _effectiveFocusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = CleverMotion.reduceMotion(context);
   }
 
   @override
@@ -128,8 +134,9 @@ class _CleverTextFieldState extends State<CleverTextField>
     final hasFocus = _effectiveFocusNode.hasFocus;
     if (hasFocus == _wasFocused) return;
     _wasFocused = hasFocus;
-    if (hasFocus) {
-      CleverFeedback.selection();
+    if (_reduceMotion) {
+      _focusController.value = hasFocus ? 1.0 : 0.0;
+    } else if (hasFocus) {
       _focusController.forward();
     } else {
       _focusController.reverse();
@@ -244,7 +251,7 @@ class _CleverTextFieldState extends State<CleverTextField>
             ),
             border: currentBorder,
             enabledBorder: currentBorder,
-            focusedBorder: border(activeFocusColor, 1.75),
+            focusedBorder: currentBorder,
             errorBorder: border(CleverColors.textDanger, CleverStrokes.focus),
             focusedErrorBorder: border(
               CleverColors.textDanger,

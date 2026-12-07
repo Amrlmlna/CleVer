@@ -170,7 +170,7 @@ void main() {
       expect(played, ['notification_ping', 'success_chime']);
 
       // When muted, audio cues are suppressed.
-      CleverFeedback.soundEnabled = false;
+      CleverFeedback.hydrateSoundEnabled(false);
       now = now.add(const Duration(milliseconds: 200));
       CleverFeedback.notification();
       CleverFeedback.celebrate();
@@ -255,12 +255,21 @@ void main() {
         final idleBorder = readDecoration().enabledBorder as OutlineInputBorder;
         expect(idleBorder.borderSide.width, CleverStrokes.hairline);
 
-        // Focus field and animate smoothly.
+        // Focus field and verify focus-in animation lerps smoothly mid-flight.
         await tester.tap(find.byType(TextField));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 70));
         expect(focusNode.hasFocus, isTrue);
 
-        final focusedBorder = readDecoration().enabledBorder as OutlineInputBorder;
+        final midDecoration = readDecoration();
+        final midEnabled = midDecoration.enabledBorder as OutlineInputBorder;
+        final midFocused = midDecoration.focusedBorder as OutlineInputBorder;
+        expect(midFocused, equals(midEnabled));
+        expect(midFocused.borderSide.width, greaterThan(CleverStrokes.hairline));
+        expect(midFocused.borderSide.width, lessThan(1.75));
+
+        await tester.pumpAndSettle();
+        final focusedBorder = readDecoration().focusedBorder as OutlineInputBorder;
         expect(focusedBorder.borderSide.color, CleverColors.surfaceInverse);
         expect(focusedBorder.borderSide.color, isNot(CleverColors.bgAction));
         expect(focusedBorder.borderSide.width, closeTo(1.75, 0.01));

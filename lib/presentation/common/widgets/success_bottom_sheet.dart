@@ -49,6 +49,7 @@ class SuccessBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = CleverMotion.reduceMotion(context);
     return CleverSheet(
       showHandle: true,
       handleColor: CleverColors.surfaceInverse.withValues(alpha: 0.25),
@@ -63,13 +64,15 @@ class SuccessBottomSheet extends StatelessWidget {
               const SizedBox(height: CleverSpacing.space12),
               Center(
                 child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: 1.0),
-                  duration: const Duration(milliseconds: 220),
+                  tween: Tween(begin: reduceMotion ? 1.0 : 0.0, end: 1.0),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
                   curve: CleverMotion.easeOut,
                   builder: (context, value, child) => Opacity(
                     opacity: value,
                     child: Transform.scale(
-                      scale: 0.88 + 0.12 * value,
+                      scale: reduceMotion ? 1.0 : 0.88 + 0.12 * value,
                       child: child,
                     ),
                   ),

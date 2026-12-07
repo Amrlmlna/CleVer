@@ -65,12 +65,13 @@ class SectionEditPage extends ConsumerStatefulWidget {
           );
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final curve = CurvedAnimation(
-            parent: animation,
-            curve: CleverMotion.easeOut,
-            reverseCurve: CleverMotion.exitCurve,
+          final curve = animation.status == AnimationStatus.reverse
+              ? CleverMotion.exitCurve
+              : CleverMotion.easeOut;
+          return FadeTransition(
+            opacity: animation.drive(CurveTween(curve: curve)),
+            child: child,
           );
-          return FadeTransition(opacity: curve, child: child);
         },
       ),
     );

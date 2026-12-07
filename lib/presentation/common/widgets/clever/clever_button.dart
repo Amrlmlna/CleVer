@@ -52,6 +52,9 @@ class _CleverButtonState extends State<CleverButton> {
     if (widget.busy != oldWidget.busy) {
       widget.busy ? _states.setLoading() : _states.setIdle();
     }
+    if ((widget.busy || widget.onTap == null) && _pressed) {
+      _pressed = false;
+    }
   }
 
   @override
@@ -77,6 +80,7 @@ class _CleverButtonState extends State<CleverButton> {
         : CleverColors.surfaceInverse.withValues(alpha: 0.12);
 
     final isInteractive = !widget.busy && widget.onTap != null;
+    final reduceMotion = CleverMotion.reduceMotion(context);
 
     final content = ButtonStates(
       controller: _states,
@@ -140,8 +144,8 @@ class _CleverButtonState extends State<CleverButton> {
           ? (_) => setState(() => _pressed = false)
           : null,
       child: AnimatedScale(
-        scale: (_pressed && isInteractive) ? 0.97 : 1.0,
-        duration: CleverMotion.micro,
+        scale: (!reduceMotion && _pressed && isInteractive) ? 0.97 : 1.0,
+        duration: reduceMotion ? Duration.zero : CleverMotion.micro,
         curve: CleverMotion.easeOut,
         child: content,
       ),

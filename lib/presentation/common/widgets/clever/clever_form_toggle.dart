@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_motion.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
 /// Segmented ketik/dikte toggle from the staging form sheets: track filled
@@ -76,8 +77,8 @@ class _Segment extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(CleverRadius.button),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
+        duration: CleverMotion.fast,
+        curve: CleverMotion.easeOut,
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: active ? CleverColors.surfaceInverse : Colors.transparent,

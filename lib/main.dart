@@ -192,8 +192,9 @@ class _CleverAppState extends State<CleverApp> {
           if (savedLocaleCode != null && savedLocaleCode.isNotEmpty) {
             initialLocale = Locale(savedLocaleCode);
           }
-          CleverFeedback.soundEnabled =
-              prefs.getBool(CleverFeedback.prefsKey) ?? true;
+          CleverFeedback.hydrateSoundEnabled(
+            prefs.getBool(CleverFeedback.prefsKey) ?? true,
+          );
         } catch (e) {
           debugPrint('Error loading bootstrap preferences: $e');
         }

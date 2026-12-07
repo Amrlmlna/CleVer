@@ -169,29 +169,34 @@ class _AutoFitHeaderTitle extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        var chosenSize = _minSize;
+        var chosenSize = _maxSize;
+
+        double measureWidth(double size) {
+          final candidate = baseStyle.copyWith(
+            fontSize: size,
+            letterSpacing: size * -0.02,
+          );
+          final painter = TextPainter(
+            text: TextSpan(text: title, style: candidate),
+            maxLines: 1,
+            textDirection: textDirection,
+            textScaler: textScaler,
+          )..layout();
+          final w = painter.width;
+          painter.dispose();
+          return w;
+        }
 
         if (maxWidth.isFinite && maxWidth > 0) {
-          for (var size = _maxSize; size >= _minSize; size -= 1.0) {
-            final candidate = baseStyle.copyWith(
-              fontSize: size,
-              letterSpacing: size * -0.02,
-            );
-            final painter = TextPainter(
-              text: TextSpan(text: title, style: candidate),
-              maxLines: 1,
-              textDirection: textDirection,
-              textScaler: textScaler,
-            )..layout();
-            final fits = painter.width <= maxWidth;
-            painter.dispose();
-            if (fits) {
-              chosenSize = size;
-              break;
+          final maxMeasured = measureWidth(_maxSize);
+          if (maxMeasured > maxWidth) {
+            chosenSize = (_maxSize * (maxWidth / maxMeasured))
+                .floorToDouble()
+                .clamp(_minSize, _maxSize);
+            while (chosenSize > _minSize && measureWidth(chosenSize) > maxWidth) {
+              chosenSize -= 1.0;
             }
           }
-        } else {
-          chosenSize = _maxSize;
         }
 
         final resolvedStyle = baseStyle.copyWith(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_motion.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
 class CleverOptionTile extends StatelessWidget {
@@ -36,8 +37,8 @@ class CleverOptionTile extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(CleverRadius.button),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
+        duration: CleverMotion.micro,
+        curve: CleverMotion.easeOut,
         color: fill,
         child: Material(
           color: Colors.transparent,
