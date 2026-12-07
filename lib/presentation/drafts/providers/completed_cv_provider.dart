@@ -168,26 +168,37 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
 
   Future<void> deleteCompletedCV(String id) async {
     final current = state.value ?? [];
-    final cv = current.firstWhere((c) => c.id == id);
+    final index = current.indexWhere((c) => c.id == id);
+    if (index == -1) return;
+    final cv = current[index];
 
     // 1. Delete from GCS bucket (fire-and-forget — don't block UI)
     if (cv.remotePath != null && cv.remotePath!.isNotEmpty) {
       final storageService = StorageService();
-      storageService.deleteCompletedCVFromStorage(cv.remotePath!).then((ok) {
-        if (!ok) {
-          debugPrint(
-            '[Delete] GCS cleanup failed for ${cv.remotePath} — orphan may remain',
-          );
-        }
-      });
+      unawaited(
+        storageService
+            .deleteCompletedCVFromStorage(cv.remotePath!)
+            .then((ok) {
+              if (!ok) {
+                debugPrint(
+                  '[Delete] GCS cleanup failed for ${cv.remotePath} — orphan may remain',
+                );
+              }
+            })
+            .catchError((Object e) {
+              debugPrint('[Delete] GCS cleanup error for ${cv.remotePath}: $e');
+            }),
+      );
     }
 
     // 2. Delete local PDF file
-    final pdfFile = File(cv.pdfPath);
-    if (await pdfFile.exists()) await pdfFile.delete();
+    if (cv.pdfPath.isNotEmpty) {
+      final pdfFile = File(cv.pdfPath);
+      if (await pdfFile.exists()) await pdfFile.delete();
+    }
 
     // 3. Delete local thumbnail
-    if (cv.thumbnailPath != null) {
+    if (cv.thumbnailPath != null && cv.thumbnailPath!.isNotEmpty) {
       final thumbFile = File(cv.thumbnailPath!);
       if (await thumbFile.exists()) await thumbFile.delete();
     }
@@ -196,7 +207,8 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await ref.read(completedCVSyncProvider).deleteCV(id);
 
     // 5. Update local state
-    final updated = current.where((c) => c.id != id).toList();
+    final latest = state.value ?? current;
+    final updated = latest.where((c) => c.id != id).toList();
     await _saveToStorage(updated);
     state = AsyncData(updated);
   }
@@ -219,7 +231,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     state = const AsyncData([]);
   }
 
-  Future<CompletedCV> downloadCVFile(CompletedCV cv, WidgetRef ref) async {
+  Future<CompletedCV> downloadCVFile(CompletedCV cv) async {
     final downloadingSet = ref.read(downloadingCVsProvider.notifier);
     downloadingSet.update((state) => {...state, cv.id});
 
@@ -261,10 +273,9 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
 
           debugPrint("[Download] Refreshing URL via: $refreshUri");
 
-          final refreshResponse = await http.get(
-            refreshUri,
-            headers: authHeaders,
-          );
+          final refreshResponse = await http
+              .get(refreshUri, headers: authHeaders)
+              .timeout(const Duration(seconds: 30));
 
           if (refreshResponse.statusCode == 200) {
             final data = jsonDecode(refreshResponse.body);
@@ -285,7 +296,9 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
       }
 
       debugPrint("[Download] Fetching file from: $downloadUrl");
-      final response = await http.get(Uri.parse(downloadUrl));
+      final response = await http
+          .get(Uri.parse(downloadUrl))
+          .timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;

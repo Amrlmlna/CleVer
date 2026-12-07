@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:collection/collection.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../data/repositories/api_draft_repository.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../providers/draft_provider.dart';
-import '../../../data/repositories/api_draft_repository.dart';
 
 final apiDraftRepositoryProvider = Provider<ApiDraftRepository>((ref) {
   return ApiDraftRepository();
@@ -23,6 +24,8 @@ class DraftSyncManager {
   final Ref _ref;
   Timer? _heartbeatTimer;
   List<CVData>? _lastSyncedDrafts;
+  Future<void>? _cacheLoadFuture;
+  int _cacheVersion = 0;
   bool _isSyncing = false;
   static const String _syncKey = 'last_synced_drafts_json';
 
@@ -34,19 +37,38 @@ class DraftSyncManager {
 
   bool _isInitialized = false;
 
+  String? _currentUid() {
+    final fromStream = _ref.read(authStateProvider).value?.uid;
+    if (fromStream != null) return fromStream;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _ensureCacheLoaded() {
+    if (_cacheVersion > 0) return Future.value();
+    return _cacheLoadFuture ??= _loadLastSyncedCache().catchError((Object e) {
+      _cacheLoadFuture = null;
+      debugPrint("[DraftSyncManager] Error loading sync cache: $e");
+    });
+  }
+
   void init() {
     if (_isInitialized) return;
     _isInitialized = true;
 
-    final initialUser = _ref.read(authStateProvider).value;
-    if (initialUser != null) {
-      initialCloudFetch(initialUser.uid);
+    unawaited(_ensureCacheLoaded());
+    final initialUid = _currentUid();
+    if (initialUid != null) {
+      unawaited(initialCloudFetch(initialUid));
     }
 
     _ref.listen(authStateProvider, (prev, next) {
       final user = next.value;
       if (user != null && (prev == null || prev.value == null)) {
-        initialCloudFetch(user.uid);
+        unawaited(initialCloudFetch(user.uid));
       }
     });
 
@@ -55,12 +77,12 @@ class DraftSyncManager {
       const Duration(seconds: 30),
       (_) => _heartbeat(),
     );
-
-    _loadLastSyncedCache();
   }
 
   Future<void> _loadLastSyncedCache() async {
+    final startVersion = _cacheVersion;
     final prefs = await SharedPreferences.getInstance();
+    if (_cacheVersion != startVersion) return;
     final jsonString = prefs.getString(_syncKey);
     if (jsonString != null) {
       try {
@@ -73,6 +95,7 @@ class DraftSyncManager {
   }
 
   Future<void> _updateLastSyncedCache(List<CVData> drafts) async {
+    _cacheVersion++;
     _lastSyncedDrafts = List.from(drafts);
     final prefs = await SharedPreferences.getInstance();
     final String encodedData = jsonEncode(
@@ -81,13 +104,13 @@ class DraftSyncManager {
     await prefs.setString(_syncKey, encodedData);
   }
 
-  Future<void> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) async {
     try {
       final cloudDrafts = await _apiRepo.getDrafts(uid);
       final localDrafts = await _ref.read(draftRepositoryProvider).getDrafts();
 
       if (cloudDrafts.isEmpty && localDrafts.isEmpty) {
-        return;
+        return true;
       }
 
       final Map<String, CVData> mergedMap = {};
@@ -119,19 +142,22 @@ class DraftSyncManager {
       await _updateLastSyncedCache(sortedCloud);
 
       if (!const DeepCollectionEquality().equals(mergedList, sortedCloud)) {
-        await _heartbeat();
+        return await _heartbeat();
       }
+      return true;
     } catch (e) {
       debugPrint("[DraftSyncManager] Initial fetch/merge error: $e");
+      return false;
     }
   }
 
   Future<void> syncDraftNow(CVData draft) async {
     try {
-      final user = _ref.read(authStateProvider).value;
-      if (user == null) return;
+      final uid = _currentUid();
+      if (uid == null) return;
+      await _ensureCacheLoaded();
 
-      await _apiRepo.saveDraft(user.uid, draft);
+      await _apiRepo.saveDraft(uid, draft);
 
       final updated = List<CVData>.from(_lastSyncedDrafts ?? const <CVData>[]);
       final existingIndex = updated.indexWhere((d) => d.id == draft.id);
@@ -148,11 +174,12 @@ class DraftSyncManager {
   }
 
   Future<void> deleteDraftNow(String draftId) async {
-    final user = _ref.read(authStateProvider).value;
-    if (user == null) return;
+    final uid = _currentUid();
+    if (uid == null) return;
 
     try {
-      await _apiRepo.deleteDraft(user.uid, draftId);
+      await _ensureCacheLoaded();
+      await _apiRepo.deleteDraft(uid, draftId);
 
       // Update cache immediately to prevent heartbeat from re-syncing
       if (_lastSyncedDrafts != null) {
@@ -165,12 +192,13 @@ class DraftSyncManager {
   }
 
   Future<void> deleteFolderNow(List<String> draftIds) async {
-    final user = _ref.read(authStateProvider).value;
-    if (user == null) return;
+    final uid = _currentUid();
+    if (uid == null) return;
 
     try {
+      await _ensureCacheLoaded();
       for (final id in draftIds) {
-        await _apiRepo.deleteDraft(user.uid, id);
+        await _apiRepo.deleteDraft(uid, id);
       }
 
       // Update cache
@@ -184,17 +212,18 @@ class DraftSyncManager {
     }
   }
 
-  Future<void> _heartbeat() async {
-    if (_isSyncing) return;
+  Future<bool> _heartbeat() async {
+    if (_isSyncing) return true;
     _isSyncing = true;
     try {
+      await _ensureCacheLoaded();
       final draftsAsync = _ref.read(draftsProvider);
-      final user = _ref.read(authStateProvider).value;
+      final uid = _currentUid();
 
-      if (user == null) return;
+      if (uid == null) return true;
 
       final currentDrafts = draftsAsync.value;
-      if (currentDrafts == null) return;
+      if (currentDrafts == null) return true;
 
       final Function eq = const DeepCollectionEquality().equals;
       if (!eq(currentDrafts, _lastSyncedDrafts)) {
@@ -202,26 +231,30 @@ class DraftSyncManager {
           final currentIds = currentDrafts.map((d) => d.id).toSet();
           for (final oldDraft in _lastSyncedDrafts!) {
             if (!currentIds.contains(oldDraft.id)) {
-              await _apiRepo.deleteDraft(user.uid, oldDraft.id);
+              await _apiRepo.deleteDraft(uid, oldDraft.id);
             }
           }
         }
 
         for (final draft in currentDrafts) {
-          await _apiRepo.saveDraft(user.uid, draft);
+          await _apiRepo.saveDraft(uid, draft);
         }
 
         await _updateLastSyncedCache(currentDrafts);
       }
+      return true;
     } catch (e) {
       debugPrint("[DraftSyncManager] Heartbeat sync error: $e");
+      return false;
     } finally {
       _isSyncing = false;
     }
   }
 
   Future<void> clearLocalCache() async {
+    _cacheVersion++;
     _lastSyncedDrafts = null;
+    _cacheLoadFuture = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_syncKey);
   }

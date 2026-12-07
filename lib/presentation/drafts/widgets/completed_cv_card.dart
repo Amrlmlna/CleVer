@@ -1,15 +1,13 @@
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../domain/entities/completed_cv.dart';
-import '../../../core/theme/clever/clever_colors.dart';
-import '../../../core/theme/clever/clever_dimensions.dart';
-import '../providers/completed_cv_provider.dart';
-import '../utils/completed_cv_tap_handler.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever_cv_card.dart';
+import '../providers/completed_cv_provider.dart';
+import '../utils/completed_cv_tap_handler.dart';
 import 'drafts_sheet_helpers.dart';
 
 /// Drafts-grid card: the shared [CleverCvCard] visual plus the grid-only
@@ -21,36 +19,20 @@ class CompletedCVCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDownloading = ref.watch(downloadingCVsProvider).contains(cv.id);
+    final isDownloading = ref.watch(
+      downloadingCVsProvider.select((s) => s.contains(cv.id)),
+    );
 
     return TapFeedback.scale(
       child: GestureDetector(
-        onTap: () => handleCompletedCVTap(context, ref, cv),
-        onLongPress: () => _showOptions(context, ref),
+        onTap: isDownloading
+            ? null
+            : () => handleCompletedCVTap(context, ref, cv),
+        onLongPress: isDownloading ? null : () => _showOptions(context, ref),
         child: Stack(
           children: [
             CleverCvCard(cv: cv),
-            if (isDownloading)
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(CleverRadius.card),
-                  child: Container(
-                    color: CleverColors.textPrimary.withValues(alpha: 0.4),
-                    child: const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(
-                            CleverColors.textOnDark,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            if (isDownloading) const CompletedCvDownloadOverlay(),
           ],
         ),
       ),
