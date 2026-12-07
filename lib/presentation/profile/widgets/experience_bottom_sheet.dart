@@ -96,6 +96,7 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
     if (_isVoiceMode) {
       if (_titleCtrl.text.trim().isEmpty ||
           _companyCtrl.text.trim().isEmpty ||
+          _startCtrl.text.trim().isEmpty ||
           _descCtrl.text.trim().isEmpty) {
         setState(() => _isVoiceMode = false);
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -270,6 +271,8 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
                 hint: l10n.selectDate,
                 icon: Icons.calendar_today,
                 onTap: () => _pickDate(_startCtrl),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
             ),
             const SizedBox(width: 12),
@@ -312,6 +315,7 @@ class _LegacyDateField extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.onClear,
+    this.validator,
   });
 
   final TextEditingController controller;
@@ -319,6 +323,7 @@ class _LegacyDateField extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final VoidCallback? onClear;
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -335,6 +340,7 @@ class _LegacyDateField extends StatelessWidget {
           : null,
       readOnly: true,
       onTap: onTap,
+      validator: validator,
     );
   }
 }

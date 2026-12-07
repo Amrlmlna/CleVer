@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/user_profile.dart';
 import './master_profile_provider.dart';
 import './profile_state.dart';
 import './profile_sync_provider.dart';
+
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 class ProfileController extends StateNotifier<ProfileState> {
   final Ref ref;
@@ -123,8 +126,30 @@ class ProfileController extends StateNotifier<ProfileState> {
     );
   }
 
+  /// Applies a freshly signed URL returned by background photo refresh without
+  /// falsely marking the form dirty, and persists it to masterProfileProvider.
+  void syncRefreshedPhoto(String photoUrl) {
+    final nextInitial = state.initialProfile?.copyWith(photoUrl: photoUrl);
+    final nextCurrent = state.currentProfile.copyWith(photoUrl: photoUrl);
+    state = state.copyWith(
+      initialProfile: nextInitial,
+      currentProfile: nextCurrent,
+    );
+
+    final master = ref.read(masterProfileProvider);
+    if (master != null && master.photoUrl != photoUrl) {
+      unawaited(
+        ref
+            .read(masterProfileProvider.notifier)
+            .saveProfile(master.copyWith(photoUrl: photoUrl)),
+      );
+    }
+  }
+
   Future<bool> saveProfile() async {
-    if (state.currentProfile.fullName.trim().isEmpty) {
+    final fullName = state.currentProfile.fullName.trim();
+    final email = state.currentProfile.email.trim();
+    if (fullName.isEmpty || !_emailPattern.hasMatch(email)) {
       return false;
     }
 

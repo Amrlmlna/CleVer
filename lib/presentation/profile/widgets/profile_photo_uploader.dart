@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/utils/image_normalizer.dart';
 import '../../auth/providers/auth_state_provider.dart';
+import '../providers/master_profile_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
@@ -14,7 +16,18 @@ class ProfilePhotoUploader extends ConsumerStatefulWidget {
   final String? photoUrl;
   final ValueChanged<String>? onPhotoChanged;
 
-  const ProfilePhotoUploader({super.key, this.photoUrl, this.onPhotoChanged});
+  /// Called when an expired signed URL is refreshed in the background. Kept
+  /// separate from [onPhotoChanged] so callers with dirty-tracking (e.g.
+  /// ProfileController) can update baseline + persisted profile without
+  /// falsely marking the form dirty.
+  final ValueChanged<String>? onPhotoRefreshed;
+
+  const ProfilePhotoUploader({
+    super.key,
+    this.photoUrl,
+    this.onPhotoChanged,
+    this.onPhotoRefreshed,
+  });
 
   @override
   ConsumerState<ProfilePhotoUploader> createState() =>
@@ -40,7 +53,19 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
     _didAttemptRefresh = true;
     final freshUrl = await _storageService.getFreshProfilePhotoUrl();
     if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
-      widget.onPhotoChanged?.call(freshUrl);
+      if (widget.onPhotoRefreshed != null) {
+        widget.onPhotoRefreshed!(freshUrl);
+      } else {
+        final master = ref.read(masterProfileProvider);
+        if (master != null && master.photoUrl != freshUrl) {
+          unawaited(
+            ref
+                .read(masterProfileProvider.notifier)
+                .saveProfile(master.copyWith(photoUrl: freshUrl)),
+          );
+        }
+        widget.onPhotoChanged?.call(freshUrl);
+      }
     }
   }
 
@@ -124,6 +149,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
   @override
   Widget build(BuildContext context) {
     final photoUrl = widget.photoUrl;
+    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
 
     return Center(
       child: Tooltip(
@@ -136,15 +162,13 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
               child: CircleAvatar(
                 radius: 50,
                 backgroundColor: CleverColors.surfaceSelected,
-                backgroundImage: photoUrl != null
-                    ? NetworkImage(photoUrl)
-                    : null,
-                onBackgroundImageError: photoUrl != null
+                backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
+                onBackgroundImageError: hasPhoto
                     ? (exception, stackTrace) {
                         _refreshExpiredPhotoUrl();
                       }
                     : null,
-                child: photoUrl == null && !_isUploading
+                child: !hasPhoto && !_isUploading
                     ? const Icon(
                         Icons.person,
                         size: 50,

@@ -23,6 +23,8 @@ class ProfileSyncManager {
   final Ref _ref;
   Timer? _heartbeatTimer;
   UserProfile? _lastSyncedProfile;
+  Future<void>? _cacheLoadFuture;
+  int _cacheVersion = 0;
   bool _isInitialized = false;
   static const String _syncKey = 'last_synced_profile_json';
 
@@ -42,10 +44,19 @@ class ProfileSyncManager {
     }
   }
 
+  Future<void> _ensureCacheLoaded() {
+    if (_cacheVersion > 0) return Future.value();
+    return _cacheLoadFuture ??= _loadLastSyncedCache().catchError((Object e) {
+      _cacheLoadFuture = null;
+      debugPrint("[SyncManager] Error loading sync cache: $e");
+    });
+  }
+
   void init() {
     if (_isInitialized) return;
     _isInitialized = true;
 
+    unawaited(_ensureCacheLoaded());
     final initialUid = _currentUid();
     if (initialUid != null) {
       unawaited(initialCloudFetch(initialUid));
@@ -63,12 +74,12 @@ class ProfileSyncManager {
       const Duration(seconds: 30),
       (_) => _heartbeat(),
     );
-
-    _loadLastSyncedCache();
   }
 
   Future<void> _loadLastSyncedCache() async {
+    final startVersion = _cacheVersion;
     final prefs = await SharedPreferences.getInstance();
+    if (_cacheVersion != startVersion) return;
     final json = prefs.getString(_syncKey);
     if (json != null) {
       try {
@@ -80,12 +91,13 @@ class ProfileSyncManager {
   }
 
   Future<void> _updateLastSyncedCache(UserProfile profile) async {
+    _cacheVersion++;
     _lastSyncedProfile = profile;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_syncKey, jsonEncode(profile.toJson()));
   }
 
-  Future<void> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) async {
     try {
       final cloudProfile = await _apiRepo.getProfile(uid);
       if (cloudProfile != null) {
@@ -98,8 +110,10 @@ class ProfileSyncManager {
           await syncProfileNow();
         }
       }
+      return true;
     } catch (e) {
       debugPrint("[SyncManager] Initial fetch error: $e");
+      return false;
     }
   }
 
@@ -112,6 +126,7 @@ class ProfileSyncManager {
   }
 
   Future<void> syncProfileNow() async {
+    await _ensureCacheLoaded();
     final currentProfile = _ref.read(masterProfileProvider);
     final uid = _currentUid();
 
@@ -129,7 +144,9 @@ class ProfileSyncManager {
   }
 
   Future<void> clearLocalCache() async {
+    _cacheVersion++;
     _lastSyncedProfile = null;
+    _cacheLoadFuture = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_syncKey);
   }

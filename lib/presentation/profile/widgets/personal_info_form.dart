@@ -17,6 +17,7 @@ class PersonalInfoForm extends StatefulWidget {
   final TextEditingController? genderController;
   final String? photoUrl;
   final ValueChanged<String>? onPhotoChanged;
+  final ValueChanged<String>? onPhotoRefreshed;
   final bool showPhotoField;
 
   const PersonalInfoForm({
@@ -29,6 +30,7 @@ class PersonalInfoForm extends StatefulWidget {
     this.genderController,
     this.photoUrl,
     this.onPhotoChanged,
+    this.onPhotoRefreshed,
     this.showPhotoField = true,
   });
 
@@ -79,6 +81,7 @@ class _PersonalInfoFormState extends State<PersonalInfoForm> {
           ProfilePhotoUploader(
             photoUrl: widget.photoUrl,
             onPhotoChanged: widget.onPhotoChanged,
+            onPhotoRefreshed: widget.onPhotoRefreshed,
           ),
           const SizedBox(height: CleverSpacing.space24),
         ],

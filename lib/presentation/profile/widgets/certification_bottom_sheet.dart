@@ -174,18 +174,21 @@ class _CertificationBottomSheetState
       entityType: 'certification',
       onParsed: (data) {
         setState(() {
-          if (data['name'] != null && data['name'].toString().isNotEmpty) {
-            _nameController.text = data['name'];
+          final name = data['name']?.toString();
+          if (name != null && name.isNotEmpty) {
+            _nameController.text = name;
           }
-          if (data['issuer'] != null && data['issuer'].toString().isNotEmpty) {
-            _issuerController.text = data['issuer'];
+          final issuer = data['issuer']?.toString();
+          if (issuer != null && issuer.isNotEmpty) {
+            _issuerController.text = issuer;
           }
-          if (data['date'] != null && data['date'].toString().isNotEmpty) {
-            _selectedDate = _parseCertDate(data['date'].toString());
+          final date = data['date']?.toString();
+          if (date != null && date.isNotEmpty) {
+            _selectedDate = _parseCertDate(date);
           }
-          if (data['description'] != null &&
-              data['description'].toString().isNotEmpty) {
-            _descController.text = data['description'];
+          final description = data['description']?.toString();
+          if (description != null && description.isNotEmpty) {
+            _descController.text = description;
           }
         });
       },

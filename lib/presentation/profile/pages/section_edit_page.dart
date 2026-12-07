@@ -18,7 +18,6 @@ import '../widgets/experience_bottom_sheet.dart';
 import '../widgets/education_bottom_sheet.dart';
 import '../widgets/certification_bottom_sheet.dart';
 import '../widgets/skills_bottom_sheet.dart';
-import '../../common/widgets/voice_input_pill.dart';
 import '../../../../domain/entities/user_profile.dart';
 
 class SectionEditPage extends ConsumerStatefulWidget {
@@ -48,7 +47,7 @@ class SectionEditPage extends ConsumerStatefulWidget {
     ProfileSectionData section, {
     bool autoOpenAddSheet = false,
   }) {
-    return Navigator.of(context).push(
+    return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
         reverseTransitionDuration: const Duration(milliseconds: 400),
@@ -157,45 +156,43 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   }
 
   void _triggerAddSheet() async {
-    final profileState = ref.read(profileControllerProvider);
     final notifier = ref.read(profileControllerProvider.notifier);
 
     switch (widget.sectionType) {
       case SectionType.experience:
         final result = await ExperienceBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Experience>.from(
-            profileState.currentProfile.experience,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Experience>.from(fresh.experience)..add(result);
           notifier.updateExperience(newList);
         }
         break;
       case SectionType.education:
         final result = await EducationBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Education>.from(
-            profileState.currentProfile.education,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Education>.from(fresh.education)..add(result);
           notifier.updateEducation(newList);
         }
         break;
       case SectionType.certifications:
         final result = await CertificationBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Certification>.from(
-            profileState.currentProfile.certifications,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Certification>.from(fresh.certifications)
+            ..add(result);
           notifier.updateCertifications(newList);
         }
         break;
       case SectionType.skills:
-        final result = await SkillsBottomSheet.show(
-          context,
-          profileState.currentProfile.skills,
-        );
+        final initialSkills = ref
+            .read(profileControllerProvider)
+            .currentProfile
+            .skills;
+        final result = await SkillsBottomSheet.show(context, initialSkills);
         if (result != null && mounted) {
-          final newList = List<Skill>.from(profileState.currentProfile.skills)
-            ..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Skill>.from(fresh.skills)..add(result);
           notifier.updateSkills(newList);
         }
         break;
@@ -286,26 +283,16 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
     final notifier = ref.read(profileControllerProvider.notifier);
 
     return switch (widget.sectionType) {
-      SectionType.personalInfo => Column(
-        children: [
-          Center(
-            child: VoiceInputPill(
-              entityType: 'contact',
-              onParsed: _applyParsedContact,
-            ),
-          ),
-          const SizedBox(height: 16),
-          PersonalInfoForm(
-            nameController: _nameController,
-            emailController: _emailController,
-            phoneController: _phoneController,
-            locationController: _locationController,
-            birthDateController: _birthDateController,
-            genderController: _genderController,
-            photoUrl: currentProfile.photoUrl,
-            onPhotoChanged: notifier.updatePhoto,
-          ),
-        ],
+      SectionType.personalInfo => PersonalInfoForm(
+        nameController: _nameController,
+        emailController: _emailController,
+        phoneController: _phoneController,
+        locationController: _locationController,
+        birthDateController: _birthDateController,
+        genderController: _genderController,
+        photoUrl: currentProfile.photoUrl,
+        onPhotoChanged: notifier.updatePhoto,
+        onPhotoRefreshed: notifier.syncRefreshedPhoto,
       ),
       SectionType.experience => ExperienceListForm(
         experiences: currentProfile.experience,
@@ -436,7 +423,14 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  24,
+                  24,
+                  24 + (hasChanges ? 0 : MediaQuery.paddingOf(context).bottom),
+                ),
                 child: _buildSectionForm(profileState),
               ),
             ),
@@ -445,31 +439,6 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
         ),
       ),
     );
-  }
-
-  void _applyParsedContact(Map<String, dynamic> data) {
-    setState(() {
-      if (data['fullName'] != null && data['fullName'].toString().isNotEmpty) {
-        _nameController.text = data['fullName'].toString();
-      }
-      if (data['email'] != null && data['email'].toString().isNotEmpty) {
-        _emailController.text = data['email'].toString();
-      }
-      if (data['phoneNumber'] != null &&
-          data['phoneNumber'].toString().isNotEmpty) {
-        _phoneController.text = data['phoneNumber'].toString();
-      }
-      if (data['location'] != null && data['location'].toString().isNotEmpty) {
-        _locationController.text = data['location'].toString();
-      }
-      if (data['birthDate'] != null &&
-          data['birthDate'].toString().isNotEmpty) {
-        _birthDateController.text = data['birthDate'].toString();
-      }
-      if (data['gender'] != null && data['gender'].toString().isNotEmpty) {
-        _genderController.text = data['gender'].toString();
-      }
-    });
   }
 
   Widget _buildStickySaveBar(bool isSaving) {

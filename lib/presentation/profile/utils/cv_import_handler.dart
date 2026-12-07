@@ -6,6 +6,7 @@ import '../providers/cv_import_provider.dart';
 import '../../common/widgets/clever/clever_import_loading_screen.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../widgets/import_success_bottom_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
@@ -16,6 +17,7 @@ class CVImportHandler {
     required Function(UserProfile) onImportSuccess,
   }) {
     final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
 
     showCleverMediaSheet(
       context,
@@ -71,6 +73,9 @@ class CVImportHandler {
     ImageSource source,
     Function(UserProfile) onImportSuccess,
   ) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
+
     final result = await _runImport(
       context,
       (onProcessingStart) => ref
@@ -87,6 +92,9 @@ class CVImportHandler {
     WidgetRef ref,
     Function(UserProfile) onImportSuccess,
   ) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
+
     final result = await _runImport(
       context,
       (onProcessingStart) => ref

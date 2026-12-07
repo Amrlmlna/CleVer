@@ -1,4 +1,5 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -83,7 +84,10 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
         _endCtrl.text != (widget.existing?.endDate ?? '') ||
         _descCtrl.text != (widget.existing?.description ?? '') ||
         _gpaCtrl.text != (widget.existing?.gpa ?? '') ||
-        _subjects.length != (widget.existing?.subjects.length ?? 0);
+        !const ListEquality<Subject>().equals(
+          _subjects,
+          widget.existing?.subjects ?? const [],
+        );
   }
 
   void _discardAndPop() {

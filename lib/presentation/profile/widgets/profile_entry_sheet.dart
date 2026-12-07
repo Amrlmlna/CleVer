@@ -7,6 +7,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_form_toggle.dart';
 import '../../common/widgets/clever/clever_nav_action_bar.dart';
@@ -22,6 +23,7 @@ Future<T?> showProfileEntrySheet<T>(
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: CleverColors.bgCanvas,
     isDismissible: true,
@@ -77,11 +79,13 @@ Future<String?> rewriteProfileEntryDescription({
   required String text,
   String? instruction,
 }) async {
+  final l10n = AppLocalizations.of(context)!;
+  if (!AuthGuard.check(context, featureTitle: l10n.rewriteAI)) {
+    return null;
+  }
+
   if (text.isEmpty) {
-    CustomSnackBar.showWarning(
-      context,
-      AppLocalizations.of(context)!.fillDescriptionFirst,
-    );
+    CustomSnackBar.showWarning(context, l10n.fillDescriptionFirst);
     return null;
   }
 
@@ -211,12 +215,17 @@ class ProfileDescriptionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: CleverTypography.bodySm.copyWith(
-            color: CleverColors.textSecondary,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
+            ),
           ),
         ),
+        const SizedBox(width: CleverSpacing.space8),
         if (isRewriting)
           CleverRewriteLoading(
             phrases: [l10n.improving, l10n.rephrasing, l10n.polishing],
