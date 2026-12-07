@@ -130,61 +130,47 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
 
     await ref.read(draftsProvider.notifier).saveFromState(creationState);
 
-    final Future<PDFGenerationResult> pdfFuture = ref
-        .read(cvRepositoryProvider)
-        .downloadPDF(
-          cvData: cvData,
-          templateId: styleId,
-          locale: effectiveLocale,
-          usePhoto: usePhoto,
-          photoUrl: photoUrl,
+    Future<void> runExport() async {
+      state = state.copyWith(status: DownloadStatus.generating);
+      try {
+        final result = await ref
+            .read(cvRepositoryProvider)
+            .downloadPDF(
+              cvData: cvData,
+              templateId: styleId,
+              locale: effectiveLocale,
+              usePhoto: usePhoto,
+              photoUrl: photoUrl,
+            );
+        if (!context.mounted) return;
+        final path = await _processResult(
+          context,
+          result,
+          cvData,
+          styleId,
+          effectiveLocale,
+          onSuccess,
         );
+        _localCache[cacheKey] = path;
+      } catch (e) {
+        if (!context.mounted) return;
+        _handleError(context, e, effectiveLocale, styleId);
+      }
+    }
 
     if (template.isSubscribed || template.hasFreeGeneration) {
       if (template.isSubscribed) {
         // Subscribers: Generate directly (No ads)
-        state = state.copyWith(status: DownloadStatus.generating);
-        try {
-          final result = await pdfFuture;
-          if (!context.mounted) return;
-          final path = await _processResult(
-            context,
-            result,
-            cvData,
-            styleId,
-            effectiveLocale,
-            onSuccess,
-          );
-          _localCache[cacheKey] = path;
-        } catch (e) {
-          if (!context.mounted) return;
-          _handleError(context, e, effectiveLocale, styleId);
-        }
+        await runExport();
       } else {
-        // Free Users: Show Mandatory Ad before generation
+        // Free Users: Show Mandatory Ad BEFORE triggering backend charge/PDF export
         if (!context.mounted) return;
         await adService.showInterstitialAd(
           context,
           onAdClosed: () async {
             await Future.delayed(const Duration(milliseconds: 300));
             if (context.mounted) {
-              state = state.copyWith(status: DownloadStatus.generating);
-              try {
-                final result = await pdfFuture;
-                if (!context.mounted) return;
-                final path = await _processResult(
-                  context,
-                  result,
-                  cvData,
-                  styleId,
-                  effectiveLocale,
-                  onSuccess,
-                );
-                _localCache[cacheKey] = path;
-              } catch (e) {
-                if (!context.mounted) return;
-                _handleError(context, e, effectiveLocale, styleId);
-              }
+              await runExport();
             }
           },
         );

@@ -33,7 +33,7 @@ class CVCreationState {
     this.userProfile,
     this.summary,
     this.analysis,
-    this.selectedStyle = 'ATS',
+    this.selectedStyle = 'ats',
     this.currentDraftId,
     this.tailoringOptions = const TailoringOptions(),
     this.contentLocale,

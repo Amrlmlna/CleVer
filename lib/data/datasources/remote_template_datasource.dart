@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../core/config/api_config.dart';
+import 'remote_cv_datasource.dart';
 
 class RemoteTemplateDataSource {
   final http.Client _httpClient;
@@ -21,10 +22,7 @@ class RemoteTemplateDataSource {
     if (response.statusCode == 200) {
       return json.decode(response.body);
     } else {
-      throw http.ClientException(
-        'Failed to load templates: ${response.statusCode}',
-        response.request?.url,
-      );
+      throw ApiException(response.statusCode, responseBody: response.body);
     }
   }
 }

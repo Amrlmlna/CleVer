@@ -53,6 +53,9 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
 
   @override
   void dispose() {
+    if (_isListening) {
+      _speechToText.stop();
+    }
     _animationController.dispose();
     super.dispose();
   }
@@ -164,9 +167,15 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
         return AnimatedBuilder(
           animation: _expansionAnimation,
           builder: (context, child) {
-            final double expandedWidth = constraints.maxWidth;
+            final double compactWidth = widget.isCompact ? 130.0 : 160.0;
+            final double expandedWidth = constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : (MediaQuery.sizeOf(context).width - 48).clamp(
+                    compactWidth,
+                    360.0,
+                  );
             final double currentWidth = lerpDouble(
-              widget.isCompact ? 130.0 : 160.0,
+              compactWidth,
               expandedWidth,
               _expansionAnimation.value,
             )!;

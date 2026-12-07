@@ -63,11 +63,6 @@ class _UniversityPickerState extends State<UniversityPicker> {
                 focusNode,
                 onFieldSubmitted,
               ) {
-                if (widget.controller.text.isNotEmpty &&
-                    fieldTextEditingController.text.isEmpty) {
-                  fieldTextEditingController.text = widget.controller.text;
-                }
-
                 return CleverTextField(
                   controller: fieldTextEditingController,
                   focusNode: focusNode,
@@ -77,9 +72,6 @@ class _UniversityPickerState extends State<UniversityPicker> {
                   textInputAction: TextInputAction.next,
                   validator: (v) =>
                       v!.isEmpty ? AppLocalizations.of(context)!.requiredField : null,
-                  onChanged: (val) {
-                    widget.controller.text = val;
-                  },
                 );
               },
 

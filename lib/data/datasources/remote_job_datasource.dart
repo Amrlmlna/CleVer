@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../core/config/api_config.dart';
+import 'remote_cv_datasource.dart';
 
 class RemoteJobDataSource {
   final http.Client _httpClient;
@@ -22,10 +23,7 @@ class RemoteJobDataSource {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw http.ClientException(
-        'Failed to extract job posting: ${response.statusCode}',
-        response.request?.url,
-      );
+      throw ApiException(response.statusCode, responseBody: response.body);
     }
   }
 }

@@ -172,10 +172,10 @@ class _SkillLimitSlider extends StatelessWidget {
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
           ),
           child: Slider(
-            value: value.toDouble(),
+            value: value.clamp(5, 15).toDouble(),
             min: 5,
-            max: 20,
-            divisions: 15,
+            max: 15,
+            divisions: 10,
             onChanged: (val) => onChanged(val.round()),
           ),
         ),

@@ -214,7 +214,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         .read(cvDownloadProvider.notifier)
         .attemptDownload(
           context: context,
-          styleId: selectedStyleId,
+          styleId: template.id,
           locale: effectiveLocale,
           usePhoto: _usePhoto,
           onSuccess: () async {
@@ -256,11 +256,35 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           Expanded(
             child: templatesAsync.when(
               data: (templates) {
+                if (templates.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            l10n.paywallErrorNoProducts,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: CleverColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          CleverButton(
+                            label: l10n.retry,
+                            onTap: () => ref.invalidate(templatesProvider),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
                 final template = templates.firstWhere(
                   (t) => t.id == creationState.selectedStyle,
-                  orElse: () => templates.isNotEmpty
-                      ? templates.first
-                      : throw Exception('No template selected'),
+                  orElse: () => templates.first,
                 );
 
                 if (!_didSyncInitialPage) {
@@ -467,7 +491,8 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     String? subLabel;
     if (currentTemplate != null) {
       if (currentTemplate.hasFreeGeneration) {
-        final left = (2 - currentTemplate.currentUsage).clamp(0, 2);
+        final maxFree = currentTemplate.maxFreeGenerations;
+        final left = (maxFree - currentTemplate.currentUsage).clamp(0, maxFree);
         subLabel = l10n.freeExportsLeft(left);
       } else if (currentTemplate.isSubscribed) {
         subLabel = l10n.jobHunterPass.toLowerCase();

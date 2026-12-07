@@ -58,6 +58,15 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
     _initSpeech();
   }
 
+  @override
+  void dispose() {
+    try {
+      _speech.stop();
+      _speech.cancel();
+    } catch (_) {}
+    super.dispose();
+  }
+
   Future<void> _initSpeech() async {
     try {
       final available = await _speech.initialize(
