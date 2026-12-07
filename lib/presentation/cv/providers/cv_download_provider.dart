@@ -131,6 +131,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     await ref.read(draftsProvider.notifier).saveFromState(creationState);
 
     Future<void> runExport() async {
+      if (!context.mounted) return;
       state = state.copyWith(status: DownloadStatus.generating);
       try {
         final result = await ref
@@ -155,9 +156,14 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
       } catch (e) {
         if (!context.mounted) return;
         _handleError(context, e, effectiveLocale, styleId);
+      } finally {
+        if (state.status == DownloadStatus.generating) {
+          state = state.copyWith(status: DownloadStatus.idle);
+        }
       }
     }
 
+    if (!context.mounted) return;
     if (template.isSubscribed || template.hasFreeGeneration) {
       if (template.isSubscribed) {
         // Subscribers: Generate directly (No ads)
@@ -216,7 +222,9 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     if (onSuccess != null) onSuccess();
 
     Future.delayed(const Duration(seconds: 1), () {
-      state = state.copyWith(status: DownloadStatus.idle);
+      if (state.status == DownloadStatus.success) {
+        state = state.copyWith(status: DownloadStatus.idle);
+      }
     });
 
     return completedCV.pdfPath;
