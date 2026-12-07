@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import 'floating_nav_item.dart';
@@ -42,7 +43,10 @@ class FloatingNavbarCapsule extends StatelessWidget {
             iconAsset: 'assets/images/home/ic_nav_home_active.png',
             label: l10n.home,
             currentIndex: currentIndex,
-            onTap: () => onTabTap(0),
+            onTap: () {
+              if (currentIndex != 0) CleverFeedback.selection();
+              onTabTap(0);
+            },
           ),
           const SizedBox(width: 8),
           FloatingNavItem(
@@ -50,7 +54,10 @@ class FloatingNavbarCapsule extends StatelessWidget {
             iconAsset: 'assets/images/home/ic_nav_draft.png',
             label: l10n.myDrafts,
             currentIndex: currentIndex,
-            onTap: () => onTabTap(1),
+            onTap: () {
+              if (currentIndex != 1) CleverFeedback.selection();
+              onTabTap(1);
+            },
             itemKey: draftsKey,
           ),
           const SizedBox(width: 8),
@@ -61,7 +68,10 @@ class FloatingNavbarCapsule extends StatelessWidget {
                 iconAsset: 'assets/images/home/ic_nav_career_bank.png',
                 label: l10n.navCareerBank,
                 currentIndex: currentIndex,
-                onTap: () => onTabTap(2),
+                onTap: () {
+                  if (currentIndex != 2) CleverFeedback.selection();
+                  onTabTap(2);
+                },
                 itemKey: profileKey,
                 activePadding: const EdgeInsets.only(
                   left: 14,
@@ -77,7 +87,10 @@ class FloatingNavbarCapsule extends StatelessWidget {
               iconAsset: 'assets/images/home/ic_nav_career_bank.png',
               label: l10n.navCareerBank,
               currentIndex: currentIndex,
-              onTap: () => onTabTap(2),
+              onTap: () {
+                if (currentIndex != 2) CleverFeedback.selection();
+                onTabTap(2);
+              },
               itemKey: profileKey,
             ),
         ],

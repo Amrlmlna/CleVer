@@ -4,6 +4,7 @@ import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
@@ -29,6 +30,7 @@ class PassActivatedSheet extends StatelessWidget {
     required PaywallSuccessData data,
     required PaywallSource source,
   }) async {
+    CleverFeedback.celebrate();
     final result = await showGeneralDialog<PaywallResultAction>(
       context: context,
       useRootNavigator: true,

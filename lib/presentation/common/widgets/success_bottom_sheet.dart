@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import 'clever/clever_button.dart';
 import 'clever/clever_sheet.dart';
@@ -26,6 +28,7 @@ class SuccessBottomSheet extends StatelessWidget {
     String buttonText = 'OK',
     required VoidCallback onConfirm,
   }) {
+    CleverFeedback.celebrate();
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -59,17 +62,29 @@ class SuccessBottomSheet extends StatelessWidget {
             children: [
               const SizedBox(height: CleverSpacing.space12),
               Center(
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    color: CleverColors.surfaceInverse,
-                    shape: BoxShape.circle,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  duration: const Duration(milliseconds: 220),
+                  curve: CleverMotion.easeOut,
+                  builder: (context, value, child) => Opacity(
+                    opacity: value,
+                    child: Transform.scale(
+                      scale: 0.88 + 0.12 * value,
+                      child: child,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    color: CleverColors.textOnDark,
-                    size: 36,
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.surfaceInverse,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: CleverColors.textOnDark,
+                      size: 36,
+                    ),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
@@ -66,7 +67,13 @@ class CleverPill extends StatelessWidget {
     if (onTap == null) return pill;
 
     return TapFeedback.scale(
-      child: GestureDetector(onTap: onTap, child: pill),
+      child: GestureDetector(
+        onTap: () {
+          CleverFeedback.selection();
+          onTap!();
+        },
+        child: pill,
+      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../profile/widgets/profile_stacked_sections.dart';
 import '../utils/power_plus_navigation_handler.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
@@ -31,6 +32,7 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
   bool _isOpen = false;
 
   void _toggleMenu() {
+    CleverFeedback.tap();
     setState(() => _isOpen = !_isOpen);
   }
 

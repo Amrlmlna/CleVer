@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
@@ -34,7 +35,10 @@ class CleverFormToggle extends StatelessWidget {
               child: _Segment(
                 segment: segments[i],
                 active: i == activeIndex,
-                onTap: () => onChanged(i),
+                onTap: () {
+                  if (i != activeIndex) CleverFeedback.selection();
+                  onChanged(i);
+                },
               ),
             ),
         ],

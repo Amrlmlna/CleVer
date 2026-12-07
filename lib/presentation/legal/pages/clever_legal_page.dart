@@ -3,6 +3,7 @@ import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
@@ -157,6 +158,7 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
               itemCount: docData.sections.length,
               onPageChanged: (index) {
                 if (_currentPage != index) {
+                  CleverFeedback.selection();
                   setState(() => _currentPage = index);
                 }
               },

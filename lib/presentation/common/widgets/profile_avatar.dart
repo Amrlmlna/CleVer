@@ -1,10 +1,13 @@
 import 'package:animations/animations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../profile_settings/pages/profile_settings_page.dart';
 
@@ -21,19 +24,22 @@ class ProfileAvatar extends ConsumerWidget {
 
     return OpenContainer(
       transitionType: ContainerTransitionType.fade,
-      transitionDuration: const Duration(milliseconds: 350),
+      transitionDuration: CleverMotion.sheet,
       closedColor: Colors.transparent,
       openColor: CleverColors.bgCanvas,
       closedElevation: 0,
       openElevation: 0,
       openBuilder: (context, closeContainer) =>
           ProfileSettingsPage(onClose: closeContainer),
-      closedBuilder: (context, openContainer) => GestureDetector(
-        onTap: () {
-          AnalyticsService().trackProfileSettingsOpened();
-          openContainer();
-        },
-        child: _AvatarImage(photoUrl: photoUrl, size: 38),
+      closedBuilder: (context, openContainer) => TapFeedback.scale(
+        child: GestureDetector(
+          onTap: () {
+            CleverFeedback.tap();
+            AnalyticsService().trackProfileSettingsOpened();
+            openContainer();
+          },
+          child: _AvatarImage(photoUrl: photoUrl, size: 38),
+        ),
       ),
     );
   }

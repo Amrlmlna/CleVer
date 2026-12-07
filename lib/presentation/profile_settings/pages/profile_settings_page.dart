@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:go_router/go_router.dart';
@@ -147,7 +146,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     if (ref.read(localeNotifierProvider).languageCode == locale.languageCode) {
       return;
     }
-    HapticFeedback.selectionClick();
+    CleverFeedback.selection();
     ref.read(localeNotifierProvider.notifier).setLocale(locale);
   }
 

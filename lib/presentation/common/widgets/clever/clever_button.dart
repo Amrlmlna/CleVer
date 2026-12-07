@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_motion.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
 enum CleverButtonStyle { inverse, canvas }
@@ -42,6 +44,7 @@ class _CleverButtonState extends State<CleverButton> {
   late final ButtonStateController _states = ButtonStateController(
     widget.busy ? MicroButtonState.loading : MicroButtonState.idle,
   );
+  bool _pressed = false;
 
   @override
   void didUpdateWidget(CleverButton oldWidget) {
@@ -73,6 +76,8 @@ class _CleverButtonState extends State<CleverButton> {
         ? CleverColors.textOnDark.withValues(alpha: 0.15)
         : CleverColors.surfaceInverse.withValues(alpha: 0.12);
 
+    final isInteractive = !widget.busy && widget.onTap != null;
+
     final content = ButtonStates(
       controller: _states,
       duration: const Duration(milliseconds: 200),
@@ -87,7 +92,12 @@ class _CleverButtonState extends State<CleverButton> {
         ),
       ),
       child: ElevatedButton(
-        onPressed: widget.busy ? null : widget.onTap,
+        onPressed: isInteractive
+            ? () {
+                CleverFeedback.tap();
+                widget.onTap!();
+              }
+            : null,
         style: ButtonStyle(
           elevation: const WidgetStatePropertyAll(0),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -123,6 +133,20 @@ class _CleverButtonState extends State<CleverButton> {
       ),
     );
 
-    return widget.expand ? SizedBox(width: double.infinity, child: content) : content;
+    final scaled = Listener(
+      onPointerDown: isInteractive ? (_) => setState(() => _pressed = true) : null,
+      onPointerUp: isInteractive ? (_) => setState(() => _pressed = false) : null,
+      onPointerCancel: isInteractive
+          ? (_) => setState(() => _pressed = false)
+          : null,
+      child: AnimatedScale(
+        scale: (_pressed && isInteractive) ? 0.97 : 1.0,
+        duration: CleverMotion.micro,
+        curve: CleverMotion.easeOut,
+        child: content,
+      ),
+    );
+
+    return widget.expand ? SizedBox(width: double.infinity, child: scaled) : scaled;
   }
 }

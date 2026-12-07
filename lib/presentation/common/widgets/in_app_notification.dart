@@ -4,8 +4,10 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 
 /// Top-anchored in-app push notification banner matching Clever 2.0
 /// (`PushBannerCard`: Milk surface, Plum bell icon badge, subtle border/shadow,
@@ -42,6 +44,7 @@ class InAppNotificationOverlay {
 
     _currentEntry = overlayEntry;
     overlayState.insert(overlayEntry);
+    CleverFeedback.notification();
   }
 }
 
@@ -72,8 +75,8 @@ class _InAppNotificationWidgetState extends State<_InAppNotificationWidget>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 340),
-      reverseDuration: const Duration(milliseconds: 240),
+      duration: CleverMotion.sheet,
+      reverseDuration: const Duration(milliseconds: 220),
       vsync: this,
     );
 
@@ -81,8 +84,8 @@ class _InAppNotificationWidgetState extends State<_InAppNotificationWidget>
         Tween<Offset>(begin: const Offset(0.0, -1.3), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _controller,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
+            curve: CleverMotion.easeOut,
+            reverseCurve: CleverMotion.exitCurve,
           ),
         );
 

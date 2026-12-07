@@ -2,6 +2,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../services/feedback_service.dart';
 import '../theme/clever/clever_colors.dart';
 
 enum CleverToastKind { success, error, warning, info }
@@ -168,6 +169,15 @@ class CustomSnackBar {
 
     _currentEntry = entry;
     overlay.insert(entry);
+    switch (kind) {
+      case CleverToastKind.success:
+        CleverFeedback.success();
+      case CleverToastKind.error:
+      case CleverToastKind.warning:
+        CleverFeedback.error();
+      case CleverToastKind.info:
+        break;
+    }
   }
 }
 

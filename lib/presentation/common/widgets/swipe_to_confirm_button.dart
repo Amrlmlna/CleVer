@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 
@@ -165,7 +165,7 @@ class _SwipeToConfirmButtonState extends State<SwipeToConfirmButton>
                               setState(() => _isDragging = false);
                               if (maxDrag > 0 &&
                                   _dragPosition >= maxDrag * 0.78) {
-                                HapticFeedback.mediumImpact();
+                                CleverFeedback.celebrate();
                                 _chevronController.stop();
                                 setState(() {
                                   _dragPosition = maxDrag;
