@@ -188,7 +188,19 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         templateId: styleId,
       );
       if (purchased) {
-        ref.invalidate(templatesProvider);
+        final refreshedTemplates = await refreshTemplatesAfterPurchase(
+          invalidate: () => ref.invalidate(templatesProvider),
+          readFuture: () => ref.read(templatesProvider.future),
+        );
+        final refreshed = refreshedTemplates.isEmpty
+            ? null
+            : refreshedTemplates.firstWhere(
+                (t) => t.id == styleId,
+                orElse: () => refreshedTemplates.first,
+              );
+        if (refreshed != null && refreshed.isSubscribed && context.mounted) {
+          await runExport();
+        }
       }
     }
   }
@@ -284,7 +296,10 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
                 templateId: styleId,
               );
               if (purchased) {
-                ref.invalidate(templatesProvider);
+                await refreshTemplatesAfterPurchase(
+                  invalidate: () => ref.invalidate(templatesProvider),
+                  readFuture: () => ref.read(templatesProvider.future),
+                );
               }
             }
           });

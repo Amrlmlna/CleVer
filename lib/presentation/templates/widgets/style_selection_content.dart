@@ -47,7 +47,11 @@ class StyleSelectionContent extends ConsumerWidget {
       templateId: templateId,
     );
     if (purchased) {
-      ref.invalidate(templatesProvider);
+      await refreshTemplatesAfterPurchase(
+        invalidate: () => ref.invalidate(templatesProvider),
+        readFuture: () => ref.read(templatesProvider.future),
+      );
+      if (!context.mounted) return;
       ref.invalidate(templateSelectionControllerProvider);
       if (templateId != null) {
         ref

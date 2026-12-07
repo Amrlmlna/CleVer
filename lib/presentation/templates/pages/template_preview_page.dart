@@ -90,7 +90,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final selectedStyleId = creationState.selectedStyle;
     final templates = ref.read(templatesProvider).value ?? [];
     if (templates.isEmpty) return;
-    final template = templates.firstWhere(
+    var template = templates.firstWhere(
       (t) => t.id == selectedStyleId,
       orElse: () => templates.first,
     );
@@ -133,27 +133,35 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     }
 
     if (template.isLocked) {
-      if (mounted) {
-        if (!AuthGuard.check(
+      if (!mounted) return;
+      if (!AuthGuard.check(
+        context,
+        featureTitle: AppLocalizations.of(context)!.authWallBuyCredits,
+        featureDescription: AppLocalizations.of(
           context,
-          featureTitle: AppLocalizations.of(context)!.authWallBuyCredits,
-          featureDescription: AppLocalizations.of(
-            context,
-          )!.authWallBuyCreditsDesc,
-        )) {
-          return;
-        }
-
-        final purchased = await PaymentService.presentPaywall(
-          context,
-          source: PaywallSource.templateLocked,
-          templateId: template.id,
-        );
-        if (purchased) {
-          ref.invalidate(templatesProvider);
-        }
+        )!.authWallBuyCreditsDesc,
+      )) {
+        return;
       }
-      return;
+
+      final purchased = await PaymentService.presentPaywall(
+        context,
+        source: PaywallSource.templateLocked,
+        templateId: template.id,
+      );
+      if (!purchased || !mounted) return;
+
+      final refreshedTemplates = await refreshTemplatesAfterPurchase(
+        invalidate: () => ref.invalidate(templatesProvider),
+        readFuture: () => ref.read(templatesProvider.future),
+      );
+      if (!mounted || refreshedTemplates.isEmpty) return;
+
+      template = refreshedTemplates.firstWhere(
+        (t) => t.id == selectedStyleId,
+        orElse: () => refreshedTemplates.first,
+      );
+      if (template.isLocked) return;
     }
 
     final globalLocale = ref.read(localeNotifierProvider).languageCode;

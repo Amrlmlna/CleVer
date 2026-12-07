@@ -298,7 +298,6 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(draftSyncProvider).init();
       ref.read(completedCVSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
-      ref.read(paymentSyncProvider).init();
       precacheImage(
         ResizeImage(
           const AssetImage('assets/images/home/header_doodle_blob.png'),
@@ -331,6 +330,9 @@ class _MyAppState extends ConsumerState<MyApp> {
   Future<void> _initBackgroundServices() async {
     try {
       await PaymentService.init();
+      if (mounted) {
+        ref.read(paymentSyncProvider).init();
+      }
       await adService.init();
       await NotificationService.init();
       await NotificationService.requestPermissions();
