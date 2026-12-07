@@ -109,6 +109,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       templateId: widget.templateId,
       isAlreadySubscribed: isSubscribed,
     );
+
+    if (!widget.catalog.hasMainPlans && widget.catalog.hasDownsellPlans) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openDownsellSheet();
+      });
+    }
   }
 
   @override
@@ -134,6 +140,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       return;
     }
 
+    await _openDownsellSheet();
+  }
+
+  Future<void> _openDownsellSheet() async {
     final downsellResult = await DownsellSheet.show(
       context,
       controller: _controller,
@@ -190,13 +200,16 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   }
 
   Future<void> _handleRestore(AppLocalizations l10n) async {
-    final restored = await _controller.restore();
+    final outcome = await _controller.restore();
     if (!mounted) return;
-    if (restored) {
-      CustomSnackBar.showSuccess(context, l10n.paywallRestoreSuccess);
-      _finish(PaywallResultAction.purchasedDownload);
-    } else {
-      CustomSnackBar.showInfo(context, l10n.paywallRestoreEmpty);
+    switch (outcome) {
+      case RestoreOutcome.restored:
+        CustomSnackBar.showSuccess(context, l10n.paywallRestoreSuccess);
+        _finish(PaywallResultAction.purchasedDownload);
+      case RestoreOutcome.empty:
+        CustomSnackBar.showInfo(context, l10n.paywallRestoreEmpty);
+      case RestoreOutcome.error:
+        CustomSnackBar.showError(context, l10n.paywallErrorGeneric);
     }
   }
 
@@ -209,6 +222,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    ref.listen(templatesProvider, (_, next) {
+      final isSubscribed =
+          next.valueOrNull?.any((t) => t.isSubscribed) ?? false;
+      _controller.setAlreadySubscribed(isSubscribed);
+    });
     final appsPerDay = ref.watch(
       cleverWelcomeProvider.select((s) => s.applicationsPerDay),
     );
@@ -227,6 +245,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
           final state = _controller.state;
           final activePkg = state.activeMainPackage;
           if (activePkg == null) {
+            if (state.catalog.hasDownsellPlans) {
+              return const Scaffold(
+                backgroundColor: CleverColors.bgCanvas,
+                body: Stack(
+                  fit: StackFit.expand,
+                  children: [PaywallPrismaticBackdrop(intensity: 0.72)],
+                ),
+              );
+            }
             return Scaffold(
               backgroundColor: CleverColors.bgCanvas,
               body: SafeArea(

@@ -68,7 +68,7 @@ class PassActivatedSheet extends StatelessWidget {
     );
     final expiry = data.expirationDate ?? DateTime.now().add(const Duration(days: 365));
     final formattedDate = DateFormat('d MMM y', localeTag)
-        .format(expiry)
+        .format(expiry.toLocal())
         .toLowerCase();
 
     final primaryLabel = source == PaywallSource.wallet

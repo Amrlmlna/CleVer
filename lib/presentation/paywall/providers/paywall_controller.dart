@@ -118,6 +118,29 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     }
   }
 
+  @visibleForTesting
+  static GoogleProductChangeInfo? buildGoogleProductChangeInfo({
+    required String currentProductIdentifier,
+    required bool isActive,
+    required bool willRenew,
+    required Package targetPackage,
+  }) {
+    if (!isActive || !willRenew) return null;
+    if (currentProductIdentifier.isEmpty ||
+        currentProductIdentifier == targetPackage.storeProduct.identifier) {
+      return null;
+    }
+    // Google Play does not allow subscription replacement / time proration
+    // into prepaid plans — treat prepaid target as a direct purchase.
+    if (PaywallPriceFormatter.isPrepaid(targetPackage)) {
+      return null;
+    }
+    return GoogleProductChangeInfo(
+      currentProductIdentifier,
+      prorationMode: GoogleProrationMode.immediateWithTimeProration,
+    );
+  }
+
   Future<GoogleProductChangeInfo?> _resolveGoogleProductChangeInfo(
     Package targetPackage,
   ) async {
@@ -126,25 +149,12 @@ class RevenueCatPaywallGateway implements PaywallGateway {
       final customerInfo = await Purchases.getCustomerInfo();
       final entitlement =
           customerInfo.entitlements.all[kJobHunterEntitlementId];
-      if (entitlement == null || !entitlement.isActive || !entitlement.willRenew) {
-        return null;
-      }
-      final currentProduct = entitlement.productIdentifier;
-      final currentBase = currentProduct.split(':').first;
-      final targetBase = targetPackage.storeProduct.identifier.split(':').first;
-      if (currentProduct.isEmpty ||
-          currentProduct == targetPackage.storeProduct.identifier ||
-          currentBase == targetBase) {
-        return null;
-      }
-      // Google Play does not allow subscription replacement / time proration
-      // into prepaid plans — treat prepaid target as a direct purchase.
-      if (PaywallPriceFormatter.isPrepaid(targetPackage)) {
-        return null;
-      }
-      return GoogleProductChangeInfo(
-        currentProduct,
-        prorationMode: GoogleProrationMode.immediateWithTimeProration,
+      if (entitlement == null) return null;
+      return buildGoogleProductChangeInfo(
+        currentProductIdentifier: entitlement.productIdentifier,
+        isActive: entitlement.isActive,
+        willRenew: entitlement.willRenew,
+        targetPackage: targetPackage,
       );
     } catch (_) {
       return null;
@@ -209,6 +219,7 @@ class PaywallUiState {
     PaywallPlanTier? selectedDownsellTier,
     bool? isBusy,
     bool? hasShownDownsell,
+    bool? isAlreadySubscribed,
     PaywallSuccessData? successData,
   }) {
     return PaywallUiState(
@@ -217,7 +228,7 @@ class PaywallUiState {
       selectedDownsellTier: selectedDownsellTier ?? this.selectedDownsellTier,
       isBusy: isBusy ?? this.isBusy,
       hasShownDownsell: hasShownDownsell ?? this.hasShownDownsell,
-      isAlreadySubscribed: isAlreadySubscribed,
+      isAlreadySubscribed: isAlreadySubscribed ?? this.isAlreadySubscribed,
       successData: successData ?? this.successData,
     );
   }
@@ -273,6 +284,12 @@ class PaywallController extends ChangeNotifier {
       offeringId: catalog.mainOfferingId,
       defaultTier: _state.selectedMainTier.name,
     );
+  }
+
+  void setAlreadySubscribed(bool value) {
+    if (_state.isAlreadySubscribed == value) return;
+    _state = _state.copyWith(isAlreadySubscribed: value);
+    _safeNotify();
   }
 
   void setAnnual(bool annual) {
@@ -404,22 +421,24 @@ class PaywallController extends ChangeNotifier {
     return outcome;
   }
 
-  Future<bool> restore() async {
-    if (_state.isBusy) return false;
+  Future<RestoreOutcome> restore() async {
+    if (_state.isBusy) return RestoreOutcome.empty;
     _state = _state.copyWith(isBusy: true);
     _safeNotify();
 
     try {
       final restored = await _gateway.restorePurchases();
-      if (_disposed) return restored;
+      if (_disposed) {
+        return restored ? RestoreOutcome.restored : RestoreOutcome.empty;
+      }
       if (restored) {
         _onEntitlementUnlocked();
       }
       _analytics.trackPaywallRestoreResult(restored: restored);
-      return restored;
+      return restored ? RestoreOutcome.restored : RestoreOutcome.empty;
     } catch (_) {
       _analytics.trackPaywallRestoreResult(restored: false);
-      return false;
+      return RestoreOutcome.error;
     } finally {
       _state = _state.copyWith(isBusy: false);
       _safeNotify();

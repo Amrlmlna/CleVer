@@ -7,6 +7,8 @@ enum PaywallPlanTier { annual, monthly, weekly, dayPass }
 
 enum PaywallResultAction { dismissed, purchasedDownload, purchasedOpenWallet }
 
+enum RestoreOutcome { restored, empty, error }
+
 /// Resolved RevenueCat packages mapped onto Clever's v2.0 subscription ladder.
 class PaywallCatalog {
   final Package? annual;
