@@ -19,7 +19,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/utils/account_actions.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../drafts/providers/completed_cv_sync_provider.dart';
 import '../../drafts/providers/draft_sync_provider.dart';
@@ -186,152 +186,142 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
       }
     }
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CleverPageHeader(
-              title: l10n.profileSettingsTitle,
-              onClose: widget.onClose,
+    return CleverPageScaffold(
+      title: l10n.profileSettingsTitle,
+      onClose: widget.onClose,
+      scrollable: true,
+      contentPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space16,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+        120,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _AccountCard(
+            name: user?.displayName,
+            email: user?.email ?? '',
+            photoUrl: user?.photoUrl,
+            onEdit: () => _editDisplayName(user?.displayName),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          Opacity(
+            opacity: 0.62,
+            child: Text(
+              l10n.profileSectionSubscription,
+              style: CleverTypography.bodyStrong.copyWith(
+                color: CleverColors.textPrimary,
+              ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: CleverSpacing.space16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: CleverSpacing.space24),
-                  _AccountCard(
-                    name: user?.displayName,
-                    email: user?.email ?? '',
-                    photoUrl: user?.photoUrl,
-                    onEdit: () => _editDisplayName(user?.displayName),
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  Opacity(
-                    opacity: 0.62,
-                    child: Text(
-                      l10n.profileSectionSubscription,
-                      style: CleverTypography.bodyStrong.copyWith(
-                        color: CleverColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space12),
-                  SubscriptionMembershipCard(
-                    isLoading:
-                        templatesAsync.isLoading && !templatesAsync.hasValue,
-                    hasError:
-                        templatesAsync.hasError && !templatesAsync.hasValue,
-                    onRetry: () => ref.invalidate(templatesProvider),
-                    isSubscribed: isSubscribed,
-                    subscriptionExpiry: firstTemplate?.subscriptionExpiry,
-                    subscriptionType: firstTemplate?.subscriptionType,
-                    usedFreeExports: firstTemplate?.currentUsage ?? 0,
-                    maxFreeExports: firstTemplate?.maxFreeGenerations ?? 2,
-                    onUpgrade: openUpgradePaywall,
-                    onManagePlan: managePlan,
-                    onOpenHistory: () =>
-                        context.push(AppRoutes.transactionHistory),
-                  ),
-                  if (_hasPasswordProvider) ...[
-                    const SizedBox(height: CleverSpacing.space24),
-                    ProfileSectionCard(
-                      heading: l10n.profileSectionSecurity,
-                      rows: [
-                        ProfileRow(
-                          iconAsset: 'assets/images/home/ic_password.png',
-                          label: l10n.profileRowPassword,
-                          onTap: _sendPasswordReset,
-                          showDivider: false,
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: CleverSpacing.space24),
-                  ProfileSectionCard(
-                    heading: l10n.profileSectionPreferences,
-                    rows: [
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_globe.png',
-                        label: l10n.profileRowLanguage,
-                        onTap: () => _setLanguage(
-                          isIndonesian
-                              ? const Locale('en')
-                              : const Locale('id'),
-                        ),
-                        trailing: _LanguageSegmentedToggle(
-                          isIndonesian: isIndonesian,
-                          onSelect: _setLanguage,
-                        ),
-                      ),
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_data.png',
-                        label: l10n.syncData,
-                        onTap: _syncData,
-                        showDivider: false,
-                        trailing: AnimatedRotation(
-                          turns: _isSyncing ? 1 : 0,
-                          duration: const Duration(milliseconds: 800),
-                          child: TintedAssetIcon(
-                            asset: 'assets/images/home/ic_refresh.png',
-                            color: CleverColors.textPrimary,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  ProfileSectionCard(
-                    heading: l10n.profileSectionHelp,
-                    rows: [
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_help.png',
-                        label: l10n.profileRowFeedback,
-                        onTap: () => context.push(AppRoutes.feedback),
-                      ),
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_help_filled.png',
-                        label: l10n.profileRowHelpCenter,
-                        onTap: () => context.push(AppRoutes.help),
-                      ),
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_file_shield.png',
-                        label: l10n.profileRowTermsPrivacy,
-                        onTap: () => context.push(AppRoutes.legal),
-                        showDivider: false,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  ProfileSectionCard(
-                    heading: l10n.profileSectionOthers,
-                    rows: [
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_logout.png',
-                        label: l10n.logOut,
-                        onTap: () => AccountActions.signOut(context, ref),
-                      ),
-                      ProfileRow(
-                        iconAsset: 'assets/images/home/ic_trash.png',
-                        label: l10n.deleteAccount,
-                        iconColor: CleverColors.bgDanger,
-                        onTap: () =>
-                            AccountActions.showDeleteAccountFlow(context, ref),
-                        showDivider: false,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 120),
-                ],
-              ),
+          ),
+          const SizedBox(height: CleverSpacing.space12),
+          SubscriptionMembershipCard(
+            isLoading:
+                templatesAsync.isLoading && !templatesAsync.hasValue,
+            hasError:
+                templatesAsync.hasError && !templatesAsync.hasValue,
+            onRetry: () => ref.invalidate(templatesProvider),
+            isSubscribed: isSubscribed,
+            subscriptionExpiry: firstTemplate?.subscriptionExpiry,
+            subscriptionType: firstTemplate?.subscriptionType,
+            usedFreeExports: firstTemplate?.currentUsage ?? 0,
+            maxFreeExports: firstTemplate?.maxFreeGenerations ?? 2,
+            onUpgrade: openUpgradePaywall,
+            onManagePlan: managePlan,
+            onOpenHistory: () =>
+                context.push(AppRoutes.transactionHistory),
+          ),
+          if (_hasPasswordProvider) ...[
+            const SizedBox(height: CleverSpacing.space24),
+            ProfileSectionCard(
+              heading: l10n.profileSectionSecurity,
+              rows: [
+                ProfileRow(
+                  iconAsset: 'assets/images/home/ic_password.png',
+                  label: l10n.profileRowPassword,
+                  onTap: _sendPasswordReset,
+                  showDivider: false,
+                ),
+              ],
             ),
           ],
-        ),
+          const SizedBox(height: CleverSpacing.space24),
+          ProfileSectionCard(
+            heading: l10n.profileSectionPreferences,
+            rows: [
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_globe.png',
+                label: l10n.profileRowLanguage,
+                onTap: () => _setLanguage(
+                  isIndonesian
+                      ? const Locale('en')
+                      : const Locale('id'),
+                ),
+                trailing: _LanguageSegmentedToggle(
+                  isIndonesian: isIndonesian,
+                  onSelect: _setLanguage,
+                ),
+              ),
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_data.png',
+                label: l10n.syncData,
+                onTap: _syncData,
+                showDivider: false,
+                trailing: AnimatedRotation(
+                  turns: _isSyncing ? 1 : 0,
+                  duration: const Duration(milliseconds: 800),
+                  child: TintedAssetIcon(
+                    asset: 'assets/images/home/ic_refresh.png',
+                    color: CleverColors.textPrimary,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          ProfileSectionCard(
+            heading: l10n.profileSectionHelp,
+            rows: [
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_help.png',
+                label: l10n.profileRowFeedback,
+                onTap: () => context.push(AppRoutes.feedback),
+              ),
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_help_filled.png',
+                label: l10n.profileRowHelpCenter,
+                onTap: () => context.push(AppRoutes.help),
+              ),
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_file_shield.png',
+                label: l10n.profileRowTermsPrivacy,
+                onTap: () => context.push(AppRoutes.legal),
+                showDivider: false,
+              ),
+            ],
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          ProfileSectionCard(
+            heading: l10n.profileSectionOthers,
+            rows: [
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_logout.png',
+                label: l10n.logOut,
+                onTap: () => AccountActions.signOut(context, ref),
+              ),
+              ProfileRow(
+                iconAsset: 'assets/images/home/ic_trash.png',
+                label: l10n.deleteAccount,
+                iconColor: CleverColors.bgDanger,
+                onTap: () =>
+                    AccountActions.showDeleteAccountFlow(context, ref),
+                showDivider: false,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

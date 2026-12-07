@@ -9,7 +9,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../legal/data/clever_legal_doc.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class HelpPage extends StatefulWidget {
@@ -58,133 +58,123 @@ class _HelpPageState extends State<HelpPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CleverPageHeader(title: l10n.helpSupport, showBack: true),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SupportCard(
-                          icon: Icons.email_outlined,
-                          title: 'Email',
-                          subtitle: l10n.contactSupport,
-                          onTap: _contactSupport,
-                        ),
-                      ),
-                      const SizedBox(width: CleverSpacing.space16),
-                      Expanded(
-                        child: _SupportCard(
-                          icon: Icons.feedback_outlined,
-                          title: l10n.feedback,
-                          subtitle: l10n.suggestionsBugs,
-                          onTap: () => context.push('/support/feedback'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CleverSpacing.space40),
-                  Text(
-                    l10n.frequentQuestions,
-                    style: CleverTypography.h3.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space16),
-                  FAQItem(
-                    question: l10n.faqFreeQuestion,
-                    answer: l10n.faqFreeAnswer,
-                  ),
-                  FAQItem(
-                    question: l10n.faqEditQuestion,
-                    answer: l10n.faqEditAnswer,
-                  ),
-                  FAQItem(
-                    question: l10n.faqDataQuestion,
-                    answer: l10n.faqDataAnswer,
-                  ),
-                  FAQItem(
-                    question: l10n.faqPdfQuestion,
-                    answer: l10n.faqPdfAnswer,
-                  ),
-                  const SizedBox(height: CleverSpacing.space40),
-                  Center(
-                    child: Column(
-                      children: [
-                        Opacity(
-                          opacity: 0.5,
-                          child: Image.asset(
-                            'assets/icon/logo_mark.png',
-                            width: 48,
-                            height: 48,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(
-                                  Icons.description,
-                                  size: 48,
-                                  color: CleverColors.textSecondary,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(height: CleverSpacing.space12),
-                        Text(
-                          'CleVer $_appVersion',
-                          style: CleverTypography.caption.copyWith(
-                            color: CleverColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: CleverSpacing.space8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            TextButton(
-                              onPressed: () => context.push(
-                                AppRoutes.legal,
-                                extra: CleverLegalDoc.privacy,
-                              ),
-                              child: Text(
-                                l10n.privacyPolicy,
-                                style: CleverTypography.label.copyWith(
-                                  color: CleverColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '|',
-                              style: CleverTypography.caption.copyWith(
-                                color: CleverColors.textSecondary,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => context.push(
-                                AppRoutes.legal,
-                                extra: CleverLegalDoc.terms,
-                              ),
-                              child: Text(
-                                l10n.termsOfService,
-                                style: CleverTypography.label.copyWith(
-                                  color: CleverColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                ],
+    return CleverPageScaffold(
+      title: l10n.helpSupport,
+      showBack: true,
+      scrollable: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _SupportCard(
+                  icon: Icons.email_outlined,
+                  title: 'Email',
+                  subtitle: l10n.contactSupport,
+                  onTap: _contactSupport,
+                ),
               ),
+              const SizedBox(width: CleverSpacing.space16),
+              Expanded(
+                child: _SupportCard(
+                  icon: Icons.feedback_outlined,
+                  title: l10n.feedback,
+                  subtitle: l10n.suggestionsBugs,
+                  onTap: () => context.push('/support/feedback'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: CleverSpacing.space40),
+          Text(
+            l10n.frequentQuestions,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: CleverSpacing.space16),
+          FAQItem(
+            question: l10n.faqFreeQuestion,
+            answer: l10n.faqFreeAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqEditQuestion,
+            answer: l10n.faqEditAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqDataQuestion,
+            answer: l10n.faqDataAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqPdfQuestion,
+            answer: l10n.faqPdfAnswer,
+          ),
+          const SizedBox(height: CleverSpacing.space40),
+          Center(
+            child: Column(
+              children: [
+                Opacity(
+                  opacity: 0.5,
+                  child: Image.asset(
+                    'assets/icon/logo_mark.png',
+                    width: 48,
+                    height: 48,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const Icon(
+                          Icons.description,
+                          size: 48,
+                          color: CleverColors.textSecondary,
+                        ),
+                  ),
+                ),
+                const SizedBox(height: CleverSpacing.space12),
+                Text(
+                  'CleVer $_appVersion',
+                  style: CleverTypography.caption.copyWith(
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: CleverSpacing.space8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.push(
+                        AppRoutes.legal,
+                        extra: CleverLegalDoc.privacy,
+                      ),
+                      child: Text(
+                        l10n.privacyPolicy,
+                        style: CleverTypography.label.copyWith(
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '|',
+                      style: CleverTypography.caption.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push(
+                        AppRoutes.legal,
+                        extra: CleverLegalDoc.terms,
+                      ),
+                      child: Text(
+                        l10n.termsOfService,
+                        style: CleverTypography.label.copyWith(
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

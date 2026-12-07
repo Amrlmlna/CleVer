@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/success_bottom_sheet.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -107,96 +107,88 @@ class _FeedbackPageState extends State<FeedbackPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CleverPageHeader(title: l10n.sendFeedback, showBack: true),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+    return CleverPageScaffold(
+      title: l10n.sendFeedback,
+      showBack: true,
+      scrollable: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.howCanWeHelp,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space8),
+          Text(
+            l10n.feedbackSubtitle,
+            style: CleverTypography.body.copyWith(
+              color: CleverColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          Text(
+            l10n.category,
+            style: CleverTypography.bodyStrong.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space12),
+          Wrap(
+            spacing: CleverSpacing.space8,
+            runSpacing: CleverSpacing.space8,
+            children: _types
+                .map(
+                  (type) => CleverPill(
+                    label: type,
+                    selected: _feedbackType == type,
+                    dense: true,
+                    onTap: () => setState(() => _feedbackType = type),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: CleverColors.surfaceSelected,
+              borderRadius: BorderRadius.circular(CleverRadius.card),
+            ),
+            child: Form(
+              key: _formKey,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.howCanWeHelp,
-                    style: CleverTypography.h3.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
+                  CleverTextField(
+                    controller: _msgController,
+                    hintText: l10n.messageDetail,
+                    surface: CleverFieldSurface.raised,
+                    maxLines: 5,
+                    validator: (v) =>
+                        (v == null || v.trim().length < 5)
+                        ? l10n.writeSomething
+                        : null,
                   ),
-                  const SizedBox(height: CleverSpacing.space8),
-                  Text(
-                    l10n.feedbackSubtitle,
-                    style: CleverTypography.body.copyWith(
-                      color: CleverColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  Text(
-                    l10n.category,
-                    style: CleverTypography.bodyStrong.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space12),
-                  Wrap(
-                    spacing: CleverSpacing.space8,
-                    runSpacing: CleverSpacing.space8,
-                    children: _types
-                        .map(
-                          (type) => CleverPill(
-                            label: type,
-                            selected: _feedbackType == type,
-                            dense: true,
-                            onTap: () => setState(() => _feedbackType = type),
-                          ),
-                        )
-                        .toList(),
+                  const SizedBox(height: CleverSpacing.space16),
+                  CleverTextField(
+                    controller: _contactController,
+                    hintText: l10n.contactHint,
+                    surface: CleverFieldSurface.raised,
                   ),
                   const SizedBox(height: CleverSpacing.space24),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: CleverColors.surfaceSelected,
-                      borderRadius: BorderRadius.circular(CleverRadius.card),
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          CleverTextField(
-                            controller: _msgController,
-                            hintText: l10n.messageDetail,
-                            surface: CleverFieldSurface.raised,
-                            maxLines: 5,
-                            validator: (v) =>
-                                (v == null || v.trim().length < 5)
-                                ? l10n.writeSomething
-                                : null,
-                          ),
-                          const SizedBox(height: CleverSpacing.space16),
-                          CleverTextField(
-                            controller: _contactController,
-                            hintText: l10n.contactHint,
-                            surface: CleverFieldSurface.raised,
-                          ),
-                          const SizedBox(height: CleverSpacing.space24),
-                          CleverButton(
-                            label: l10n.sendFeedback,
-                            busy: _isLoading,
-                            onTap: _isLoading ? null : _submit,
-                          ),
-                        ],
-                      ),
-                    ),
+                  CleverButton(
+                    label: l10n.sendFeedback,
+                    busy: _isLoading,
+                    onTap: _isLoading ? null : _submit,
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

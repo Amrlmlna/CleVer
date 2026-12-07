@@ -9,7 +9,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 
@@ -35,75 +35,69 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
         : notifications;
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CleverPageHeader(title: l10n.notifications, showBack: true),
-            const SizedBox(height: CleverSpacing.space24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 27),
-              child: Row(
-                children: [
-                  CleverPill(
-                    label: l10n.notifChipAll,
-                    selected: !_showUnreadOnly,
-                    onTap: () => setState(() => _showUnreadOnly = false),
-                  ),
-                  const SizedBox(width: 14),
-                  CleverPill(
-                    label: l10n.notifChipUnread,
-                    selected: _showUnreadOnly,
-                    onTap: () => setState(() => _showUnreadOnly = true),
-                  ),
-                ],
+    return CleverPageScaffold(
+      title: l10n.notifications,
+      showBack: true,
+      scrollable: true,
+      contentPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space40,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              CleverPill(
+                label: l10n.notifChipAll,
+                selected: !_showUnreadOnly,
+                onTap: () => setState(() => _showUnreadOnly = false),
               ),
-            ),
-            if (unreadCount > 0 && !_showUnreadOnly)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: CleverSpacing.space24,
-                  right: 27,
-                ),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TapFeedback.scale(
-                    child: GestureDetector(
-                      onTap: () => ref
-                          .read(notificationProvider.notifier)
-                          .markAllAsRead(),
-                      child: Text(
-                        l10n.notifMarkAllRead,
-                        style: CleverTypography.bodyStrong.copyWith(
-                          color: CleverColors.textPrimary,
-                          decoration: TextDecoration.underline,
-                        ),
+              const SizedBox(width: 14),
+              CleverPill(
+                label: l10n.notifChipUnread,
+                selected: _showUnreadOnly,
+                onTap: () => setState(() => _showUnreadOnly = true),
+              ),
+            ],
+          ),
+          if (unreadCount > 0 && !_showUnreadOnly)
+            Padding(
+              padding: const EdgeInsets.only(top: CleverSpacing.space24),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TapFeedback.scale(
+                  child: GestureDetector(
+                    onTap: () => ref
+                        .read(notificationProvider.notifier)
+                        .markAllAsRead(),
+                    child: Text(
+                      l10n.notifMarkAllRead,
+                      style: CleverTypography.bodyStrong.copyWith(
+                        color: CleverColors.textPrimary,
+                        decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
                 ),
               ),
-            const SizedBox(height: CleverSpacing.space24),
-            if (filtered.isEmpty)
-              const _EmptyState()
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 27),
-                child: Column(
-                  children: [
-                    for (final notification in filtered)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _NotificationCard(notification: notification),
-                      ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 120),
-          ],
-        ),
+            ),
+          const SizedBox(height: CleverSpacing.space24),
+          if (filtered.isEmpty)
+            const _EmptyState()
+          else
+            Column(
+              children: [
+                for (final notification in filtered)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _NotificationCard(notification: notification),
+                  ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -202,10 +196,8 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 27),
-      child: Column(
-        children: [
+    return Column(
+      children: [
           Image.asset(
             'assets/images/home/empty_notifications.png',
             width: 190,
@@ -227,7 +219,6 @@ class _EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ],
-      ),
-    );
+      );
   }
 }
