@@ -6,14 +6,14 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 
-/// Shared page header band (Figma 729:1034 / 738:1227): midnight sheet with
-/// the brush doodles, back arrow, and h1 title. Used by Profile Settings,
-/// the Notifications page, and the tab pages' own headers.
+/// Shared page header band (Figma 729:1034 / 738:1227, Profile Settings source
+/// of truth): sheet with brush doodles, back arrow, auto-fitting title, and
+/// optional trailing action.
 class CleverPageHeader extends StatelessWidget {
   final String title;
 
   /// Close callback — Profile Settings passes the OpenContainer collapse;
-  /// plain pushed pages may omit it to use the router.
+  /// plain pushed pages may omit it to use the navigator/router.
   final VoidCallback? onClose;
 
   /// Whether to render the back arrow. Defaults to true when [onClose] is
@@ -23,8 +23,13 @@ class CleverPageHeader extends StatelessWidget {
   /// Optional right-side action (e.g. the notification bell on tab pages).
   final Widget? trailing;
 
-  /// Optional override for the header title style (default: [CleverTypography.h1]).
-  final TextStyle? titleStyle;
+  /// Optional override for the header background color (defaults to
+  /// [CleverColors.surfaceInverse]).
+  final Color? backgroundColor;
+
+  /// Optional override for the header foreground color (defaults to
+  /// [CleverColors.textOnInverse]).
+  final Color? foregroundColor;
 
   const CleverPageHeader({
     super.key,
@@ -32,12 +37,16 @@ class CleverPageHeader extends StatelessWidget {
     this.onClose,
     this.showBack,
     this.trailing,
-    this.titleStyle,
+    this.backgroundColor,
+    this.foregroundColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final showBackArrow = showBack ?? onClose != null;
+    final bgColor = backgroundColor ?? CleverColors.surfaceInverse;
+    final fgColor = foregroundColor ?? CleverColors.textOnInverse;
+    final hasCustomBg = backgroundColor != null;
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(
@@ -45,7 +54,7 @@ class CleverPageHeader extends StatelessWidget {
       ),
       child: Container(
         height: 170,
-        color: CleverColors.surfaceInverse,
+        color: bgColor,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -53,10 +62,12 @@ class CleverPageHeader extends StatelessWidget {
               right: -37,
               bottom: -181,
               child: Opacity(
-                opacity: 0.35,
+                opacity: hasCustomBg ? 0.12 : 0.35,
                 child: Image.asset(
                   'assets/images/home/header_doodle_blob.png',
                   width: 172,
+                  color: hasCustomBg ? fgColor : null,
+                  colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
                 ),
               ),
             ),
@@ -64,10 +75,12 @@ class CleverPageHeader extends StatelessWidget {
               left: -17,
               top: 35,
               child: Opacity(
-                opacity: 0.27,
+                opacity: hasCustomBg ? 0.12 : 0.27,
                 child: Image.asset(
                   'assets/images/home/header_doodle_sketch.png',
                   width: 224,
+                  color: hasCustomBg ? fgColor : null,
+                  colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
                 ),
               ),
             ),
@@ -84,29 +97,23 @@ class CleverPageHeader extends StatelessWidget {
                           child: GestureDetector(
                             onTap: onClose ?? () => _defaultBack(context),
                             behavior: HitTestBehavior.opaque,
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: Icon(
                                 Icons.arrow_back_rounded,
-                                color: CleverColors.textOnInverse,
+                                color: fgColor,
                                 size: 28,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 24),
+                        const SizedBox(width: 16),
                       ],
                       Expanded(
-                        child: Text(
-                          title,
-                          style:
-                              titleStyle ??
-                              CleverTypography.h1.copyWith(
-                                color: CleverColors.textOnInverse,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: _AutoFitHeaderTitle(
+                          title: title,
+                          color: fgColor,
                         ),
                       ),
                       if (trailing != null) ...[
@@ -125,10 +132,80 @@ class CleverPageHeader extends StatelessWidget {
   }
 
   void _defaultBack(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/');
+    final navigator = Navigator.maybeOf(context);
+    if (navigator != null && navigator.canPop()) {
+      navigator.pop();
+      return;
     }
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/');
+      }
+    }
+  }
+}
+
+class _AutoFitHeaderTitle extends StatelessWidget {
+  const _AutoFitHeaderTitle({
+    required this.title,
+    required this.color,
+  });
+
+  final String title;
+  final Color color;
+
+  static const double _maxSize = 26.0;
+  static const double _minSize = 18.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseStyle = CleverTypography.pageHeader.copyWith(color: color);
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        var chosenSize = _minSize;
+
+        if (maxWidth.isFinite && maxWidth > 0) {
+          for (var size = _maxSize; size >= _minSize; size -= 1.0) {
+            final candidate = baseStyle.copyWith(
+              fontSize: size,
+              letterSpacing: size * -0.02,
+            );
+            final painter = TextPainter(
+              text: TextSpan(text: title, style: candidate),
+              maxLines: 1,
+              textDirection: textDirection,
+              textScaler: textScaler,
+            )..layout();
+            final fits = painter.width <= maxWidth;
+            painter.dispose();
+            if (fits) {
+              chosenSize = size;
+              break;
+            }
+          }
+        } else {
+          chosenSize = _maxSize;
+        }
+
+        final resolvedStyle = baseStyle.copyWith(
+          fontSize: chosenSize,
+          letterSpacing: chosenSize * -0.02,
+        );
+
+        return Text(
+          title,
+          style: resolvedStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+      },
+    );
   }
 }

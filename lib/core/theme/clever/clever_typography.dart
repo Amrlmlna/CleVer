@@ -10,6 +10,9 @@ abstract final class CleverTypography {
   static TextStyle get h2 => _style(32, 36, FontWeight.w600, -0.96);
   static TextStyle get h3 => _style(24, 28, FontWeight.w600, -0.48);
   static TextStyle get h4 => _style(20, 24, FontWeight.w600, -0.4);
+
+  /// Canonical title style for [CleverPageHeader] (26/32, w600, -2% tracking).
+  static TextStyle get pageHeader => _style(26, 32, FontWeight.w600, -0.52);
   static TextStyle get body => _style(16, 24, FontWeight.w400, -0.16);
   static TextStyle get bodyStrong => _style(16, 24, FontWeight.w600, -0.16);
   static TextStyle get bodySm => _style(15, 22, FontWeight.w400, -0.15);

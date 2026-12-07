@@ -11,7 +11,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_button.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../paywall/providers/paywall_controller.dart';
 import '../../paywall/widgets/paywall_visuals.dart';
@@ -86,133 +86,119 @@ class _TransactionHistoryPageState
     final l10n = AppLocalizations.of(context)!;
     final localeTag = Localizations.localeOf(context).toLanguageTag();
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: Column(
-        children: [
-          CleverPageHeader(
-            title: l10n.transactionHistory,
-            showBack: true,
-            titleStyle: CleverTypography.h1.copyWith(
-              fontSize: 26,
-              height: 32 / 26,
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          Expanded(
-            child: transactionAsync.when(
-              data: (transactions) {
-                if (transactions.isEmpty) {
-                  return RefreshIndicator(
-                    onRefresh: _refresh,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
+    return CleverPageScaffold(
+      title: l10n.transactionHistory,
+      showBack: true,
+      body: transactionAsync.when(
+        data: (transactions) {
+          if (transactions.isEmpty) {
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _EmptyTransactionsBody(
+                          onExplorePlans: _explorePlans,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            CleverSpacing.space16,
+                            0,
+                            CleverSpacing.space16,
+                            CleverSpacing.space40,
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _EmptyTransactionsBody(
-                                onExplorePlans: _explorePlans,
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  CleverSpacing.space16,
-                                  0,
-                                  CleverSpacing.space16,
-                                  CleverSpacing.space40,
-                                ),
-                                child: _TransparencyFooter(
-                                  isRestoring: _isRestoring,
-                                  onRestore: _restorePurchases,
-                                ),
-                              ),
-                            ],
+                          child: _TransparencyFooter(
+                            isRestoring: _isRestoring,
+                            onRestore: _restorePurchases,
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                }
-
-                final groups = TransactionPresenter.groupByMonth(
-                  transactions,
-                  localeTag: localeTag,
-                );
-
-                return RefreshIndicator(
-                  onRefresh: _refresh,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
-                      CleverSpacing.space16,
-                      CleverSpacing.space24,
-                      CleverSpacing.space16,
-                      CleverSpacing.space40,
-                    ),
-                    children: [
-                      for (var i = 0; i < groups.length; i++) ...[
-                        _MonthTransactionGroupCard(
-                          group: groups[i],
-                          localeTag: localeTag,
-                        ),
-                        const SizedBox(height: 20),
                       ],
-                      _TransparencyFooter(
-                        isRestoring: _isRestoring,
-                        onRestore: _restorePurchases,
-                      ),
-                    ],
+                    ),
                   ),
-                );
-              },
-              loading: () => const Center(
-                child: CupertinoActivityIndicator(
-                  radius: 14,
-                  color: CleverColors.textPrimary,
                 ),
               ),
-              error: (_, _) => RefreshIndicator(
-                onRefresh: _refresh,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(CleverSpacing.space24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l10n.failedToLoadTransactions,
-                                textAlign: TextAlign.center,
-                                style: CleverTypography.label.copyWith(
-                                  color: CleverColors.textDanger,
-                                ),
-                              ),
-                              const SizedBox(height: CleverSpacing.space16),
-                              CleverButton(
-                                label: l10n.retry,
-                                onTap: _refresh,
-                              ),
-                            ],
+            );
+          }
+
+          final groups = TransactionPresenter.groupByMonth(
+            transactions,
+            localeTag: localeTag,
+          );
+
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                CleverSpacing.space16,
+                CleverSpacing.space24,
+                CleverSpacing.space16,
+                CleverSpacing.space40,
+              ),
+              children: [
+                for (var i = 0; i < groups.length; i++) ...[
+                  _MonthTransactionGroupCard(
+                    group: groups[i],
+                    localeTag: localeTag,
+                  ),
+                  const SizedBox(height: 20),
+                ],
+                _TransparencyFooter(
+                  isRestoring: _isRestoring,
+                  onRestore: _restorePurchases,
+                ),
+              ],
+            ),
+          );
+        },
+        loading: () => const Center(
+          child: CupertinoActivityIndicator(
+            radius: 14,
+            color: CleverColors.textPrimary,
+          ),
+        ),
+        error: (_, _) => RefreshIndicator(
+          onRefresh: _refresh,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight,
+                ),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(CleverSpacing.space24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.failedToLoadTransactions,
+                          textAlign: TextAlign.center,
+                          style: CleverTypography.label.copyWith(
+                            color: CleverColors.textDanger,
                           ),
                         ),
-                      ),
+                        const SizedBox(height: CleverSpacing.space16),
+                        CleverButton(
+                          label: l10n.retry,
+                          onTap: _refresh,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
