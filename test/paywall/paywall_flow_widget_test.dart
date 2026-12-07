@@ -1,5 +1,6 @@
 import 'package:clever/core/services/analytics_service.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_lottery_text.dart';
 import 'package:clever/presentation/paywall/models/paywall_models.dart';
 import 'package:clever/presentation/paywall/pages/paywall_page.dart';
 import 'package:clever/presentation/paywall/providers/paywall_controller.dart';
@@ -317,4 +318,82 @@ void main() {
     expect(find.text('menunggu pembayaran'), findsOneWidget);
     expect(find.text('pembayaranmu lagi diproses.'), findsOneWidget);
   });
+
+  testWidgets(
+    'annual toggle spins price, subline, CTA, and billing line with CleverLotterySwitcher without overflow',
+    (tester) async {
+      final gateway = _FakePaywallGateway(
+        catalog: catalog,
+        nextOutcome: const PurchaseCancelled(),
+      );
+
+      await tester.pumpWidget(
+        buildApp(
+          tester,
+          gateway: gateway,
+          viewport: const Size(360, 640),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(find.byType(CleverLotterySwitcher), findsNWidgets(4));
+
+      final toggle = find.byKey(const Key('paywall_annual_toggle'));
+      await tester.ensureVisible(toggle);
+      await tester.pump();
+
+      // Switch Annual -> Monthly: mid-spin renders ShaderMask fade reel.
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        find.descendant(
+          of: find.byType(CleverLotterySwitcher),
+          matching: find.byType(ShaderMask),
+        ),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+
+      // Settle past 340ms spinDuration and flush the completion rebuild.
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(CleverLotterySwitcher),
+          matching: find.byType(ShaderMask),
+        ),
+        findsNothing,
+      );
+      expect(find.textContaining('Rp50'), findsWidgets);
+      expect(find.text('lanjut · Rp50.000/bulan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Switch Monthly -> Annual: mid-spin active, then settles back to Annual.
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        find.descendant(
+          of: find.byType(CleverLotterySwitcher),
+          matching: find.byType(ShaderMask),
+        ),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(CleverLotterySwitcher),
+          matching: find.byType(ShaderMask),
+        ),
+        findsNothing,
+      );
+      expect(find.textContaining('Rp199'), findsWidgets);
+      expect(find.text('lanjut · Rp199.000/tahun'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

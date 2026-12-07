@@ -4,6 +4,36 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+const _kLotterySpinCurve = Cubic(0.22, 1.0, 0.36, 1.0);
+
+Widget _buildLotteryReelLayer({
+  required Widget child,
+  required double dy,
+  required double opacity,
+  required double scale,
+  required double sigmaY,
+  required double sigmaX,
+}) {
+  final blurred = sigmaY > 0.05
+      ? ImageFiltered(
+          imageFilter: ImageFilter.blur(
+            sigmaX: sigmaX,
+            sigmaY: sigmaY,
+            tileMode: TileMode.decal,
+          ),
+          child: child,
+        )
+      : child;
+
+  return Transform.translate(
+    offset: Offset(0, dy),
+    child: Transform.scale(
+      scale: scale,
+      child: Opacity(opacity: opacity, child: blurred),
+    ),
+  );
+}
+
 /// Smooth vertical lottery/slot-reel text rotator with directional motion blur
 /// and decelerating iOS-style easing. Drives either a timer loop over [messages]
 /// or real backend stage updates pushed via [liveMessage].
@@ -35,8 +65,6 @@ class CleverLotteryText extends StatefulWidget {
 
 class _CleverLotteryTextState extends State<CleverLotteryText>
     with SingleTickerProviderStateMixin {
-  static const _spinCurve = Cubic(0.22, 1.0, 0.36, 1.0);
-
   late final AnimationController _controller;
   late final CurvedAnimation _curvedAnimation;
   Timer? _holdTimer;
@@ -60,7 +88,7 @@ class _CleverLotteryTextState extends State<CleverLotteryText>
     );
     _curvedAnimation = CurvedAnimation(
       parent: _controller,
-      curve: _spinCurve,
+      curve: _kLotterySpinCurve,
     );
     _controller.addStatusListener(_handleAnimationStatus);
     _syncSource(attachListener: true);
@@ -227,24 +255,13 @@ class _CleverLotteryTextState extends State<CleverLotteryText>
     required double sigmaY,
     required double sigmaX,
   }) {
-    final base = _buildSingleLineText(text);
-    final blurred = sigmaY > 0.05
-        ? ImageFiltered(
-            imageFilter: ImageFilter.blur(
-              sigmaX: sigmaX,
-              sigmaY: sigmaY,
-              tileMode: TileMode.decal,
-            ),
-            child: base,
-          )
-        : base;
-
-    return Transform.translate(
-      offset: Offset(0, dy),
-      child: Transform.scale(
-        scale: scale,
-        child: Opacity(opacity: opacity, child: blurred),
-      ),
+    return _buildLotteryReelLayer(
+      child: _buildSingleLineText(text),
+      dy: dy,
+      opacity: opacity,
+      scale: scale,
+      sigmaY: sigmaY,
+      sigmaX: sigmaX,
     );
   }
 
@@ -317,6 +334,155 @@ class _CleverLotteryTextState extends State<CleverLotteryText>
           height: widget.slotHeight,
           width: double.infinity,
           child: ClipRect(child: reelChild),
+        ),
+      ),
+    );
+  }
+}
+
+/// Seamless vertical lottery/slot-reel switcher for arbitrary keyed children.
+/// Reuses [_buildLotteryReelLayer] motion-blur physics while staying zero-overhead
+/// at rest (renders [child] directly with no extra shader/blur layers).
+class CleverLotterySwitcher extends StatefulWidget {
+  const CleverLotterySwitcher({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 340),
+    this.direction = 1,
+    this.enabled = true,
+    this.alignment = Alignment.centerLeft,
+    this.travel = 28.0,
+  });
+
+  final Widget child;
+  final Duration duration;
+  final int direction;
+  final bool enabled;
+  final AlignmentGeometry alignment;
+  final double travel;
+
+  @override
+  State<CleverLotterySwitcher> createState() => _CleverLotterySwitcherState();
+}
+
+class _CleverLotterySwitcherState extends State<CleverLotterySwitcher>
+    with SingleTickerProviderStateMixin {
+  late Widget _incoming = widget.child;
+  Widget? _outgoing;
+  int _spinDirection = 1;
+  bool _isSpinning = false;
+
+  late final AnimationController _controller;
+  late final CurvedAnimation _curvedAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+    _curvedAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: _kLotterySpinCurve,
+    );
+    _controller.addStatusListener(_handleAnimationStatus);
+  }
+
+  @override
+  void didUpdateWidget(covariant CleverLotterySwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+    if (widget.child.key != oldWidget.child.key) {
+      if (!widget.enabled) {
+        _controller.stop();
+        _incoming = widget.child;
+        _outgoing = null;
+        _isSpinning = false;
+      } else {
+        _outgoing = _incoming;
+        _incoming = widget.child;
+        _spinDirection = widget.direction;
+        _isSpinning = true;
+        _controller.forward(from: 0);
+      }
+    } else {
+      _incoming = widget.child;
+    }
+  }
+
+  void _handleAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || !mounted) return;
+    setState(() {
+      _outgoing = null;
+      _isSpinning = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _curvedAnimation.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || !_isSpinning || _outgoing == null) {
+      return _incoming;
+    }
+
+    return RepaintBoundary(
+      child: ClipRect(
+        child: ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.transparent,
+              Colors.white,
+              Colors.white,
+              Colors.transparent,
+            ],
+            stops: [0.0, 0.14, 0.86, 1.0],
+          ).createShader(bounds),
+          blendMode: BlendMode.dstIn,
+          child: AnimatedBuilder(
+            animation: _curvedAnimation,
+            builder: (context, _) {
+              final t = _curvedAnimation.value.clamp(0.0, 1.0);
+              final outBlurFactor = (t * 1.6).clamp(0.0, 1.0);
+              final inBlurFactor = ((1.0 - t) * 1.4).clamp(0.0, 1.0);
+
+              return Stack(
+                alignment: widget.alignment,
+                children: [
+                  IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: _buildLotteryReelLayer(
+                        child: _outgoing!,
+                        dy: -_spinDirection * t * widget.travel,
+                        opacity: (1.0 - t * 1.45).clamp(0.0, 1.0),
+                        scale: 1.0 - 0.04 * t,
+                        sigmaY: 4.5 * outBlurFactor,
+                        sigmaX: 0.5 * outBlurFactor,
+                      ),
+                    ),
+                  ),
+                  _buildLotteryReelLayer(
+                    child: _incoming,
+                    dy: _spinDirection * (1.0 - t) * widget.travel,
+                    opacity: ((t - 0.15) / 0.75).clamp(0.0, 1.0),
+                    scale: 0.96 + 0.04 * t,
+                    sigmaY: 4.5 * inBlurFactor,
+                    sigmaX: 0.5 * inBlurFactor,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

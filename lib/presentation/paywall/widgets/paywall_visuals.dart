@@ -8,6 +8,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_lottery_text.dart';
 import '../models/paywall_models.dart';
 
 /// Design tokens scoped to the v2.0 Paywall visual direction approved in Figma
@@ -320,12 +321,14 @@ class PaywallPrimaryCta extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool isLoading;
+  final int labelDirection;
 
   const PaywallPrimaryCta({
     super.key,
     required this.label,
     required this.onTap,
     this.isLoading = false,
+    this.labelDirection = 1,
   });
 
   @override
@@ -359,12 +362,19 @@ class PaywallPrimaryCta extends StatelessWidget {
                     color: CleverColors.textOnDark,
                   ),
                 )
-              : Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: CleverTypography.bodyStrong.copyWith(
-                    color: CleverColors.textOnDark,
+              : CleverLotterySwitcher(
+                  alignment: Alignment.center,
+                  direction: labelDirection,
+                  travel: 22,
+                  enabled: !CleverMotion.reduceMotion(context),
+                  child: Text(
+                    label,
+                    key: ValueKey(label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CleverTypography.bodyStrong.copyWith(
+                      color: CleverColors.textOnDark,
+                    ),
                   ),
                 ),
         ),

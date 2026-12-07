@@ -10,6 +10,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../common/widgets/clever/clever_lottery_text.dart';
 import '../../legal/data/clever_legal_doc.dart';
 import '../../legal/pages/clever_legal_page.dart';
 import '../../onboarding/providers/clever_welcome_provider.dart';
@@ -371,6 +372,8 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
           final billingLine = PaywallPriceFormatter.isPrepaid(activePkg)
               ? l10n.paywallFooterPrepaid
               : l10n.paywallFooterAutoRenew;
+          final reduceMotion = CleverMotion.reduceMotion(context);
+          final spinDirection = isAnnual ? 1 : -1;
 
           return Scaffold(
             backgroundColor: CleverColors.bgCanvas,
@@ -452,62 +455,78 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      AnimatedSwitcher(
-                                        duration: CleverMotion.transition,
-                                        switchInCurve:
-                                            CleverMotion.transitionCurve,
+                                      CleverLotterySwitcher(
+                                        direction: spinDirection,
+                                        travel: 34,
+                                        enabled: !reduceMotion,
                                         child: Row(
                                           key: ValueKey(activePkg.identifier),
                                           crossAxisAlignment:
                                               CrossAxisAlignment.center,
                                           children: [
-                                            Flexible(
-                                              child: PaywallPriceText(
-                                                priceString: displayPrice,
-                                              ),
+                                            PaywallPriceText(
+                                              priceString: displayPrice,
                                             ),
                                             const SizedBox(width: 14),
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  isAnnual
-                                                      ? l10n.paywallPerYear
-                                                      : l10n.paywallPerMonth,
-                                                  style: CleverTypography.label
-                                                      .copyWith(
-                                                        color: CleverColors
-                                                            .textSecondary,
-                                                      ),
-                                                ),
-                                                const SizedBox(height: 1),
-                                                Text(
-                                                  metaBottomLine,
-                                                  style: CleverTypography
-                                                      .labelWeight(
-                                                        FontWeight.w600,
-                                                      )
-                                                      .copyWith(
-                                                        color: metaBottomColor,
-                                                      ),
-                                                ),
-                                              ],
+                                            Flexible(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    isAnnual
+                                                        ? l10n.paywallPerYear
+                                                        : l10n.paywallPerMonth,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: CleverTypography
+                                                        .label
+                                                        .copyWith(
+                                                          color: CleverColors
+                                                              .textSecondary,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 1),
+                                                  Text(
+                                                    metaBottomLine,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: CleverTypography
+                                                        .labelWeight(
+                                                          FontWeight.w600,
+                                                        )
+                                                        .copyWith(
+                                                          color:
+                                                              metaBottomColor,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ],
                                         ),
                                       ),
                                       if (sublineText.isNotEmpty) ...[
                                         const SizedBox(height: 4),
-                                        Text(
-                                          sublineText,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 12,
-                                            height: 16 / 12,
-                                            fontWeight: isAnnual
-                                                ? FontWeight.w400
-                                                : FontWeight.w500,
-                                            color: sublineColor,
+                                        CleverLotterySwitcher(
+                                          direction: spinDirection,
+                                          travel: 18,
+                                          enabled: !reduceMotion,
+                                          child: Text(
+                                            sublineText,
+                                            key: ValueKey(
+                                              '${activePkg.identifier}:$sublineText',
+                                            ),
+                                            style: GoogleFonts.inter(
+                                              fontSize: 12,
+                                              height: 16 / 12,
+                                              fontWeight: isAnnual
+                                                  ? FontWeight.w400
+                                                  : FontWeight.w500,
+                                              color: sublineColor,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -518,18 +537,26 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                                 PaywallPrimaryCta(
                                   label: ctaLabel,
                                   isLoading: state.isBusy,
+                                  labelDirection: spinDirection,
                                   onTap: () => _handleMainPurchase(l10n),
                                 ),
                                 const SizedBox(height: CleverSpacing.space16),
                                 Column(
                                   children: [
-                                    Text(
-                                      billingLine,
-                                      textAlign: TextAlign.center,
-                                      style: CleverTypography.microWeight(
-                                        FontWeight.w500,
-                                      ).copyWith(
-                                        color: CleverColors.textSecondary,
+                                    CleverLotterySwitcher(
+                                      alignment: Alignment.center,
+                                      direction: spinDirection,
+                                      travel: 16,
+                                      enabled: !reduceMotion,
+                                      child: Text(
+                                        billingLine,
+                                        key: ValueKey(billingLine),
+                                        textAlign: TextAlign.center,
+                                        style: CleverTypography.microWeight(
+                                          FontWeight.w500,
+                                        ).copyWith(
+                                          color: CleverColors.textSecondary,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
