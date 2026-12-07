@@ -74,6 +74,7 @@ class RemoteLibraryDataSource {
       final streamed = await http.Response.fromStream(response);
       throw ApiException(response.statusCode, responseBody: streamed.body);
     }
+    await response.stream.drain<void>();
   }
 
   List<Map<String, dynamic>> _asMaps(dynamic list) =>

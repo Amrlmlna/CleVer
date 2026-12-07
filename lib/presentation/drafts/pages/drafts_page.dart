@@ -111,8 +111,8 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     // 2. Immediate Cloud Sync
     ref.read(draftSyncProvider).deleteFolderNow(ids);
 
-    // 3. Local Delete
-    ref.read(draftsProvider.notifier).deleteDraftsByJobTitle(title);
+    // 3. Local Delete by explicit folder draft IDs (handles untitled folders)
+    ref.read(draftsProvider.notifier).deleteDraftsByIds(ids);
 
     if (_selectedFolder == title) {
       setState(() {
@@ -183,6 +183,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           Expanded(
             child: TabBarView(
               controller: _tabController,
+              physics: _selectedFolder != null
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
               children: [
                 _buildDraftsTab(draftsAsync),
                 const CompletedCVsGrid(),

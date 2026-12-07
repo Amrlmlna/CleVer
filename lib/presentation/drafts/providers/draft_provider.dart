@@ -72,6 +72,18 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     });
   }
 
+  Future<void> deleteDraftsByIds(Iterable<String> ids) async {
+    final targetIds = ids.toSet();
+    if (targetIds.isEmpty) return;
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      for (final id in targetIds) {
+        await _repository.deleteDraft(id);
+      }
+      return _repository.getDrafts();
+    });
+  }
+
   Future<void> saveFromState(CVCreationState creationState) async {
     if (creationState.jobInput == null || creationState.userProfile == null) {
       return;
@@ -102,5 +114,10 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
   Future<void> refresh() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _repository.getDrafts());
+  }
+
+  Future<void> clearAll() async {
+    await ref.read(draftRepositoryProvider).saveAllDrafts([]);
+    state = const AsyncData([]);
   }
 }

@@ -19,11 +19,14 @@ Future<void> handleCompletedCVTap(
   CompletedCV cv,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final file = File(cv.pdfPath);
+  final hasLocal = cv.pdfPath.isNotEmpty && await File(cv.pdfPath).exists();
+  final hasRemote =
+      (cv.remotePdfUrl?.isNotEmpty ?? false) ||
+      (cv.remotePath?.isNotEmpty ?? false);
 
-  if (await file.exists()) {
+  if (hasLocal) {
     await OpenFilex.open(cv.pdfPath);
-  } else if (cv.remotePdfUrl != null) {
+  } else if (hasRemote) {
     if (!context.mounted) return;
     final shouldDownload = await CleverConfirmSheet.show(
       context,
@@ -36,10 +39,13 @@ Future<void> handleCompletedCVTap(
 
     if (shouldDownload == true) {
       try {
-        await ref.read(completedCVProvider.notifier).downloadCVFile(cv, ref);
+        final downloaded = await ref
+            .read(completedCVProvider.notifier)
+            .downloadCVFile(cv, ref);
         if (context.mounted) {
           CustomSnackBar.showSuccess(context, l10n.downloadComplete);
         }
+        await OpenFilex.open(downloaded.pdfPath);
       } catch (e) {
         if (context.mounted) {
           CustomSnackBar.showError(context, l10n.downloadFailed(e.toString()));

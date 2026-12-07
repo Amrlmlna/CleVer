@@ -220,6 +220,12 @@ class DraftSyncManager {
     }
   }
 
+  Future<void> clearLocalCache() async {
+    _lastSyncedDrafts = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_syncKey);
+  }
+
   void dispose() {
     _heartbeatTimer?.cancel();
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/api_completed_cv_repository.dart';
@@ -19,16 +20,35 @@ final completedCVSyncProvider = Provider<CompletedCVSyncManager>((ref) {
 class CompletedCVSyncManager {
   final Ref _ref;
   late final ApiCompletedCVRepository _apiRepo;
+  bool _isInitialized = false;
 
   CompletedCVSyncManager(this._ref) {
     _apiRepo = _ref.read(apiCompletedCVRepositoryProvider);
   }
 
+  String? _currentUid() {
+    final fromStream = _ref.read(authStateProvider).value?.uid;
+    if (fromStream != null) return fromStream;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void init() {
+    if (_isInitialized) return;
+    _isInitialized = true;
+
+    final initialUid = _currentUid();
+    if (initialUid != null) {
+      unawaited(initialCloudFetch(initialUid));
+    }
+
     _ref.listen(authStateProvider, (prev, next) {
       final user = next.value;
       if (user != null && (prev == null || prev.value == null)) {
-        initialCloudFetch(user.uid);
+        unawaited(initialCloudFetch(user.uid));
       }
     });
   }

@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../domain/entities/completed_cv.dart';
@@ -12,6 +9,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../providers/completed_cv_provider.dart';
 import '../utils/completed_cv_tap_handler.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever_cv_card.dart';
 
 /// Drafts-grid card: the shared [CleverCvCard] visual plus the grid-only
@@ -59,13 +57,6 @@ class CompletedCVCard extends ConsumerWidget {
     );
   }
 
-  void _openPDF() async {
-    final file = File(cv.pdfPath);
-    if (await file.exists()) {
-      await OpenFilex.open(cv.pdfPath);
-    }
-  }
-
   void _showOptions(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
 
@@ -78,7 +69,7 @@ class CompletedCVCard extends ConsumerWidget {
           top: Radius.circular(CleverRadius.sheet),
         ),
       ),
-      builder: (context) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -97,19 +88,27 @@ class CompletedCVCard extends ConsumerWidget {
                 icon: Icons.open_in_new,
                 label: l10n.openPDF,
                 onTap: () {
-                  Navigator.pop(context);
-                  _openPDF();
+                  Navigator.pop(sheetContext);
+                  handleCompletedCVTap(context, ref, cv);
                 },
               ),
               _SheetRow(
                 icon: Icons.delete_outline,
                 label: l10n.delete,
                 danger: true,
-                onTap: () {
-                  Navigator.pop(context);
-                  ref
-                      .read(completedCVProvider.notifier)
-                      .deleteCompletedCV(cv.id);
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  final confirmed = await CleverConfirmSheet.show(
+                    context,
+                    title: l10n.delete,
+                    message: cv.jobTitle,
+                    confirmLabel: l10n.cleverConfirmDelete,
+                  );
+                  if (confirmed == true && context.mounted) {
+                    await ref
+                        .read(completedCVProvider.notifier)
+                        .deleteCompletedCV(cv.id);
+                  }
                 },
               ),
             ],

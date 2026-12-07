@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -19,7 +20,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
   Future<List<CompletedCV>> build() async {
     final cvs = await _loadFromStorage();
 
-    _migrationCheck();
+    unawaited(Future.microtask(() => _migrationCheck(cvs)));
 
     return cvs;
   }
@@ -42,7 +43,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await prefs.setString(_storageKey, CompletedCV.listToJsonString(cvs));
   }
 
-  Future<void> _migrationCheck() async {
+  Future<void> _migrationCheck(List<CompletedCV> current) async {
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
 
@@ -51,7 +52,6 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     if (prefs.getBool(migrationKey) == true) return;
 
     try {
-      final current = state.value ?? [];
       bool hasChanges = false;
       final updatedList = List<CompletedCV>.from(current);
 
@@ -124,7 +124,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
   }
 
   Future<void> mergeRemoteCVs(List<CompletedCV> remoteCVs) async {
-    final localCVs = state.value ?? [];
+    final localCVs = await future;
     final updatedList = List<CompletedCV>.from(localCVs);
     bool hasChanges = false;
 
@@ -159,7 +159,11 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await _saveToStorage(updated);
     state = AsyncData(updated);
 
-    await ref.read(completedCVSyncProvider).syncCVNow(cv);
+    try {
+      await ref.read(completedCVSyncProvider).syncCVNow(cv);
+    } catch (e) {
+      debugPrint('[CompletedCVNotifier] Cloud sync failed (saved locally): $e');
+    }
   }
 
   Future<void> deleteCompletedCV(String id) async {
@@ -197,7 +201,25 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     state = AsyncData(updated);
   }
 
-  Future<void> downloadCVFile(CompletedCV cv, WidgetRef ref) async {
+  Future<void> clearAllLocal() async {
+    try {
+      final storageDir = await getStorageDir();
+      if (await storageDir.exists()) {
+        await storageDir.delete(recursive: true);
+      }
+      final thumbDir = await getThumbnailDir();
+      if (await thumbDir.exists()) {
+        await thumbDir.delete(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('[CompletedCVNotifier] Failed clearing local files: $e');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storageKey);
+    state = const AsyncData([]);
+  }
+
+  Future<CompletedCV> downloadCVFile(CompletedCV cv, WidgetRef ref) async {
     final downloadingSet = ref.read(downloadingCVsProvider.notifier);
     downloadingSet.update((state) => {...state, cv.id});
 
@@ -268,7 +290,10 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
         final storageDir = await getStorageDir();
-        final fileName = cv.pdfPath.split('/').last;
+        final rawName = cv.pdfPath.split(RegExp(r'[/\\]')).last.trim();
+        final fileName = rawName.isNotEmpty && rawName.endsWith('.pdf')
+            ? rawName
+            : '${cv.id.isNotEmpty ? cv.id : DateTime.now().millisecondsSinceEpoch}.pdf';
         final localFile = File("${storageDir.path}/$fileName");
 
         await localFile.writeAsBytes(bytes);
@@ -302,6 +327,8 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         final updatedCV = cv.copyWith(
           pdfPath: localFile.path,
           thumbnailPath: thumbnailPath,
+          remotePath: effectiveRemotePath ?? cv.remotePath,
+          remotePdfUrl: downloadUrl,
         );
 
         final current = state.value ?? [];
@@ -312,6 +339,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         await _saveToStorage(updatedList);
         state = AsyncData(updatedList);
         debugPrint("[Download] State updated successfully.");
+        return updatedCV;
       } else {
         debugPrint(
           "[Download] GCS Download FAILED: ${response.statusCode} - ${response.body}",
