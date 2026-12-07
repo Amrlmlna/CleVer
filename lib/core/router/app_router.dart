@@ -66,12 +66,12 @@ String? resolveRedirect({
     return onboardingCompleted ? AppRoutes.home : AppRoutes.onboardingLoading;
   }
 
-  // Returning user (signed in, still onboarding) skips GetStarted and
-  // resumes the questionnaire.
+  // Returning user (signed in, still onboarding) routes through loading to
+  // check cloud profile before resuming the questionnaire.
   if (isAuthenticated &&
       !onboardingCompleted &&
       location == AppRoutes.onboarding) {
-    return AppRoutes.onboardingSteps;
+    return AppRoutes.onboardingLoading;
   }
 
   if (!isAuthenticated && requiresAuth) {

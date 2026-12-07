@@ -94,14 +94,14 @@ void main() {
       },
     );
 
-    test('authenticated returning user skips GetStarted, resumes steps', () {
+    test('authenticated user on GetStarted routes through onboardingLoading before steps', () {
       expect(
         resolveRedirect(
           location: AppRoutes.onboarding,
           onboardingCompleted: false,
           isAuthenticated: true,
         ),
-        AppRoutes.onboardingSteps,
+        AppRoutes.onboardingLoading,
       );
     });
 
