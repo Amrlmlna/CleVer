@@ -5,6 +5,9 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_progress_bar.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../data/clever_legal_doc.dart';
 import '../data/legal_doc_data.dart';
 
@@ -195,40 +198,14 @@ class _Slide extends StatelessWidget {
                 // Progress bar + counter (Figma ProgressBar).
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Stack(
-                          alignment: Alignment.centerLeft,
-                          children: [
-                            Container(
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.62),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                            FractionallySizedBox(
-                              widthFactor: section.number / total,
-                              child: Container(
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  color: CleverColors.textLink,
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${_two(section.number)}/$total',
-                        style: CleverTypography.micro.copyWith(
-                          color: CleverColors.textPrimary,
-                        ),
-                      ),
-                    ],
+                  child: CleverProgressBar(
+                    index: section.number,
+                    total: total,
+                    height: 5,
+                    trackColor: Colors.white.withValues(alpha: 0.62),
+                    fillColor: CleverColors.textLink,
+                    labelText: '${_two(section.number)}/$total',
+                    labelStyle: CleverTypography.micro,
                   ),
                 ),
                 // Eyebrow + title + summary (Figma Texts).
@@ -295,25 +272,14 @@ class _Slide extends StatelessWidget {
                 ),
                 // CTA pill (Figma "Baca dokumen lengkap").
                 Center(
-                  child: TapFeedback.scale(
-                    child: GestureDetector(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 209),
+                    child: CleverButton(
+                      label: l10n.legalReadFull,
+                      height: 58,
+                      expand: false,
+                      labelStyle: CleverTypography.bodyStrong,
                       onTap: onReadFull,
-                      child: Container(
-                        height: 58,
-                        constraints: const BoxConstraints(minWidth: 209),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: CleverColors.textPrimary,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Text(
-                          l10n.legalReadFull,
-                          style: CleverTypography.bodyStrong.copyWith(
-                            color: CleverColors.textOnDark,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                 ),
@@ -408,15 +374,8 @@ class _LegalReaderSheetState extends State<_LegalReaderSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: CleverSpacing.space12),
-              child: Center(
-                child: Container(
-                  width: 47,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: CleverColors.textPrimary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+              child: CleverSheetHandle(
+                color: CleverColors.textPrimary.withValues(alpha: 0.15),
               ),
             ),
             Padding(
