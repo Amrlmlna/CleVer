@@ -18,10 +18,12 @@ class CleverMethodChoiceStep extends ConsumerWidget {
     super.key,
     required this.onManualEntry,
     required this.onImportSuccess,
+    this.onBack,
   });
 
   final VoidCallback onManualEntry;
   final Function(UserProfile) onImportSuccess;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,33 +34,68 @@ class CleverMethodChoiceStep extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.cleverMethodTitle,
-            style: CleverTypography.h2.copyWith(
-              color: CleverColors.textOnInverse,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.cleverMethodTitle,
+                    style: CleverTypography.h2.copyWith(
+                      color: CleverColors.textOnInverse,
+                    ),
+                  ),
+                  const SizedBox(height: CleverSpacing.space16),
+                  Text(
+                    l10n.cleverMethodSubtitle,
+                    style: CleverTypography.bodyStrong.copyWith(
+                      color: CleverColors.textOnInverse,
+                    ),
+                  ),
+                  const SizedBox(height: CleverSpacing.space32),
+                  _MethodCard(
+                    title: l10n.cleverMethodScan,
+                    description: l10n.cleverMethodScanDesc,
+                    icon: Icons.document_scanner_outlined,
+                    onTap: () => _openScanSheet(context, ref),
+                  ),
+                  const SizedBox(height: CleverSpacing.space16),
+                  _MethodCard(
+                    title: l10n.cleverMethodCerita,
+                    description: l10n.cleverMethodCeritaDesc,
+                    icon: Icons.mic_none,
+                    onTap: onManualEntry,
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: CleverSpacing.space16),
-          Text(
-            l10n.cleverMethodSubtitle,
-            style: CleverTypography.bodyStrong.copyWith(
-              color: CleverColors.textOnInverse,
+          if (onBack != null) ...[
+            const SizedBox(height: CleverSpacing.space16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: onBack,
+                style: ButtonStyle(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: const WidgetStatePropertyAll(
+                    CleverColors.textOnDark,
+                  ),
+                  overlayColor: WidgetStatePropertyAll(
+                    CleverColors.surfaceInverse.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.arrow_back, size: 24),
+                    const SizedBox(width: 7),
+                    Text(l10n.back, style: CleverTypography.body),
+                  ],
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: CleverSpacing.space32),
-          _MethodCard(
-            title: l10n.cleverMethodScan,
-            description: l10n.cleverMethodScanDesc,
-            icon: Icons.document_scanner_outlined,
-            onTap: () => _openScanSheet(context, ref),
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          _MethodCard(
-            title: l10n.cleverMethodCerita,
-            description: l10n.cleverMethodCeritaDesc,
-            icon: Icons.mic_none,
-            onTap: onManualEntry,
-          ),
+          ],
         ],
       ),
     );

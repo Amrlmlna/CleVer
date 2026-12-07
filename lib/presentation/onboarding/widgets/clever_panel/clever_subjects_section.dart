@@ -155,6 +155,13 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _gradeCtrl = TextEditingController();
+  late List<Subject> _subjects;
+
+  @override
+  void initState() {
+    super.initState();
+    _subjects = List<Subject>.from(widget.subjects);
+  }
 
   @override
   void dispose() {
@@ -172,32 +179,34 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
       return;
     }
 
-    final isDuplicate = widget.subjects.any(
-      (s) => s.name.toLowerCase() == name.toLowerCase(),
+    final isDuplicate = _subjects.any(
+      (s) => s.name.trim().toLowerCase() == name.toLowerCase(),
     );
     if (isDuplicate) {
       CustomSnackBar.showWarning(context, l10n.cvDataExists);
       return;
     }
 
-    widget.onChanged([
-      ...widget.subjects,
+    final updated = [
+      ..._subjects,
       Subject(
         name: name,
         grade: _gradeCtrl.text.isEmpty ? null : _gradeCtrl.text,
         description: _descCtrl.text.isEmpty ? null : _descCtrl.text,
       ),
-    ]);
+    ];
+    setState(() => _subjects = updated);
+    widget.onChanged(List<Subject>.from(updated));
 
     _nameCtrl.clear();
     _descCtrl.clear();
     _gradeCtrl.clear();
-    if (mounted) setState(() {});
   }
 
   void _removeSubject(int index) {
-    final updated = [...widget.subjects]..removeAt(index);
-    widget.onChanged(updated);
+    final updated = List<Subject>.from(_subjects)..removeAt(index);
+    setState(() => _subjects = updated);
+    widget.onChanged(List<Subject>.from(updated));
   }
 
   /// KHS scan — same OCR → parse-study-card flow, on the staging import
@@ -210,7 +219,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
 
     try {
       void showLoading() {
-        if (loadingOpen) return;
+        if (loadingOpen || !mounted) return;
         loadingOpen = true;
         Navigator.of(context)
             .push(
@@ -228,8 +237,6 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
             .whenComplete(() => loadingOpen = false);
       }
 
-      showLoading();
-
       final String? text;
       if (source != null) {
         text = await ocrService.extractTextFromImage(source);
@@ -241,12 +248,10 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
       final navigator = Navigator.of(context);
 
       if (text == null || text.isEmpty) {
-        if (loadingOpen && navigator.canPop()) {
-          navigator.pop();
-          loadingOpen = false;
-        }
         return;
       }
+
+      showLoading();
 
       final repository = ref.read(cvRepositoryProvider);
       final result = await repository.parseStudyCard(text);
@@ -257,6 +262,17 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
         loadingOpen = false;
       }
 
+      final existingNames = _subjects
+          .map((s) => s.name.trim().toLowerCase())
+          .toSet();
+      final merged = List<Subject>.from(_subjects);
+      for (final s in result.subjects) {
+        final key = s.name.trim().toLowerCase();
+        if (key.isNotEmpty && existingNames.add(key)) {
+          merged.add(s);
+        }
+      }
+      setState(() => _subjects = merged);
       widget.onScanResult(gpa: result.gpa, subjects: result.subjects);
     } catch (e) {
       if (loadingOpen && mounted && Navigator.of(context).canPop()) {
@@ -290,82 +306,87 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
     final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 47,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(2),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 47,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: CleverSpacing.space16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.addSubject,
-                    style: CleverTypography.h3.copyWith(
-                      color: CleverColors.textPrimary,
+              const SizedBox(height: CleverSpacing.space16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.addSubject,
+                      style: CleverTypography.h3.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                GestureDetector(
-                  onTap: () => _showScanOptions(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(
-                      Icons.document_scanner_outlined,
-                      size: 24,
-                      color: CleverColors.textPrimary,
+                  GestureDetector(
+                    onTap: () => _showScanOptions(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.document_scanner_outlined,
+                        size: 24,
+                        color: CleverColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: CleverSpacing.space16),
+              if (_subjects.isNotEmpty) ...[
+                for (var i = 0; i < _subjects.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: CleverSpacing.space8),
+                    child: _SubjectRow(
+                      subject: _subjects[i],
+                      onDelete: () => _removeSubject(i),
+                    ),
+                  ),
+                const SizedBox(height: CleverSpacing.space8),
               ],
-            ),
-            const SizedBox(height: CleverSpacing.space16),
-            if (widget.subjects.isNotEmpty) ...[
-              for (var i = 0; i < widget.subjects.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: CleverSpacing.space8),
-                  child: _SubjectRow(
-                    subject: widget.subjects[i],
-                    onDelete: () => _removeSubject(i),
-                  ),
-                ),
-              const SizedBox(height: CleverSpacing.space8),
+              CleverTextField(
+                controller: _nameCtrl,
+                hintText: l10n.subjectName,
+                surface: CleverFieldSurface.inset,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: CleverSpacing.space12),
+              CleverTextField(
+                controller: _descCtrl,
+                hintText: l10n.whatDidYouLearn,
+                surface: CleverFieldSurface.inset,
+                maxLines: 2,
+              ),
+              const SizedBox(height: CleverSpacing.space12),
+              CleverTextField(
+                controller: _gradeCtrl,
+                hintText: l10n.gradeOptional,
+                surface: CleverFieldSurface.inset,
+                textInputAction: TextInputAction.done,
+              ),
+              const SizedBox(height: CleverSpacing.space16),
+              CleverButton(label: l10n.add, onTap: _addSubject),
             ],
-            CleverTextField(
-              controller: _nameCtrl,
-              hintText: l10n.subjectName,
-              surface: CleverFieldSurface.inset,
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: CleverSpacing.space12),
-            CleverTextField(
-              controller: _descCtrl,
-              hintText: l10n.whatDidYouLearn,
-              surface: CleverFieldSurface.inset,
-              maxLines: 2,
-            ),
-            const SizedBox(height: CleverSpacing.space12),
-            CleverTextField(
-              controller: _gradeCtrl,
-              hintText: l10n.gradeOptional,
-              surface: CleverFieldSurface.inset,
-              textInputAction: TextInputAction.done,
-            ),
-            const SizedBox(height: CleverSpacing.space16),
-            CleverButton(label: l10n.add, onTap: _addSubject),
-          ],
+          ),
         ),
       ),
     );

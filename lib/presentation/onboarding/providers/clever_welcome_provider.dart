@@ -13,7 +13,7 @@ class CleverWelcomeState {
   const CleverWelcomeState({
     this.step = 0,
     this.persona,
-    this.budget,
+    this.budget = CleverBudget.under20k,
     this.hasSingleCv,
     this.applicationsPerDay = 10,
     this.reasons = const {},
@@ -79,7 +79,9 @@ class CleverWelcomeState {
     return CleverWelcomeState(
       step: _asInt(json['step'], 0),
       persona: _enumOrNull(CleverPersona.values, json['persona']),
-      budget: _enumOrNull(CleverBudget.values, json['budget']),
+      budget:
+          _enumOrNull(CleverBudget.values, json['budget']) ??
+          CleverBudget.under20k,
       hasSingleCv: json['hasSingleCv'] is bool
           ? json['hasSingleCv']! as bool
           : null,

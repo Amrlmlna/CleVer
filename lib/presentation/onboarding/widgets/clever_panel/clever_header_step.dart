@@ -114,6 +114,26 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
       onboardingFormProvider.select((s) => s.formData.gender),
     );
 
+    // Hydrate controllers if _restoreDraft() finishes after initState().
+    ref.listen<OnboardingState>(onboardingFormProvider, (prev, next) {
+      final data = next.formData;
+      if (_name.text.isEmpty && data.fullName.isNotEmpty) {
+        _name.text = data.fullName;
+      }
+      if (_email.text.isEmpty && data.email.isNotEmpty) {
+        _email.text = data.email;
+      }
+      if (_phone.text.isEmpty && (data.phoneNumber?.isNotEmpty ?? false)) {
+        _phone.text = data.phoneNumber!;
+      }
+      if (_birthDate == null && (data.birthDate?.isNotEmpty ?? false)) {
+        final parsed = DateTime.tryParse(data.birthDate!);
+        if (parsed != null && mounted) {
+          setState(() => _birthDate = parsed);
+        }
+      }
+    });
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 8, 33, 24),
       child: Column(

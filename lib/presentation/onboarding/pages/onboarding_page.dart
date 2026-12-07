@@ -114,6 +114,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         CleverMethodChoiceStep(
           onManualEntry: _handleManualEntry,
           onImportSuccess: _handleImportSuccess,
+          onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
         ),
         CleverExperienceStep(
           onNext: currentPage < 6 ? nextPage : _finishOnboarding,

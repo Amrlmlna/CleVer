@@ -27,6 +27,12 @@ class OnboardingNotifier extends StateNotifier<bool> {
     await prefs.setBool(_key, true);
     state = true;
   }
+
+  Future<void> resetOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
+    state = false;
+  }
 }
 
 class OnboardingState {
