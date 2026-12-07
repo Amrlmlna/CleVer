@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import '../../../core/services/notification_controller.dart';
 import '../../auth/providers/auth_state_provider.dart';
@@ -27,7 +26,6 @@ class MainWrapperPage extends ConsumerStatefulWidget {
 class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
   final GlobalKey _draftsKey = GlobalKey();
   final GlobalKey _profileKey = GlobalKey();
-  TutorialCoachMark? _navTutorialCoachMark;
   late StreamSubscription _notificationSub;
 
   @override
@@ -76,17 +74,17 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
         ref: ref,
       );
 
-  void _initNavTutorial() {
-    _navTutorialCoachMark = DashboardTutorialFactory.create(
+  void _showNavTutorial() {
+    DashboardTutorialFactory.create(
       context: context,
       draftsKey: _draftsKey,
       profileKey: _profileKey,
       onTabTap: _onTabTap,
       onComplete: () {
+        if (!mounted) return;
         ref.read(navigationTutorialPendingProvider.notifier).state = false;
-        setState(() => _navTutorialCoachMark = null);
       },
-    );
+    ).show(context: context);
   }
 
   @override
@@ -96,17 +94,14 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
       if (next) _handleOnboardingSuccess();
     });
     ref.listen(navigationTutorialPendingProvider, (_, next) {
-      if (next) {
-        _initNavTutorial();
-        _navTutorialCoachMark?.show(context: context);
-      }
+      if (next) _showNavTutorial();
     });
 
     return Stack(
       children: [
         Scaffold(
           // Every tab renders its own header now: home has its hero TopNav,
-          // drafts/wallet/career-bank use the shared CleverPageHeader band
+          // drafts/career-bank use the shared CleverPageHeader band
           // (bell, language and account actions live there / in Profile
           // Settings). The legacy app bar is retired.
           appBar: null,

@@ -100,9 +100,6 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(reviewCheckProvider);
-    ref.watch(pendingPaywallProvider);
-
     ref.listen(reviewCheckProvider, (previous, next) {
       if (next > 0 && mounted) {
         if (ModalRoute.of(context)?.isCurrent ?? false) {
