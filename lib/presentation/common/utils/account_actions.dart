@@ -84,16 +84,22 @@ abstract final class AccountActions {
     final rootNav = Navigator.of(context, rootNavigator: true);
     final router = GoRouter.of(context);
 
-    // Force fresh fetch — never use stale cache for destructive actions
-    final templates = await ref.refresh(templatesProvider.future);
+    // Try fresh fetch for destructive action; fall back to cached value when offline.
+    final templates = await (() async {
+      try {
+        return await ref.refresh(templatesProvider.future);
+      } catch (_) {
+        return ref.read(templatesProvider).valueOrNull ?? const [];
+      }
+    })();
     final isSubscribed = templates.any((t) => t.isSubscribed);
 
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
 
-    final description = isSubscribed
-        ? "${l10n.subscriptionWarning}\n\n${l10n.deleteAccountWarning}"
-        : l10n.deleteAccountWarning;
+    // DeleteAccountVerificationContent renders the subscriptionWarning card
+    // when subscribed, so avoid repeating it in the sheet description.
+    final description = l10n.deleteAccountWarning;
 
     final fbUser = fb.FirebaseAuth.instance.currentUser;
     final isUnverifiedPassword =
@@ -135,11 +141,13 @@ abstract final class AccountActions {
           }
           router.go(AppRoutes.signup);
         } catch (e) {
-          if (!context.mounted) return;
-          CustomSnackBar.showError(
-            context,
-            l10n.accountDeleteError(e.toString()),
-          );
+          if (context.mounted) {
+            CustomSnackBar.showError(
+              context,
+              l10n.accountDeleteError(e.toString()),
+            );
+          }
+          rethrow;
         }
       },
     );

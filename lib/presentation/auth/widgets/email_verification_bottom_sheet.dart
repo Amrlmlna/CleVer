@@ -83,7 +83,12 @@ class _EmailVerificationBottomSheetState
 
     try {
       if (!widget.requireEmailVerification) {
-        await widget.onVerified?.call();
+        try {
+          await widget.onVerified?.call();
+        } catch (_) {
+          // Caller surfaced its own error; keep the sheet open so the user can retry.
+          return;
+        }
         if (mounted) {
           Navigator.pop(context);
         }
@@ -152,7 +157,10 @@ class _EmailVerificationBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final user = fb.FirebaseAuth.instance.currentUser;
+    fb.User? user;
+    try {
+      user = fb.FirebaseAuth.instance.currentUser;
+    } catch (_) {}
     final email = user?.email ?? '';
     final l10n = AppLocalizations.of(context)!;
 

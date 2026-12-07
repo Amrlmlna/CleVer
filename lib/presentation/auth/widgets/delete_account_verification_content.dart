@@ -21,11 +21,10 @@ class DeleteAccountVerificationContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final templatesAsync = ref.watch(templatesProvider);
 
-    final template = templatesAsync.maybeWhen(
-      data: (templates) => templates.isNotEmpty ? templates.first : null,
-      orElse: () => null,
+    final isSubscribed = templatesAsync.maybeWhen(
+      data: (templates) => templates.any((t) => t.isSubscribed),
+      orElse: () => false,
     );
-    final isSubscribed = template?.isSubscribed ?? false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

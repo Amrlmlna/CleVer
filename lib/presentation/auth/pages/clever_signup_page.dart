@@ -105,35 +105,44 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
-      body: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          const Positioned(
-            left: -56,
-            top: 108,
-            child: CleverMascot(variant: CleverMascotVariant.signUp),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 54,
-            child: Text(
-              l10n.createAccount,
-              textAlign: TextAlign.center,
-              style: CleverTypography.h1.copyWith(
-                color: CleverColors.textPrimary,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+          final topPadding = MediaQuery.paddingOf(context).top;
+          final sheetMaxHeight = keyboardOpen
+              ? (constraints.maxHeight - topPadding - 16).clamp(
+                  0.0,
+                  constraints.maxHeight,
+                )
+              : constraints.maxHeight * 0.72;
+
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              const Positioned(
+                left: -56,
+                top: 108,
+                child: CleverMascot(variant: CleverMascotVariant.signUp),
               ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 54,
+                child: Text(
+                  l10n.createAccount,
+                  textAlign: TextAlign.center,
+                  style: CleverTypography.h1.copyWith(
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
               ),
-              child: CleverSheet(
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: sheetMaxHeight),
+                  child: CleverSheet(
                 child: Flexible(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(21, 16, 20, 24),
@@ -203,10 +212,12 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
                     ),
                   ),
                 ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
