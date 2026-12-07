@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,7 +9,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 /// Preview bottom action bar.
 class SwipeToConfirmButton extends StatefulWidget {
   final Widget child;
-  final VoidCallback? onConfirm;
+  final FutureOr<void> Function()? onConfirm;
   final bool isLoading;
 
   const SwipeToConfirmButton({
@@ -64,6 +65,15 @@ class _SwipeToConfirmButtonState extends State<SwipeToConfirmButton>
   void dispose() {
     _chevronController.dispose();
     super.dispose();
+  }
+
+  void _resetIfIdle() {
+    if (!mounted || widget.isLoading || !_isConfirmed) return;
+    setState(() {
+      _isConfirmed = false;
+      _dragPosition = 0.0;
+    });
+    _chevronController.repeat(reverse: true);
   }
 
   @override
@@ -155,7 +165,10 @@ class _SwipeToConfirmButtonState extends State<SwipeToConfirmButton>
                                   _dragPosition = maxDrag;
                                   _isConfirmed = true;
                                 });
-                                widget.onConfirm?.call();
+                                final result = widget.onConfirm?.call();
+                                if (result is Future) {
+                                  result.whenComplete(_resetIfIdle);
+                                }
                               } else {
                                 setState(() => _dragPosition = 0.0);
                               }

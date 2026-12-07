@@ -59,7 +59,7 @@ class _ForgotPasswordBottomSheetState
         Navigator.pop(context);
         CustomSnackBar.showSuccess(
           context,
-          AppLocalizations.of(context)!.verificationEmailSent,
+          AppLocalizations.of(context)!.profilePasswordResetSent,
         );
       }
     } catch (e) {
@@ -140,6 +140,7 @@ class _ForgotPasswordBottomSheetState
             const SizedBox(height: CleverSpacing.space24),
             CleverButton(
               label: l10n.sendResetLink,
+              busy: _isLoading,
               onTap: _isLoading ? null : _sendResetLink,
             ),
           ],

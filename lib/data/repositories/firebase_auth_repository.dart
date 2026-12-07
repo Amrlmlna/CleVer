@@ -32,7 +32,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Stream<AppUser?> get authStateChanges =>
-      _firebaseAuth.authStateChanges().map(_mapFirebaseUser);
+      _firebaseAuth.userChanges().map(_mapFirebaseUser);
 
   @override
   AppUser? get currentUser => _mapFirebaseUser(_firebaseAuth.currentUser);

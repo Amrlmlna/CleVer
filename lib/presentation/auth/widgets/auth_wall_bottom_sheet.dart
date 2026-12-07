@@ -117,23 +117,25 @@ class _AuthWallBottomSheetState extends ConsumerState<AuthWallBottomSheet> {
     }
   }
 
-  void _goLogin() {
+  Future<void> _goAuthRoute(String target, String trackingEvent) async {
     AnalyticsService().trackAuthGuardInteraction(
-      'login_redirect',
+      trackingEvent,
       feature: widget.featureTitle,
     );
-    Navigator.of(context).pop(false);
-    context.push(AppRoutes.login);
+    final router = GoRouter.of(context);
+    final onAuth = widget.onAuthenticated;
+    // Pop `true` so `show()` does not treat route transition as a dismiss.
+    Navigator.of(context).pop(true);
+    final authed = await router.push<bool>(target);
+    if (authed == true) {
+      onAuth?.call();
+    }
   }
 
-  void _goSignup() {
-    AnalyticsService().trackAuthGuardInteraction(
-      'signup_redirect',
-      feature: widget.featureTitle,
-    );
-    Navigator.of(context).pop(false);
-    context.push(AppRoutes.signup);
-  }
+  void _goLogin() => _goAuthRoute('${AppRoutes.login}?return=1', 'login_redirect');
+
+  void _goSignup() =>
+      _goAuthRoute('${AppRoutes.signup}?return=1', 'signup_redirect');
 
   @override
   Widget build(BuildContext context) {

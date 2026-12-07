@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -104,17 +105,44 @@ String? resolveRedirect({
   return null;
 }
 
-final routerProvider = Provider<GoRouter>((ref) {
-  final onboardingCompleted = ref.watch(onboardingProvider);
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
 
-  return GoRouter(
+final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen<bool>(onboardingProvider, (_, _) => refreshNotifier.refresh());
+  ref.listen(authStateProvider, (_, _) => refreshNotifier.refresh());
+
+  final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.home,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final onboardingCompleted = ref.read(onboardingProvider);
+      final uri = state.uri;
+      if (onboardingCompleted &&
+          uri.queryParameters['return'] == '1' &&
+          (uri.path == AppRoutes.login || uri.path == AppRoutes.signup)) {
+        return null;
+      }
+
+      fb.User? fbUser;
+      try {
+        fbUser = fb.FirebaseAuth.instance.currentUser;
+      } catch (_) {}
+      final isUnverifiedPassword =
+          fbUser != null &&
+          fbUser.providerData.any((p) => p.providerId == 'password') &&
+          !fbUser.emailVerified;
+      final isAuthenticated =
+          (ref.read(authStateProvider).value != null || fbUser != null) &&
+          !isUnverifiedPassword;
+
       return resolveRedirect(
-        location: state.uri.toString(),
+        location: uri.path,
         onboardingCompleted: onboardingCompleted,
-        isAuthenticated: ref.read(authStateProvider).value != null,
+        isAuthenticated: isAuthenticated,
       );
     },
     observers: [PosthogObserver()],
@@ -301,6 +329,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(() {
+    router.dispose();
+    refreshNotifier.dispose();
+  });
+  return router;
 });
 
 class AnimatedBranchContainer extends StatefulWidget {

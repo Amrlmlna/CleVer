@@ -109,7 +109,9 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
   }
 
   void _apply(List<ConnectivityResult> results) {
-    final offline = results.every((r) => r == ConnectivityResult.none);
+    final offline =
+        results.isNotEmpty &&
+        results.every((r) => r == ConnectivityResult.none);
     if (offline != _offline && mounted) {
       setState(() => _offline = offline);
     }
@@ -117,13 +119,19 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_offline) return widget.child;
-
     final l10n = AppLocalizations.of(context)!;
-    return CleverOfflineScreen(
-      title: l10n.offlineTitle,
-      message: l10n.offlineMessage,
-      onRetry: _check,
+    return Stack(
+      children: [
+        widget.child,
+        if (_offline)
+          Positioned.fill(
+            child: CleverOfflineScreen(
+              title: l10n.offlineTitle,
+              message: l10n.offlineMessage,
+              onRetry: _check,
+            ),
+          ),
+      ],
     );
   }
 }

@@ -23,11 +23,10 @@ class SignupController extends AutoDisposeAsyncNotifier<void> {
 
       if (user != null) {
         userId = user.uid;
-        await authRepo.sendEmailVerification();
       }
     });
 
-    return userId;
+    return state.hasError ? null : userId;
   }
 
   Future<bool> signUpWithGoogle() async {

@@ -260,6 +260,7 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   Timer? _bgServicesTimer;
+  String? _lastLocalizedChannelLang;
 
   @override
   void initState() {
@@ -304,27 +305,28 @@ class _MyAppState extends ConsumerState<MyApp> {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeNotifierProvider);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      if (l10n != null) {
-        NotificationService.updateChannelLocalization(
-          cvChannelName: l10n.notificationChannelCVTitle,
-          cvChannelDesc: l10n.notificationChannelCVDesc,
-          generalChannelName: l10n.notificationChannelGeneralTitle,
-          generalChannelDesc: l10n.notificationChannelGeneralDesc,
-        );
-      }
-    });
-
     return MaterialApp.router(
       title: 'CV Master',
       debugShowCheckedModeBanner: false,
       theme: CleverTheme.lightTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
-      builder: (context, child) =>
-          ConnectivityGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null && _lastLocalizedChannelLang != locale.languageCode) {
+          _lastLocalizedChannelLang = locale.languageCode;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            NotificationService.updateChannelLocalization(
+              cvChannelName: l10n.notificationChannelCVTitle,
+              cvChannelDesc: l10n.notificationChannelCVDesc,
+              generalChannelName: l10n.notificationChannelGeneralTitle,
+              generalChannelDesc: l10n.notificationChannelGeneralDesc,
+            );
+          });
+        }
+        return ConnectivityGate(child: child ?? const SizedBox.shrink());
+      },
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,

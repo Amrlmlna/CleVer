@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../../common/widgets/clever/clever_mascot.dart';
 import '../../common/widgets/clever/clever_sheet.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import '../providers/login_controller.dart';
+import '../widgets/email_verification_bottom_sheet.dart';
 import '../widgets/forgot_password_bottom_sheet.dart';
 
 class CleverLoginPage extends ConsumerStatefulWidget {
@@ -37,6 +39,23 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
     super.dispose();
   }
 
+  bool _isReturnFlow(BuildContext context) {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['return'] == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _completeAuth() {
+    if (!mounted) return;
+    if (_isReturnFlow(context) && context.canPop()) {
+      context.pop(true);
+    } else {
+      context.push(AppRoutes.onboardingLoading);
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
@@ -49,7 +68,19 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
     setState(() => _submitting = false);
 
     if (success) {
-      context.push(AppRoutes.onboardingLoading);
+      final fbUser = fb.FirebaseAuth.instance.currentUser;
+      final isUnverifiedPassword =
+          fbUser != null &&
+          fbUser.providerData.any((p) => p.providerId == 'password') &&
+          !fbUser.emailVerified;
+      if (isUnverifiedPassword) {
+        await EmailVerificationBottomSheet.show(
+          context,
+          onVerified: _completeAuth,
+        );
+      } else {
+        _completeAuth();
+      }
     }
   }
 
@@ -62,7 +93,7 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
     setState(() => _submitting = false);
 
     if (success) {
-      context.push(AppRoutes.onboardingLoading);
+      _completeAuth();
     }
   }
 
@@ -119,96 +150,109 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: CleverSheet(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(21, 16, 20, 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CleverGoogleButton(
-                        label: l10n.cleverGoogleSignIn,
-                        onTap: _submitting ? null : _signInWithGoogle,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: CleverSpacing.space16,
-                        ),
-                        child: CleverDivider(label: l10n.or),
-                      ),
-                      _Field(
-                        controller: _email,
-                        hint: l10n.email,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (v) {
-                          final email = v?.trim() ?? '';
-                          if (email.isEmpty) return l10n.requiredField;
-                          if (!email.contains('@')) {
-                            return l10n.cleverEmailInvalid;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: CleverSpacing.space16),
-                      _Field(
-                        controller: _password,
-                        hint: l10n.password,
-                        obscureText: true,
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? l10n.requiredField
-                            : null,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () =>
-                              ForgotPasswordBottomSheet.show(context),
-                          style: TextButton.styleFrom(
-                            foregroundColor: CleverColors.textPrimary,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+              ),
+              child: CleverSheet(
+                child: Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(21, 16, 20, 24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CleverGoogleButton(
+                            label: l10n.cleverGoogleSignIn,
+                            onTap: _submitting ? null : _signInWithGoogle,
+                          ),
+                          Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: CleverSpacing.space8,
+                              vertical: CleverSpacing.space16,
+                            ),
+                            child: CleverDivider(label: l10n.or),
+                          ),
+                          _Field(
+                            controller: _email,
+                            hint: l10n.email,
+                            keyboardType: TextInputType.emailAddress,
+                            validator: (v) {
+                              final email = v?.trim() ?? '';
+                              if (email.isEmpty) return l10n.requiredField;
+                              if (!email.contains('@')) {
+                                return l10n.cleverEmailInvalid;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: CleverSpacing.space16),
+                          _Field(
+                            controller: _password,
+                            hint: l10n.password,
+                            obscureText: true,
+                            onSubmitted: (_) => _submit(),
+                            validator: (v) => (v == null || v.isEmpty)
+                                ? l10n.requiredField
+                                : null,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () =>
+                                  ForgotPasswordBottomSheet.show(context),
+                              style: TextButton.styleFrom(
+                                foregroundColor: CleverColors.textPrimary,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: CleverSpacing.space8,
+                                ),
+                              ),
+                              child: Text(
+                                l10n.forgotPassword,
+                                style: CleverTypography.bodyStrong.copyWith(
+                                  color: CleverColors.textPrimary,
+                                ),
+                              ),
                             ),
                           ),
-                          child: Text(
-                            l10n.forgotPassword,
-                            style: CleverTypography.bodyStrong.copyWith(
-                              color: CleverColors.textPrimary,
-                            ),
+                          const SizedBox(height: CleverSpacing.space8),
+                          CleverButton(
+                            label: l10n.login,
+                            onTap: _submit,
+                            busy: _submitting,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: CleverSpacing.space8),
-                      CleverButton(
-                        label: l10n.login,
-                        onTap: _submit,
-                        busy: _submitting,
-                      ),
-                      const SizedBox(height: CleverSpacing.space16),
-                      TextButton(
-                        onPressed: () => context.push(AppRoutes.signup),
-                        style: TextButton.styleFrom(
-                          foregroundColor: CleverColors.textPrimary,
-                          padding: EdgeInsets.zero,
-                        ),
-                        child: Text.rich(
-                          TextSpan(
-                            text: '${l10n.dontHaveAccount} ',
-                            children: [
+                          const SizedBox(height: CleverSpacing.space16),
+                          TextButton(
+                            onPressed: () => context.pushReplacement(
+                              _isReturnFlow(context)
+                                  ? '${AppRoutes.signup}?return=1'
+                                  : AppRoutes.signup,
+                            ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: CleverColors.textPrimary,
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: Text.rich(
                               TextSpan(
-                                text: l10n.signUp,
+                                text: '${l10n.dontHaveAccount} ',
+                                children: [
+                                  TextSpan(
+                                    text: l10n.signUp,
+                                    style: CleverTypography.h4Weight(
+                                      FontWeight.w600,
+                                    ).copyWith(color: CleverColors.textPrimary),
+                                  ),
+                                ],
                                 style: CleverTypography.h4Weight(
-                                  FontWeight.w600,
+                                  FontWeight.w400,
                                 ).copyWith(color: CleverColors.textPrimary),
                               ),
-                            ],
-                            style: CleverTypography.h4Weight(
-                              FontWeight.w400,
-                            ).copyWith(color: CleverColors.textPrimary),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -227,6 +271,7 @@ class _Field extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType,
     this.validator,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -234,6 +279,7 @@ class _Field extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +289,7 @@ class _Field extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       validator: validator,
+      onSubmitted: onSubmitted,
       textInputAction: obscureText
           ? TextInputAction.done
           : TextInputAction.next,

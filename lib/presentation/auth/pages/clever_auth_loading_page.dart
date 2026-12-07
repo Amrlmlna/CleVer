@@ -30,9 +30,21 @@ class CleverAuthLoadingPage extends ConsumerStatefulWidget {
 
 class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
   bool _navigated = false;
+  bool _cancelled = false;
+
+  Future<void> _handleCancel() async {
+    if (_cancelled) return;
+    _cancelled = true;
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+    } catch (_) {}
+    if (mounted) {
+      context.go(AppRoutes.onboarding);
+    }
+  }
 
   Future<void> _navigateIfSignedIn(AppUser? user) async {
-    if (user == null || _navigated || !mounted) return;
+    if (user == null || _navigated || _cancelled || !mounted) return;
     _navigated = true;
 
     final onboarded = ref.read(onboardingProvider);
@@ -50,6 +62,7 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
         await ref.read(profileSyncProvider).initialCloudFetch(user.uid);
       } catch (_) {}
 
+      if (!mounted || _cancelled) return;
       final profile = ref.read(masterProfileProvider);
       final hasCloudProfile =
           profile != null &&
@@ -65,7 +78,7 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || _cancelled) return;
     context.go(route);
   }
 
@@ -90,9 +103,11 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
       _navigateIfSignedIn(next.value);
     });
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: Stack(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: CleverColors.bgCanvas,
+        body: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned(
@@ -135,7 +150,7 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
             left: 36,
             bottom: 32 + padding.bottom,
             child: TextButton(
-              onPressed: () => Navigator.of(context).maybePop(),
+              onPressed: _handleCancel,
               style: TextButton.styleFrom(
                 foregroundColor: CleverColors.textOnDark,
                 padding: EdgeInsets.zero,
@@ -149,6 +164,7 @@ class _CleverAuthLoadingPageState extends ConsumerState<CleverAuthLoadingPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
