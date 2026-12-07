@@ -5,6 +5,7 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_button.dart';
+import '../../../common/widgets/clever/clever_sheet.dart';
 
 /// The "tambah" action sheet (staging 783:1941): the section sheet's
 /// header "+" opens it; "dari career bank" continues into the picker,
@@ -168,31 +169,23 @@ class BankPickerSheet<T> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(height: 16),
-                  Container(
-                    width: 47,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: CleverColors.surfaceInverse,
-                      borderRadius: BorderRadius.circular(2),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 16, 20, 0),
+                    child: CleverSheetHeader(
+                      handleColor: CleverColors.surfaceInverse,
+                      onClose: () => Navigator.of(sheetContext).pop(),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 12, 20, 0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.tambahFromBank,
-                            style: CleverTypography.h2.copyWith(
-                              color: CleverColors.textPrimary,
-                            ),
-                          ),
+                    padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.tambahFromBank,
+                        style: CleverTypography.h2.copyWith(
+                          color: CleverColors.textPrimary,
                         ),
-                        _CloseButton(
-                          onTap: () => Navigator.of(sheetContext).pop(),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   Padding(
@@ -358,36 +351,6 @@ class _PickerRow extends StatelessWidget {
                   : null,
             ),
           ],
-        ),
-      ),
-      ),
-    );
-  }
-}
-
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: AppLocalizations.of(context)!.close,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: CleverColors.surfaceSelected,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.close_rounded,
-          size: 18,
-          color: CleverColors.textPrimary,
         ),
       ),
       ),

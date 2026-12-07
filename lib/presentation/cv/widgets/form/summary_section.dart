@@ -68,12 +68,6 @@ class SummarySection extends StatelessWidget {
               ),
             ),
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return l10n.summaryEmpty;
-            }
-            return null;
-          },
         ),
       ],
     );

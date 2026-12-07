@@ -141,170 +141,186 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     );
   }
 
-  Future<void> _openExperience() {
-    final l10n = AppLocalizations.of(context)!;
-    unawaited(
-      AnalyticsService().trackSectionSheetOpened(section: 'experience'),
-    );
+  Future<void> _openSectionSheet({
+    required String section,
+    required Future<void> Function(
+      Widget Function() contentBuilder,
+      VoidCallback onSave,
+    )
+    openSheet,
+    required Widget Function() formBuilder,
+    required int Function() unusedCount,
+    required Future<void> Function() onPickFromBank,
+    double bottomSpacing = 0,
+  }) {
+    unawaited(AnalyticsService().trackSectionSheetOpened(section: section));
     return _open(
-      () => ReviewSheets.experience(
-        context,
-        refresh: _sheetRevision,
-        contentBuilder: () => Column(
+      () => openSheet(
+        () => Column(
           children: [
-            ExperienceListForm(
-              experiences: widget.experience,
-              onChanged: (v) {
-                widget.onExperienceChanged(v);
-                _sheetRevision.value++;
-              },
-              onAddOverride: () => TambahSheet.show(
-                context,
-                onPickFromBank: _pickExperienceFromBank,
-                onCreateNew: _addNewExperience,
-              ),
-              removeConfirmTitle: l10n.removeFromCvTitle,
-              removeConfirmAction: l10n.removeFromCvAction,
-              onRemoveConfirmed: () => unawaited(
-                AnalyticsService().trackCvItemRemoved(section: 'experience'),
-              ),
-            ),
-            _bankOpenerIfAny(
-              unused: _unusedExperienceCount(),
-              onPick: _pickExperienceFromBank,
-            ),
+            formBuilder(),
+            _bankOpenerIfAny(unused: unusedCount(), onPick: onPickFromBank),
+            if (bottomSpacing > 0) SizedBox(height: bottomSpacing),
           ],
         ),
-        onSave: _persistEditsToBank,
+        _persistEditsToBank,
       ),
+    );
+  }
+
+  Future<void> _openExperience() {
+    final l10n = AppLocalizations.of(context)!;
+    return _openSectionSheet(
+      section: 'experience',
+      openSheet: (contentBuilder, onSave) => ReviewSheets.experience(
+        context,
+        refresh: _sheetRevision,
+        contentBuilder: contentBuilder,
+        onSave: onSave,
+      ),
+      formBuilder: () => ExperienceListForm(
+        experiences: widget.experience,
+        onChanged: (v) {
+          widget.onExperienceChanged(v);
+          _sheetRevision.value++;
+        },
+        onAddOverride: () => TambahSheet.show(
+          context,
+          onPickFromBank: _pickExperienceFromBank,
+          onCreateNew: _addNewExperience,
+        ),
+        removeConfirmTitle: l10n.removeFromCvTitle,
+        removeConfirmAction: l10n.removeFromCvAction,
+        onRemoveConfirmed: () => unawaited(
+          AnalyticsService().trackCvItemRemoved(section: 'experience'),
+        ),
+      ),
+      unusedCount: () => _unusedCount(
+        (b) => b.experience,
+        CvBankMembership.unusedBankExperiences,
+        widget.experience,
+      ),
+      onPickFromBank: _pickExperienceFromBank,
     );
   }
 
   Future<void> _openEducation() {
     final l10n = AppLocalizations.of(context)!;
-    unawaited(
-      AnalyticsService().trackSectionSheetOpened(section: 'education'),
-    );
-    return _open(
-      () => ReviewSheets.education(
+    return _openSectionSheet(
+      section: 'education',
+      openSheet: (contentBuilder, onSave) => ReviewSheets.education(
         context,
         refresh: _sheetRevision,
-        contentBuilder: () => Column(
-          children: [
-            EducationListForm(
-              education: widget.education,
-              onChanged: (v) {
-                widget.onEducationChanged(v);
-                _sheetRevision.value++;
-              },
-              onAddOverride: () => TambahSheet.show(
-                context,
-                onPickFromBank: _pickEducationFromBank,
-                onCreateNew: _addNewEducation,
-              ),
-              removeConfirmTitle: l10n.removeFromCvTitle,
-              removeConfirmAction: l10n.removeFromCvAction,
-              onRemoveConfirmed: () => unawaited(
-                AnalyticsService().trackCvItemRemoved(section: 'education'),
-              ),
-            ),
-            _bankOpenerIfAny(
-              unused: _unusedEducationCount(),
-              onPick: _pickEducationFromBank,
-            ),
-          ],
-        ),
-        onSave: _persistEditsToBank,
+        contentBuilder: contentBuilder,
+        onSave: onSave,
       ),
+      formBuilder: () => EducationListForm(
+        education: widget.education,
+        onChanged: (v) {
+          widget.onEducationChanged(v);
+          _sheetRevision.value++;
+        },
+        onAddOverride: () => TambahSheet.show(
+          context,
+          onPickFromBank: _pickEducationFromBank,
+          onCreateNew: _addNewEducation,
+        ),
+        removeConfirmTitle: l10n.removeFromCvTitle,
+        removeConfirmAction: l10n.removeFromCvAction,
+        onRemoveConfirmed: () => unawaited(
+          AnalyticsService().trackCvItemRemoved(section: 'education'),
+        ),
+      ),
+      unusedCount: () => _unusedCount(
+        (b) => b.education,
+        CvBankMembership.unusedBankEducation,
+        widget.education,
+      ),
+      onPickFromBank: _pickEducationFromBank,
     );
   }
 
   Future<void> _openCertifications() {
     final l10n = AppLocalizations.of(context)!;
-    unawaited(
-      AnalyticsService().trackSectionSheetOpened(section: 'certifications'),
-    );
-    return _open(
-      () => ReviewSheets.certifications(
+    return _openSectionSheet(
+      section: 'certifications',
+      openSheet: (contentBuilder, onSave) => ReviewSheets.certifications(
         context,
         refresh: _sheetRevision,
-        contentBuilder: () => Column(
-          children: [
-            CertificationListForm(
-              certifications: widget.certifications,
-              onChanged: (v) {
-                widget.onCertificationsChanged(v);
-                _sheetRevision.value++;
-              },
-              onAddOverride: () => TambahSheet.show(
-                context,
-                onPickFromBank: _pickCertificationsFromBank,
-                onCreateNew: _addNewCertification,
-              ),
-              removeConfirmTitle: l10n.removeFromCvTitle,
-              removeConfirmAction: l10n.removeFromCvAction,
-              onRemoveConfirmed: () => unawaited(
-                AnalyticsService().trackCvItemRemoved(section: 'certifications'),
-              ),
-            ),
-            _bankOpenerIfAny(
-              unused: _unusedCertificationsCount(),
-              onPick: _pickCertificationsFromBank,
-            ),
-          ],
-        ),
-        onSave: _persistEditsToBank,
+        contentBuilder: contentBuilder,
+        onSave: onSave,
       ),
+      formBuilder: () => CertificationListForm(
+        certifications: widget.certifications,
+        onChanged: (v) {
+          widget.onCertificationsChanged(v);
+          _sheetRevision.value++;
+        },
+        onAddOverride: () => TambahSheet.show(
+          context,
+          onPickFromBank: _pickCertificationsFromBank,
+          onCreateNew: _addNewCertification,
+        ),
+        removeConfirmTitle: l10n.removeFromCvTitle,
+        removeConfirmAction: l10n.removeFromCvAction,
+        onRemoveConfirmed: () => unawaited(
+          AnalyticsService().trackCvItemRemoved(section: 'certifications'),
+        ),
+      ),
+      unusedCount: () => _unusedCount(
+        (b) => b.certifications,
+        CvBankMembership.unusedBankCertifications,
+        widget.certifications,
+      ),
+      onPickFromBank: _pickCertificationsFromBank,
     );
   }
 
   Future<void> _openSkills() {
-    unawaited(AnalyticsService().trackSectionSheetOpened(section: 'skills'));
-    return _open(
-      () => ReviewSheets.skills(
+    return _openSectionSheet(
+      section: 'skills',
+      openSheet: (contentBuilder, onSave) => ReviewSheets.skills(
         context,
         refresh: _sheetRevision,
-        contentBuilder: () => Column(
-          children: [
-            SkillsInputForm(
-              skills: widget.skills,
-              onChanged: (v) {
-                widget.onSkillsChanged(v);
-                _sheetRevision.value++;
-              },
-              onAddOverride: () => TambahSheet.show(
-                context,
-                onPickFromBank: _pickSkillsFromBank,
-                onCreateNew: _addNewSkill,
-              ),
-              onRemoveConfirmed: () => unawaited(
-                AnalyticsService().trackCvItemRemoved(section: 'skills'),
-              ),
-            ),
-            _bankOpenerIfAny(
-              unused: _unusedSkillsCount(),
-              onPick: _pickSkillsFromBank,
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
-        onSave: _persistEditsToBank,
+        contentBuilder: contentBuilder,
+        onSave: onSave,
       ),
+      formBuilder: () => SkillsInputForm(
+        skills: widget.skills,
+        onChanged: (v) {
+          widget.onSkillsChanged(v);
+          _sheetRevision.value++;
+        },
+        onAddOverride: () => TambahSheet.show(
+          context,
+          onPickFromBank: _pickSkillsFromBank,
+          onCreateNew: _addNewSkill,
+        ),
+        onRemoveConfirmed: () =>
+            unawaited(AnalyticsService().trackCvItemRemoved(section: 'skills')),
+      ),
+      unusedCount: () => _unusedCount(
+        (b) => b.skills,
+        CvBankMembership.unusedBankSkills,
+        widget.skills,
+      ),
+      onPickFromBank: _pickSkillsFromBank,
+      bottomSpacing: 24,
     );
   }
 
-  // ---------- tambah: buat baru (dedup mirrors the shared forms) ----------
+  // ---------- tambah: buat baru (dedup aligned with CvBankMembership) ----------
 
-  Future<void> _addNewExperience() async {
-    final result = await ExperienceBottomSheet.show(context);
+  Future<void> _addNewItem<T>({
+    required String section,
+    required Future<T?> Function() openSheet,
+    required List<T> current,
+    required bool Function(List<T>, T) contains,
+    required ValueChanged<List<T>> onChanged,
+  }) async {
+    final result = await openSheet();
     if (result == null) return;
-    final isDuplicate = widget.experience.any(
-      (e) =>
-          e.jobTitle.toLowerCase() == result.jobTitle.toLowerCase() &&
-          e.companyName.toLowerCase() == result.companyName.toLowerCase() &&
-          e.startDate == result.startDate,
-    );
-    if (isDuplicate) {
+    if (contains(current, result)) {
       if (!mounted) return;
       CustomSnackBar.showWarning(
         context,
@@ -312,106 +328,72 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       );
       return;
     }
-    widget.onExperienceChanged([...widget.experience, result]);
+    onChanged([...current, result]);
     _sheetRevision.value++;
-    unawaited(
-      AnalyticsService().trackCvManualItemCreated(section: 'experience'),
-    );
+    unawaited(AnalyticsService().trackCvManualItemCreated(section: section));
     if (mounted) setState(() {});
   }
 
-  Future<void> _addNewEducation() async {
-    final result = await EducationBottomSheet.show(context);
-    if (result == null) return;
-    final isDuplicate = widget.education.any(
-      (e) =>
-          e.schoolName.toLowerCase() == result.schoolName.toLowerCase() &&
-          e.degree.toLowerCase() == result.degree.toLowerCase(),
-    );
-    if (isDuplicate) {
-      if (!mounted) return;
-      CustomSnackBar.showWarning(
-        context,
-        AppLocalizations.of(context)!.cvDataExists,
-      );
-      return;
-    }
-    widget.onEducationChanged([...widget.education, result]);
-    _sheetRevision.value++;
-    unawaited(
-      AnalyticsService().trackCvManualItemCreated(section: 'education'),
-    );
-    if (mounted) setState(() {});
-  }
+  Future<void> _addNewExperience() => _addNewItem<Experience>(
+    section: 'experience',
+    openSheet: () => ExperienceBottomSheet.show(context),
+    current: widget.experience,
+    contains: CvBankMembership.containsExperience,
+    onChanged: widget.onExperienceChanged,
+  );
 
-  Future<void> _addNewCertification() async {
-    final result = await CertificationBottomSheet.show(context);
-    if (result == null) return;
-    final isDuplicate = widget.certifications.any(
-      (c) =>
-          c.name.toLowerCase() == result.name.toLowerCase() &&
-          c.issuer.toLowerCase() == result.issuer.toLowerCase(),
-    );
-    if (isDuplicate) {
-      if (!mounted) return;
-      CustomSnackBar.showWarning(
-        context,
-        AppLocalizations.of(context)!.cvDataExists,
-      );
-      return;
-    }
-    widget.onCertificationsChanged([...widget.certifications, result]);
-    _sheetRevision.value++;
-    unawaited(
-      AnalyticsService().trackCvManualItemCreated(section: 'certifications'),
-    );
-    if (mounted) setState(() {});
-  }
+  Future<void> _addNewEducation() => _addNewItem<Education>(
+    section: 'education',
+    openSheet: () => EducationBottomSheet.show(context),
+    current: widget.education,
+    contains: CvBankMembership.containsEducation,
+    onChanged: widget.onEducationChanged,
+  );
 
-  Future<void> _addNewSkill() async {
-    final result = await SkillsBottomSheet.show(context, widget.skills);
-    if (result == null) return;
-    if (CvBankMembership.containsSkill(widget.skills, result)) {
-      if (!mounted) return;
-      CustomSnackBar.showWarning(
-        context,
-        AppLocalizations.of(context)!.cvDataExists,
-      );
-      return;
-    }
-    widget.onSkillsChanged([...widget.skills, result]);
-    _sheetRevision.value++;
-    unawaited(AnalyticsService().trackCvManualItemCreated(section: 'skills'));
-    if (mounted) setState(() {});
-  }
+  Future<void> _addNewCertification() => _addNewItem<Certification>(
+    section: 'certifications',
+    openSheet: () => CertificationBottomSheet.show(context),
+    current: widget.certifications,
+    contains: CvBankMembership.containsCertification,
+    onChanged: widget.onCertificationsChanged,
+  );
+
+  Future<void> _addNewSkill() => _addNewItem<Skill>(
+    section: 'skills',
+    openSheet: () => SkillsBottomSheet.show(context, widget.skills),
+    current: widget.skills,
+    contains: CvBankMembership.containsSkill,
+    onChanged: widget.onSkillsChanged,
+  );
 
   // ---------- tambah: dari career bank ----------
 
-  Future<void> _pickExperienceFromBank() async {
-    final bank =
-        ref.read(masterProfileProvider)?.experience ?? const <Experience>[];
-    await BankPickerSheet.show<Experience>(
+  Future<void> _pickFromBank<T>({
+    required String section,
+    required List<T> bank,
+    required List<T> current,
+    required bool Function(List<T>, T) contains,
+    required String Function(T) titleOf,
+    required String Function(T) metaOf,
+    required VoidCallback onCreateNew,
+    required ValueChanged<List<T>> onChanged,
+  }) async {
+    await BankPickerSheet.show<T>(
       context,
       bank: bank,
-      isUsed: (b) => CvBankMembership.containsExperience(widget.experience, b),
-      titleOf: (b) => b.jobTitle,
-      metaOf: (b) => [
-        if (b.companyName.trim().isNotEmpty) b.companyName,
-        if (b.startDate.trim().isNotEmpty)
-          ((b.endDate?.trim().isNotEmpty ?? false))
-              ? '${b.startDate} – ${b.endDate}'
-              : b.startDate,
-      ].join(' · '),
+      isUsed: (b) => contains(current, b),
+      titleOf: titleOf,
+      metaOf: metaOf,
       emptyMessage: bank.isEmpty
           ? AppLocalizations.of(context)!.pickerEmptyBank
           : AppLocalizations.of(context)!.pickerAllUsed,
-      onCreateNew: bank.isEmpty ? _addNewExperience : null,
+      onCreateNew: bank.isEmpty ? onCreateNew : null,
       onCommit: (picked) {
-        widget.onExperienceChanged([...widget.experience, ...picked]);
+        onChanged([...current, ...picked]);
         _sheetRevision.value++;
         unawaited(
           AnalyticsService().trackCvItemAddedFromBank(
-            section: 'experience',
+            section: section,
             count: picked.length,
           ),
         );
@@ -420,126 +402,76 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _pickEducationFromBank() async {
-    final bank =
-        ref.read(masterProfileProvider)?.education ?? const <Education>[];
-    await BankPickerSheet.show<Education>(
-      context,
-      bank: bank,
-      isUsed: (b) => CvBankMembership.containsEducation(widget.education, b),
-      titleOf: (b) => b.schoolName,
-      metaOf: (b) => [
-        if (b.degree.trim().isNotEmpty) b.degree,
-        if (b.startDate.trim().isNotEmpty)
-          ((b.endDate?.trim().isNotEmpty ?? false))
-              ? '${b.startDate} – ${b.endDate}'
-              : b.startDate,
-      ].join(' · '),
-      emptyMessage: bank.isEmpty
-          ? AppLocalizations.of(context)!.pickerEmptyBank
-          : AppLocalizations.of(context)!.pickerAllUsed,
-      onCreateNew: bank.isEmpty ? _addNewEducation : null,
-      onCommit: (picked) {
-        widget.onEducationChanged([...widget.education, ...picked]);
-        _sheetRevision.value++;
-        unawaited(
-          AnalyticsService().trackCvItemAddedFromBank(
-            section: 'education',
-            count: picked.length,
-          ),
-        );
-      },
-    );
-    if (mounted) setState(() {});
+  String _formatPeriod(String startDate, String? endDate) {
+    if (startDate.trim().isEmpty) return '';
+    return (endDate?.trim().isNotEmpty ?? false)
+        ? '$startDate – $endDate'
+        : startDate;
   }
 
-  Future<void> _pickCertificationsFromBank() async {
-    final bank = ref.read(masterProfileProvider)?.certifications ??
-        const <Certification>[];
-    await BankPickerSheet.show<Certification>(
-      context,
-      bank: bank,
-      isUsed: (b) =>
-          CvBankMembership.containsCertification(widget.certifications, b),
-      titleOf: (b) => b.name,
-      metaOf: (b) =>
-          [if (b.issuer.trim().isNotEmpty) b.issuer, '${b.date.year}']
-              .join(' · '),
-      emptyMessage: bank.isEmpty
-          ? AppLocalizations.of(context)!.pickerEmptyBank
-          : AppLocalizations.of(context)!.pickerAllUsed,
-      onCreateNew: bank.isEmpty ? _addNewCertification : null,
-      onCommit: (picked) {
-        widget.onCertificationsChanged([...widget.certifications, ...picked]);
-        _sheetRevision.value++;
-        unawaited(
-          AnalyticsService().trackCvItemAddedFromBank(
-            section: 'certifications',
-            count: picked.length,
-          ),
-        );
-      },
-    );
-    if (mounted) setState(() {});
-  }
+  Future<void> _pickExperienceFromBank() => _pickFromBank<Experience>(
+    section: 'experience',
+    bank: ref.read(masterProfileProvider)?.experience ?? const <Experience>[],
+    current: widget.experience,
+    contains: CvBankMembership.containsExperience,
+    titleOf: (b) => b.jobTitle,
+    metaOf: (b) => [
+      if (b.companyName.trim().isNotEmpty) b.companyName,
+      if (b.startDate.trim().isNotEmpty) _formatPeriod(b.startDate, b.endDate),
+    ].join(' · '),
+    onCreateNew: _addNewExperience,
+    onChanged: widget.onExperienceChanged,
+  );
 
-  Future<void> _pickSkillsFromBank() async {
-    final bank = ref.read(masterProfileProvider)?.skills ?? const <Skill>[];
-    await BankPickerSheet.show<Skill>(
-      context,
-      bank: bank,
-      isUsed: (b) => CvBankMembership.containsSkill(widget.skills, b),
-      titleOf: (b) => b.name,
-      metaOf: (_) => '',
-      emptyMessage: bank.isEmpty
-          ? AppLocalizations.of(context)!.pickerEmptyBank
-          : AppLocalizations.of(context)!.pickerAllUsed,
-      onCreateNew: bank.isEmpty ? _addNewSkill : null,
-      onCommit: (picked) {
-        widget.onSkillsChanged([...widget.skills, ...picked]);
-        _sheetRevision.value++;
-        unawaited(
-          AnalyticsService().trackCvItemAddedFromBank(
-            section: 'skills',
-            count: picked.length,
-          ),
-        );
-      },
-    );
-    if (mounted) setState(() {});
-  }
+  Future<void> _pickEducationFromBank() => _pickFromBank<Education>(
+    section: 'education',
+    bank: ref.read(masterProfileProvider)?.education ?? const <Education>[],
+    current: widget.education,
+    contains: CvBankMembership.containsEducation,
+    titleOf: (b) => b.schoolName,
+    metaOf: (b) => [
+      if (b.degree.trim().isNotEmpty) b.degree,
+      if (b.startDate.trim().isNotEmpty) _formatPeriod(b.startDate, b.endDate),
+    ].join(' · '),
+    onCreateNew: _addNewEducation,
+    onChanged: widget.onEducationChanged,
+  );
+
+  Future<void> _pickCertificationsFromBank() => _pickFromBank<Certification>(
+    section: 'certifications',
+    bank:
+        ref.read(masterProfileProvider)?.certifications ??
+        const <Certification>[],
+    current: widget.certifications,
+    contains: CvBankMembership.containsCertification,
+    titleOf: (b) => b.name,
+    metaOf: (b) =>
+        [if (b.issuer.trim().isNotEmpty) b.issuer, '${b.date.year}'].join(' · '),
+    onCreateNew: _addNewCertification,
+    onChanged: widget.onCertificationsChanged,
+  );
+
+  Future<void> _pickSkillsFromBank() => _pickFromBank<Skill>(
+    section: 'skills',
+    bank: ref.read(masterProfileProvider)?.skills ?? const <Skill>[],
+    current: widget.skills,
+    contains: CvBankMembership.containsSkill,
+    titleOf: (b) => b.name,
+    metaOf: (_) => '',
+    onCreateNew: _addNewSkill,
+    onChanged: widget.onSkillsChanged,
+  );
 
   // ---------- counts + opener card ----------
 
-  int _unusedExperienceCount() {
-    final bank = ref.read(masterProfileProvider);
-    return bank == null
-        ? 0
-        : CvBankMembership.unusedBankExperiences(bank.experience, widget.experience);
-  }
-
-  int _unusedEducationCount() {
-    final bank = ref.read(masterProfileProvider);
-    return bank == null
-        ? 0
-        : CvBankMembership.unusedBankEducation(bank.education, widget.education);
-  }
-
-  int _unusedCertificationsCount() {
-    final bank = ref.read(masterProfileProvider);
-    return bank == null
-        ? 0
-        : CvBankMembership.unusedBankCertifications(
-            bank.certifications,
-            widget.certifications,
-          );
-  }
-
-  int _unusedSkillsCount() {
-    final bank = ref.read(masterProfileProvider);
-    return bank == null
-        ? 0
-        : CvBankMembership.unusedBankSkills(bank.skills, widget.skills);
+  int _unusedCount<T>(
+    List<T> Function(UserProfile) bankOf,
+    int Function(List<T>, List<T>) countUnused,
+    List<T> used, [
+    UserProfile? bankOverride,
+  ]) {
+    final bank = bankOverride ?? ref.read(masterProfileProvider);
+    return bank == null ? 0 : countUnused(bankOf(bank), used);
   }
 
   /// "dari career bank · n entry belum dipakai" opener under the entries
@@ -651,21 +583,30 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
         ? ''
         : widget.summaryController.text.split('\n').first;
 
-    final unusedExperiences = bank == null
-        ? 0
-        : CvBankMembership.unusedBankExperiences(bank.experience, widget.experience);
-    final unusedEducation = bank == null
-        ? 0
-        : CvBankMembership.unusedBankEducation(bank.education, widget.education);
-    final unusedCertifications = bank == null
-        ? 0
-        : CvBankMembership.unusedBankCertifications(
-            bank.certifications,
-            widget.certifications,
-          );
-    final unusedSkills = bank == null
-        ? 0
-        : CvBankMembership.unusedBankSkills(bank.skills, widget.skills);
+    final unusedExperiences = _unusedCount(
+      (b) => b.experience,
+      CvBankMembership.unusedBankExperiences,
+      widget.experience,
+      bank,
+    );
+    final unusedEducation = _unusedCount(
+      (b) => b.education,
+      CvBankMembership.unusedBankEducation,
+      widget.education,
+      bank,
+    );
+    final unusedCertifications = _unusedCount(
+      (b) => b.certifications,
+      CvBankMembership.unusedBankCertifications,
+      widget.certifications,
+      bank,
+    );
+    final unusedSkills = _unusedCount(
+      (b) => b.skills,
+      CvBankMembership.unusedBankSkills,
+      widget.skills,
+      bank,
+    );
 
     return [
       _RowSpec(
