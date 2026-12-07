@@ -25,6 +25,15 @@ class RevenueCatPaywallGateway implements PaywallGateway {
   static const _mainPlacementId = 'paywall_main';
   static const _downsellPlacementId = 'paywall_downsell';
 
+  final Future<CustomerInfo> Function() _getCustomerInfo;
+  final Future<PurchaseResult> Function(PurchaseParams params) _executePurchase;
+
+  RevenueCatPaywallGateway({
+    Future<CustomerInfo> Function()? getCustomerInfo,
+    Future<PurchaseResult> Function(PurchaseParams params)? executePurchase,
+  }) : _getCustomerInfo = getCustomerInfo ?? Purchases.getCustomerInfo,
+       _executePurchase = executePurchase ?? Purchases.purchase;
+
   @override
   Future<PaywallCatalog> fetchCatalog() async {
     final results = await Future.wait([
@@ -66,40 +75,56 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     required PaywallCatalog catalog,
   }) async {
     try {
-      final changeInfo = await _resolveGoogleProductChangeInfo(package);
-      final result = await Purchases.purchase(
+      CustomerInfo? currentInfo;
+      try {
+        currentInfo = await _getCustomerInfo();
+      } catch (_) {}
+
+      final existingEntitlement =
+          currentInfo?.entitlements.all[kJobHunterEntitlementId];
+      if (isSameActivePlan(
+        entitlement: existingEntitlement,
+        targetPackage: package,
+      )) {
+        final expiry =
+            DateTime.tryParse(existingEntitlement!.expirationDate ?? '') ??
+            _fallbackExpiryForTier(tier);
+        return _buildSuccessOutcome(
+          package: package,
+          tier: tier,
+          catalog: catalog,
+          expirationDate: expiry,
+        );
+      }
+
+      final changeInfo =
+          (!kIsWeb && Platform.isAndroid && existingEntitlement != null)
+          ? buildGoogleProductChangeInfo(
+              currentProductIdentifier: existingEntitlement.productIdentifier,
+              isActive: existingEntitlement.isActive,
+              willRenew: existingEntitlement.willRenew,
+              targetPackage: package,
+            )
+          : null;
+
+      final result = await _executePurchase(
         PurchaseParams.package(
           package,
           googleProductChangeInfo: changeInfo,
         ),
       );
 
-      final entitlement = result.customerInfo.entitlements.all[kJobHunterEntitlementId];
+      final entitlement =
+          result.customerInfo.entitlements.all[kJobHunterEntitlementId];
       if (entitlement != null && entitlement.isActive) {
         final expiry =
             DateTime.tryParse(entitlement.expirationDate ?? '') ??
             _fallbackExpiryForTier(tier);
-        String? compactSavings;
-        if (tier == PaywallPlanTier.annual && catalog.monthly != null) {
-          final savings = PaywallPriceFormatter.annualSavingsAmount(
-            package,
-            catalog.monthly!,
-          );
-          if (savings > 0) {
-            compactSavings = PaywallPriceFormatter.formatCompactSavings(
-              savings,
-              samplePriceString: package.storeProduct.priceString,
-              currencyCode: package.storeProduct.currencyCode,
-            );
-          }
-        }
-        return PurchaseSuccess(
-          PaywallSuccessData(
-            package: package,
-            tier: tier,
-            expirationDate: expiry,
-            savingsCompactAmount: compactSavings,
-          ),
+        return _buildSuccessOutcome(
+          package: package,
+          tier: tier,
+          catalog: catalog,
+          expirationDate: expiry,
         );
       }
 
@@ -118,6 +143,47 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     }
   }
 
+  PurchaseSuccess _buildSuccessOutcome({
+    required Package package,
+    required PaywallPlanTier tier,
+    required PaywallCatalog catalog,
+    required DateTime expirationDate,
+  }) {
+    String? compactSavings;
+    if (tier == PaywallPlanTier.annual && catalog.monthly != null) {
+      final savings = PaywallPriceFormatter.annualSavingsAmount(
+        package,
+        catalog.monthly!,
+      );
+      if (savings > 0) {
+        compactSavings = PaywallPriceFormatter.formatCompactSavings(
+          savings,
+          samplePriceString: package.storeProduct.priceString,
+          currencyCode: package.storeProduct.currencyCode,
+        );
+      }
+    }
+    return PurchaseSuccess(
+      PaywallSuccessData(
+        package: package,
+        tier: tier,
+        expirationDate: expirationDate,
+        savingsCompactAmount: compactSavings,
+      ),
+    );
+  }
+
+  @visibleForTesting
+  static bool isSameActivePlan({
+    required EntitlementInfo? entitlement,
+    required Package targetPackage,
+  }) {
+    if (entitlement == null || !entitlement.isActive) return false;
+    final currentBase = entitlement.productIdentifier.split(':').first;
+    final targetBase = targetPackage.storeProduct.identifier.split(':').first;
+    return currentBase.isNotEmpty && currentBase == targetBase;
+  }
+
   @visibleForTesting
   static GoogleProductChangeInfo? buildGoogleProductChangeInfo({
     required String currentProductIdentifier,
@@ -126,8 +192,11 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     required Package targetPackage,
   }) {
     if (!isActive || !willRenew) return null;
+    final currentBase = currentProductIdentifier.split(':').first;
+    final targetBase = targetPackage.storeProduct.identifier.split(':').first;
     if (currentProductIdentifier.isEmpty ||
-        currentProductIdentifier == targetPackage.storeProduct.identifier) {
+        currentProductIdentifier == targetPackage.storeProduct.identifier ||
+        currentBase == targetBase) {
       return null;
     }
     // Google Play does not allow subscription replacement / time proration
@@ -139,26 +208,6 @@ class RevenueCatPaywallGateway implements PaywallGateway {
       currentProductIdentifier,
       prorationMode: GoogleProrationMode.immediateWithTimeProration,
     );
-  }
-
-  Future<GoogleProductChangeInfo?> _resolveGoogleProductChangeInfo(
-    Package targetPackage,
-  ) async {
-    if (kIsWeb || !Platform.isAndroid) return null;
-    try {
-      final customerInfo = await Purchases.getCustomerInfo();
-      final entitlement =
-          customerInfo.entitlements.all[kJobHunterEntitlementId];
-      if (entitlement == null) return null;
-      return buildGoogleProductChangeInfo(
-        currentProductIdentifier: entitlement.productIdentifier,
-        isActive: entitlement.isActive,
-        willRenew: entitlement.willRenew,
-        targetPackage: targetPackage,
-      );
-    } catch (_) {
-      return null;
-    }
   }
 
   DateTime _fallbackExpiryForTier(PaywallPlanTier tier) {
