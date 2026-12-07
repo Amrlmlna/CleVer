@@ -145,6 +145,7 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   }
 
   void _showScanDialog() {
+    if (!AuthGuard.check(context)) return;
     final l10n = AppLocalizations.of(context)!;
 
     showCleverMediaSheet(

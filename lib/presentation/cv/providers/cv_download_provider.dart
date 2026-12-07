@@ -181,6 +181,15 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           },
         );
       }
+    } else {
+      final purchased = await PaymentService.presentPaywall(
+        context,
+        source: PaywallSource.templateLocked,
+        templateId: styleId,
+      );
+      if (purchased) {
+        ref.invalidate(templatesProvider);
+      }
     }
   }
 

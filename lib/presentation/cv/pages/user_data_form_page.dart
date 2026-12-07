@@ -177,28 +177,30 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
         location: _locationController,
         birthDate: _birthDateController,
         gender: _genderController,
+        onSave: _persistEditsToBank,
       );
+      if (mounted) {
+        setState(() {});
+        await _syncDraft();
+      }
       return;
     }
     if (_summaryController.text.trim().isEmpty) {
       CustomSnackBar.showWarning(context, l10n.summaryEmpty);
-      await ReviewSheets.summary(context, controller: _summaryController);
+      await ReviewSheets.summary(
+        context,
+        controller: _summaryController,
+        onSave: _persistEditsToBank,
+      );
+      if (mounted) {
+        setState(() {});
+        await _syncDraft();
+      }
       return;
     }
 
     final profile = _buildCurrentProfile(applyDefaultSkills: true);
     await _syncDraft(profileOverride: profile);
-
-    final hasChanges = await ref
-        .read(masterProfileProvider.notifier)
-        .mergeProfile(profile);
-
-    if (hasChanges && mounted) {
-      CustomSnackBar.showSuccess(
-        context,
-        AppLocalizations.of(context)!.masterProfileUpdated,
-      );
-    }
 
     if (mounted) {
       if (!AuthGuard.check(
