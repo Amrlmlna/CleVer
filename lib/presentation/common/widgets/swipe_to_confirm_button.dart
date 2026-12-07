@@ -153,6 +153,12 @@ class _SwipeToConfirmButtonState extends State<SwipeToConfirmButton>
                                     .clamp(0.0, maxDrag);
                               });
                             },
+                      onHorizontalDragCancel: isDisabled
+                          ? null
+                          : () => setState(() {
+                              _isDragging = false;
+                              _dragPosition = 0.0;
+                            }),
                       onHorizontalDragEnd: isDisabled
                           ? null
                           : (_) {
@@ -168,6 +174,10 @@ class _SwipeToConfirmButtonState extends State<SwipeToConfirmButton>
                                 final result = widget.onConfirm?.call();
                                 if (result is Future) {
                                   result.whenComplete(_resetIfIdle);
+                                } else {
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => _resetIfIdle(),
+                                  );
                                 }
                               } else {
                                 setState(() => _dragPosition = 0.0);

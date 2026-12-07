@@ -70,12 +70,14 @@ class _UniversityPickerState extends State<UniversityPicker> {
                   surface: CleverFieldSurface.filled,
                   prefixIcon: Icons.school_outlined,
                   textInputAction: TextInputAction.next,
-                  validator: (v) =>
-                      v!.isEmpty ? AppLocalizations.of(context)!.requiredField : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? AppLocalizations.of(context)!.requiredField
+                      : null,
                 );
               },
 
           optionsViewBuilder: (context, onSelected, options) {
+            final itemList = options.toList(growable: false);
             return Align(
               alignment: Alignment.topLeft,
               child: Padding(
@@ -90,9 +92,9 @@ class _UniversityPickerState extends State<UniversityPicker> {
                     child: ListView.builder(
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
-                      itemCount: options.length,
+                      itemCount: itemList.length,
                       itemBuilder: (BuildContext context, int index) {
-                        final option = options.elementAt(index);
+                        final option = itemList[index];
                         return ListTile(
                           title: Text(
                             option,

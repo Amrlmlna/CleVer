@@ -1,9 +1,11 @@
 import 'dart:ui';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
@@ -15,6 +17,7 @@ class VoiceInputPill extends ConsumerStatefulWidget {
   final OnEntityParsed onParsed;
   final bool isCompact;
   final SpeechToText? speech;
+  final bool Function(BuildContext)? authCheck;
 
   const VoiceInputPill({
     super.key,
@@ -22,6 +25,7 @@ class VoiceInputPill extends ConsumerStatefulWidget {
     required this.onParsed,
     this.isCompact = false,
     this.speech,
+    this.authCheck,
   });
 
   @override
@@ -94,7 +98,14 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
     }
   }
 
+  bool _isAuthorized() {
+    if (widget.authCheck != null) return widget.authCheck!(context);
+    if (Firebase.apps.isEmpty) return true;
+    return AuthGuard.check(context);
+  }
+
   void _startListening() async {
+    if (!_isAuthorized()) return;
     setState(() {
       _lastWords = '';
     });
@@ -145,6 +156,13 @@ class _VoiceInputPillState extends ConsumerState<VoiceInputPill>
 
     if (!mounted || words.isEmpty) {
       if (mounted && _isProcessing) {
+        setState(() => _isProcessing = false);
+        _animationController.reverse();
+      }
+      return;
+    }
+    if (!_isAuthorized()) {
+      if (mounted) {
         setState(() => _isProcessing = false);
         _animationController.reverse();
       }

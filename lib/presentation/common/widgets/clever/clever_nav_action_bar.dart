@@ -75,7 +75,11 @@ class CleverNavActionBar extends StatelessWidget {
       ),
       child: iconNext
           ? const Icon(Icons.arrow_outward, size: 30)
-          : Text(nextLabel!),
+          : Text(
+              nextLabel!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
     );
 
     if (onBack == null) {
@@ -101,12 +105,18 @@ class CleverNavActionBar extends StatelessWidget {
               const Icon(Icons.arrow_back, size: 24),
               if (backLabel != null) ...[
                 const SizedBox(width: 7),
-                Text(backLabel!, style: CleverTypography.body),
+                Text(
+                  backLabel!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: CleverTypography.body,
+                ),
               ],
             ],
           ),
         ),
-        nextButton,
+        const SizedBox(width: CleverSpacing.space8),
+        Flexible(child: nextButton),
       ],
     );
   }

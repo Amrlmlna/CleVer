@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../auth/utils/auth_guard.dart';
 import '../../../cv/providers/cv_generation_provider.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 
@@ -35,12 +37,14 @@ class CleverDictatePanel extends ConsumerStatefulWidget {
     required this.items,
     required this.onParsed,
     this.speech,
+    this.authCheck,
   });
 
   final String entityType;
   final List<CleverDictateItem> items;
   final void Function(Map<String, dynamic> data) onParsed;
   final SpeechToText? speech;
+  final bool Function(BuildContext)? authCheck;
 
   @override
   ConsumerState<CleverDictatePanel> createState() => _CleverDictatePanelState();
@@ -99,7 +103,14 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
     }
   }
 
+  bool _isAuthorized() {
+    if (widget.authCheck != null) return widget.authCheck!(context);
+    if (Firebase.apps.isEmpty) return true;
+    return AuthGuard.check(context);
+  }
+
   Future<void> _startListening() async {
+    if (!_isAuthorized()) return;
     if (!_speechAvailable) {
       setState(
         () => _error = AppLocalizations.of(context)!.voiceSpeechUnavailable,
@@ -154,6 +165,10 @@ class _CleverDictatePanelState extends ConsumerState<CleverDictatePanel> {
       if (mounted && _processing) {
         setState(() => _processing = false);
       }
+      return;
+    }
+    if (!_isAuthorized()) {
+      if (mounted) setState(() => _processing = false);
       return;
     }
 
