@@ -5,10 +5,12 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_progress_bar.dart';
 import '../../common/widgets/clever/clever_sheet.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../data/clever_legal_doc.dart';
 import '../data/legal_doc_data.dart';
 
@@ -28,6 +30,7 @@ class CleverLegalPage extends StatefulWidget {
 class _CleverLegalPageState extends State<CleverLegalPage> {
   late PageController _controller;
   late CleverLegalDoc _doc;
+  int _currentPage = 0;
 
   @override
   void initState() {
@@ -41,6 +44,7 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.doc != widget.doc) {
       _doc = widget.doc;
+      _currentPage = 0;
       if (_controller.hasClients) {
         _controller.jumpToPage(0);
       }
@@ -58,11 +62,25 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
       : CleverLegalDoc.privacy;
 
   void _switchDoc() {
-    setState(() => _doc = _other);
+    setState(() {
+      _doc = _other;
+      _currentPage = 0;
+    });
     if (_controller.hasClients) {
       _controller.jumpToPage(0);
     }
   }
+
+  void _jumpToPage(int index) {
+    if (!_controller.hasClients) return;
+    _controller.animateToPage(
+      index,
+      duration: CleverMotion.transition,
+      curve: CleverMotion.transitionCurve,
+    );
+  }
+
+  String _two(int n) => n.toString().padLeft(2, '0');
 
   void _openReader(int sectionNumber) {
     final l10n = AppLocalizations.of(context)!;
@@ -88,55 +106,119 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
     final switchLabel = _doc == CleverLegalDoc.privacy
         ? l10n.legalSwitchToTerms
         : l10n.legalSwitchToPrivacy;
+    final safeIndex = _currentPage.clamp(0, docData.sections.length - 1);
+    final currentSection = docData.sections[safeIndex];
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: Stack(
+    return CleverPageScaffold(
+      title: docLabel.toLowerCase(),
+      showBack: true,
+      background: const Stack(
         fit: StackFit.expand,
         children: [
-          // Decorative royal-blue radial glows (Figma "Gradient glow").
-          const Positioned(top: -174, left: 30, child: _Glow()),
-          const Positioned(top: 463, left: -318, child: _Glow()),
-          SafeArea(
-            bottom: false,
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: docData.sections.length,
-              itemBuilder: (context, index) {
-                final section = docData.sections[index];
-                return _Slide(
-                  docLabel: docLabel,
-                  section: section,
+          Positioned(top: -174, left: 30, child: _Glow()),
+          Positioned(top: 463, left: -318, child: _Glow()),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              CleverSpacing.space24,
+              CleverSpacing.space16,
+              CleverSpacing.space24,
+              0,
+            ),
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final rawPage = _controller.hasClients &&
+                        _controller.position.hasContentDimensions
+                    ? (_controller.page ?? safeIndex.toDouble())
+                    : safeIndex.toDouble();
+                final progress =
+                    ((rawPage + 1) / docData.sections.length).clamp(0.0, 1.0);
+                return CleverProgressBar(
+                  index: safeIndex + 1,
                   total: docData.sections.length,
-                  versionLine: docData.versionLine,
-                  switchLabel: switchLabel,
-                  onSwitchDoc: _switchDoc,
-                  onReadFull: () => _openReader(section.number),
+                  progress: progress,
+                  height: 5,
+                  trackColor: Colors.white.withValues(alpha: 0.62),
+                  fillColor: CleverColors.textLink,
+                  labelText: '${_two(safeIndex + 1)}/${docData.sections.length}',
+                  labelStyle: CleverTypography.micro,
                 );
               },
             ),
           ),
-          // The design frames carry no exit control; pushed pages must
-          // still offer one (ported from the pages this replaces).
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Row(
-                children: [
-                  const SizedBox(width: 12),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
+          Expanded(
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: docData.sections.length,
+              onPageChanged: (index) {
+                if (_currentPage != index) {
+                  setState(() => _currentPage = index);
+                }
+              },
+              itemBuilder: (context, index) {
+                final section = docData.sections[index];
+                return _SlideContent(
+                  docLabel: docLabel,
+                  section: section,
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      bottomBarPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space8,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+      ),
+      bottomBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PageDots(
+            total: docData.sections.length,
+            activeIndex: safeIndex,
+            onSelect: _jumpToPage,
+          ),
+          const SizedBox(height: CleverSpacing.space12),
+          CleverButton(
+            label: l10n.legalReadFull,
+            labelStyle: CleverTypography.bodyStrong,
+            onTap: () => _openReader(currentSection.number),
+          ),
+          const SizedBox(height: CleverSpacing.space12),
+          Center(
+            child: TapFeedback.scale(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _switchDoc,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    switchLabel,
+                    style: CleverTypography.label.copyWith(
                       color: CleverColors.textPrimary,
-                      size: 20,
                     ),
                   ),
-                  const Spacer(),
-                ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space4),
+          Center(
+            child: Text(
+              docData.versionLine,
+              style: CleverTypography.micro.copyWith(
+                color: CleverColors.textSecondary,
               ),
             ),
           ),
@@ -169,156 +251,118 @@ class _Glow extends StatelessWidget {
   }
 }
 
-class _Slide extends StatelessWidget {
-  const _Slide({
+class _PageDots extends StatelessWidget {
+  const _PageDots({
+    required this.total,
+    required this.activeIndex,
+    required this.onSelect,
+  });
+
+  final int total;
+  final int activeIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < total; i++)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onSelect(i),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              child: AnimatedContainer(
+                duration: CleverMotion.transition,
+                curve: CleverMotion.transitionCurve,
+                width: i == activeIndex ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i == activeIndex
+                      ? CleverColors.textPrimary
+                      : CleverColors.textPrimary.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SlideContent extends StatelessWidget {
+  const _SlideContent({
     required this.docLabel,
     required this.section,
-    required this.total,
-    required this.versionLine,
-    required this.switchLabel,
-    required this.onSwitchDoc,
-    required this.onReadFull,
   });
 
   final String docLabel;
   final LegalSectionData section;
-  final int total;
-  final String versionLine;
-  final String switchLabel;
-  final VoidCallback onSwitchDoc;
-  final VoidCallback onReadFull;
 
   String _two(int n) => n.toString().padLeft(2, '0');
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final pageIndex = section.number - 1;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    // Scroll-safe slide: the Figma rhythm is preserved on tall screens,
-    // and small screens scroll instead of overflowing the Column.
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(
+      builder: (context, constraints) {
+        final doodleMaxSize = constraints.maxHeight < 300 ? 120.0 : 192.0;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            CleverSpacing.space24,
+            20,
+            CleverSpacing.space24,
+            CleverSpacing.space12,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight:
+                  (constraints.maxHeight - 32).clamp(0.0, double.infinity),
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(height: 66),
-                // Progress bar + counter (Figma ProgressBar).
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: CleverProgressBar(
-                    index: section.number,
-                    total: total,
-                    height: 5,
-                    trackColor: Colors.white.withValues(alpha: 0.62),
-                    fillColor: CleverColors.textLink,
-                    labelText: '${_two(section.number)}/$total',
-                    labelStyle: CleverTypography.micro,
-                  ),
-                ),
-                // Eyebrow + title + summary (Figma Texts).
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(31, 40, 31, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${docLabel.toUpperCase()}  ·  ${l10n.legalSectionWord.toUpperCase()} ${_two(section.number)}',
-                        style: CleverTypography.micro.copyWith(
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        section.slideTitle,
-                        style: CleverTypography.h3.copyWith(
-                          color: CleverColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        section.summary,
-                        style: CleverTypography.bodySm.copyWith(
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Doodle (Figma Visual), flexible so the bottom block
-                // stays anchored like the Figma frame.
-                Expanded(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Image.asset(
-                        section.doodle,
-                        width: 192,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                ),
-                // Page dots (Figma Group 21).
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 28),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < total; i++)
-                        Container(
-                          width: i == pageIndex ? 18 : 6,
-                          height: 6,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            color: CleverColors.textPrimary,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                // CTA pill (Figma "Baca dokumen lengkap").
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 209),
-                    child: CleverButton(
-                      label: l10n.legalReadFull,
-                      height: 58,
-                      expand: false,
-                      labelStyle: CleverTypography.bodyStrong,
-                      onTap: onReadFull,
-                    ),
-                  ),
-                ),
-                // Switch-document link.
-                Padding(
-                  padding: const EdgeInsets.only(top: 28),
-                  child: Center(
-                    child: TapFeedback.scale(
-                      child: GestureDetector(
-                        onTap: onSwitchDoc,
-                        child: Text(
-                          switchLabel,
-                          style: CleverTypography.label.copyWith(
-                            color: CleverColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(0, 30, 0, 16 + bottomInset),
-                  child: Center(
-                    child: Text(
-                      versionLine,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${docLabel.toUpperCase()}  ·  ${l10n.legalSectionWord.toUpperCase()} ${_two(section.number)}',
                       style: CleverTypography.micro.copyWith(
                         color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      section.slideTitle,
+                      style: CleverTypography.h3.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      section.summary,
+                      style: CleverTypography.bodySm.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: CleverSpacing.space16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: doodleMaxSize,
+                        maxHeight: doodleMaxSize,
+                      ),
+                      child: Image.asset(
+                        section.doodle,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -326,8 +370,8 @@ class _Slide extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

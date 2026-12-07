@@ -9,6 +9,7 @@ class CleverProgressBar extends StatelessWidget {
     super.key,
     required this.index,
     required this.total,
+    this.progress,
     this.height = 4,
     this.trackColor = CleverColors.surfaceSelected,
     this.fillColor = CleverColors.surfaceInverse,
@@ -18,6 +19,7 @@ class CleverProgressBar extends StatelessWidget {
 
   final int index;
   final int total;
+  final double? progress;
   final double height;
   final Color trackColor;
   final Color fillColor;
@@ -26,7 +28,10 @@ class CleverProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fraction = total <= 0 ? 0.0 : (index / total).clamp(0.0, 1.0);
+    final fraction = (progress ?? (total <= 0 ? 0.0 : index / total)).clamp(
+      0.0,
+      1.0,
+    );
 
     return Row(
       children: [
