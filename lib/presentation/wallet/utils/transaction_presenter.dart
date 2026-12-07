@@ -121,7 +121,7 @@ abstract final class TransactionPresenter {
     final buckets = <String, List<WalletTransaction>>{};
     for (final txn in sorted) {
       final key = DateFormat('MMMM yyyy', localeTag)
-          .format(txn.timestamp)
+          .format(txn.timestamp.toLocal())
           .toLowerCase();
       buckets.putIfAbsent(key, () => []).add(txn);
     }
@@ -137,11 +137,11 @@ abstract final class TransactionPresenter {
   }
 
   static String _formatTimestamp(DateTime dt, String? localeTag) {
-    return DateFormat('d MMM, HH:mm', localeTag).format(dt).toLowerCase();
+    return DateFormat('d MMM, HH:mm', localeTag).format(dt.toLocal()).toLowerCase();
   }
 
   static String _formatExpiryDate(DateTime dt, String? localeTag) {
-    return DateFormat('d MMM y', localeTag).format(dt).toLowerCase();
+    return DateFormat('d MMM y', localeTag).format(dt.toLocal()).toLowerCase();
   }
 
   static String _resolveEventLabel(

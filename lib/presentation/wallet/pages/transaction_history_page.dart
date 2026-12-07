@@ -9,6 +9,8 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../auth/utils/auth_guard.dart';
+import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever_page_header.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../paywall/providers/paywall_controller.dart';
@@ -59,6 +61,15 @@ class _TransactionHistoryPageState
   }
 
   Future<void> _explorePlans() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(
+      context,
+      featureTitle: l10n.authWallBuyCredits,
+      featureDescription: l10n.authWallBuyCreditsDesc,
+    )) {
+      return;
+    }
+
     final purchased = await PaymentService.presentPaywall(
       context,
       source: PaywallSource.wallet,
@@ -101,10 +112,25 @@ class _TransactionHistoryPageState
                           constraints: BoxConstraints(
                             minHeight: constraints.maxHeight,
                           ),
-                          child: Center(
-                            child: _EmptyTransactionsBody(
-                              onExplorePlans: _explorePlans,
-                            ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _EmptyTransactionsBody(
+                                onExplorePlans: _explorePlans,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  CleverSpacing.space16,
+                                  0,
+                                  CleverSpacing.space16,
+                                  CleverSpacing.space40,
+                                ),
+                                child: _TransparencyFooter(
+                                  isRestoring: _isRestoring,
+                                  onRestore: _restorePurchases,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -149,14 +175,37 @@ class _TransactionHistoryPageState
                   color: CleverColors.textPrimary,
                 ),
               ),
-              error: (_, __) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(CleverSpacing.space24),
-                  child: Text(
-                    l10n.failedToLoadTransactions,
-                    textAlign: TextAlign.center,
-                    style: CleverTypography.label.copyWith(
-                      color: CleverColors.textDanger,
+              error: (_, _) => RefreshIndicator(
+                onRefresh: _refresh,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(CleverSpacing.space24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.failedToLoadTransactions,
+                                textAlign: TextAlign.center,
+                                style: CleverTypography.label.copyWith(
+                                  color: CleverColors.textDanger,
+                                ),
+                              ),
+                              const SizedBox(height: CleverSpacing.space16),
+                              CleverButton(
+                                label: l10n.retry,
+                                onTap: _refresh,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
