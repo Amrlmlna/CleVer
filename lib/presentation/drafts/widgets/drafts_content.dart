@@ -16,6 +16,7 @@ import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/clever/clever_scroll_fade.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import 'drafts_empty_state.dart';
+import 'drafts_sheet_helpers.dart';
 
 class DraftsContent extends StatefulWidget {
   static const int foldersPerPage = 6;
@@ -479,7 +480,7 @@ class _DraftsContentState extends State<DraftsContent> {
                       final draft = pageDrafts[index];
                       final version =
                           sortedDrafts.length - (startIndex + index);
-                      final templateName = _getTemplateName(
+                      final templateName = templateDisplayName(
                         context,
                         draft.styleId,
                       );
@@ -623,65 +624,30 @@ class _DraftsContentState extends State<DraftsContent> {
     );
   }
 
-  String _getTemplateName(BuildContext context, String id) {
-    switch (id) {
-      case 'ATS':
-        return AppLocalizations.of(context)!.atsStandard;
-      case 'Creative':
-        return AppLocalizations.of(context)!.creativeDesign;
-      default:
-        return id;
-    }
-  }
-
   void _showOptions(BuildContext context, CVData draft) {
     final l10n = AppLocalizations.of(context)!;
 
-    showModalBottomSheet(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: CleverColors.bgCanvas,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CleverRadius.sheet),
+    showDraftOptionsSheet(
+      context,
+      actionsBuilder: (sheetContext) => [
+        DraftSheetActionRow(
+          icon: Icons.edit_document,
+          label: l10n.viewDrafts,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            widget.onDraftSelected(draft);
+          },
         ),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: CleverColors.textPrimary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _SheetRow(
-                icon: Icons.edit_document,
-                label: l10n.viewDrafts,
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.onDraftSelected(draft);
-                },
-              ),
-              _SheetRow(
-                icon: Icons.delete_outline,
-                label: l10n.delete,
-                danger: true,
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.onDraftDeleted(draft.id);
-                },
-              ),
-            ],
-          ),
+        DraftSheetActionRow(
+          icon: Icons.delete_outline,
+          label: l10n.delete,
+          danger: true,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            widget.onDraftDeleted(draft.id);
+          },
         ),
-      ),
+      ],
     );
   }
 
@@ -692,63 +658,28 @@ class _DraftsContentState extends State<DraftsContent> {
   ) {
     final l10n = AppLocalizations.of(context)!;
 
-    showModalBottomSheet(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: CleverColors.bgCanvas,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CleverRadius.sheet),
+    showDraftOptionsSheet(
+      context,
+      headerTitle: title,
+      actionsBuilder: (sheetContext) => [
+        DraftSheetActionRow(
+          icon: Icons.folder_open,
+          label: l10n.viewDrafts,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            widget.onFolderSelected(title);
+          },
         ),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: CleverColors.textPrimary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  title,
-                  style: CleverTypography.bodyStrong.copyWith(
-                    color: CleverColors.textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _SheetRow(
-                icon: Icons.folder_open,
-                label: l10n.viewDrafts,
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.onFolderSelected(title);
-                },
-              ),
-              _SheetRow(
-                icon: Icons.delete_sweep,
-                label: '${l10n.delete} FOLDER',
-                danger: true,
-                onTap: () {
-                  Navigator.pop(context);
-                  _confirmFolderDelete(context, title, drafts);
-                },
-              ),
-            ],
-          ),
+        DraftSheetActionRow(
+          icon: Icons.delete_sweep,
+          label: '${l10n.delete} FOLDER',
+          danger: true,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            _confirmFolderDelete(context, title, drafts);
+          },
         ),
-      ),
+      ],
     );
   }
 
@@ -767,43 +698,5 @@ class _DraftsContentState extends State<DraftsContent> {
     if (confirmed != true || !context.mounted) return;
 
     widget.onFolderDeleted(title, drafts.map((d) => d.id).toList());
-  }
-}
-
-/// One row of the draft action sheet.
-class _SheetRow extends StatelessWidget {
-  const _SheetRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = danger ? CleverColors.textDanger : CleverColors.textPrimary;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(CleverRadius.field),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(width: CleverSpacing.space16),
-            Text(
-              label,
-              style: CleverTypography.bodyStrong.copyWith(color: color),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

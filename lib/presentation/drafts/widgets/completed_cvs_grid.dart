@@ -16,6 +16,7 @@ import '../../common/widgets/clever/clever_text_field.dart';
 import '../providers/completed_cv_provider.dart';
 import 'completed_cv_card.dart';
 import 'drafts_empty_state.dart';
+import 'drafts_sheet_helpers.dart';
 
 class CompletedCVsGrid extends ConsumerStatefulWidget {
   static const int pageSize = 6;
@@ -61,18 +62,6 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
       );
-    }
-  }
-
-  String _getTemplateDisplayName(BuildContext context, String id) {
-    final l10n = AppLocalizations.of(context)!;
-    switch (id) {
-      case 'ATS':
-        return l10n.atsStandard;
-      case 'Creative':
-        return l10n.creativeDesign;
-      default:
-        return id;
     }
   }
 
@@ -204,7 +193,7 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
                     (id) => Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: CleverPill(
-                        label: _getTemplateDisplayName(context, id),
+                        label: templateDisplayName(context, id),
                         selected: _selectedTemplateFilter == id,
                         dense: true,
                         onTap: () => setState(() {

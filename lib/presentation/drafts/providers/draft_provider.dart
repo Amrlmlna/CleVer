@@ -59,19 +59,6 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     });
   }
 
-  Future<void> deleteDraftsByJobTitle(String jobTitle) async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      final drafts = await _repository.getDrafts();
-      for (final draft in drafts) {
-        if (draft.jobTitle == jobTitle) {
-          await _repository.deleteDraft(draft.id);
-        }
-      }
-      return _repository.getDrafts();
-    });
-  }
-
   Future<void> deleteDraftsByIds(Iterable<String> ids) async {
     final targetIds = ids.toSet();
     if (targetIds.isEmpty) return;
