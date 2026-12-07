@@ -5,6 +5,8 @@ import 'package:clever/core/theme/clever/clever_colors.dart';
 import 'package:clever/core/theme/clever/clever_dimensions.dart';
 import 'package:clever/core/theme/clever/clever_typography.dart';
 
+import 'clever/clever_text_field.dart';
+
 class LocationPicker extends StatefulWidget {
   final TextEditingController controller;
 
@@ -49,58 +51,14 @@ class _LocationPickerState extends State<LocationPicker> {
                       fieldTextEditingController.text = widget.controller.text;
                     }
 
-                    return TextField(
+                    return CleverTextField(
                       controller: fieldTextEditingController,
                       focusNode: focusNode,
-                      style: CleverTypography.body.copyWith(
-                        color: CleverColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context)!.locationHint,
-                        hintStyle: CleverTypography.body.copyWith(
-                          color: CleverColors.textSecondary.withValues(
-                            alpha: 0.55,
-                          ),
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.location_on,
-                          size: 22,
-                          color: CleverColors.surfaceInverse,
-                        ),
-                        filled: true,
-                        fillColor: CleverColors.bgCanvas,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 22,
-                          vertical: 16,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CleverRadius.field,
-                          ),
-                          borderSide: const BorderSide(
-                            color: CleverColors.surfaceInverse,
-                            width: CleverStrokes.hairline,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CleverRadius.field,
-                          ),
-                          borderSide: const BorderSide(
-                            color: CleverColors.surfaceInverse,
-                            width: CleverStrokes.hairline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CleverRadius.field,
-                          ),
-                          borderSide: const BorderSide(
-                            color: CleverColors.textPrimary,
-                            width: CleverStrokes.focus,
-                          ),
-                        ),
-                      ),
+                      hintText: AppLocalizations.of(context)!.locationHint,
+                      prefixIcon: Icons.location_on_outlined,
+                      surface: CleverFieldSurface.outline,
+                      textInputAction: TextInputAction.done,
+                      unfocusOnTapOutside: false,
                       onChanged: (val) {
                         widget.controller.text = val;
                       },

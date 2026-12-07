@@ -20,6 +20,8 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/utils/account_actions.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_text_field.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../drafts/providers/completed_cv_sync_provider.dart';
@@ -640,21 +642,17 @@ class _EditDisplayNameSheetState extends State<_EditDisplayNameSheet> {
             ),
           ),
           const SizedBox(height: CleverSpacing.space16),
-          TextField(
+          CleverTextField(
             controller: _controller,
-            autofocus: true,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              hintText: l10n.typeHere,
-              border: const OutlineInputBorder(),
-            ),
+            hintText: l10n.typeHere,
+            surface: CleverFieldSurface.outline,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => Navigator.pop(context, _controller.text.trim()),
           ),
           const SizedBox(height: CleverSpacing.space16),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, _controller.text.trim()),
-            child: Text(l10n.save),
+          CleverButton(
+            label: l10n.save,
+            onTap: () => Navigator.pop(context, _controller.text.trim()),
           ),
         ],
       ),

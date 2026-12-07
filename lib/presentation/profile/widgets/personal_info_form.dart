@@ -113,7 +113,7 @@ class _PersonalInfoFormState extends State<PersonalInfoForm> {
           surface: CleverFieldSurface.outline,
           prefixIcon: Icons.phone_outlined,
           keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.next,
+          textInputAction: TextInputAction.done,
         ),
         const SizedBox(height: CleverSpacing.space16),
         _buildBirthDateAndGender(context),

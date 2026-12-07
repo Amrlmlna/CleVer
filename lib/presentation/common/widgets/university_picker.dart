@@ -70,6 +70,7 @@ class _UniversityPickerState extends State<UniversityPicker> {
                   surface: CleverFieldSurface.filled,
                   prefixIcon: Icons.school_outlined,
                   textInputAction: TextInputAction.next,
+                  unfocusOnTapOutside: false,
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? AppLocalizations.of(context)!.requiredField
                       : null,

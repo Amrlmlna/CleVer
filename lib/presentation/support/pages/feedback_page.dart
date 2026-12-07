@@ -177,6 +177,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                     controller: _contactController,
                     hintText: l10n.contactHint,
                     surface: CleverFieldSurface.raised,
+                    textInputAction: TextInputAction.done,
                   ),
                   const SizedBox(height: CleverSpacing.space24),
                   CleverButton(

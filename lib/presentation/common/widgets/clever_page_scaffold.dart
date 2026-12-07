@@ -46,7 +46,7 @@ class CleverPageScaffold extends StatelessWidget {
       CleverSpacing.space24,
       CleverSpacing.space32,
     ),
-    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
+    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag,
     this.bottomBar,
     this.bottomBarPadding = const EdgeInsets.fromLTRB(
       CleverSpacing.space24,

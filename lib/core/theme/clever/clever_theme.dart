@@ -66,10 +66,10 @@ abstract final class CleverTheme {
       scaffoldBackgroundColor: CleverColors.bgCanvas,
       colorScheme: colorScheme,
       textTheme: textTheme,
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: CleverColors.bgAction,
-        selectionColor: CleverColors.surfaceField,
-        selectionHandleColor: CleverColors.bgAction,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: CleverColors.surfaceInverse,
+        selectionColor: CleverColors.surfaceInverse.withValues(alpha: 0.15),
+        selectionHandleColor: CleverColors.surfaceInverse,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: CleverColors.bgCanvas,
@@ -133,7 +133,7 @@ abstract final class CleverTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(CleverRadius.field),
           borderSide: const BorderSide(
-            color: CleverColors.bgAction,
+            color: CleverColors.surfaceInverse,
             width: CleverStrokes.focus,
           ),
         ),

@@ -37,7 +37,6 @@ class JobInputHeroCard extends StatelessWidget {
           hintText: hintText.isEmpty && controller.text.isEmpty
               ? l10n.positionHint
               : hintText,
-          autofocus: true,
           textInputAction: TextInputAction.next,
           validator: (value) =>
               value == null || value.isEmpty ? l10n.requiredFieldFriendly : null,
@@ -53,7 +52,7 @@ class JobInputHeroCard extends StatelessWidget {
         CleverTextField(
           controller: companyController,
           hintText: l10n.companyHint,
-          textInputAction: TextInputAction.done,
+          textInputAction: TextInputAction.next,
         ),
       ],
     );
