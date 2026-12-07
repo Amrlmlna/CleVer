@@ -9,8 +9,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/core/utils/custom_snackbar.dart';
 
+import '../../../core/providers/feedback_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
@@ -154,6 +156,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authStateProvider).value;
     final currentLocale = ref.watch(localeNotifierProvider);
+    final soundEnabled = ref.watch(soundEffectsProvider);
     final isIndonesian = currentLocale.languageCode == 'id';
     final templatesAsync = ref.watch(templatesProvider);
     final templates = templatesAsync.value ?? const [];
@@ -261,6 +264,27 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                 trailing: _LanguageSegmentedToggle(
                   isIndonesian: isIndonesian,
                   onSelect: _setLanguage,
+                ),
+              ),
+              ProfileRow(
+                icon: soundEnabled
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_off_rounded,
+                label: l10n.profileRowSoundEffects,
+                onTap: () {
+                  CleverFeedback.selection();
+                  ref
+                      .read(soundEffectsProvider.notifier)
+                      .setEnabled(!soundEnabled);
+                },
+                trailing: _SoundEffectsToggle(
+                  enabled: soundEnabled,
+                  onToggle: (val) {
+                    CleverFeedback.selection();
+                    ref
+                        .read(soundEffectsProvider.notifier)
+                        .setEnabled(val);
+                  },
                 ),
               ),
               ProfileRow(
@@ -416,6 +440,58 @@ class _AccountCard extends StatelessWidget {
         'assets/images/home/avatar_fallback.png',
         fit: BoxFit.cover,
       );
+}
+
+class _SoundEffectsToggle extends StatelessWidget {
+  final bool enabled;
+  final ValueChanged<bool> onToggle;
+
+  const _SoundEffectsToggle({
+    required this.enabled,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onToggle(!enabled),
+      child: AnimatedContainer(
+        duration: CleverMotion.fast,
+        curve: CleverMotion.easeOut,
+        width: 52,
+        height: 30,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: enabled
+              ? CleverColors.surfaceInverse
+              : CleverColors.bgCanvas,
+          borderRadius: BorderRadius.circular(CleverRadius.chip),
+          border: Border.all(
+            color: enabled
+                ? CleverColors.surfaceInverse
+                : CleverColors.borderSubtle.withValues(alpha: 0.7),
+            width: 1,
+          ),
+        ),
+        child: AnimatedAlign(
+          duration: CleverMotion.fast,
+          curve: CleverMotion.easeOut,
+          alignment: enabled ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: enabled
+                  ? CleverColors.textOnInverse
+                  : CleverColors.textSecondary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _LanguageSegmentedToggle extends StatelessWidget {

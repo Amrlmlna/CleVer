@@ -76,6 +76,7 @@ dependencies:
   flutter_svg: ^2.3.0
   flutter_micro_interactions: ^0.2.0
   connectivity_plus: ^6.1.0
+  audioplayers: ^6.7.1
 
 
 dev_dependencies:
@@ -110,6 +111,7 @@ flutter:
     - assets/images/
     - assets/images/home/
     - assets/images/legal/
+    - assets/audio/
     - assets/Lottie/
     - assets/ComplexShape/
 

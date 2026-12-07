@@ -1191,5 +1191,6 @@
   "draftsFolderFilteredCount": "{shown} dari {total} folder",
   "draftsItemCount": "{count} draf",
   "pdfItemCount": "{count} pdf",
-  "pdfItemFilteredCount": "{shown} dari {total} pdf"
+  "pdfItemFilteredCount": "{shown} dari {total} pdf",
+  "profileRowSoundEffects": "efek suara"
 }

@@ -56,7 +56,8 @@ class ProfileSectionCard extends StatelessWidget {
 }
 
 class ProfileRow extends StatelessWidget {
-  final String iconAsset;
+  final String? iconAsset;
+  final IconData? icon;
   final String label;
   final VoidCallback? onTap;
   final Widget? trailing;
@@ -68,24 +69,29 @@ class ProfileRow extends StatelessWidget {
 
   const ProfileRow({
     super.key,
-    required this.iconAsset,
+    this.iconAsset,
+    this.icon,
     required this.label,
     this.onTap,
     this.trailing,
     this.iconColor,
     this.showDivider = true,
-  });
+  }) : assert(iconAsset != null || icon != null);
 
   @override
   Widget build(BuildContext context) {
+    final tint = iconColor ?? CleverColors.textPrimary;
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          TintedAssetIcon(
-            asset: iconAsset,
-            color: iconColor ?? CleverColors.textPrimary,
-          ),
+          if (iconAsset != null)
+            TintedAssetIcon(
+              asset: iconAsset!,
+              color: tint,
+            )
+          else
+            Icon(icon, size: 22, color: tint),
           const SizedBox(width: CleverSpacing.space8),
           Expanded(
             child: Text(
