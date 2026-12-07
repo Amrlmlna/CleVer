@@ -94,6 +94,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   Future<void> _editDisplayName(String? currentName) async {
     final newName = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: CleverColors.textOnInverse,
       shape: const RoundedRectangleBorder(

@@ -25,6 +25,7 @@ class ProfileAvatar extends ConsumerWidget {
     return OpenContainer(
       transitionType: ContainerTransitionType.fade,
       transitionDuration: CleverMotion.sheet,
+      useRootNavigator: true,
       closedColor: Colors.transparent,
       openColor: CleverColors.bgCanvas,
       closedElevation: 0,

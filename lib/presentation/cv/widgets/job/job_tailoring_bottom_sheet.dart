@@ -17,6 +17,7 @@ class JobTailoringBottomSheet extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(

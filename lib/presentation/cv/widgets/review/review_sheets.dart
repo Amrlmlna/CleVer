@@ -32,6 +32,7 @@ class ReviewSheets {
   }) {
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(

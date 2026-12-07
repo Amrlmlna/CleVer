@@ -21,6 +21,7 @@ class TambahSheet {
 
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -149,6 +150,7 @@ class BankPickerSheet<T> {
 
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(

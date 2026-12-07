@@ -42,6 +42,7 @@ class AnalysisSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
