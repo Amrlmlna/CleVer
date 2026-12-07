@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../config/api_config.dart';
 
 class StorageService {
+  static const _requestTimeout = Duration(seconds: 30);
   static String get _uploadUrl => '${ApiConfig.baseUrl}/user/photo';
 
   Future<String?> uploadProfilePhoto(File file, String userId) async {
@@ -31,8 +32,10 @@ class StorageService {
 
       request.files.add(multipartFile);
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final streamedResponse = await request.send().timeout(_requestTimeout);
+      final response = await http.Response.fromStream(
+        streamedResponse,
+      ).timeout(_requestTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -70,8 +73,10 @@ class StorageService {
 
       request.files.add(multipartFile);
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final streamedResponse = await request.send().timeout(_requestTimeout);
+      final response = await http.Response.fromStream(
+        streamedResponse,
+      ).timeout(_requestTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -111,10 +116,12 @@ class StorageService {
   Future<void> deleteProfilePhoto(String userId) async {
     try {
       final headers = await ApiConfig.getAuthHeaders();
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.baseUrl}/user/photo'),
-        headers: headers,
-      );
+      final response = await http
+          .delete(
+            Uri.parse('${ApiConfig.baseUrl}/user/photo'),
+            headers: headers,
+          )
+          .timeout(_requestTimeout);
 
       if (response.statusCode == 200) {
         debugPrint('[StorageService] Profile photo deleted successfully');
@@ -137,7 +144,9 @@ class StorageService {
         '${ApiConfig.baseUrl}/cv/delete',
       ).replace(queryParameters: {'path': remotePath});
 
-      final response = await http.delete(uri, headers: headers);
+      final response = await http
+          .delete(uri, headers: headers)
+          .timeout(_requestTimeout);
 
       if (response.statusCode == 200) {
         debugPrint('[StorageService] GCS file deleted: $remotePath');

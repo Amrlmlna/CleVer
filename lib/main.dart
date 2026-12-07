@@ -40,56 +40,79 @@ void main() {
 /// error — both with a last-resort full restart. Raw error text stays
 /// visible below in debug builds only.
 void _configureGlobalErrorWidget() {
-  ErrorWidget.builder = (details) {
-    // FlutterErrorDetails.context is a DiagnosticsNode wrapping the
-    // failing element; unwrap it for localization / restart lookups.
-    final rawContext = details.context?.value;
-    final errorContext = rawContext is Element ? rawContext : null;
-    AppLocalizations? l10n;
-    if (errorContext != null) {
-      try {
-        l10n = AppLocalizations.of(errorContext);
-      } catch (_) {
-        l10n = null;
-      }
+  ErrorWidget.builder = (details) => buildGlobalErrorWidget(details);
+}
+
+@visibleForTesting
+Widget buildGlobalErrorWidget(
+  FlutterErrorDetails details, {
+  bool isDebug = kDebugMode,
+}) {
+  // FlutterErrorDetails.context is a DiagnosticsNode wrapping the
+  // failing element; unwrap it for localization / restart lookups.
+  final rawContext = details.context?.value;
+  final errorContext = rawContext is Element ? rawContext : null;
+  AppLocalizations? l10n;
+  if (errorContext != null) {
+    try {
+      l10n = AppLocalizations.of(errorContext);
+    } catch (_) {
+      l10n = null;
     }
+  }
 
-    // No localizations in scope — nothing copy-safe to add beyond the art.
-    if (l10n == null) return const SizedBox.shrink();
-
-    final error = details.exception;
-    final isNetwork = error is DataError &&
-        const {'network_error', 'timeout', 'server_unreachable'}.contains(
-          error.code,
-        );
-
-    final screen = CleverOfflineScreen(
-      title: isNetwork ? l10n.offlineTitle : l10n.errorGeneric,
-      message: isNetwork ? l10n.offlineMessage : l10n.errorRetryHint,
-      onRetry: errorContext == null
-          ? null
-          : () => RestartWidget.restart(errorContext),
-    );
-
-    if (!kDebugMode) return screen;
-
-    // Developers keep the real error: raw details under the branded page.
-    return Column(
-      children: [
-        Expanded(child: screen),
-        Container(
-          color: Colors.black,
-          padding: const EdgeInsets.all(8),
-          child: Text(
-            details.exception.toString(),
-            style: const TextStyle(color: Colors.red, fontSize: 10),
-            maxLines: 6,
-            overflow: TextOverflow.ellipsis,
-          ),
+  // No localizations in scope — keep raw error visible in debug builds so
+  // root/early build crashes are never silently swallowed as a blank screen.
+  if (l10n == null) {
+    if (!isDebug) return const SizedBox.shrink();
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        color: Colors.black,
+        padding: const EdgeInsets.all(16),
+        alignment: Alignment.center,
+        child: Text(
+          details.exception.toString(),
+          style: const TextStyle(color: Colors.red, fontSize: 12),
+          maxLines: 10,
+          overflow: TextOverflow.ellipsis,
         ),
-      ],
+      ),
     );
-  };
+  }
+
+  final error = details.exception;
+  final isNetwork = error is DataError &&
+      const {'network_error', 'timeout', 'server_unreachable'}.contains(
+        error.code,
+      );
+
+  final screen = CleverOfflineScreen(
+    title: isNetwork ? l10n.offlineTitle : l10n.errorGeneric,
+    message: isNetwork ? l10n.offlineMessage : l10n.errorRetryHint,
+    onRetry: errorContext == null
+        ? null
+        : () => RestartWidget.restart(errorContext),
+  );
+
+  if (!isDebug) return screen;
+
+  // Developers keep the real error: raw details under the branded page.
+  return Column(
+    children: [
+      Expanded(child: screen),
+      Container(
+        color: Colors.black,
+        padding: const EdgeInsets.all(8),
+        child: Text(
+          details.exception.toString(),
+          style: const TextStyle(color: Colors.red, fontSize: 10),
+          maxLines: 6,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ],
+  );
 }
 
 class _BootstrapResult {

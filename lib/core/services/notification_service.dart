@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -9,8 +9,46 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../data/datasources/remote_library_datasource.dart';
 import 'notification_controller.dart';
 
+typedef NotificationChannelConfig = ({
+  String cvChannelName,
+  String cvChannelDesc,
+  String generalChannelName,
+  String generalChannelDesc,
+});
+
 class NotificationService {
   static StreamSubscription<User?>? _authSub;
+  static bool _isInitialized = false;
+  static NotificationChannelConfig? _pendingChannelLocalization;
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _isInitialized = false;
+    _pendingChannelLocalization = null;
+  }
+
+  @visibleForTesting
+  static NotificationChannelConfig resolveChannelConfig({
+    String? cvChannelName,
+    String? cvChannelDesc,
+    String? generalChannelName,
+    String? generalChannelDesc,
+  }) {
+    final pending = _pendingChannelLocalization;
+    return (
+      cvChannelName: cvChannelName ?? pending?.cvChannelName ?? 'CV Generation',
+      cvChannelDesc:
+          cvChannelDesc ??
+          pending?.cvChannelDesc ??
+          'Notifications for CV generation updates',
+      generalChannelName:
+          generalChannelName ?? pending?.generalChannelName ?? 'General Alerts',
+      generalChannelDesc:
+          generalChannelDesc ??
+          pending?.generalChannelDesc ??
+          'General app notifications',
+    );
+  }
 
   static Future<void> syncFcmToken() async {
     try {
@@ -27,14 +65,21 @@ class NotificationService {
     String? generalChannelName,
     String? generalChannelDesc,
   }) async {
+    final pendingAtStart = _pendingChannelLocalization;
+    final config = resolveChannelConfig(
+      cvChannelName: cvChannelName,
+      cvChannelDesc: cvChannelDesc,
+      generalChannelName: generalChannelName,
+      generalChannelDesc: generalChannelDesc,
+    );
+
     await AwesomeNotifications().initialize(
       'resource://drawable/notification_icon',
       [
         NotificationChannel(
           channelKey: 'cv_generation',
-          channelName: cvChannelName ?? 'CV Generation',
-          channelDescription:
-              cvChannelDesc ?? 'Notifications for CV generation updates',
+          channelName: config.cvChannelName,
+          channelDescription: config.cvChannelDesc,
           defaultColor: const Color(0xFF282B4A),
           importance: NotificationImportance.High,
           channelShowBadge: true,
@@ -44,8 +89,8 @@ class NotificationService {
         ),
         NotificationChannel(
           channelKey: 'general_alerts',
-          channelName: generalChannelName ?? 'General Alerts',
-          channelDescription: generalChannelDesc ?? 'General app notifications',
+          channelName: config.generalChannelName,
+          channelDescription: config.generalChannelDesc,
           defaultColor: const Color(0xFF282B4A),
           importance: NotificationImportance.Default,
           channelShowBadge: true,
@@ -54,6 +99,12 @@ class NotificationService {
       ],
       debug: kDebugMode,
     );
+    _isInitialized = true;
+
+    final latest = _pendingChannelLocalization;
+    if (latest != null && latest != pendingAtStart) {
+      await _applyChannelLocalization(latest);
+    }
 
     await AwesomeNotifications().setListeners(
       onActionReceivedMethod: NotificationController.onActionReceivedMethod,
@@ -74,11 +125,25 @@ class NotificationService {
     required String generalChannelName,
     required String generalChannelDesc,
   }) async {
+    final config = (
+      cvChannelName: cvChannelName,
+      cvChannelDesc: cvChannelDesc,
+      generalChannelName: generalChannelName,
+      generalChannelDesc: generalChannelDesc,
+    );
+    _pendingChannelLocalization = config;
+    if (!_isInitialized) return;
+    await _applyChannelLocalization(config);
+  }
+
+  static Future<void> _applyChannelLocalization(
+    NotificationChannelConfig config,
+  ) async {
     await AwesomeNotifications().setChannel(
       NotificationChannel(
         channelKey: 'cv_generation',
-        channelName: cvChannelName,
-        channelDescription: cvChannelDesc,
+        channelName: config.cvChannelName,
+        channelDescription: config.cvChannelDesc,
         defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.High,
         channelShowBadge: true,
@@ -90,8 +155,8 @@ class NotificationService {
     await AwesomeNotifications().setChannel(
       NotificationChannel(
         channelKey: 'general_alerts',
-        channelName: generalChannelName,
-        channelDescription: generalChannelDesc,
+        channelName: config.generalChannelName,
+        channelDescription: config.generalChannelDesc,
         defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.Default,
         channelShowBadge: true,
