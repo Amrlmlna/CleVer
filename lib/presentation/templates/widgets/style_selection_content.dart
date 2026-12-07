@@ -11,6 +11,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/subscription_formatter.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../common/widgets/clever/clever_offline_screen.dart';
@@ -31,6 +32,15 @@ class StyleSelectionContent extends ConsumerWidget {
     WidgetRef ref, {
     String? templateId,
   }) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(
+      context,
+      featureTitle: l10n.authWallBuyCredits,
+      featureDescription: l10n.authWallBuyCreditsDesc,
+    )) {
+      return;
+    }
+
     final purchased = await PaymentService.presentPaywall(
       context,
       source: PaywallSource.templateLocked,

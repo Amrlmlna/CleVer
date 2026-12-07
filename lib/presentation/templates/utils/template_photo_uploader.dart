@@ -57,6 +57,12 @@ Future<bool> pickAndUploadProfilePhoto({
       }
       return true;
     }
+    if (context.mounted) {
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.photoUpdateError('upload failed'),
+      );
+    }
     return false;
   } catch (e) {
     if (context.mounted) {

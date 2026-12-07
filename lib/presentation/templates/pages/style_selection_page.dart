@@ -10,17 +10,27 @@ import '../../../../core/router/app_routes.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/services/analytics_service.dart';
 
-class StyleSelectionPage extends ConsumerWidget {
+class StyleSelectionPage extends ConsumerStatefulWidget {
   const StyleSelectionPage({super.key});
+
+  @override
+  ConsumerState<StyleSelectionPage> createState() => _StyleSelectionPageState();
+}
+
+class _StyleSelectionPageState extends ConsumerState<StyleSelectionPage> {
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService().trackMomentumStep('template_selection');
+  }
 
   Future<void> _navigateToPreview(BuildContext context) async {
     context.push(AppRoutes.createTemplatePreview);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final downloadState = ref.watch(cvDownloadProvider);
-    AnalyticsService().trackMomentumStep('template_selection');
 
     return Stack(
       children: [

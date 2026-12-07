@@ -89,6 +89,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final creationState = ref.read(cvCreationProvider);
     final selectedStyleId = creationState.selectedStyle;
     final templates = ref.read(templatesProvider).value ?? [];
+    if (templates.isEmpty) return;
     final template = templates.firstWhere(
       (t) => t.id == selectedStyleId,
       orElse: () => templates.first,
@@ -166,7 +167,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           context: context,
           styleId: template.id,
           locale: effectiveLocale,
-          usePhoto: _usePhoto,
+          usePhoto: template.supportsPhoto && _usePhoto,
           onSuccess: () async {
             if (!mounted) return;
             final container = ProviderScope.containerOf(context, listen: false);
@@ -440,12 +441,12 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
 
     String? subLabel;
     if (currentTemplate != null) {
-      if (currentTemplate.hasFreeGeneration) {
+      if (currentTemplate.isSubscribed) {
+        subLabel = l10n.jobHunterPass.toLowerCase();
+      } else if (currentTemplate.hasFreeGeneration) {
         final maxFree = currentTemplate.maxFreeGenerations;
         final left = (maxFree - currentTemplate.currentUsage).clamp(0, maxFree);
         subLabel = l10n.freeExportsLeft(left);
-      } else if (currentTemplate.isSubscribed) {
-        subLabel = l10n.jobHunterPass.toLowerCase();
       }
     }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
@@ -6,9 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
+import '../../profile/providers/profile_provider.dart';
 import '../utils/template_photo_uploader.dart';
 
 /// Unified studio photo dock docked at the bottom of `PreviewStage`:
@@ -35,7 +39,26 @@ class PhotoToggleSettings extends ConsumerStatefulWidget {
 }
 
 class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
+  final _storageService = StorageService();
   bool _isUploading = false;
+  bool _didAttemptRefresh = false;
+
+  @override
+  void didUpdateWidget(covariant PhotoToggleSettings oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.photoUrl != oldWidget.photoUrl) {
+      _didAttemptRefresh = false;
+    }
+  }
+
+  Future<void> _refreshExpiredPhotoUrl() async {
+    if (_didAttemptRefresh) return;
+    _didAttemptRefresh = true;
+    final freshUrl = await _storageService.getFreshProfilePhotoUrl();
+    if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
+      ref.read(profileControllerProvider.notifier).updatePhoto(freshUrl);
+    }
+  }
 
   void _setUploading(bool val) {
     setState(() => _isUploading = val);
@@ -118,9 +141,14 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
                         ? CachedNetworkImage(
                             imageUrl: widget.photoUrl!,
                             fit: BoxFit.cover,
-                            errorWidget: (_, _, _) => _AvatarFallback(
-                              initials: initials,
-                            ),
+                            errorWidget: (_, _, _) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) {
+                                  unawaited(_refreshExpiredPhotoUrl());
+                                }
+                              });
+                              return _AvatarFallback(initials: initials);
+                            },
                           )
                         : _AvatarFallback(initials: initials),
                   ),
