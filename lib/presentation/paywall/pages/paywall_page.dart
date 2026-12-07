@@ -53,8 +53,8 @@ class PaywallPage extends ConsumerStatefulWidget {
     >(
       PageRouteBuilder<PaywallResultAction>(
         fullscreenDialog: true,
-        transitionDuration: CleverMotion.transition,
-        reverseTransitionDuration: const Duration(milliseconds: 240),
+        transitionDuration: CleverMotion.sheet,
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (_, _, _) => PaywallPage(
           catalog: catalog,
           source: source,
@@ -62,16 +62,26 @@ class PaywallPage extends ConsumerStatefulWidget {
           gateway: gateway,
           analytics: analytics,
         ),
-        transitionsBuilder: (_, animation, _, child) {
+        transitionsBuilder: (context, animation, _, child) {
+          if (CleverMotion.reduceMotion(context)) {
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOut,
+              ),
+              child: child,
+            );
+          }
           final curve = CurvedAnimation(
             parent: animation,
-            curve: CleverMotion.transitionCurve,
+            curve: CleverMotion.drawer,
+            reverseCurve: CleverMotion.exitCurve,
           );
           return FadeTransition(
             opacity: curve,
             child: SlideTransition(
               position: Tween<Offset>(
-                begin: const Offset(0, 0.06),
+                begin: const Offset(0, 0.05),
                 end: Offset.zero,
               ).animate(curve),
               child: child,

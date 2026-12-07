@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../router/clever_route_transitions.dart';
 import 'clever_colors.dart';
 import 'clever_dimensions.dart';
 import 'clever_typography.dart';
@@ -52,6 +53,15 @@ abstract final class CleverTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       fontFamily: GoogleFonts.inter().fontFamily,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CleverPageTransitionsBuilder(),
+          TargetPlatform.iOS: CleverPageTransitionsBuilder(),
+          TargetPlatform.macOS: CleverPageTransitionsBuilder(),
+          TargetPlatform.windows: CleverPageTransitionsBuilder(),
+          TargetPlatform.linux: CleverPageTransitionsBuilder(),
+        },
+      ),
       primaryColor: colorScheme.primary,
       scaffoldBackgroundColor: CleverColors.bgCanvas,
       colorScheme: colorScheme,

@@ -32,30 +32,10 @@ import '../../domain/entities/tailored_cv_result.dart';
 import '../../domain/entities/job_input.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'app_routes.dart';
+import 'clever_route_transitions.dart';
+import '../theme/clever/clever_motion.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
-
-CustomTransitionPage<void> _buildPage(Widget child, GoRouterState state) {
-  return CustomTransitionPage<void>(
-    key: state.pageKey,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 300),
-    reverseTransitionDuration: const Duration(milliseconds: 250),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curve = CurvedAnimation(parent: animation, curve: Curves.easeOut);
-      return FadeTransition(
-        opacity: curve,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.04),
-            end: Offset.zero,
-          ).animate(curve),
-          child: child,
-        ),
-      );
-    },
-  );
-}
 
 /// Navigation guard rules. Auth is a one-way checkpoint: authenticated
 /// users are never sent to an auth route, and the questionnaire, loading,
@@ -191,21 +171,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Auth Routes
       GoRoute(
         path: AppRoutes.login,
-        pageBuilder: (context, state) =>
-            _buildPage(const CleverLoginPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const CleverLoginPage(),
+          state: state,
+          kind: CleverTransitionKind.modal,
+        ),
       ),
       GoRoute(
         path: AppRoutes.signup,
-        pageBuilder: (context, state) =>
-            _buildPage(const CleverSignupPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const CleverSignupPage(),
+          state: state,
+          kind: CleverTransitionKind.modal,
+        ),
       ),
 
       GoRoute(
         path: AppRoutes.error,
         pageBuilder: (context, state) {
           final args = state.extra as ErrorPageArgs?;
-          return _buildPage(
-            ErrorPage(
+          return buildCleverPage(
+            child: ErrorPage(
               args:
                   args ??
                   ErrorPageArgs(
@@ -213,7 +199,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     message: AppLocalizations.of(context)!.unknownErrorDesc,
                   ),
             ),
-            state,
+            state: state,
+            kind: CleverTransitionKind.modal,
           );
         },
       ),
@@ -221,38 +208,49 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Onboarding Flow
       GoRoute(
         path: AppRoutes.onboarding,
-        pageBuilder: (context, state) =>
-            _buildPage(const CleverGetStartedPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const CleverGetStartedPage(),
+          state: state,
+          kind: CleverTransitionKind.fade,
+        ),
         routes: [
           GoRoute(
             path: 'legal',
-            pageBuilder: (context, state) => _buildPage(
-              CleverLegalPage(
+            pageBuilder: (context, state) => buildCleverPage(
+              child: CleverLegalPage(
                 doc: state.extra is CleverLegalDoc
                     ? state.extra! as CleverLegalDoc
                     : CleverLegalDoc.privacy,
               ),
-              state,
+              state: state,
+              kind: CleverTransitionKind.push,
             ),
           ),
           GoRoute(
             path: 'steps',
-            pageBuilder: (context, state) => _buildPage(
-              CleverWelcomeQuestionnairePage(
+            pageBuilder: (context, state) => buildCleverPage(
+              child: CleverWelcomeQuestionnairePage(
                 onCompleted: () => context.go(AppRoutes.onboardingIntro),
               ),
-              state,
+              state: state,
+              kind: CleverTransitionKind.fade,
             ),
           ),
           GoRoute(
             path: 'intro',
-            pageBuilder: (context, state) =>
-                _buildPage(const CleverCareerBankIntroPage(), state),
+            pageBuilder: (context, state) => buildCleverPage(
+              child: const CleverCareerBankIntroPage(),
+              state: state,
+              kind: CleverTransitionKind.fade,
+            ),
           ),
           GoRoute(
             path: 'loading',
-            pageBuilder: (context, state) =>
-                _buildPage(const CleverAuthLoadingPage(), state),
+            pageBuilder: (context, state) => buildCleverPage(
+              child: const CleverAuthLoadingPage(),
+              state: state,
+              kind: CleverTransitionKind.fade,
+            ),
           ),
         ],
       ),
@@ -296,8 +294,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'help',
                     parentNavigatorKey: _rootNavigatorKey,
-                    pageBuilder: (context, state) =>
-                        _buildPage(const HelpPage(), state),
+                    pageBuilder: (context, state) => buildCleverPage(
+                      child: const HelpPage(),
+                      state: state,
+                      kind: CleverTransitionKind.push,
+                    ),
                   ),
                 ],
               ),
@@ -308,58 +309,79 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: AppRoutes.transactionHistory,
-        pageBuilder: (context, state) =>
-            _buildPage(const TransactionHistoryPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const TransactionHistoryPage(),
+          state: state,
+          kind: CleverTransitionKind.push,
+        ),
       ),
 
       GoRoute(
         path: AppRoutes.notifications,
-        pageBuilder: (context, state) =>
-            _buildPage(const NotificationPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const NotificationPage(),
+          state: state,
+          kind: CleverTransitionKind.push,
+        ),
       ),
 
       GoRoute(
         path: AppRoutes.feedback,
-        pageBuilder: (context, state) =>
-            _buildPage(const FeedbackPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const FeedbackPage(),
+          state: state,
+          kind: CleverTransitionKind.push,
+        ),
       ),
       GoRoute(
         path: AppRoutes.legal,
-        pageBuilder: (context, state) => _buildPage(
-          CleverLegalPage(
+        pageBuilder: (context, state) => buildCleverPage(
+          child: CleverLegalPage(
             doc: state.extra is CleverLegalDoc
                 ? state.extra! as CleverLegalDoc
                 : CleverLegalDoc.privacy,
           ),
-          state,
+          state: state,
+          kind: CleverTransitionKind.push,
         ),
       ),
       GoRoute(
         path: AppRoutes.createJobInput,
         pageBuilder: (context, state) {
           final jobInput = state.extra as JobInput?;
-          return _buildPage(JobInputPage(initialJobInput: jobInput), state);
+          return buildCleverPage(
+            child: JobInputPage(initialJobInput: jobInput),
+            state: state,
+            kind: CleverTransitionKind.push,
+          );
         },
       ),
       GoRoute(
         path: AppRoutes.createUserData,
         pageBuilder: (context, state) {
           final tailoredResult = state.extra as TailoredCVResult?;
-          return _buildPage(
-            UserDataFormPage(tailoredResult: tailoredResult),
-            state,
+          return buildCleverPage(
+            child: UserDataFormPage(tailoredResult: tailoredResult),
+            state: state,
+            kind: CleverTransitionKind.push,
           );
         },
       ),
       GoRoute(
         path: AppRoutes.createStyleSelection,
-        pageBuilder: (context, state) =>
-            _buildPage(const StyleSelectionPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const StyleSelectionPage(),
+          state: state,
+          kind: CleverTransitionKind.push,
+        ),
       ),
       GoRoute(
         path: AppRoutes.createTemplatePreview,
-        pageBuilder: (context, state) =>
-            _buildPage(const TemplatePreviewPage(), state),
+        pageBuilder: (context, state) => buildCleverPage(
+          child: const TemplatePreviewPage(),
+          state: state,
+          kind: CleverTransitionKind.push,
+        ),
       ),
     ],
   );
@@ -408,16 +430,20 @@ class _AnimatedBranchContainerState extends State<AnimatedBranchContainer> {
   @override
   Widget build(BuildContext context) {
     final goingForward = widget.currentIndex >= _previousIndex;
+    final reduceMotion = CleverMotion.reduceMotion(context);
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
+      duration: reduceMotion ? CleverMotion.reduced : CleverMotion.fast,
+      switchInCurve: CleverMotion.easeOut,
+      switchOutCurve: CleverMotion.easeOut,
       transitionBuilder: (child, animation) {
+        if (reduceMotion) {
+          return FadeTransition(opacity: animation, child: child);
+        }
         final isIncoming = child.key == ValueKey(widget.currentIndex);
         final beginOffset = isIncoming
-            ? Offset(goingForward ? 0.25 : -0.25, 0)
-            : Offset(goingForward ? -0.25 : 0.25, 0);
+            ? Offset(goingForward ? 0.03 : -0.03, 0)
+            : Offset(goingForward ? -0.03 : 0.03, 0);
 
         return SlideTransition(
           position: Tween<Offset>(

@@ -35,16 +35,35 @@ class PassActivatedSheet extends StatelessWidget {
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: PaywallPalette.sheetScrim,
-      transitionDuration: CleverMotion.transition,
+      transitionDuration: CleverMotion.sheet,
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
         return PassActivatedSheet(data: data, source: source);
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
+        if (CleverMotion.reduceMotion(context)) {
+          return FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOut,
+            ),
+            child: child,
+          );
+        }
         final curved = CurvedAnimation(
           parent: animation,
-          curve: CleverMotion.transitionCurve,
+          curve: CleverMotion.drawer,
+          reverseCurve: CleverMotion.exitCurve,
         );
-        return FadeTransition(opacity: curved, child: child);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.08),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
       },
     );
     return result ?? PaywallResultAction.purchasedDownload;

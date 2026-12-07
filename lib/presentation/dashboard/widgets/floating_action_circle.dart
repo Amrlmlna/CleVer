@@ -11,6 +11,7 @@ import '../../profile/widgets/profile_stacked_sections.dart';
 import '../utils/power_plus_navigation_handler.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 
 /// Floating action button (Figma QuickAddNew): closed = vanilla-surface
@@ -74,13 +75,14 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
               alignment: Alignment.bottomRight,
               children: [
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 400),
-                  switchInCurve: Curves.easeOutBack,
-                  switchOutCurve: Curves.easeIn,
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: CleverMotion.easeOut,
+                  switchOutCurve: CleverMotion.exitCurve,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
                     child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                      alignment: Alignment.bottomRight,
+                      scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
                       child: child,
                     ),
                   ),

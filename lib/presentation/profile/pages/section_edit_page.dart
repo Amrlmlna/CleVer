@@ -5,6 +5,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
@@ -49,8 +50,8 @@ class SectionEditPage extends ConsumerStatefulWidget {
   }) {
     return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 500),
-        reverseTransitionDuration: const Duration(milliseconds: 400),
+        transitionDuration: CleverMotion.sheet,
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (context, animation, secondaryAnimation) {
           return SectionEditPage(
             title: section.title,
@@ -64,7 +65,12 @@ class SectionEditPage extends ConsumerStatefulWidget {
           );
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
+          final curve = CurvedAnimation(
+            parent: animation,
+            curve: CleverMotion.easeOut,
+            reverseCurve: CleverMotion.exitCurve,
+          );
+          return FadeTransition(opacity: curve, child: child);
         },
       ),
     );
