@@ -413,6 +413,89 @@ void main() {
       // height — they scroll instead of blowing the column.
       expect(find.byType(Scrollable), findsWidgets);
     });
+
+    testWidgets(
+      'compact 360x640 summary keeps single-line labels with long name and counts',
+      (tester) async {
+        tester.view.physicalSize = const Size(720, 1280);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(tester.view.reset);
+
+        final notifier = container.read(onboardingFormProvider.notifier);
+        notifier.updateName('RAHAYU SULISTIONINGSIH');
+        notifier.updateExperience([
+          for (var i = 0; i < 3; i++)
+            Experience(
+              id: 'exp-$i',
+              jobTitle: 'Engineer $i',
+              companyName: 'PT Maju',
+              startDate: '2022-01',
+              description: 'Did work',
+            ),
+        ]);
+        notifier.updateEducation(const [
+          Education(
+            id: 'edu-0',
+            degree: 'S1',
+            schoolName: 'Universitas Indonesia',
+            startDate: '2018-09',
+          ),
+        ]);
+        notifier.updateCertifications([
+          for (var i = 0; i < 2; i++)
+            Certification(
+              id: 'cert-$i',
+              name: 'Cert $i',
+              issuer: 'Issuer',
+              date: DateTime(2024, 1, 1),
+            ),
+        ]);
+        notifier.updateSkills([
+          for (var i = 0; i < 4; i++) Skill(name: 'Skill $i'),
+        ]);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              locale: const Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 360,
+                    height: 640,
+                    child: CleverCompleteStep(onFinish: _noFinish),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text('5 dari 5'), findsOneWidget);
+        expect(find.text('RAHAYU SULISTIONINGSIH'), findsOneWidget);
+        expect(find.text('3 entri'), findsOneWidget);
+        expect(find.text('1 entri'), findsOneWidget);
+        expect(find.text('2 entri'), findsOneWidget);
+        expect(find.text('4 entri'), findsOneWidget);
+        expect(find.text('skill kamu apa aja?'), findsNothing);
+
+        for (final label in [
+          'informasi kontak',
+          'pengalaman',
+          'pendidikan',
+          'sertifikasi',
+          'keahlian',
+        ]) {
+          final finder = find.text(label);
+          expect(finder, findsOneWidget);
+          expect(tester.widget<Text>(finder).maxLines, 1);
+        }
+      },
+    );
   });
 
   group('CleverSkillsStep (staging order)', () {
