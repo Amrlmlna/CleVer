@@ -83,7 +83,7 @@ String? resolveRedirect({
   }
 
   if (isAuthenticated && isAuthRoute) {
-    return onboardingCompleted ? AppRoutes.home : AppRoutes.onboardingSteps;
+    return onboardingCompleted ? AppRoutes.home : AppRoutes.onboardingLoading;
   }
 
   // Returning user (signed in, still onboarding) skips GetStarted and

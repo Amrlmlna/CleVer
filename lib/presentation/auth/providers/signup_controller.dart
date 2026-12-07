@@ -8,45 +8,56 @@ class SignupController extends AutoDisposeAsyncNotifier<void> {
   Future<void> build() async {}
 
   Future<String?> signUp(String email, String password, String name) async {
-    state = const AsyncLoading();
+    final link = ref.keepAlive();
+    try {
+      state = const AsyncLoading();
 
-    final authRepo = ref.read(authRepositoryProvider);
+      final authRepo = ref.read(authRepositoryProvider);
 
-    String? userId;
+      String? userId;
 
-    state = await AsyncValue.guard(() async {
-      final user = await authRepo.signUpWithEmailAndPassword(
-        email.trim(),
-        password,
-        name.trim(),
-      );
+      state = await AsyncValue.guard(() async {
+        final user = await authRepo.signUpWithEmailAndPassword(
+          email.trim(),
+          password,
+          name.trim(),
+        );
 
-      if (user != null) {
-        userId = user.uid;
-      }
-    });
+        if (user != null) {
+          userId = user.uid;
+        }
+      });
 
-    return state.hasError ? null : userId;
+      return state.hasError ? null : userId;
+    } finally {
+      link.close();
+    }
   }
 
   Future<bool> signUpWithGoogle() async {
-    state = const AsyncLoading();
+    final link = ref.keepAlive();
+    try {
+      state = const AsyncLoading();
 
-    final authRepo = ref.read(authRepositoryProvider);
+      final authRepo = ref.read(authRepositoryProvider);
+      final syncManager = ref.read(profileSyncProvider);
 
-    state = await AsyncValue.guard(() async {
-      final user = await authRepo.signInWithGoogle();
+      state = await AsyncValue.guard(() async {
+        final user = await authRepo.signInWithGoogle();
 
-      if (user != null) {
-        try {
-          await ref.read(profileSyncProvider).initialCloudFetch(user.uid);
-        } catch (e) {
-          debugPrint("Sync failed on Google signup: $e");
+        if (user != null) {
+          try {
+            await syncManager.initialCloudFetch(user.uid);
+          } catch (e) {
+            debugPrint("Sync failed on Google signup: $e");
+          }
         }
-      }
-    });
+      });
 
-    return !state.hasError;
+      return !state.hasError;
+    } finally {
+      link.close();
+    }
   }
 }
 

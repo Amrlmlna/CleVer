@@ -52,7 +52,7 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
     if (_isReturnFlow(context) && context.canPop()) {
       context.pop(true);
     } else {
-      context.push(AppRoutes.onboardingLoading);
+      context.go(AppRoutes.onboardingLoading);
     }
   }
 

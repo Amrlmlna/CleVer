@@ -8,46 +8,58 @@ class LoginController extends AutoDisposeAsyncNotifier<void> {
   Future<void> build() async {}
 
   Future<bool> signInWithEmail(String email, String password) async {
-    state = const AsyncLoading();
+    final link = ref.keepAlive();
+    try {
+      state = const AsyncLoading();
 
-    final authRepo = ref.read(authRepositoryProvider);
+      final authRepo = ref.read(authRepositoryProvider);
+      final syncManager = ref.read(profileSyncProvider);
 
-    state = await AsyncValue.guard(() async {
-      final user = await authRepo.signInWithEmailAndPassword(
-        email.trim(),
-        password,
-      );
+      state = await AsyncValue.guard(() async {
+        final user = await authRepo.signInWithEmailAndPassword(
+          email.trim(),
+          password,
+        );
 
-      if (user != null) {
-        try {
-          await ref.read(profileSyncProvider).initialCloudFetch(user.uid);
-        } catch (e) {
-          debugPrint("Sync failed on login: $e");
+        if (user != null) {
+          try {
+            await syncManager.initialCloudFetch(user.uid);
+          } catch (e) {
+            debugPrint("Sync failed on login: $e");
+          }
         }
-      }
-    });
+      });
 
-    return !state.hasError;
+      return !state.hasError;
+    } finally {
+      link.close();
+    }
   }
 
   Future<bool> signInWithGoogle() async {
-    state = const AsyncLoading();
+    final link = ref.keepAlive();
+    try {
+      state = const AsyncLoading();
 
-    final authRepo = ref.read(authRepositoryProvider);
+      final authRepo = ref.read(authRepositoryProvider);
+      final syncManager = ref.read(profileSyncProvider);
 
-    state = await AsyncValue.guard(() async {
-      final user = await authRepo.signInWithGoogle();
+      state = await AsyncValue.guard(() async {
+        final user = await authRepo.signInWithGoogle();
 
-      if (user != null) {
-        try {
-          await ref.read(profileSyncProvider).initialCloudFetch(user.uid);
-        } catch (e) {
-          debugPrint("Sync failed on Google login: $e");
+        if (user != null) {
+          try {
+            await syncManager.initialCloudFetch(user.uid);
+          } catch (e) {
+            debugPrint("Sync failed on Google login: $e");
+          }
         }
-      }
-    });
+      });
 
-    return !state.hasError;
+      return !state.hasError;
+    } finally {
+      link.close();
+    }
   }
 }
 

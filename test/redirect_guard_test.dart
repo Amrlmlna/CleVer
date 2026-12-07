@@ -72,24 +72,27 @@ void main() {
       );
     });
 
-    test('authenticated new user: auth routes never shown again', () {
-      expect(
-        resolveRedirect(
-          location: AppRoutes.signup,
-          onboardingCompleted: false,
-          isAuthenticated: true,
-        ),
-        AppRoutes.onboardingSteps,
-      );
-      expect(
-        resolveRedirect(
-          location: AppRoutes.login,
-          onboardingCompleted: false,
-          isAuthenticated: true,
-        ),
-        AppRoutes.onboardingSteps,
-      );
-    });
+    test(
+      'authenticated user on auth route routes through onboardingLoading before steps',
+      () {
+        expect(
+          resolveRedirect(
+            location: AppRoutes.signup,
+            onboardingCompleted: false,
+            isAuthenticated: true,
+          ),
+          AppRoutes.onboardingLoading,
+        );
+        expect(
+          resolveRedirect(
+            location: AppRoutes.login,
+            onboardingCompleted: false,
+            isAuthenticated: true,
+          ),
+          AppRoutes.onboardingLoading,
+        );
+      },
+    );
 
     test('authenticated returning user skips GetStarted, resumes steps', () {
       expect(
@@ -141,6 +144,14 @@ void main() {
       expect(
         resolveRedirect(
           location: AppRoutes.onboardingIntro,
+          onboardingCompleted: true,
+          isAuthenticated: true,
+        ),
+        AppRoutes.home,
+      );
+      expect(
+        resolveRedirect(
+          location: AppRoutes.onboardingLoading,
           onboardingCompleted: true,
           isAuthenticated: true,
         ),
