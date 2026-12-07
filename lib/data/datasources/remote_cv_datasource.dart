@@ -23,7 +23,13 @@ class ApiException implements Exception {
     if (responseBody == null) return 'Request failed ($statusCode)';
     try {
       final body = jsonDecode(responseBody!);
-      return body['error'] as String? ?? 'Request failed ($statusCode)';
+      if (body is Map<String, dynamic>) {
+        final message = body['message'] as String?;
+        if (message != null && message.isNotEmpty) return message;
+        final error = body['error'] as String?;
+        if (error != null && error.isNotEmpty) return error;
+      }
+      return 'Request failed ($statusCode)';
     } catch (_) {
       return 'Request failed ($statusCode)';
     }
@@ -111,7 +117,10 @@ class RemoteCVDataSource {
       } else if (eventName == 'done') {
         finalPayload = jsonDecode(rawData) as Map<String, dynamic>;
       } else if (eventName == 'error') {
-        throw ApiException(500, responseBody: rawData);
+        throw ApiException(
+          _statusFromErrorPayload(rawData),
+          responseBody: rawData,
+        );
       }
     }
 
@@ -234,7 +243,7 @@ class RemoteCVDataSource {
             if (usePhoto && photoUrl != null) 'photoUrl': photoUrl,
           }),
         )
-        .timeout(const Duration(seconds: 60));
+        .timeout(const Duration(seconds: 120));
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> data = jsonDecode(response.body);
@@ -277,6 +286,32 @@ class RemoteCVDataSource {
     } else {
       throw ApiException(response.statusCode, responseBody: response.body);
     }
+  }
+
+  static int _statusFromErrorPayload(String rawData) {
+    try {
+      final decoded = jsonDecode(rawData);
+      if (decoded is Map<String, dynamic>) {
+        final status = decoded['status'] ?? decoded['statusCode'];
+        if (status is int && status >= 400 && status < 600) return status;
+        switch ((decoded['code'] as String?)?.toUpperCase()) {
+          case 'UNAUTHORIZED':
+          case 'UNAUTHENTICATED':
+            return 401;
+          case 'PAYMENT_REQUIRED':
+          case 'DEVICE_LIMIT_REACHED':
+            return 402;
+          case 'EMAIL_NOT_VERIFIED':
+          case 'FORBIDDEN':
+            return 403;
+          case 'RATE_LIMIT':
+          case 'RATE_LIMITED':
+          case 'TOO_MANY_REQUESTS':
+            return 429;
+        }
+      }
+    } catch (_) {}
+    return 500;
   }
 
   String? _recoverPathFromUrl(String url) {

@@ -66,7 +66,7 @@ class Education extends Equatable {
   factory Education.fromJson(Map<String, dynamic> json) {
     return Education(
       id:
-          json['id'] as String? ??
+          json['id']?.toString() ??
           DateTime.now().millisecondsSinceEpoch.toString(),
       degree: FormatUtils.ensureString(json['degree'], fallback: 'Degree'),
       schoolName: FormatUtils.ensureString(
@@ -74,18 +74,17 @@ class Education extends Equatable {
         fallback: 'University',
       ),
       startDate:
-          json['startDate'] as String? ??
-          json['start_date'] as String? ??
-          '2000-01',
-      endDate: json['endDate'] as String? ?? json['end_date'] as String?,
+          (json['startDate'] ?? json['start_date'])?.toString() ?? '2000-01',
+      endDate: (json['endDate'] ?? json['end_date'])?.toString(),
       description: FormatUtils.ensureString(json['description']),
-      gpa: json['gpa'] as String?,
+      gpa: json['gpa']?.toString(),
       subjects:
           (json['subjects'] as List<dynamic>?)
-              ?.map((s) => Subject.fromJson(s as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((s) => Subject.fromJson(Map<String, dynamic>.from(s)))
               .toList() ??
           const [],
-      fingerprint: json['fingerprint'] as String?,
+      fingerprint: json['fingerprint']?.toString(),
     );
   }
 

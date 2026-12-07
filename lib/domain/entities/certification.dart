@@ -34,16 +34,16 @@ class Certification extends Equatable {
   factory Certification.fromJson(Map<String, dynamic> json) {
     return Certification(
       id:
-          json['id'] as String? ??
+          json['id']?.toString() ??
           DateTime.now().millisecondsSinceEpoch.toString(),
       name: FormatUtils.ensureString(json['name'], fallback: 'Certification'),
       issuer: FormatUtils.ensureString(
         json['issuer'],
         fallback: 'Organization',
       ),
-      date: _parseCertDate(json['date'] as String?),
+      date: _parseCertDate(json['date']?.toString()),
       description: FormatUtils.ensureString(json['description']),
-      fingerprint: json['fingerprint'] as String?,
+      fingerprint: json['fingerprint']?.toString(),
     );
   }
 

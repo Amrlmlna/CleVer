@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../datasources/remote_library_datasource.dart';
 import '../../domain/entities/completed_cv.dart';
 import '../utils/data_error_mapper.dart';
@@ -27,7 +28,17 @@ class ApiCompletedCVRepository {
   Future<List<CompletedCV>> getCompletedCVs(String uid) async {
     try {
       final docs = await dataSource.listCompleted();
-      return docs.map((doc) => CompletedCV.fromJson(doc)).toList();
+      final cvs = <CompletedCV>[];
+      for (final doc in docs) {
+        try {
+          cvs.add(CompletedCV.fromJson(doc));
+        } catch (e) {
+          debugPrint(
+            '[ApiCompletedCVRepository] Skipping malformed completed CV ${doc['id']}: $e',
+          );
+        }
+      }
+      return cvs;
     } catch (e) {
       throw DataErrorMapper.map(e);
     }

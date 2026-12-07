@@ -55,7 +55,7 @@ class Experience extends Equatable {
   factory Experience.fromJson(Map<String, dynamic> json) {
     return Experience(
       id:
-          json['id'] as String? ??
+          json['id']?.toString() ??
           DateTime.now().millisecondsSinceEpoch.toString(),
       jobTitle: FormatUtils.ensureString(
         json['jobTitle'] ?? json['job_title'],
@@ -66,12 +66,10 @@ class Experience extends Equatable {
         fallback: 'Company',
       ),
       startDate:
-          json['startDate'] as String? ??
-          json['start_date'] as String? ??
-          '2000-01',
-      endDate: json['endDate'] as String? ?? json['end_date'] as String?,
+          (json['startDate'] ?? json['start_date'])?.toString() ?? '2000-01',
+      endDate: (json['endDate'] ?? json['end_date'])?.toString(),
       description: FormatUtils.ensureString(json['description']),
-      fingerprint: json['fingerprint'] as String?,
+      fingerprint: json['fingerprint']?.toString(),
     );
   }
 
