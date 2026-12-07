@@ -17,13 +17,10 @@ abstract final class CleverSpacing {
   static const double space24 = 24;
   static const double space32 = 32;
   static const double space40 = 40;
-  static const double space48 = 48;
 }
 
 /// Canonical element sizes from the Figma `Clever / Shape` collection.
 abstract final class CleverSizes {
-  static const double gutter = 32;
-  static const double content = 338;
   static const double field = 50;
   static const double actionBar = 56;
   static const double touchMin = 44;

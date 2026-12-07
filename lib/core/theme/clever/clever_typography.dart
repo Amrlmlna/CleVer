@@ -16,7 +16,6 @@ abstract final class CleverTypography {
   static TextStyle get label => _style(14, 20, FontWeight.w500, 0);
   static TextStyle get caption => _style(12, 16, FontWeight.w400, 0);
   static TextStyle get micro => _style(11, 14, FontWeight.w500, 0);
-  static TextStyle get numeral => _style(150, 150, FontWeight.w600, -7.5);
 
   /// The count numeral on the career-bank stacked section (64/64, w600).
   static TextStyle get count => _style(64, 64, FontWeight.w600, -2);

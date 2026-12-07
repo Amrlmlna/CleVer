@@ -7,7 +7,6 @@ abstract final class CleverColors {
   static const Color bgCanvas = CleverPalette.vanilla;
   static const Color bgOnboarding = CleverPalette.royalBlue;
   static const Color bgAction = CleverPalette.orange;
-  static const Color bgSuccess = CleverPalette.forest;
   static const Color bgAi = CleverPalette.plum;
   static const Color bgDanger = CleverPalette.wineRed;
 
@@ -15,7 +14,6 @@ abstract final class CleverColors {
   static const Color surfaceField = CleverPalette.orangeTint;
   static const Color surfaceSelected = CleverPalette.vanillaSurface;
   static const Color surfaceOnDark = CleverPalette.lightCream;
-  static const Color surfaceInsetOnDark = CleverPalette.lightSand;
   static const Color surfaceSuccess = CleverPalette.leaf;
   static const Color surfaceInverse = CleverPalette.midnight;
 
