@@ -46,53 +46,7 @@ class ProfilePage extends ConsumerWidget {
     final profileState = ref.watch(profileControllerProvider);
     final currentProfile = profileState.currentProfile;
 
-    final sections = [
-      ProfileSectionData(
-        title: l10n.personalInfo,
-        icon: Icons.person_outline,
-        bgColor: CleverColors.surfaceInverse,
-        textColor: CleverColors.textOnInverse,
-        iconBgColor: CleverColors.textOnInverse,
-        iconColor: CleverColors.textPrimary,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.skills,
-        icon: Icons.code,
-        bgColor: CleverColors.surfaceSuccess,
-        textColor: CleverColors.textSuccess,
-        iconBgColor: CleverColors.textOnInverse,
-        iconColor: CleverColors.textPrimary,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.educationHistory,
-        icon: Icons.school_outlined,
-        bgColor: CleverColors.bgOnboarding,
-        textColor: CleverColors.textOnInverse,
-        iconBgColor: CleverColors.textOnInverse,
-        iconColor: CleverColors.textPrimary,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.certifications,
-        icon: Icons.card_membership,
-        bgColor: CleverColors.bgAction,
-        textColor: CleverColors.textOnAction,
-        iconBgColor: CleverColors.textOnInverse,
-        iconColor: CleverColors.textPrimary,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.experience,
-        icon: Icons.work_outline,
-        bgColor: CleverColors.surfaceRaised,
-        textColor: CleverColors.textPrimary,
-        iconBgColor: CleverColors.surfaceInverse,
-        iconColor: CleverColors.textOnInverse,
-        child: const SizedBox.shrink(),
-      ),
-    ];
+    final sections = ProfileSectionData.allSections(l10n);
 
     return Scaffold(
       backgroundColor: CleverColors.bgCanvas,
@@ -138,8 +92,6 @@ class ProfilePage extends ConsumerWidget {
                       Expanded(
                         child: ProfileStackedSections(
                           sections: sections,
-                          skillsCount: currentProfile.skills.length,
-                          skillsLabel: l10n.skills,
                           experienceCount: currentProfile.experience.length,
                           experienceLabel: l10n.experience,
                         ),

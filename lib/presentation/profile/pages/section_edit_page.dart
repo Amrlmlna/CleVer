@@ -8,7 +8,7 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
-import '../widgets/profile_stacked_sections.dart';
+import '../models/profile_section_data.dart';
 import '../widgets/personal_info_form.dart';
 import '../widgets/experience_list_form.dart';
 import '../widgets/education_list_form.dart';
@@ -42,6 +42,34 @@ class SectionEditPage extends ConsumerStatefulWidget {
     required this.sectionType,
     this.autoOpenAddSheet = false,
   });
+
+  static Future<void> push(
+    BuildContext context,
+    ProfileSectionData section, {
+    bool autoOpenAddSheet = false,
+  }) {
+    return Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 500),
+        reverseTransitionDuration: const Duration(milliseconds: 400),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return SectionEditPage(
+            title: section.title,
+            icon: section.icon,
+            bgColor: section.bgColor,
+            textColor: section.textColor,
+            iconBgColor: section.iconBgColor,
+            iconColor: section.iconColor,
+            sectionType: section.type,
+            autoOpenAddSheet: autoOpenAddSheet,
+          );
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+  }
 
   @override
   ConsumerState<SectionEditPage> createState() => _SectionEditPageState();

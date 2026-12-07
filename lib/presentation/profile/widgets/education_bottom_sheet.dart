@@ -1,53 +1,29 @@
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../domain/entities/education.dart';
 import '../../../domain/entities/subject.dart';
-import '../../../core/providers/locale_provider.dart';
-import '../../../core/theme/clever/clever_colors.dart';
-import '../../../core/theme/clever/clever_dimensions.dart';
-import '../../../core/theme/clever/clever_typography.dart';
-import '../../../core/utils/custom_snackbar.dart';
-import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_dictate_panel.dart';
-import '../../common/widgets/clever/clever_form_toggle.dart';
-import '../../common/widgets/clever/clever_nav_action_bar.dart';
-import '../../common/widgets/clever/clever_rewrite_trigger.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
-import '../../cv/providers/cv_generation_provider.dart';
-import '../../onboarding/widgets/clever_panel/clever_subjects_section.dart';
 import '../../common/widgets/university_picker.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../onboarding/widgets/clever_panel/clever_subjects_section.dart';
+import 'profile_entry_sheet.dart';
 
 /// Add/edit education form — Clever cream sheet with ketik/dikte toggle.
-/// Courses (subjects) and KHS scan reuse the legacy SubjectListSection.
+/// Courses (subjects) and KHS scan reuse CleverSubjectsSection.
 class EducationBottomSheet extends ConsumerStatefulWidget {
   final Education? existing;
 
   const EducationBottomSheet({super.key, this.existing});
 
-  static Future<Education?> show(BuildContext context, {Education? existing}) {
-    return showModalBottomSheet<Education>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: CleverColors.bgCanvas,
-      isDismissible: true,
-      enableDrag: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CleverRadius.sheet),
-        ),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
+  static Future<Education?> show(BuildContext context, {Education? existing}) =>
+      showProfileEntrySheet<Education>(
+        context,
         child: EducationBottomSheet(existing: existing),
-      ),
-    );
-  }
+      );
 
   @override
   ConsumerState<EducationBottomSheet> createState() =>
@@ -110,31 +86,19 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
         _subjects.length != (widget.existing?.subjects.length ?? 0);
   }
 
-  void _handlePop() async {
+  void _discardAndPop() {
+    setState(() => _canPopNow = true);
+    Navigator.pop(context);
+  }
+
+  void _handlePop() {
     if (_canPopNow) return;
-
-    if (!_isDirty) {
-      setState(() => _canPopNow = true);
-      Navigator.pop(context);
-      return;
-    }
-
-    final l10n = AppLocalizations.of(context)!;
-    final result = await CleverConfirmSheet.show(
+    confirmProfileEntryPop(
       context,
-      title: l10n.cleverConfirmTitle,
-      message: l10n.cleverConfirmMessage,
-      confirmLabel: l10n.save,
-      discardLabel: l10n.cleverConfirmDiscard,
+      isDirty: _isDirty,
+      onSave: _save,
+      onDiscard: _discardAndPop,
     );
-    if (!mounted || result == null) return;
-
-    if (result) {
-      _save();
-    } else {
-      setState(() => _canPopNow = true);
-      Navigator.pop(context);
-    }
   }
 
   void _save() {
@@ -183,301 +147,210 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
   }
 
   Future<void> _rewriteDescription() async {
-    if (_descCtrl.text.isEmpty) {
-      CustomSnackBar.showWarning(
-        context,
-        AppLocalizations.of(context)!.fillDescriptionFirst,
-      );
-      return;
+    if (_descCtrl.text.isNotEmpty) {
+      setState(() => _isRewriting = true);
+    }
+    String? instruction;
+    if (_schoolCtrl.text.isNotEmpty || _degreeCtrl.text.isNotEmpty) {
+      instruction =
+          "Rewrite this education description to be professional for a ${_degreeCtrl.text} degree${_schoolCtrl.text.isNotEmpty ? " from ${_schoolCtrl.text}" : ""}. Focus on relevant coursework, academic achievements, and skills acquired.";
     }
 
+    final newText = await rewriteProfileEntryDescription(
+      context: context,
+      ref: ref,
+      text: _descCtrl.text,
+      instruction: instruction,
+    );
+    if (!mounted) return;
     setState(() {
-      _isRewriting = true;
+      if (newText != null) _descCtrl.text = newText;
+      _isRewriting = false;
     });
-
-    try {
-      final repository = ref.read(cvRepositoryProvider);
-      final locale = ref.read(localeNotifierProvider);
-      final contentLocale =
-          ref.read(cvCreationProvider).contentLocale ?? locale.languageCode;
-
-      String? instruction;
-      if (_schoolCtrl.text.isNotEmpty || _degreeCtrl.text.isNotEmpty) {
-        instruction =
-            "Rewrite this education description to be professional for a ${_degreeCtrl.text} degree${_schoolCtrl.text.isNotEmpty ? " from ${_schoolCtrl.text}" : ""}. Focus on relevant coursework, academic achievements, and skills acquired.";
-      }
-
-      final newText = await repository.rewriteContent(
-        _descCtrl.text,
-        locale: contentLocale,
-        instruction: instruction,
-      );
-
-      if (mounted) {
-        setState(() {
-          _descCtrl.text = newText;
-          _isRewriting = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isRewriting = false);
-        CustomSnackBar.showError(
-          context,
-          AppLocalizations.of(context)!.rewriteFailed('$e'),
-        );
-      }
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return PopScope(
-      canPop: _canPopNow,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        _handlePop();
-      },
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CleverFormToggle(
-                    activeIndex: _isVoiceMode ? 1 : 0,
-                    onChanged: (i) => setState(() => _isVoiceMode = i == 1),
-                    segments: [
-                      CleverToggleSegment(
-                        label: l10n.cleverToggleType,
-                        icon: Icons.edit_outlined,
-                      ),
-                      CleverToggleSegment(
-                        label: l10n.cleverToggleDictate,
-                        icon: Icons.graphic_eq,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  Text(
-                    l10n.addEducation,
-                    style: CleverTypography.h1.copyWith(
-                      color: CleverColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  if (_isVoiceMode)
-                    CleverDictatePanel(
-                      entityType: 'education',
-                      onParsed: (data) {
-                        setState(() {
-                          void apply(
-                            String? value,
-                            TextEditingController controller,
-                          ) {
-                            if (value != null && value.isNotEmpty) {
-                              controller.text = value;
-                            }
-                          }
+    return ProfileEntrySheetScaffold(
+      formKey: _formKey,
+      canPopNow: _canPopNow,
+      isVoiceMode: _isVoiceMode,
+      title: l10n.addEducation,
+      onVoiceModeChanged: (voice) => setState(() => _isVoiceMode = voice),
+      onBack: _handlePop,
+      onSave: _save,
+      body: _isVoiceMode ? _buildDictateBody(l10n) : _buildManualBody(l10n),
+    );
+  }
 
-                          apply(data['schoolName']?.toString(), _schoolCtrl);
-                          apply(data['degree']?.toString(), _degreeCtrl);
-                          apply(data['startDate']?.toString(), _startCtrl);
-                          apply(data['endDate']?.toString(), _endCtrl);
-                          apply(data['gpa']?.toString(), _gpaCtrl);
-                          apply(data['description']?.toString(), _descCtrl);
-                        });
-                      },
-                      items: [
-                        CleverDictateItem(
-                          label: l10n.schoolLabel,
-                          captured: _schoolCtrl.text.isNotEmpty,
-                          onEdit: () {
-                            setState(() => _isVoiceMode = false);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _schoolFocus.requestFocus();
-                            });
-                          },
-                        ),
-                        CleverDictateItem(
-                          label: l10n.degree,
-                          captured: _degreeCtrl.text.isNotEmpty,
-                          onEdit: () {
-                            setState(() => _isVoiceMode = false);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _degreeFocus.requestFocus();
-                            });
-                          },
-                        ),
-                        CleverDictateItem(
-                          label: '${l10n.startDate} & ${l10n.endDate}',
-                          captured: _startCtrl.text.isNotEmpty,
-                          onEdit: () {
-                            setState(() => _isVoiceMode = false);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _pickDate(_startCtrl);
-                            });
-                          },
-                        ),
-                        CleverDictateItem(
-                          label: l10n.educationDescriptionLabel,
-                          captured: _descCtrl.text.isNotEmpty,
-                          onEdit: () {
-                            setState(() => _isVoiceMode = false);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _descFocus.requestFocus();
-                            });
-                          },
-                        ),
-                      ],
-                    )
-                  else ...[
-                    UniversityPicker(
-                      controller: _schoolCtrl,
-                      focusNode: _schoolFocus,
-                    ),
-                    const SizedBox(height: CleverSpacing.space16),
-                    CleverTextField(
-                      controller: _degreeCtrl,
-                      focusNode: _degreeFocus,
-                      hintText: l10n.degree,
-                      surface: CleverFieldSurface.inset,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) => v!.isEmpty ? l10n.requiredField : null,
-                    ),
-                    const SizedBox(height: CleverSpacing.space16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: CleverTextField(
-                            controller: _startCtrl,
-                            hintText: l10n.year,
-                            surface: CleverFieldSurface.inset,
-                            prefixIcon: Icons.calendar_today,
-                            readOnly: true,
-                            onTap: () => _pickDate(_startCtrl),
-                            validator: (v) =>
-                                v!.isEmpty ? l10n.requiredField : null,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: CleverTextField(
-                            controller: _endCtrl,
-                            hintText: l10n.year,
-                            surface: CleverFieldSurface.inset,
-                            prefixIcon: Icons.event,
-                            suffixIcon: _endCtrl.text.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(
-                                      Icons.close_rounded,
-                                      size: 18,
-                                    ),
-                                    onPressed: () =>
-                                        setState(() => _endCtrl.clear()),
-                                  )
-                                : null,
-                            readOnly: true,
-                            onTap: () => _pickDate(_endCtrl),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: CleverSpacing.space16),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: CleverTextField(
-                            controller: _gpaCtrl,
-                            focusNode: _gpaFocus,
-                            hintText: l10n.gpaLabel,
-                            surface: CleverFieldSurface.inset,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                          ),
-                        ),
-                        const Expanded(flex: 3, child: SizedBox()),
-                      ],
-                    ),
-                    const SizedBox(height: CleverSpacing.space16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.educationDescriptionLabel,
-                          style: CleverTypography.bodySm.copyWith(
-                            color: CleverColors.textSecondary,
-                          ),
-                        ),
-                        if (_isRewriting)
-                          CleverRewriteLoading(
-                            phrases: [
-                              l10n.improving,
-                              l10n.rephrasing,
-                              l10n.polishing,
-                            ],
-                          )
-                        else
-                          CleverRewriteTrigger(
-                            label: l10n.rewriteAI,
-                            onTap: _rewriteDescription,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: CleverSpacing.space8),
-                    CleverTextField(
-                      controller: _descCtrl,
-                      focusNode: _descFocus,
-                      hintText: l10n.educationDescriptionHint,
-                      surface: CleverFieldSurface.inset,
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: CleverSpacing.space24),
-                    // Courses + KHS scan — scan logic preserved from the
-                    // legacy SubjectListSection via the Clever section.
-                    CleverSubjectsSection(
-                      subjects: _subjects,
-                      onChanged: (newList) =>
-                          setState(() => _subjects = newList),
-                      onScanResult: ({gpa, required subjects}) {
-                        setState(() {
-                          if (_gpaCtrl.text.isEmpty && gpa != null) {
-                            _gpaCtrl.text = gpa;
-                          }
-                          for (final newSub in subjects) {
-                            if (!_subjects.any(
-                              (s) =>
-                                  s.name.toLowerCase() ==
-                                  newSub.name.toLowerCase(),
-                            )) {
-                              _subjects.add(newSub);
-                            }
-                          }
-                        });
-                      },
-                    ),
-                  ],
-                  const SizedBox(height: CleverSpacing.space24),
-                  CleverNavActionBar(
-                    tone: CleverNavTone.midnight,
-                    onBack: _handlePop,
-                    nextLabel: l10n.save,
-                    onNext: _save,
-                  ),
-                ],
+  Widget _buildDictateBody(AppLocalizations l10n) {
+    return CleverDictatePanel(
+      entityType: 'education',
+      onParsed: (data) {
+        setState(() {
+          void apply(String? value, TextEditingController controller) {
+            if (value != null && value.isNotEmpty) {
+              controller.text = value;
+            }
+          }
+
+          apply(data['schoolName']?.toString(), _schoolCtrl);
+          apply(data['degree']?.toString(), _degreeCtrl);
+          apply(data['startDate']?.toString(), _startCtrl);
+          apply(data['endDate']?.toString(), _endCtrl);
+          apply(data['gpa']?.toString(), _gpaCtrl);
+          apply(data['description']?.toString(), _descCtrl);
+        });
+      },
+      items: [
+        CleverDictateItem(
+          label: l10n.schoolLabel,
+          captured: _schoolCtrl.text.isNotEmpty,
+          onEdit: () {
+            setState(() => _isVoiceMode = false);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _schoolFocus.requestFocus();
+            });
+          },
+        ),
+        CleverDictateItem(
+          label: l10n.degree,
+          captured: _degreeCtrl.text.isNotEmpty,
+          onEdit: () {
+            setState(() => _isVoiceMode = false);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _degreeFocus.requestFocus();
+            });
+          },
+        ),
+        CleverDictateItem(
+          label: '${l10n.startDate} & ${l10n.endDate}',
+          captured: _startCtrl.text.isNotEmpty,
+          onEdit: () {
+            setState(() => _isVoiceMode = false);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _pickDate(_startCtrl);
+            });
+          },
+        ),
+        CleverDictateItem(
+          label: l10n.educationDescriptionLabel,
+          captured: _descCtrl.text.isNotEmpty,
+          onEdit: () {
+            setState(() => _isVoiceMode = false);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _descFocus.requestFocus();
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildManualBody(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        UniversityPicker(controller: _schoolCtrl, focusNode: _schoolFocus),
+        const SizedBox(height: CleverSpacing.space16),
+        CleverTextField(
+          controller: _degreeCtrl,
+          focusNode: _degreeFocus,
+          hintText: l10n.degree,
+          surface: CleverFieldSurface.inset,
+          textInputAction: TextInputAction.next,
+          validator: (v) => v!.isEmpty ? l10n.requiredField : null,
+        ),
+        const SizedBox(height: CleverSpacing.space16),
+        Row(
+          children: [
+            Expanded(
+              child: CleverTextField(
+                controller: _startCtrl,
+                hintText: l10n.year,
+                surface: CleverFieldSurface.inset,
+                prefixIcon: Icons.calendar_today,
+                readOnly: true,
+                onTap: () => _pickDate(_startCtrl),
+                validator: (v) => v!.isEmpty ? l10n.requiredField : null,
               ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: CleverTextField(
+                controller: _endCtrl,
+                hintText: l10n.year,
+                surface: CleverFieldSurface.inset,
+                prefixIcon: Icons.event,
+                suffixIcon: _endCtrl.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () => setState(() => _endCtrl.clear()),
+                      )
+                    : null,
+                readOnly: true,
+                onTap: () => _pickDate(_endCtrl),
+              ),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: CleverSpacing.space16),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: CleverTextField(
+                controller: _gpaCtrl,
+                focusNode: _gpaFocus,
+                hintText: l10n.gpaLabel,
+                surface: CleverFieldSurface.inset,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+            ),
+            const Expanded(flex: 3, child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: CleverSpacing.space16),
+        ProfileDescriptionHeader(
+          label: l10n.educationDescriptionLabel,
+          isRewriting: _isRewriting,
+          onRewrite: _rewriteDescription,
+        ),
+        const SizedBox(height: CleverSpacing.space8),
+        CleverTextField(
+          controller: _descCtrl,
+          focusNode: _descFocus,
+          hintText: l10n.educationDescriptionHint,
+          surface: CleverFieldSurface.inset,
+          maxLines: 3,
+        ),
+        const SizedBox(height: CleverSpacing.space24),
+        // Courses + KHS scan — scan logic preserved from the
+        // legacy SubjectListSection via the Clever section.
+        CleverSubjectsSection(
+          subjects: _subjects,
+          onChanged: (newList) => setState(() => _subjects = newList),
+          onScanResult: ({gpa, required subjects}) {
+            setState(() {
+              if (_gpaCtrl.text.isEmpty && gpa != null) {
+                _gpaCtrl.text = gpa;
+              }
+              for (final newSub in subjects) {
+                if (!_subjects.any(
+                  (s) => s.name.toLowerCase() == newSub.name.toLowerCase(),
+                )) {
+                  _subjects.add(newSub);
+                }
+              }
+            });
+          },
+        ),
+      ],
     );
   }
 }

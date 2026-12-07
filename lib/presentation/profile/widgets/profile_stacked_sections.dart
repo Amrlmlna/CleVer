@@ -1,64 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../models/profile_section_data.dart';
-import 'section_card.dart';
 import '../pages/section_edit_page.dart';
+import 'section_card.dart';
 
-enum SectionType { personalInfo, experience, education, certifications, skills }
+export '../models/profile_section_data.dart' show SectionType;
 
 class ProfileStackedSections extends StatelessWidget {
   final List<ProfileSectionData> sections;
-  final int skillsCount;
-  final String skillsLabel;
   final int experienceCount;
   final String experienceLabel;
 
   const ProfileStackedSections({
     super.key,
     required this.sections,
-    required this.skillsCount,
-    required this.skillsLabel,
     required this.experienceCount,
     required this.experienceLabel,
   });
-
-  void _openSection(
-    BuildContext context,
-    ProfileSectionData section,
-    SectionType type,
-  ) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 500),
-        reverseTransitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return SectionEditPage(
-            title: section.title,
-            icon: section.icon,
-            bgColor: section.bgColor,
-            textColor: section.textColor,
-            iconBgColor: section.iconBgColor,
-            iconColor: section.iconColor,
-            sectionType: type,
-          );
-        },
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
-    );
-  }
-
-  SectionType _getSectionType(int index) {
-    return switch (index) {
-      0 => SectionType.personalInfo,
-      1 => SectionType.skills,
-      2 => SectionType.education,
-      3 => SectionType.certifications,
-      4 => SectionType.experience,
-      _ => SectionType.personalInfo,
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +28,6 @@ class ProfileStackedSections extends StatelessWidget {
         final section = sections[i];
         final bool isLast = i == total - 1;
         final double bottomOverlap = isLast ? 0.0 : overlapAmount;
-        final sectionType = _getSectionType(i);
 
         final card = ProfileSectionCard(
           title: section.title,
@@ -80,7 +37,7 @@ class ProfileStackedSections extends StatelessWidget {
           iconBgColor: section.iconBgColor,
           iconColor: section.iconColor,
           bottomOverlap: bottomOverlap,
-          onTap: () => _openSection(context, section, sectionType),
+          onTap: () => SectionEditPage.push(context, section),
           bottomContent: isLast
               ? Stack(
                   clipBehavior: Clip.none,
@@ -89,9 +46,7 @@ class ProfileStackedSections extends StatelessWidget {
                       right: -30,
                       bottom: -20,
                       child: Icon(
-                        sectionType == SectionType.experience
-                            ? Icons.work_outline
-                            : Icons.code_rounded,
+                        Icons.work_outline,
                         size: 160,
                         color: section.textColor.withValues(alpha: 0.12),
                       ),
@@ -105,20 +60,14 @@ class ProfileStackedSections extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              (sectionType == SectionType.experience
-                                      ? experienceCount
-                                      : skillsCount)
-                                  .toString(),
+                              experienceCount.toString(),
                               style: CleverTypography.count.copyWith(
                                 color: section.textColor,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              (sectionType == SectionType.experience
-                                      ? experienceLabel
-                                      : skillsLabel)
-                                  .toLowerCase(),
+                              experienceLabel.toLowerCase(),
                               style: CleverTypography.bodyStrong.copyWith(
                                 color: section.textColor.withValues(alpha: 0.8),
                               ),
