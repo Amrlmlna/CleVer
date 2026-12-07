@@ -64,42 +64,35 @@ Widget _buildTransition({
       final secondaryCurve = secondaryAnimation.status == AnimationStatus.reverse
           ? CleverMotion.exitCurve
           : CleverMotion.easeOut;
-      final primaryOpacity = animation.drive(CurveTween(curve: curve));
       final primarySlide = animation.drive(
         Tween<Offset>(
-          begin: const Offset(0.06, 0),
+          begin: const Offset(1.0, 0),
           end: Offset.zero,
         ).chain(CurveTween(curve: curve)),
       );
       final secondarySlide = secondaryAnimation.drive(
         Tween<Offset>(
           begin: Offset.zero,
-          end: const Offset(-0.025, 0),
+          end: const Offset(-0.22, 0),
         ).chain(CurveTween(curve: secondaryCurve)),
       );
       return SlideTransition(
         position: secondarySlide,
-        child: FadeTransition(
-          opacity: primaryOpacity,
-          child: SlideTransition(
-            position: primarySlide,
-            child: child,
-          ),
+        child: SlideTransition(
+          position: primarySlide,
+          child: child,
         ),
       );
     case CleverTransitionKind.modal:
       final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.drawer;
-      return FadeTransition(
-        opacity: animation.drive(CurveTween(curve: curve)),
-        child: SlideTransition(
-          position: animation.drive(
-            Tween<Offset>(
-              begin: const Offset(0, 0.05),
-              end: Offset.zero,
-            ).chain(CurveTween(curve: curve)),
-          ),
-          child: child,
+      return SlideTransition(
+        position: animation.drive(
+          Tween<Offset>(
+            begin: const Offset(0, 1.0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: curve)),
         ),
+        child: child,
       );
     case CleverTransitionKind.fade:
       final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.easeOut;

@@ -75,17 +75,14 @@ class PaywallPage extends ConsumerStatefulWidget {
           final curve = isReverse
               ? CleverMotion.exitCurve
               : CleverMotion.drawer;
-          return FadeTransition(
-            opacity: animation.drive(CurveTween(curve: curve)),
-            child: SlideTransition(
-              position: animation.drive(
-                Tween<Offset>(
-                  begin: const Offset(0, 0.05),
-                  end: Offset.zero,
-                ).chain(CurveTween(curve: curve)),
-              ),
-              child: child,
+          return SlideTransition(
+            position: animation.drive(
+              Tween<Offset>(
+                begin: const Offset(0, 1.0),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: curve)),
             ),
+            child: child,
           );
         },
       ),
@@ -383,14 +380,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                 PaywallPrismaticBackdrop(intensity: isAnnual ? 1.0 : 0.72),
                 SafeArea(
                   bottom: false,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: Padding(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
                             padding: EdgeInsets.fromLTRB(
                               CleverSpacing.space24,
                               CleverSpacing.space12,
@@ -571,16 +565,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+                ],
+              ),
+            );
+          },
+        ),
+      );
   }
 }
 

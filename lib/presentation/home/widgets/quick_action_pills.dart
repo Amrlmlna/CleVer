@@ -121,9 +121,10 @@ class _QuickActionPill extends StatelessWidget {
                   right: -8,
                   top: 0,
                   bottom: 0,
-                  child: Opacity(
-                    opacity: 0.1,
-                    child: Image.asset(texture, fit: BoxFit.contain),
+                  child: Image.asset(
+                    texture,
+                    fit: BoxFit.contain,
+                    opacity: const AlwaysStoppedAnimation<double>(0.1),
                   ),
                 ),
               Padding(

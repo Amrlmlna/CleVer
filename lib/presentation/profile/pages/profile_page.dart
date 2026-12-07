@@ -52,14 +52,12 @@ class ProfilePage extends ConsumerWidget {
       backgroundColor: CleverColors.bgCanvas,
       body: SafeArea(
         bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // TopNav replacement: bell + avatar (the old shell bar
@@ -97,11 +95,9 @@ class ProfilePage extends ConsumerWidget {
                         ),
                       ),
                     ],
-                  ),
-                ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

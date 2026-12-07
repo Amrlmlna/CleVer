@@ -62,27 +62,27 @@ class CleverPageHeader extends StatelessWidget {
             Positioned(
               right: -37,
               bottom: -181,
-              child: Opacity(
-                opacity: hasCustomBg ? 0.12 : 0.35,
-                child: Image.asset(
-                  'assets/images/home/header_doodle_blob.png',
-                  width: 172,
-                  color: hasCustomBg ? fgColor : null,
-                  colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
+              child: Image.asset(
+                'assets/images/home/header_doodle_blob.png',
+                width: 172,
+                opacity: AlwaysStoppedAnimation<double>(
+                  hasCustomBg ? 0.12 : 0.35,
                 ),
+                color: hasCustomBg ? fgColor : null,
+                colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
               ),
             ),
             Positioned(
               left: -17,
               top: 35,
-              child: Opacity(
-                opacity: hasCustomBg ? 0.12 : 0.27,
-                child: Image.asset(
-                  'assets/images/home/header_doodle_sketch.png',
-                  width: 224,
-                  color: hasCustomBg ? fgColor : null,
-                  colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
+              child: Image.asset(
+                'assets/images/home/header_doodle_sketch.png',
+                width: 224,
+                opacity: AlwaysStoppedAnimation<double>(
+                  hasCustomBg ? 0.12 : 0.27,
                 ),
+                color: hasCustomBg ? fgColor : null,
+                colorBlendMode: hasCustomBg ? BlendMode.srcIn : null,
               ),
             ),
             SafeArea(

@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,9 +65,10 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
                       key: const ValueKey('fab_scrim'),
                       onTap: _toggleMenu,
                       behavior: HitTestBehavior.opaque,
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                        child: Container(color: CleverColors.scrim),
+                      child: ColoredBox(
+                        color: CleverColors.surfaceInverse.withValues(
+                          alpha: 0.48,
+                        ),
                       ),
                     )
                   : const SizedBox.shrink(key: ValueKey('fab_scrim_closed')),
