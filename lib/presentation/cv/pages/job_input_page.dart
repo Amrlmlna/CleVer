@@ -16,7 +16,7 @@ import '../../common/widgets/clever/clever_media_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../common/widgets/clever/clever_button.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 
 import '../../../domain/entities/job_input.dart';
 
@@ -208,71 +208,54 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
+    return CleverPageScaffold(
+      title: l10n.createCV,
+      showBack: true,
+      headerTrailing: IconButton(
+        key: _scanButtonKey,
+        onPressed: _showScanDialog,
+        style: IconButton.styleFrom(
+          foregroundColor: CleverColors.textOnInverse,
+        ),
+        icon: const Icon(Icons.document_scanner_rounded, size: 24),
+      ),
+      scrollable: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      contentPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CleverPageHeader(
-            title: l10n.createCV,
-            showBack: true,
-            trailing: IconButton(
-              key: _scanButtonKey,
-              onPressed: _showScanDialog,
-              style: IconButton.styleFrom(
-                foregroundColor: CleverColors.textOnInverse,
-              ),
-              icon: const Icon(Icons.document_scanner_rounded, size: 24),
+          Text(
+            l10n.whatJobApply,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
             ),
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.whatJobApply,
-                          style: CleverTypography.h3.copyWith(
-                            color: CleverColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.aiHelpCreateCV,
-                          style: CleverTypography.bodySm.copyWith(
-                            color: CleverColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  JobInputContent(
-                    formKey: _formKey,
-                    titleController: _titleController,
-                    companyController: _companyController,
-                    descController: _descController,
-                  ),
-                ],
-              ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.aiHelpCreateCV,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: CleverButton(
-                label: l10n.continueToReview,
-                busy: ref.watch(jobInputControllerProvider).isLoading,
-                onTap: _handleSubmit,
-              ),
-            ),
+          JobInputContent(
+            formKey: _formKey,
+            titleController: _titleController,
+            companyController: _companyController,
+            descController: _descController,
           ),
         ],
+      ),
+      bottomBarPadding: const EdgeInsets.all(CleverSpacing.space24),
+      bottomBar: CleverButton(
+        label: l10n.continueToReview,
+        busy: ref.watch(jobInputControllerProvider).isLoading,
+        onTap: _handleSubmit,
       ),
     );
   }

@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../../core/theme/clever/clever_colors.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
 import '../../common/widgets/clever/clever_form_toggle.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
@@ -133,26 +132,22 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
       }
     });
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
+    return CleverPageScaffold(
+      // Folder mode: back arrow clears the selection instead of popping.
+      title: _selectedFolder ?? AppLocalizations.of(context)!.myCVs,
+      onClose: _selectedFolder != null
+          ? () => setState(() => _selectedFolder = null)
+          : null,
+      headerTrailing: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NotificationBellButton(),
+          SizedBox(width: 8),
+          ProfileAvatar(),
+        ],
+      ),
       body: Column(
         children: [
-          // --- HEADER BAND (shared Clever design) ---
-          CleverPageHeader(
-            // Folder mode: back arrow clears the selection instead of popping.
-            title: _selectedFolder ?? AppLocalizations.of(context)!.myCVs,
-            onClose: _selectedFolder != null
-                ? () => setState(() => _selectedFolder = null)
-                : null,
-            trailing: const Row(
-              children: [
-                NotificationBellButton(),
-                SizedBox(width: 8),
-                ProfileAvatar(),
-              ],
-            ),
-          ),
-
           // --- TAB BAR SECTION ---
           if (_selectedFolder == null) ...[
             Padding(

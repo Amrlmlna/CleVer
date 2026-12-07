@@ -16,7 +16,7 @@ import '../../../core/router/app_routes.dart';
 import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_lottery_text.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/swipe_to_confirm_button.dart';
 import '../../cv/providers/cv_download_provider.dart';
 import '../../cv/providers/cv_generation_provider.dart';
@@ -199,212 +199,27 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final profile = ref.watch(profileControllerProvider).currentProfile;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
-      body: Column(
-        children: [
-          CleverPageHeader(title: l10n.previewCV, showBack: true),
-          Expanded(
-            child: templatesAsync.when(
-              data: (templates) {
-                if (templates.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            l10n.paywallErrorNoProducts,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              color: CleverColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          CleverButton(
-                            label: l10n.retry,
-                            onTap: () => ref.invalidate(templatesProvider),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                final template = templates.firstWhere(
-                  (t) => t.id == creationState.selectedStyle,
-                  orElse: () => templates.first,
-                );
-
-                if (!_didSyncInitialPage) {
-                  _didSyncInitialPage = true;
-                  final targetPage =
-                      template.supportsPhoto &&
-                          template.previewUrls.length > 1 &&
-                          _usePhoto
-                      ? 1
-                      : 0;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted &&
-                        _pageController.hasClients &&
-                        _pageController.page?.round() != targetPage) {
-                      _pageController.jumpToPage(targetPage);
-                    }
-                  });
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        template.name.toLowerCase(),
-                        style: GoogleFonts.inter(
-                          fontSize: 22,
-                          height: 28 / 22,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.5,
-                          color: CleverColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        template.description.toLowerCase(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          height: 19 / 13,
-                          fontWeight: FontWeight.w400,
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: CleverColors.surfaceSelected,
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(
-                              color: CleverColors.borderSubtle,
-                              width: CleverStrokes.hairline,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: TemplateCarouselPreview(
-                                  previewUrls: template.previewUrls,
-                                  thumbnailUrl: template.thumbnailUrl,
-                                  supportsPhoto: template.supportsPhoto,
-                                  usePhoto: _usePhoto,
-                                  pageController: _pageController,
-                                  onPageChanged: (index) {
-                                    if (template.supportsPhoto &&
-                                        template.previewUrls.length > 1) {
-                                      setState(() => _usePhoto = (index == 1));
-                                    }
-                                  },
-                                ),
-                              ),
-                              if (template.supportsPhoto) ...[
-                                const SizedBox(height: 12),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                  ),
-                                  child: PhotoToggleSettings(
-                                    photoUrl: profile.photoUrl,
-                                    usePhoto: _usePhoto,
-                                    userInitials: _initials(profile.fullName),
-                                    onUploadingChanged: (val) =>
-                                        setState(() => _isUploading = val),
-                                    onToggleChanged: (val) {
-                                      setState(() => _usePhoto = val);
-                                      if (template.supportsPhoto &&
-                                          template.previewUrls.length > 1 &&
-                                          _pageController.hasClients) {
-                                        _pageController.animateToPage(
-                                          val ? 1 : 0,
-                                          duration: const Duration(
-                                            milliseconds: 300,
-                                          ),
-                                          curve: Curves.easeInOut,
-                                        );
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-              loading: () => Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CupertinoActivityIndicator(
-                        radius: 13,
-                        animating: !reduceMotion,
-                        color: CleverColors.surfaceInverse,
-                      ),
-                      const SizedBox(height: 14),
-                      CleverLotteryText(
-                        messages: [l10n.loadingPreview.toLowerCase()],
-                        enabled: !reduceMotion,
-                        slotHeight: 26,
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          height: 20 / 14,
-                          fontWeight: FontWeight.w500,
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              error: (err, stack) => Padding(
+    return CleverPageScaffold(
+      title: l10n.previewCV,
+      showBack: true,
+      body: templatesAsync.when(
+        data: (templates) {
+          if (templates.isEmpty) {
+            return Center(
+              child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: CleverColors.surfaceField,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.error_outline_rounded,
-                        size: 30,
-                        color: CleverColors.textDanger,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     Text(
-                      l10n.templateLoadError(err.toString()),
+                      l10n.paywallErrorNoProducts,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 14,
-                        height: 20 / 14,
                         color: CleverColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     CleverButton(
                       label: l10n.retry,
                       onTap: () => ref.invalidate(templatesProvider),
@@ -412,11 +227,196 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                   ],
                 ),
               ),
+            );
+          }
+
+          final template = templates.firstWhere(
+            (t) => t.id == creationState.selectedStyle,
+            orElse: () => templates.first,
+          );
+
+          if (!_didSyncInitialPage) {
+            _didSyncInitialPage = true;
+            final targetPage =
+                template.supportsPhoto &&
+                    template.previewUrls.length > 1 &&
+                    _usePhoto
+                ? 1
+                : 0;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted &&
+                  _pageController.hasClients &&
+                  _pageController.page?.round() != targetPage) {
+                _pageController.jumpToPage(targetPage);
+              }
+            });
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  template.name.toLowerCase(),
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    height: 28 / 22,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.5,
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  template.description.toLowerCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    height: 19 / 13,
+                    fontWeight: FontWeight.w400,
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: CleverColors.surfaceSelected,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: CleverColors.borderSubtle,
+                        width: CleverStrokes.hairline,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: TemplateCarouselPreview(
+                            previewUrls: template.previewUrls,
+                            thumbnailUrl: template.thumbnailUrl,
+                            supportsPhoto: template.supportsPhoto,
+                            usePhoto: _usePhoto,
+                            pageController: _pageController,
+                            onPageChanged: (index) {
+                              if (template.supportsPhoto &&
+                                  template.previewUrls.length > 1) {
+                                setState(() => _usePhoto = (index == 1));
+                              }
+                            },
+                          ),
+                        ),
+                        if (template.supportsPhoto) ...[
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                            ),
+                            child: PhotoToggleSettings(
+                              photoUrl: profile.photoUrl,
+                              usePhoto: _usePhoto,
+                              userInitials: _initials(profile.fullName),
+                              onUploadingChanged: (val) =>
+                                  setState(() => _isUploading = val),
+                              onToggleChanged: (val) {
+                                setState(() => _usePhoto = val);
+                                if (template.supportsPhoto &&
+                                    template.previewUrls.length > 1 &&
+                                    _pageController.hasClients) {
+                                  _pageController.animateToPage(
+                                    val ? 1 : 0,
+                                    duration: const Duration(
+                                      milliseconds: 300,
+                                    ),
+                                    curve: Curves.easeInOut,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+        loading: () => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoActivityIndicator(
+                  radius: 13,
+                  animating: !reduceMotion,
+                  color: CleverColors.surfaceInverse,
+                ),
+                const SizedBox(height: 14),
+                CleverLotteryText(
+                  messages: [l10n.loadingPreview.toLowerCase()],
+                  enabled: !reduceMotion,
+                  slotHeight: 26,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    height: 20 / 14,
+                    fontWeight: FontWeight.w500,
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
-          _buildBottomExportBar(context, downloadState, templatesAsync),
-        ],
+        ),
+        error: (err, stack) => Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceField,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  size: 30,
+                  color: CleverColors.textDanger,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.templateLoadError(err.toString()),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  color: CleverColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              CleverButton(
+                label: l10n.retry,
+                onTap: () => ref.invalidate(templatesProvider),
+              ),
+            ],
+          ),
+        ),
       ),
+      bottomBarPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space4,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+      ),
+      bottomBar: _buildBottomExportBar(context, downloadState, templatesAsync),
     );
   }
 
@@ -450,79 +450,73 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
       }
     }
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-        child: SwipeToConfirmButton(
-          isLoading: isBusy,
-          onConfirm: canSlide ? _handleDownload : null,
-          child: isBusy
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CupertinoActivityIndicator(
-                      radius: 10,
-                      animating: !reduceMotion,
-                      color: CleverColors.surfaceInverse,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CleverLotteryText(
-                        messages: isGenerating
-                            ? [
-                                l10n.generatingPdfBadge.toLowerCase(),
-                                l10n.processingData.toLowerCase(),
-                                l10n.finalizingPdf.toLowerCase(),
-                              ]
-                            : [l10n.processingData.toLowerCase()],
-                        enabled: !reduceMotion,
-                        slotHeight: 24,
-                        style: GoogleFonts.inter(
-                          fontSize: 13.5,
-                          height: 18 / 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: CleverColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      l10n.slideToExport,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        height: 18 / 14,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                        color: CleverColors.textPrimary,
-                      ),
-                    ),
-                    if (subLabel != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          height: 14 / 11,
-                          fontWeight: FontWeight.w500,
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ],
+    return SwipeToConfirmButton(
+      isLoading: isBusy,
+      onConfirm: canSlide ? _handleDownload : null,
+      child: isBusy
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CupertinoActivityIndicator(
+                  radius: 10,
+                  animating: !reduceMotion,
+                  color: CleverColors.surfaceInverse,
                 ),
-        ),
-      ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CleverLotteryText(
+                    messages: isGenerating
+                        ? [
+                            l10n.generatingPdfBadge.toLowerCase(),
+                            l10n.processingData.toLowerCase(),
+                            l10n.finalizingPdf.toLowerCase(),
+                          ]
+                        : [l10n.processingData.toLowerCase()],
+                    enabled: !reduceMotion,
+                    slotHeight: 24,
+                    style: GoogleFonts.inter(
+                      fontSize: 13.5,
+                      height: 18 / 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 20),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.slideToExport,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    height: 18 / 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+                if (subLabel != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      height: 14 / 11,
+                      fontWeight: FontWeight.w500,
+                      color: CleverColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }

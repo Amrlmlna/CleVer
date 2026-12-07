@@ -131,7 +131,7 @@ class _JobInputContentState extends State<JobInputContent> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
       child: Form(
         key: widget.formKey,
         child: Column(

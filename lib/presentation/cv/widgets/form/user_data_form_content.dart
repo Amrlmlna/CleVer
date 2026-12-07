@@ -538,7 +538,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     final analysis = widget.tailoredResult?.analysis;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

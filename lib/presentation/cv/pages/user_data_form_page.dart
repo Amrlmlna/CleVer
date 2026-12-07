@@ -11,10 +11,11 @@ import '../widgets/review/analysis_sheet.dart';
 import '../widgets/review/review_sheets.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../common/widgets/clever/clever_button.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 
 import '../../../domain/entities/tailored_cv_result.dart';
 import '../../auth/utils/auth_guard.dart';
@@ -225,15 +226,20 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
               : l10n.reviewForJobTitleOnly(jobInput!.jobTitle)
         : null;
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
+    return CleverPageScaffold(
+      title: l10n.reviewData,
+      showBack: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CleverPageHeader(title: l10n.reviewData, showBack: true),
           if (subtitle != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
+              padding: const EdgeInsets.fromLTRB(
+                CleverSpacing.space24,
+                CleverSpacing.space12,
+                CleverSpacing.space24,
+                0,
+              ),
               child: Text(
                 subtitle,
                 style: CleverTypography.bodySm.copyWith(
@@ -268,14 +274,10 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: CleverButton(
-            label: l10n.continueChooseTemplate,
-            onTap: _submit,
-          ),
-        ),
+      bottomBarPadding: const EdgeInsets.all(CleverSpacing.space24),
+      bottomBar: CleverButton(
+        label: l10n.continueChooseTemplate,
+        onTap: _submit,
       ),
     );
   }

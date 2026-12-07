@@ -15,7 +15,7 @@ import '../../auth/utils/auth_guard.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../common/widgets/clever/clever_offline_screen.dart';
-import '../../common/widgets/clever_page_header.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../paywall/widgets/paywall_visuals.dart';
 import '../providers/template_provider.dart';
@@ -90,23 +90,20 @@ class StyleSelectionContent extends ConsumerWidget {
         : (templates.first.maxFreeGenerations - templates.first.currentUsage)
               .clamp(0, templates.first.maxFreeGenerations);
 
-    return Scaffold(
-      backgroundColor: CleverColors.bgCanvas,
+    return CleverPageScaffold(
+      title: l10n.selectTemplate,
+      showBack: true,
+      headerTrailing: templates.isEmpty
+          ? null
+          : _SubscriptionBadge(
+              isSubscribed: isSubscribed,
+              expiryDate: templates.first.subscriptionExpiry,
+              remainingFree: remainingFree,
+              allLocked: allLocked,
+              onTap: () => _openPaywall(context, ref),
+            ),
       body: Column(
         children: [
-          CleverPageHeader(
-            title: l10n.selectTemplate,
-            showBack: true,
-            trailing: templates.isEmpty
-                ? null
-                : _SubscriptionBadge(
-                    isSubscribed: isSubscribed,
-                    expiryDate: templates.first.subscriptionExpiry,
-                    remainingFree: remainingFree,
-                    allLocked: allLocked,
-                    onTap: () => _openPaywall(context, ref),
-                  ),
-          ),
           if (allLocked)
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
@@ -142,15 +139,15 @@ class StyleSelectionContent extends ConsumerWidget {
               },
             ),
           ),
-          _BottomActionBar(
-            allLocked: allLocked,
-            previewLabel: l10n.previewTemplate,
-            unlockLabel: l10n.templateUnlockAllCta,
-            onPreview: onExport,
-            onUnlock: () => _openPaywall(context, ref),
-          ),
         ],
       ),
+      bottomBarPadding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+      bottomBar: allLocked
+          ? PaywallPrimaryCta(
+              label: l10n.templateUnlockAllCta,
+              onTap: () => _openPaywall(context, ref),
+            )
+          : CleverButton(label: l10n.previewTemplate, onTap: onExport),
     );
   }
 }
@@ -342,35 +339,6 @@ class _SubscriptionBadgeState extends State<_SubscriptionBadge> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _BottomActionBar extends StatelessWidget {
-  final bool allLocked;
-  final String previewLabel;
-  final String unlockLabel;
-  final VoidCallback onPreview;
-  final VoidCallback onUnlock;
-
-  const _BottomActionBar({
-    required this.allLocked,
-    required this.previewLabel,
-    required this.unlockLabel,
-    required this.onPreview,
-    required this.onUnlock,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-        child: allLocked
-            ? PaywallPrimaryCta(label: unlockLabel, onTap: onUnlock)
-            : CleverButton(label: previewLabel, onTap: onPreview),
       ),
     );
   }
