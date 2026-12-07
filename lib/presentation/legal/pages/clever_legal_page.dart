@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
@@ -33,6 +34,17 @@ class _CleverLegalPageState extends State<CleverLegalPage> {
     super.initState();
     _doc = widget.doc;
     _controller = PageController();
+  }
+
+  @override
+  void didUpdateWidget(CleverLegalPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.doc != widget.doc) {
+      _doc = widget.doc;
+      if (_controller.hasClients) {
+        _controller.jumpToPage(0);
+      }
+    }
   }
 
   @override
@@ -567,6 +579,14 @@ class _ListItem extends StatelessWidget {
   final bool ordered;
   final int index;
 
+  static TextStyle _bodySmSemiBold(Color color) => GoogleFonts.inter(
+    fontSize: 15,
+    height: 22 / 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.15,
+    color: color,
+  );
+
   @override
   Widget build(BuildContext context) {
     final lead = ordered ? '$index.' : null;
@@ -578,10 +598,7 @@ class _ListItem extends StatelessWidget {
           if (ordered)
             Text(
               lead!,
-              style: CleverTypography.bodySm.copyWith(
-                color: CleverColors.bgAction,
-                fontWeight: FontWeight.w600,
-              ),
+              style: _bodySmSemiBold(CleverColors.bgAction),
             )
           else
             Container(
@@ -605,10 +622,7 @@ class _ListItem extends StatelessWidget {
                 : Text.rich(
                     TextSpan(
                       text: '${item.term}\n',
-                      style: CleverTypography.bodySm.copyWith(
-                        color: CleverColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: _bodySmSemiBold(CleverColors.textPrimary),
                       children: [
                         TextSpan(
                           text: item.detail,
