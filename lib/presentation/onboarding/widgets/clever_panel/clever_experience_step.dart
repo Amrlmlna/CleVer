@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/clever/clever_colors.dart';
-import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../l10n/generated/app_localizations.dart';
-import '../../../common/widgets/clever/clever_confirm_sheet.dart';
-import '../../../common/widgets/clever/clever_nav_action_bar.dart';
-import '../../../profile/widgets/experience_bottom_sheet.dart';
 import '../../../../domain/entities/user_profile.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../common/widgets/clever/clever_entry_list.dart';
+import '../../../profile/widgets/experience_bottom_sheet.dart';
 import '../../providers/onboarding_provider.dart';
 import 'clever_list_step_widgets.dart';
 
@@ -29,77 +25,33 @@ class CleverExperienceStep extends ConsumerWidget {
       onboardingFormProvider.select((s) => s.formData.experience),
     );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 8, 33, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.experienceTitle,
-            style: CleverTypography.h1.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          Text(
-            l10n.cleverExperienceSubtitle,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space24),
-          CleverListHeader(
-            onAdd: () => _addExperience(
-              context,
-              experiences,
-              (value) => ref
-                  .read(onboardingFormProvider.notifier)
-                  .updateExperience(value),
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space32),
-          Expanded(
-            child: experiences.isEmpty
-                ? CleverListEmptyState(
-                    illustration: 'assets/images/EmptyStateImage.svg',
-                    prompt: l10n.cleverEmptyExperiencePrompt,
-                    onTap: () => _addExperience(
-                      context,
-                      experiences,
-                      (value) => ref
-                          .read(onboardingFormProvider.notifier)
-                          .updateExperience(value),
-                    ),
-                  )
-                : CleverEntryList(
-                    itemCount: experiences.length,
-                    rowBuilder: (index) {
-                      final exp = experiences[index];
-                      return CleverEntryRow(
-                        title: exp.jobTitle,
-                        subtitle:
-                            '${exp.companyName} · ${exp.startDate} – ${exp.endDate ?? l10n.present}',
-                        onTap: () => _editExperience(
-                          context,
-                          ref,
-                          experiences,
-                          index,
-                          exp,
-                        ),
-                        onLongPress: () =>
-                            _deleteExperience(context, ref, experiences, index),
-                      );
-                    },
-                  ),
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          CleverNavActionBar(
-            tone: CleverNavTone.cream,
-            onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
-            nextLabel: experiences.isEmpty ? l10n.cleverSkip : l10n.next,
-            onNext: onNext,
-          ),
-        ],
+    return CleverPanelListStep(
+      title: l10n.experienceTitle,
+      subtitle: l10n.cleverExperienceSubtitle,
+      isEmpty: experiences.isEmpty,
+      emptyPrompt: l10n.cleverEmptyExperiencePrompt,
+      onAdd: () => _addExperience(
+        context,
+        experiences,
+        (value) => ref
+            .read(onboardingFormProvider.notifier)
+            .updateExperience(value),
+      ),
+      onNext: onNext,
+      child: CleverPanelEntryList(
+        itemCount: experiences.length,
+        rowBuilder: (index) {
+          final exp = experiences[index];
+          return CleverEntryRow(
+            title: exp.jobTitle,
+            subtitle:
+                '${exp.companyName} · ${exp.startDate} – ${exp.endDate ?? l10n.present}',
+            onTap: () =>
+                _editExperience(context, ref, experiences, index, exp),
+            onLongPress: () =>
+                _deleteExperience(context, ref, experiences, index),
+          );
+        },
       ),
     );
   }
@@ -154,14 +106,12 @@ class CleverExperienceStep extends ConsumerWidget {
     List<Experience> experiences,
     int index,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await CleverConfirmSheet.show(
+    final confirmed = await confirmPanelItemDelete(
       context,
-      title: l10n.cleverDeleteExperienceTitle,
+      title: AppLocalizations.of(context)!.cleverDeleteExperienceTitle,
       message: experiences[index].jobTitle,
-      confirmLabel: l10n.cleverConfirmDelete,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed) return;
 
     final updated = [...experiences]..removeAt(index);
     ref.read(onboardingFormProvider.notifier).updateExperience(updated);

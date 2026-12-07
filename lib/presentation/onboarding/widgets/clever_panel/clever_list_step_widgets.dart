@@ -1,21 +1,104 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../../common/widgets/clever/clever_entry_list.dart';
+import '../../../common/widgets/clever/clever_nav_action_bar.dart';
+import '../../providers/onboarding_provider.dart';
 
-export '../../../common/widgets/clever/clever_entry_list.dart'
-    show
-        CleverAddCircleButton,
-        CleverEntryColumn,
-        CleverEntryDivider,
-        CleverEntryRow,
-        CleverEntrySurface,
-        CleverListHeader;
+/// Shared chrome for onboarding list steps (experience, education,
+/// certification, skills): title, subtitle, list header, empty-or-content
+/// area, and bottom navigation bar with dynamic skip/next label.
+class CleverPanelListStep extends ConsumerWidget {
+  const CleverPanelListStep({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.isEmpty,
+    required this.emptyPrompt,
+    required this.onAdd,
+    required this.onNext,
+    required this.child,
+  });
+
+  static const _emptyIllustration = 'assets/images/EmptyStateImage.svg';
+
+  final String title;
+  final String subtitle;
+  final bool isEmpty;
+  final String emptyPrompt;
+  final VoidCallback onAdd;
+  final VoidCallback onNext;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 8, 33, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: CleverTypography.h1.copyWith(
+              color: CleverColors.textOnInverse,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space8),
+          Text(
+            subtitle,
+            style: CleverTypography.body.copyWith(
+              color: CleverColors.textOnInverse,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          CleverListHeader(onAdd: onAdd),
+          const SizedBox(height: CleverSpacing.space32),
+          Expanded(
+            child: isEmpty
+                ? CleverListEmptyState(
+                    illustration: _emptyIllustration,
+                    prompt: emptyPrompt,
+                    onTap: onAdd,
+                  )
+                : child,
+          ),
+          const SizedBox(height: CleverSpacing.space16),
+          CleverNavActionBar(
+            tone: CleverNavTone.cream,
+            onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
+            nextLabel: isEmpty ? l10n.cleverSkip : l10n.next,
+            onNext: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shared delete confirmation for panel list entries.
+Future<bool> confirmPanelItemDelete(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final confirmed = await CleverConfirmSheet.show(
+    context,
+    title: title,
+    message: message,
+    confirmLabel: l10n.cleverConfirmDelete,
+  );
+  return confirmed == true && context.mounted;
+}
 
 /// Staging empty state: illustration + title + tappable prompt.
 class CleverListEmptyState extends StatelessWidget {
@@ -67,8 +150,8 @@ class CleverListEmptyState extends StatelessWidget {
 /// Scrollable entry list with a fade into the midnight sheet at the bottom.
 /// Entries are separated by a hairline rule that rides along with its row
 /// so the rule never appears before the row it belongs to.
-class CleverEntryList extends StatelessWidget {
-  const CleverEntryList({
+class CleverPanelEntryList extends StatelessWidget {
+  const CleverPanelEntryList({
     super.key,
     required this.itemCount,
     required this.rowBuilder,

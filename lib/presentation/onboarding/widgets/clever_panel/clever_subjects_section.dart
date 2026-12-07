@@ -10,6 +10,7 @@ import '../../../../data/datasources/ocr_datasource.dart';
 import '../../../../domain/entities/subject.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_button.dart';
+import '../../../common/widgets/clever/clever_sheet.dart';
 import '../../../common/widgets/clever/clever_text_field.dart';
 import '../../../common/widgets/clever/clever_import_loading_screen.dart';
 import '../../../cv/providers/cv_generation_provider.dart';
@@ -316,16 +317,7 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 47,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const CleverSheetHandle(),
               const SizedBox(height: CleverSpacing.space16),
               Row(
                 children: [

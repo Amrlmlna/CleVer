@@ -20,14 +20,9 @@ import '../widgets/clever_panel/clever_complete_step.dart';
 /// so the PageView keeps a placeholder at index 0 to stay aligned with
 /// [onboardingFormProvider]'s currentPage indices.
 class OnboardingPage extends ConsumerStatefulWidget {
-  final bool shouldTrackOnInit;
   final int initialPage;
 
-  const OnboardingPage({
-    super.key,
-    this.shouldTrackOnInit = true,
-    this.initialPage = 0,
-  });
+  const OnboardingPage({super.key, this.initialPage = 0});
 
   @override
   ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
@@ -37,15 +32,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   late final PageController _pageController = PageController(
     initialPage: widget.initialPage,
   );
-
-  @override
-  void initState() {
-    super.initState();
-
-    if (widget.shouldTrackOnInit) {
-      AnalyticsService().trackOnboardingStep('data_input', 0);
-    }
-  }
 
   @override
   void dispose() {

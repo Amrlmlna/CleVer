@@ -8,6 +8,8 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_progress_bar.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../providers/onboarding_provider.dart';
 import '../widgets/clever_panel/clever_header_step.dart';
 import '../widgets/clever_panel/clever_ufo_illustration.dart';
@@ -123,9 +125,14 @@ class _CleverCareerBankIntroPageState
                         child: Opacity(opacity: 1 - t, child: child),
                       );
                     },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 21),
-                      child: _IntroProgressBar(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 21),
+                      child: CleverProgressBar(
+                        index: 8,
+                        total: 8,
+                        height: 5,
+                        labelStyle: CleverTypography.bodySm,
+                      ),
                     ),
                   ),
                   // Hero morphs: intro position (left) -> centered top, same
@@ -268,19 +275,10 @@ class _CleverCareerBankIntroPageState
                             if (constraints.maxHeight > 64)
                               GestureDetector(
                                 onTap: _closeSheet,
-                                child: Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    child: Container(
-                                      width: 47,
-                                      height: 4,
-                                      decoration: BoxDecoration(
-                                        color: CleverColors.bgCanvas,
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                  child: CleverSheetHandle(
+                                    color: CleverColors.bgCanvas,
                                   ),
                                 ),
                               ),
@@ -291,10 +289,7 @@ class _CleverCareerBankIntroPageState
                                           .read(onboardingFormProvider.notifier)
                                           .nextPage(),
                                     )
-                                  : OnboardingPage(
-                                      shouldTrackOnInit: false,
-                                      initialPage: currentPage,
-                                    ),
+                                  : OnboardingPage(initialPage: currentPage),
                             ),
                           ],
                         );
@@ -319,33 +314,6 @@ class _CareerBankHero extends StatelessWidget {
     return Text(
       'career bank ',
       style: CleverTypography.display.copyWith(color: CleverColors.textPrimary),
-    );
-  }
-}
-
-/// The intro's progress bar differs from the welcome steps: a solid midnight
-/// line with the counter at body-sm.
-class _IntroProgressBar extends StatelessWidget {
-  const _IntroProgressBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(2.5),
-            child: Container(height: 5, color: CleverColors.surfaceInverse),
-          ),
-        ),
-        const SizedBox(width: CleverSpacing.space8),
-        Text(
-          '8/8',
-          style: CleverTypography.bodySm.copyWith(
-            color: CleverColors.textPrimary,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/entities/skill.dart';
-import '../../../common/widgets/clever/clever_nav_action_bar.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_skill_chip.dart';
 import '../../../profile/widgets/skills_bottom_sheet.dart';
 import '../../providers/onboarding_provider.dart';
@@ -28,61 +25,30 @@ class CleverSkillsStep extends ConsumerWidget {
       onboardingFormProvider.select((s) => s.formData.skills),
     );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 8, 33, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.skillsTitle,
-            style: CleverTypography.h1.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          Text(
-            l10n.skillsSubtitle,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space24),
-          CleverListHeader(onAdd: () => _addSkill(context, skills, ref)),
-          const SizedBox(height: CleverSpacing.space32),
-          Expanded(
-            child: skills.isEmpty
-                ? CleverListEmptyState(
-                    illustration: 'assets/images/EmptyStateImage.svg',
-                    prompt: l10n.cleverEmptySkillsPrompt,
-                    onTap: () => _addSkill(context, skills, ref),
-                  )
-                : SingleChildScrollView(
-                    child: Wrap(
-                      spacing: CleverSpacing.space8,
-                      runSpacing: CleverSpacing.space12,
-                      children: [
-                        for (final skill in skills)
-                          CleverSkillChip(
-                            label: skill.name,
-                            onRemove: () {
-                              final updated = [...skills]..remove(skill);
-                              ref
-                                  .read(onboardingFormProvider.notifier)
-                                  .updateSkills(updated);
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          CleverNavActionBar(
-            tone: CleverNavTone.cream,
-            onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
-            nextLabel: skills.isEmpty ? l10n.cleverSkip : l10n.next,
-            onNext: onNext,
-          ),
-        ],
+    return CleverPanelListStep(
+      title: l10n.skillsTitle,
+      subtitle: l10n.skillsSubtitle,
+      isEmpty: skills.isEmpty,
+      emptyPrompt: l10n.cleverEmptySkillsPrompt,
+      onAdd: () => _addSkill(context, skills, ref),
+      onNext: onNext,
+      child: SingleChildScrollView(
+        child: Wrap(
+          spacing: CleverSpacing.space8,
+          runSpacing: CleverSpacing.space12,
+          children: [
+            for (final skill in skills)
+              CleverSkillChip(
+                label: skill.name,
+                onRemove: () {
+                  final updated = [...skills]..remove(skill);
+                  ref
+                      .read(onboardingFormProvider.notifier)
+                      .updateSkills(updated);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

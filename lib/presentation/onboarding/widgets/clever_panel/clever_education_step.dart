@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/clever/clever_colors.dart';
-import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../core/theme/clever/clever_typography.dart';
-import '../../../../l10n/generated/app_localizations.dart';
-import '../../../common/widgets/clever/clever_confirm_sheet.dart';
-import '../../../common/widgets/clever/clever_nav_action_bar.dart';
-import '../../../profile/widgets/education_bottom_sheet.dart';
 import '../../../../domain/entities/education.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../common/widgets/clever/clever_entry_list.dart';
+import '../../../profile/widgets/education_bottom_sheet.dart';
 import '../../providers/onboarding_provider.dart';
 import 'clever_list_step_widgets.dart';
 
@@ -26,63 +22,31 @@ class CleverEducationStep extends ConsumerWidget {
       onboardingFormProvider.select((s) => s.formData.education),
     );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 8, 33, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.educationTitle,
-            style: CleverTypography.h1.copyWith(
-              color: CleverColors.textOnInverse,
+    return CleverPanelListStep(
+      title: l10n.educationTitle,
+      subtitle: l10n.cleverEducationSubtitle,
+      isEmpty: education.isEmpty,
+      emptyPrompt: l10n.cleverEmptyEducationPrompt,
+      onAdd: () => _addEducation(context, education, ref),
+      onNext: onNext,
+      child: CleverPanelEntryList(
+        itemCount: education.length,
+        rowBuilder: (index) {
+          final edu = education[index];
+          return CleverEntryRow(
+            title: edu.schoolName,
+            subtitle:
+                '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
+            onTap: () => _editEducation(context, ref, education, index, edu),
+            onLongPress: () => _deleteEducation(
+              context,
+              ref,
+              education,
+              index,
+              edu.schoolName,
             ),
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          Text(
-            l10n.cleverEducationSubtitle,
-            style: CleverTypography.body.copyWith(
-              color: CleverColors.textOnInverse,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space24),
-          CleverListHeader(onAdd: () => _addEducation(context, education, ref)),
-          const SizedBox(height: CleverSpacing.space32),
-          Expanded(
-            child: education.isEmpty
-                ? CleverListEmptyState(
-                    illustration: 'assets/images/EmptyStateImage.svg',
-                    prompt: l10n.cleverEmptyEducationPrompt,
-                    onTap: () => _addEducation(context, education, ref),
-                  )
-                : CleverEntryList(
-                    itemCount: education.length,
-                    rowBuilder: (index) {
-                      final edu = education[index];
-                      return CleverEntryRow(
-                        title: edu.schoolName,
-                        subtitle:
-                            '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
-                        onTap: () =>
-                            _editEducation(context, ref, education, index, edu),
-                        onLongPress: () => _deleteEducation(
-                          context,
-                          ref,
-                          education,
-                          index,
-                          edu.schoolName,
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          const SizedBox(height: CleverSpacing.space16),
-          CleverNavActionBar(
-            tone: CleverNavTone.cream,
-            onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
-            nextLabel: education.isEmpty ? l10n.cleverSkip : l10n.next,
-            onNext: onNext,
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -135,14 +99,12 @@ class CleverEducationStep extends ConsumerWidget {
     int index,
     String title,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await CleverConfirmSheet.show(
+    final confirmed = await confirmPanelItemDelete(
       context,
-      title: l10n.cleverDeleteEducationTitle,
+      title: AppLocalizations.of(context)!.cleverDeleteEducationTitle,
       message: title,
-      confirmLabel: l10n.cleverConfirmDelete,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed) return;
 
     final updated = [...education]..removeAt(index);
     ref.read(onboardingFormProvider.notifier).updateEducation(updated);
