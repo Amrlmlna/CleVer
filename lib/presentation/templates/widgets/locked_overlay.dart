@@ -8,9 +8,7 @@ import '../../paywall/widgets/paywall_visuals.dart';
 /// Matte paper veil + minimalist `Pro` pill for gated templates.
 /// Keeps the CV preview crisp and readable with zero frosted blur or padlocks.
 class LockedOverlay extends StatelessWidget {
-  final bool isPremium;
-
-  const LockedOverlay({super.key, this.isPremium = false});
+  const LockedOverlay({super.key});
 
   @override
   Widget build(BuildContext context) {

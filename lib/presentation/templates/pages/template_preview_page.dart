@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,11 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/payment_service.dart';
-import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../core/utils/image_normalizer.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/utils/auth_guard.dart';
@@ -31,6 +25,7 @@ import '../../home/providers/review_check_provider.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../providers/template_provider.dart';
+import '../utils/template_photo_uploader.dart';
 import '../widgets/photo_required_bottom_sheet.dart';
 import '../widgets/photo_toggle_settings.dart';
 import '../widgets/template_carousel_preview.dart';
@@ -79,60 +74,15 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-  Future<void> _pickAndUploadPhoto() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(
+  Future<void> _pickAndUploadPhoto() {
+    return pickAndUploadProfilePhoto(
+      context: context,
+      ref: ref,
       source: ImageSource.gallery,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 85,
+      onUploadingChanged: (val) {
+        if (mounted) setState(() => _isUploading = val);
+      },
     );
-    if (image == null) return;
-
-    setState(() => _isUploading = true);
-    File? normalizedFile;
-
-    try {
-      final userId = FirebaseAuth.instance.currentUser?.uid;
-      if (userId == null) return;
-
-      normalizedFile = await ImageNormalizer.cropToSquare(File(image.path));
-
-      final storageService = StorageService();
-      final downloadUrl = await storageService.uploadProfilePhoto(
-        normalizedFile,
-        userId,
-      );
-
-      if (downloadUrl != null) {
-        ref.read(profileControllerProvider.notifier).updatePhoto(downloadUrl);
-        await ref.read(profileControllerProvider.notifier).saveProfile();
-        if (mounted) {
-          CustomSnackBar.showSuccess(
-            context,
-            AppLocalizations.of(context)!.photoUpdateSuccess,
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        CustomSnackBar.showError(
-          context,
-          AppLocalizations.of(context)!.photoUpdateError(e.toString()),
-        );
-      }
-    } finally {
-      if (normalizedFile != null) {
-        try {
-          if (await normalizedFile.exists()) {
-            await normalizedFile.delete();
-          }
-        } catch (_) {}
-      }
-      if (mounted) {
-        setState(() => _isUploading = false);
-      }
-    }
   }
 
   Future<void> _handleDownload() async {

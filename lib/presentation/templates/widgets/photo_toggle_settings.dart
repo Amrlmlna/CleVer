@@ -1,21 +1,15 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../core/utils/image_normalizer.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
-import '../../profile/providers/profile_provider.dart';
+import '../utils/template_photo_uploader.dart';
 
 /// Unified studio photo dock docked at the bottom of `PreviewStage`:
 /// left avatar + edit pill and right 2-way `tanpa foto` / `dengan foto` switch.
@@ -49,67 +43,15 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
   }
 
   Future<void> _pickAndUploadPhoto(ImageSource source) async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(
+    final uploaded = await pickAndUploadProfilePhoto(
+      context: context,
+      ref: ref,
       source: source,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 85,
+      onUploadingChanged: _setUploading,
+      notifyWhenSignedOut: true,
     );
-
-    if (image == null) return;
-
-    _setUploading(true);
-    File? normalizedFile;
-
-    try {
-      final userId = FirebaseAuth.instance.currentUser?.uid;
-      if (userId == null) {
-        if (mounted) {
-          throw Exception(AppLocalizations.of(context)!.userNotLoggedIn);
-        }
-        return;
-      }
-
-      normalizedFile = await ImageNormalizer.cropToSquare(File(image.path));
-
-      final storageService = StorageService();
-      final downloadUrl = await storageService.uploadProfilePhoto(
-        normalizedFile,
-        userId,
-      );
-
-      if (downloadUrl != null) {
-        ref.read(profileControllerProvider.notifier).updatePhoto(downloadUrl);
-        await ref.read(profileControllerProvider.notifier).saveProfile();
-
-        widget.onToggleChanged(true);
-
-        if (mounted) {
-          CustomSnackBar.showSuccess(
-            context,
-            AppLocalizations.of(context)!.photoUpdateSuccess,
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        CustomSnackBar.showError(
-          context,
-          AppLocalizations.of(context)!.photoUpdateError(e.toString()),
-        );
-      }
-    } finally {
-      if (normalizedFile != null) {
-        try {
-          if (await normalizedFile.exists()) {
-            await normalizedFile.delete();
-          }
-        } catch (_) {}
-      }
-      if (mounted) {
-        _setUploading(false);
-      }
+    if (uploaded) {
+      widget.onToggleChanged(true);
     }
   }
 

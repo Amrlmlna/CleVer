@@ -95,8 +95,7 @@ class TemplateGridItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (template.isLocked)
-                        LockedOverlay(isPremium: template.isPremium),
+                      if (template.isLocked) const LockedOverlay(),
                       if (isEffectivelySelected)
                         Positioned(
                           top: 10,
