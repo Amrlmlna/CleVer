@@ -109,23 +109,64 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
 }
 
+/// Tracks an in-flight `?return=1` auth flow entered while unauthenticated so
+/// `AuthWallBottomSheet`'s caller can `context.pop(true)` on sign-in, while
+/// blocking already-authenticated users from landing on `/login?return=1` or
+/// `/signup?return=1`.
+@visibleForTesting
+class ReturnAuthGuard {
+  bool _allowReturnAuthPop = false;
+
+  String? redirect({
+    required Uri uri,
+    required bool onboardingCompleted,
+    required bool isAuthenticated,
+  }) {
+    final isReturnAuth =
+        onboardingCompleted &&
+        uri.queryParameters['return'] == '1' &&
+        (uri.path == AppRoutes.login || uri.path == AppRoutes.signup);
+
+    if (isReturnAuth) {
+      if (!isAuthenticated) {
+        _allowReturnAuthPop = true;
+        return null;
+      }
+      if (_allowReturnAuthPop) {
+        return null;
+      }
+    } else {
+      _allowReturnAuthPop = false;
+    }
+
+    return resolveRedirect(
+      location: uri.path,
+      onboardingCompleted: onboardingCompleted,
+      isAuthenticated: isAuthenticated,
+    );
+  }
+
+  void onRoutePathChanged(String path) {
+    if (path != AppRoutes.login && path != AppRoutes.signup) {
+      _allowReturnAuthPop = false;
+    }
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
   ref.listen<bool>(onboardingProvider, (_, _) => refreshNotifier.refresh());
   ref.listen(authStateProvider, (_, _) => refreshNotifier.refresh());
 
-  final router = GoRouter(
+  final returnAuthGuard = ReturnAuthGuard();
+
+  late final GoRouter router;
+  router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.home,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final onboardingCompleted = ref.read(onboardingProvider);
-      final uri = state.uri;
-      if (onboardingCompleted &&
-          uri.queryParameters['return'] == '1' &&
-          (uri.path == AppRoutes.login || uri.path == AppRoutes.signup)) {
-        return null;
-      }
 
       fb.User? fbUser;
       try {
@@ -139,8 +180,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           (ref.read(authStateProvider).value != null || fbUser != null) &&
           !isUnverifiedPassword;
 
-      return resolveRedirect(
-        location: uri.path,
+      return returnAuthGuard.redirect(
+        uri: state.uri,
         onboardingCompleted: onboardingCompleted,
         isAuthenticated: isAuthenticated,
       );
@@ -322,7 +363,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  void syncReturnFlagOnRouteChange() {
+    returnAuthGuard.onRoutePathChanged(
+      router.routerDelegate.currentConfiguration.uri.path,
+    );
+  }
+
+  router.routerDelegate.addListener(syncReturnFlagOnRouteChange);
+
   ref.onDispose(() {
+    router.routerDelegate.removeListener(syncReturnFlagOnRouteChange);
     router.dispose();
     refreshNotifier.dispose();
   });

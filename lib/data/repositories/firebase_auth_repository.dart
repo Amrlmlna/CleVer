@@ -9,6 +9,9 @@ import '../../core/services/payment_service.dart';
 import '../../core/services/analytics_service.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
+  static final Expando<Future<void>> _googleSignInInit =
+      Expando<Future<void>>();
+
   final FirebaseAuth _firebaseAuth;
   final GoogleSignIn _googleSignIn;
   final RemoteUserDataSource remoteDataSource;
@@ -19,6 +22,27 @@ class FirebaseAuthRepository implements AuthRepository {
     required this.remoteDataSource,
   }) : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
        _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+
+  Future<void> _ensureGoogleSignInInitialized() {
+    final existing = _googleSignInInit[_googleSignIn];
+    if (existing != null) return existing;
+
+    final future = _googleSignIn.initialize().catchError((Object e) {
+      _googleSignInInit[_googleSignIn] = null;
+      throw e;
+    });
+    _googleSignInInit[_googleSignIn] = future;
+    return future;
+  }
+
+  Future<void> _signOutGoogleSafely() async {
+    final initFuture = _googleSignInInit[_googleSignIn];
+    if (initFuture == null) return;
+    try {
+      await initFuture;
+      await _googleSignIn.signOut();
+    } catch (_) {}
+  }
 
   AppUser? _mapFirebaseUser(fb.User? user) {
     if (user == null) return null;
@@ -86,18 +110,22 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
-    await Future.wait([
-      _firebaseAuth.signOut(),
-      _googleSignIn.signOut(),
-      PaymentService.logout(),
-      AnalyticsService().reset(),
-    ]);
+    try {
+      await Future.wait([
+        _firebaseAuth.signOut(),
+        _signOutGoogleSafely(),
+        PaymentService.logout(),
+        AnalyticsService().reset().catchError((_) {}),
+      ]);
+    } catch (e) {
+      throw DataErrorMapper.map(e);
+    }
   }
 
   @override
   Future<AppUser?> signInWithGoogle() async {
     try {
-      await _googleSignIn.initialize();
+      await _ensureGoogleSignInInitialized();
       final googleUser =
           await _googleSignIn.attemptLightweightAuthentication() ??
           await _googleSignIn.authenticate();

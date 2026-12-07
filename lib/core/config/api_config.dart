@@ -11,23 +11,29 @@ class ApiConfig {
     return url.endsWith('/api') ? url : '$url/api';
   }
 
-  static Future<Map<String, String>> getAuthHeaders() async {
+  static Future<Map<String, String>> getAuthHeaders({
+    Future<String?> Function()? tokenProvider,
+    Future<String> Function()? deviceIdProvider,
+  }) async {
+    String? token;
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      // Force-refresh to pick up updated claims (e.g. email_verified).
-      // The backend auth middleware checks decoded-token claims directly,
-      // and without a force-refresh a stale token can persist for ~1 hour.
-      final token = await user?.getIdToken(true);
-      final deviceId = await DeviceIdService.getDeviceId();
+      token = await (tokenProvider != null
+          ? tokenProvider()
+          : FirebaseAuth.instance.currentUser?.getIdToken());
+    } catch (_) {}
 
-      return {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (token != null) 'Authorization': 'Bearer $token',
-        'X-Device-Id': deviceId,
-      };
-    } catch (e) {
-      return {'Content-Type': 'application/json', 'Accept': 'application/json'};
-    }
+    String? deviceId;
+    try {
+      deviceId = await (deviceIdProvider != null
+          ? deviceIdProvider()
+          : DeviceIdService.getDeviceId());
+    } catch (_) {}
+
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+      if (deviceId != null) 'X-Device-Id': deviceId,
+    };
   }
 }
