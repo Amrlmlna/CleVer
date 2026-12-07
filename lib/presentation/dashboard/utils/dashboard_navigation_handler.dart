@@ -39,8 +39,10 @@ class DashboardNavigationHandler {
               final saved = await ref
                   .read(profileControllerProvider.notifier)
                   .saveProfile();
-              if (!saved && context.mounted) {
-                CustomSnackBar.showWarning(context, l10n.requiredField);
+              if (!saved) {
+                if (context.mounted) {
+                  CustomSnackBar.showWarning(context, l10n.requiredField);
+                }
                 return;
               }
             } catch (_) {
@@ -56,6 +58,7 @@ class DashboardNavigationHandler {
       }
     }
 
+    if (!context.mounted) return;
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,

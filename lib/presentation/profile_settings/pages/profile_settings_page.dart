@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/core/utils/custom_snackbar.dart';
 
@@ -45,6 +46,7 @@ class ProfileSettingsPage extends ConsumerStatefulWidget {
 
 class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   bool _isSyncing = false;
+  bool _isSendingPasswordReset = false;
 
   bool get _hasPasswordProvider {
     try {
@@ -65,14 +67,17 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     setState(() => _isSyncing = true);
     try {
       await ref.read(profileSyncProvider).syncProfileNow();
-      await Future.wait([
+      final results = await Future.wait([
         ref.read(profileSyncProvider).initialCloudFetch(user.uid),
         ref.read(draftSyncProvider).initialCloudFetch(user.uid),
         ref.read(completedCVSyncProvider).initialCloudFetch(user.uid),
       ]);
       ref.invalidate(templatesProvider);
-      if (mounted) {
+      if (!mounted) return;
+      if (results.every((ok) => ok)) {
         CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+      } else {
+        CustomSnackBar.showError(context, l10n.errorGeneric);
       }
     } catch (_) {
       if (mounted) {
@@ -84,9 +89,6 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   }
 
   Future<void> _editDisplayName(String? currentName) async {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: currentName);
-
     final newName = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -96,67 +98,47 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
           top: Radius.circular(CleverRadius.sheet),
         ),
       ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          left: CleverSpacing.space24,
-          right: CleverSpacing.space24,
-          top: CleverSpacing.space24,
-          bottom: MediaQuery.of(context).viewInsets.bottom +
-              CleverSpacing.space24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.profileEditNameTitle,
-              style: CleverTypography.h3.copyWith(
-                color: CleverColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: CleverSpacing.space16),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              style: CleverTypography.body.copyWith(
-                color: CleverColors.textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context)!.typeHere,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: CleverSpacing.space16),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: Text(l10n.save),
-            ),
-          ],
-        ),
-      ),
+      builder: (context) => _EditDisplayNameSheet(initialName: currentName),
     );
 
-    if (newName == null || newName.isEmpty) return;
+    if (newName == null || newName.isEmpty || !mounted) return;
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    await user.updateProfile(displayName: newName);
-    await user.reload();
-    if (!mounted) return;
-    CustomSnackBar.showSuccess(
-      context,
-      AppLocalizations.of(context)!.profileEditNameSaved,
-    );
+    try {
+      await user.updateDisplayName(newName);
+      await user.reload();
+      if (!mounted) return;
+      CustomSnackBar.showSuccess(
+        context,
+        AppLocalizations.of(context)!.profileEditNameSaved,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.errorGeneric,
+      );
+    }
   }
 
   Future<void> _sendPasswordReset() async {
+    if (_isSendingPasswordReset) return;
     final l10n = AppLocalizations.of(context)!;
     final email = FirebaseAuth.instance.currentUser?.email;
     if (email == null) return;
 
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-    if (!mounted) return;
-    CustomSnackBar.showSuccess(context, l10n.profilePasswordResetSent);
+    setState(() => _isSendingPasswordReset = true);
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+      CustomSnackBar.showSuccess(context, l10n.profilePasswordResetSent);
+    } catch (_) {
+      if (!mounted) return;
+      CustomSnackBar.showError(context, l10n.errorGeneric);
+    } finally {
+      if (mounted) setState(() => _isSendingPasswordReset = false);
+    }
   }
 
   void _setLanguage(Locale locale) {
@@ -242,6 +224,9 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                   SubscriptionMembershipCard(
                     isLoading:
                         templatesAsync.isLoading && !templatesAsync.hasValue,
+                    hasError:
+                        templatesAsync.hasError && !templatesAsync.hasValue,
+                    onRetry: () => ref.invalidate(templatesProvider),
                     isSubscribed: isSubscribed,
                     subscriptionExpiry: firstTemplate?.subscriptionExpiry,
                     subscriptionType: firstTemplate?.subscriptionType,
@@ -526,7 +511,9 @@ class _SegmentOption extends StatelessWidget {
           child: AnimatedDefaultTextStyle(
             duration: CleverMotion.transition,
             curve: CleverMotion.transitionCurve,
-            style: CleverTypography.caption.copyWith(
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              height: 16 / 12,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
               color: selected
@@ -536,6 +523,75 @@ class _SegmentOption extends StatelessWidget {
             child: Text(label),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _EditDisplayNameSheet extends StatefulWidget {
+  final String? initialName;
+
+  const _EditDisplayNameSheet({this.initialName});
+
+  @override
+  State<_EditDisplayNameSheet> createState() => _EditDisplayNameSheetState();
+}
+
+class _EditDisplayNameSheetState extends State<_EditDisplayNameSheet> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: CleverSpacing.space24,
+        right: CleverSpacing.space24,
+        top: CleverSpacing.space24,
+        bottom: MediaQuery.of(context).viewInsets.bottom +
+            CleverSpacing.space24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.profileEditNameTitle,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space16),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            style: CleverTypography.body.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: l10n.typeHere,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space16),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, _controller.text.trim()),
+            child: Text(l10n.save),
+          ),
+        ],
       ),
     );
   }

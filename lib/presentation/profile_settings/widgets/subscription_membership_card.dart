@@ -19,6 +19,8 @@ import '../../wallet/utils/transaction_presenter.dart';
 /// edge glow accents.
 class SubscriptionMembershipCard extends StatelessWidget {
   final bool isLoading;
+  final bool hasError;
+  final VoidCallback? onRetry;
   final bool isSubscribed;
   final DateTime? subscriptionExpiry;
   final String? subscriptionType;
@@ -31,6 +33,8 @@ class SubscriptionMembershipCard extends StatelessWidget {
   const SubscriptionMembershipCard({
     super.key,
     required this.isLoading,
+    this.hasError = false,
+    this.onRetry,
     required this.isSubscribed,
     required this.subscriptionExpiry,
     required this.subscriptionType,
@@ -52,6 +56,8 @@ class SubscriptionMembershipCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(CleverRadius.card - 1),
         child: isLoading
             ? const _LoadingCardBody()
+            : hasError
+            ? _ErrorCardBody(onRetry: onRetry, onOpenHistory: onOpenHistory)
             : (isSubscribed ? _buildProCard(context) : _buildFreeCard(context)),
       ),
     );
@@ -386,6 +392,62 @@ class _HistoryFooterRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ErrorCardBody extends StatelessWidget {
+  final VoidCallback? onRetry;
+  final VoidCallback onOpenHistory;
+
+  const _ErrorCardBody({required this.onRetry, required this.onOpenHistory});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.errorGeneric,
+                  style: CleverTypography.label.copyWith(
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(width: 12),
+                TapFeedback.scale(
+                  child: GestureDetector(
+                    onTap: onRetry,
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      l10n.retry,
+                      style: CleverTypography.bodyStrong.copyWith(
+                        color: CleverColors.textLink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Container(
+          height: 1,
+          color: CleverColors.textPrimary.withValues(alpha: 0.1),
+        ),
+        _HistoryFooterRow(
+          label: l10n.transactionHistory,
+          onTap: onOpenHistory,
+        ),
+      ],
     );
   }
 }

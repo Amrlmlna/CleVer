@@ -30,6 +30,7 @@ class _HelpPageState extends State<HelpPage> {
 
   Future<void> _loadVersion() async {
     final packageInfo = await PackageInfo.fromPlatform();
+    if (!mounted) return;
     setState(() {
       _appVersion = 'v${packageInfo.version} (${packageInfo.buildNumber})';
     });
