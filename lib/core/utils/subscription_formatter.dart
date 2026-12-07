@@ -1,5 +1,4 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:clever/domain/entities/wallet_transaction.dart';
 
 class SubscriptionFormatter {
   /// Formats the remaining time until [expiryDate] into a human-readable localized string.
@@ -38,17 +37,5 @@ class SubscriptionFormatter {
       final minutes = difference.inMinutes;
       return l10n.minutes(minutes > 0 ? minutes : 1);
     }
-  }
-
-  /// Centralized display text for subscription transaction items.
-  /// Shows countdown for active subs, product display name for expired ones.
-  static String formatTransactionStatus(
-    WalletTransaction txn,
-    AppLocalizations l10n,
-  ) {
-    if (txn.expiryDate != null && txn.expiryDate!.isAfter(DateTime.now())) {
-      return formatRemainingTime(txn.expiryDate!, l10n).toUpperCase();
-    }
-    return (txn.productDisplayName ?? l10n.active).toUpperCase();
   }
 }

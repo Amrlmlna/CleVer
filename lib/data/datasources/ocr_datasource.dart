@@ -62,11 +62,6 @@ class OCRDataSource {
     }
   }
 
-  Future<File?> pickPDFFile() async {
-    final files = await pickPDFFiles();
-    return (files != null && files.isNotEmpty) ? files.first : null;
-  }
-
   Future<String?> extractTextFromPDFFile(File file) async {
     try {
       final PdfDocument document = PdfDocument(

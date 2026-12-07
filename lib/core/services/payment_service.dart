@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
-import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -60,57 +59,6 @@ class PaymentService {
         properties: {'error': e.toString()},
       );
     }
-  }
-
-  static Future<bool> purchasePackage(String packageIdentifier) async {
-    try {
-      Offerings offerings = await Purchases.getOfferings();
-      if (offerings.current != null &&
-          offerings.current!.availablePackages.isNotEmpty) {
-        final package = offerings.current!.availablePackages.firstWhere(
-          (pkg) =>
-              pkg.identifier.contains(packageIdentifier) ||
-              pkg.storeProduct.identifier.contains(packageIdentifier),
-          orElse: () {
-            debugPrint(
-              'Warning: Package $packageIdentifier not found among: ${offerings.current!.availablePackages.map((e) => '\n- pkgId: ${e.identifier}, prodId: ${e.storeProduct.identifier}').join()}',
-            );
-            return offerings.current!.availablePackages.first;
-          },
-        );
-
-        await Purchases.purchase(PurchaseParams.package(package));
-
-        _analytics.trackEvent(
-          'purchase_completed',
-          properties: {'package': package.identifier},
-        );
-        return true;
-      }
-      _analytics.trackEvent(
-        'purchase_failed',
-        properties: {'reason': 'no_packages'},
-      );
-    } on PlatformException catch (e) {
-      var errorCode = PurchasesErrorHelper.getErrorCode(e);
-      if (errorCode != PurchasesErrorCode.purchaseCancelledError) {
-        _analytics.trackEvent(
-          'purchase_failed',
-          properties: {
-            'code': errorCode.toString(),
-            'message': e.message ?? '',
-          },
-        );
-        rethrow;
-      }
-      _analytics.trackEvent('purchase_cancelled');
-    } catch (e) {
-      _analytics.trackEvent(
-        'purchase_failed',
-        properties: {'error': e.toString(), 'reason': 'generic'},
-      );
-    }
-    return false;
   }
 
   static Future<bool> presentPaywall(

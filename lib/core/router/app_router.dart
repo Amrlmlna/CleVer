@@ -233,13 +233,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
-                routes: [
-                  GoRoute(
-                    path: 'preview',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    redirect: (context, state) => AppRoutes.home,
-                  ),
-                ],
               ),
             ],
           ),

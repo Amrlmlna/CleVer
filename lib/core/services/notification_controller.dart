@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class NotificationController {
-  static final StreamController<ReceivedAction> actionStreamController =
-      StreamController<ReceivedAction>.broadcast();
   static final StreamController<ReceivedNotification> displayStreamController =
       StreamController<ReceivedNotification>.broadcast();
 
@@ -40,7 +38,6 @@ class NotificationController {
     ReceivedAction receivedAction,
   ) async {
     debugPrint('Notification action received: ${receivedAction.id}');
-    actionStreamController.add(receivedAction);
 
     // Check for a URL in the payload and launch it
     final payload = receivedAction.payload;

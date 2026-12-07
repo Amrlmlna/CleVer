@@ -11,8 +11,6 @@ class AppRoutes {
   static const String onboardingIntro = '/onboarding/intro';
   static const String onboardingLoading = '/onboarding/loading';
 
-  static const String dashboard = '/dashboard';
-
   // Profile & Support
   static const String profile = '/profile';
   static const String help = '/profile/help';

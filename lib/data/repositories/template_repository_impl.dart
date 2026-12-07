@@ -30,16 +30,4 @@ class TemplateRepositoryImpl implements TemplateRepository {
       throw DataErrorMapper.map(e);
     }
   }
-
-  @override
-  Future<CVTemplate?> getTemplateById(String id) async {
-    try {
-      final templates = await getAllTemplates();
-      return templates.firstWhere((t) => t.id == id);
-    } on StateError {
-      return null;
-    } catch (e) {
-      rethrow;
-    }
-  }
 }
