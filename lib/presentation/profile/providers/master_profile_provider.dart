@@ -36,6 +36,7 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
   }
 
   Future<bool> mergeProfile(UserProfile newProfile) async {
+    await _initFuture;
     if (state == null) {
       await saveProfile(newProfile);
       return true;
@@ -102,6 +103,7 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
   }
 
   Future<void> clearProfile() async {
+    await _initFuture;
     state = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);

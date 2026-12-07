@@ -138,6 +138,17 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
   }
 
   void _save() {
+    if (_isVoiceMode) {
+      if (_schoolCtrl.text.trim().isEmpty ||
+          _degreeCtrl.text.trim().isEmpty ||
+          _startCtrl.text.trim().isEmpty) {
+        setState(() => _isVoiceMode = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _formKey.currentState?.validate();
+        });
+        return;
+      }
+    }
     if (_formKey.currentState!.validate()) {
       final edu = Education(
         id:
@@ -150,6 +161,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
         description: _descCtrl.text,
         gpa: _gpaCtrl.text.isEmpty ? null : _gpaCtrl.text,
         subjects: _subjects,
+        fingerprint: widget.existing?.fingerprint,
       );
       setState(() => _canPopNow = true);
       Navigator.pop(context, edu);
@@ -164,7 +176,9 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      controller.text = DateFormat('MMM yyyy').format(picked);
+      setState(() {
+        controller.text = DateFormat('MMM yyyy').format(picked);
+      });
     }
   }
 
@@ -184,6 +198,8 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
     try {
       final repository = ref.read(cvRepositoryProvider);
       final locale = ref.read(localeNotifierProvider);
+      final contentLocale =
+          ref.read(cvCreationProvider).contentLocale ?? locale.languageCode;
 
       String? instruction;
       if (_schoolCtrl.text.isNotEmpty || _degreeCtrl.text.isNotEmpty) {
@@ -193,7 +209,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
 
       final newText = await repository.rewriteContent(
         _descCtrl.text,
-        locale: locale.languageCode,
+        locale: contentLocale,
         instruction: instruction,
       );
 
@@ -357,6 +373,16 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
                             hintText: l10n.year,
                             surface: CleverFieldSurface.inset,
                             prefixIcon: Icons.event,
+                            suffixIcon: _endCtrl.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _endCtrl.clear()),
+                                  )
+                                : null,
                             readOnly: true,
                             onTap: () => _pickDate(_endCtrl),
                           ),

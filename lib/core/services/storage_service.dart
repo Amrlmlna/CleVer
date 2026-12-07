@@ -91,6 +91,23 @@ class StorageService {
     }
   }
 
+  Future<String?> getFreshProfilePhotoUrl() async {
+    try {
+      final headers = await ApiConfig.getAuthHeaders();
+      final response = await http
+          .get(Uri.parse('${ApiConfig.baseUrl}/user/photo/url'), headers: headers)
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        return data['photoUrl'] as String?;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('[StorageService] Failed refreshing profile photo URL: $e');
+      return null;
+    }
+  }
+
   Future<void> deleteProfilePhoto(String userId) async {
     try {
       final headers = await ApiConfig.getAuthHeaders();

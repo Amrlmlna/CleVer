@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
 import '../providers/profile_provider.dart';
+import '../providers/profile_sync_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../widgets/import_cv_button.dart';
 import '../models/profile_section_data.dart';
@@ -15,13 +17,19 @@ import '../../../core/utils/custom_snackbar.dart';
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
-  void _handleImportSuccess(
+  Future<void> _handleImportSuccess(
     BuildContext context,
     WidgetRef ref,
     UserProfile importedProfile,
-  ) {
-    ref.read(profileControllerProvider.notifier).importProfile(importedProfile);
+  ) async {
+    await ref
+        .read(masterProfileProvider.notifier)
+        .mergeProfile(importedProfile);
+    unawaited(
+      ref.read(profileSyncProvider).syncProfileNow().catchError((_) {}),
+    );
 
+    if (!context.mounted) return;
     CustomSnackBar.showSuccess(
       context,
       AppLocalizations.of(context)!.importSuccessMessage(

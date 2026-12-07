@@ -17,6 +17,9 @@ class ProfileState {
           currentProfile.email.isNotEmpty ||
           (currentProfile.phoneNumber?.isNotEmpty ?? false) ||
           (currentProfile.location?.isNotEmpty ?? false) ||
+          (currentProfile.birthDate?.isNotEmpty ?? false) ||
+          (currentProfile.gender?.isNotEmpty ?? false) ||
+          (currentProfile.photoUrl?.isNotEmpty ?? false) ||
           currentProfile.experience.isNotEmpty ||
           currentProfile.education.isNotEmpty ||
           currentProfile.skills.isNotEmpty ||

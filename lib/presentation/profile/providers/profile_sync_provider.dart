@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,13 +14,16 @@ final apiProfileRepositoryProvider = Provider<ApiProfileRepository>((ref) {
 });
 
 final profileSyncProvider = Provider<ProfileSyncManager>((ref) {
-  return ProfileSyncManager(ref);
+  final manager = ProfileSyncManager(ref);
+  ref.onDispose(manager.dispose);
+  return manager;
 });
 
 class ProfileSyncManager {
   final Ref _ref;
   Timer? _heartbeatTimer;
   UserProfile? _lastSyncedProfile;
+  bool _isInitialized = false;
   static const String _syncKey = 'last_synced_profile_json';
 
   late final ApiProfileRepository _apiRepo;
@@ -28,11 +32,29 @@ class ProfileSyncManager {
     _apiRepo = _ref.read(apiProfileRepositoryProvider);
   }
 
+  String? _currentUid() {
+    final fromStream = _ref.read(authStateProvider).value?.uid;
+    if (fromStream != null) return fromStream;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void init() {
+    if (_isInitialized) return;
+    _isInitialized = true;
+
+    final initialUid = _currentUid();
+    if (initialUid != null) {
+      unawaited(initialCloudFetch(initialUid));
+    }
+
     _ref.listen(authStateProvider, (prev, next) {
       final user = next.value;
       if (user != null && (prev == null || prev.value == null)) {
-        initialCloudFetch(user.uid);
+        unawaited(initialCloudFetch(user.uid));
       }
     });
 
@@ -70,7 +92,11 @@ class ProfileSyncManager {
         await _ref
             .read(masterProfileProvider.notifier)
             .mergeProfile(cloudProfile);
-        _updateLastSyncedCache(_ref.read(masterProfileProvider)!);
+        await _updateLastSyncedCache(cloudProfile);
+        final merged = _ref.read(masterProfileProvider);
+        if (merged != null && merged != cloudProfile) {
+          await syncProfileNow();
+        }
       }
     } catch (e) {
       debugPrint("[SyncManager] Initial fetch error: $e");
@@ -78,24 +104,34 @@ class ProfileSyncManager {
   }
 
   Future<void> _heartbeat() async {
-    await syncProfileNow();
+    try {
+      await syncProfileNow();
+    } catch (e) {
+      debugPrint("[SyncManager] Heartbeat error: $e");
+    }
   }
 
   Future<void> syncProfileNow() async {
     final currentProfile = _ref.read(masterProfileProvider);
-    final user = _ref.read(authStateProvider).value;
+    final uid = _currentUid();
 
-    if (currentProfile == null || user == null) return;
+    if (currentProfile == null || uid == null) return;
 
     if (currentProfile != _lastSyncedProfile) {
       try {
-        await _apiRepo.saveProfile(user.uid, currentProfile);
+        await _apiRepo.saveProfile(uid, currentProfile);
         await _updateLastSyncedCache(currentProfile);
       } catch (e) {
         debugPrint("[SyncManager] Sync error: $e");
         rethrow;
       }
     }
+  }
+
+  Future<void> clearLocalCache() async {
+    _lastSyncedProfile = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_syncKey);
   }
 
   void dispose() {

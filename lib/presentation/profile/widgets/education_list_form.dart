@@ -134,14 +134,15 @@ class EducationListForm extends StatelessWidget {
   /// GPA, description and subjects sit under the meta line — the row keeps
   /// the same title/meta/rule rhythm, the extra detail just hangs below it.
   Widget? _buildDetails(Education edu, AppLocalizations l10n) {
+    final hasGpa = edu.gpa != null && edu.gpa!.trim().isNotEmpty;
     final hasDescription = edu.description.isNotEmpty;
     final hasSubjects = edu.subjects.isNotEmpty;
-    if (!hasDescription && !hasSubjects) return null;
+    if (!hasGpa && !hasDescription && !hasSubjects) return null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (edu.gpa != null) ...[
+        if (hasGpa) ...[
           Text(
             'GPA ${edu.gpa}',
             style: CleverTypography.micro.copyWith(

@@ -178,14 +178,24 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   }
 
   void _handleSave() async {
-    final success = await ref
-        .read(profileControllerProvider.notifier)
-        .saveProfile();
-    if (success && mounted) {
-      CustomSnackBar.showSuccess(
-        context,
-        AppLocalizations.of(context)!.profileSavedSuccess,
-      );
+    try {
+      final success = await ref
+          .read(profileControllerProvider.notifier)
+          .saveProfile();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      if (success) {
+        CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+      } else {
+        CustomSnackBar.showWarning(context, l10n.requiredField);
+      }
+    } catch (e) {
+      if (mounted) {
+        CustomSnackBar.showError(
+          context,
+          AppLocalizations.of(context)!.errorGeneric,
+        );
+      }
     }
   }
 
@@ -221,7 +231,19 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
     // buang reverts the draft and leaves.
     if (result == null) return;
     if (result) {
-      await ref.read(profileControllerProvider.notifier).saveProfile();
+      try {
+        final saved = await ref
+            .read(profileControllerProvider.notifier)
+            .saveProfile();
+        if (!mounted) return;
+        if (!saved) {
+          CustomSnackBar.showWarning(context, l10n.requiredField);
+          return;
+        }
+      } catch (e) {
+        if (mounted) CustomSnackBar.showError(context, l10n.errorGeneric);
+        return;
+      }
     } else {
       ref.read(profileControllerProvider.notifier).discardChanges();
     }
@@ -236,15 +258,26 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
     final notifier = ref.read(profileControllerProvider.notifier);
 
     return switch (widget.sectionType) {
-      SectionType.personalInfo => PersonalInfoForm(
-        nameController: _nameController,
-        emailController: _emailController,
-        phoneController: _phoneController,
-        locationController: _locationController,
-        birthDateController: _birthDateController,
-        genderController: _genderController,
-        photoUrl: currentProfile.photoUrl,
-        onPhotoChanged: notifier.updatePhoto,
+      SectionType.personalInfo => Column(
+        children: [
+          Center(
+            child: VoiceInputPill(
+              entityType: 'contact',
+              onParsed: _applyParsedContact,
+            ),
+          ),
+          const SizedBox(height: 16),
+          PersonalInfoForm(
+            nameController: _nameController,
+            emailController: _emailController,
+            phoneController: _phoneController,
+            locationController: _locationController,
+            birthDateController: _birthDateController,
+            genderController: _genderController,
+            photoUrl: currentProfile.photoUrl,
+            onPhotoChanged: notifier.updatePhoto,
+          ),
+        ],
       ),
       SectionType.experience => ExperienceListForm(
         experiences: currentProfile.experience,
@@ -386,6 +419,31 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
     );
   }
 
+  void _applyParsedContact(Map<String, dynamic> data) {
+    setState(() {
+      if (data['fullName'] != null && data['fullName'].toString().isNotEmpty) {
+        _nameController.text = data['fullName'].toString();
+      }
+      if (data['email'] != null && data['email'].toString().isNotEmpty) {
+        _emailController.text = data['email'].toString();
+      }
+      if (data['phoneNumber'] != null &&
+          data['phoneNumber'].toString().isNotEmpty) {
+        _phoneController.text = data['phoneNumber'].toString();
+      }
+      if (data['location'] != null && data['location'].toString().isNotEmpty) {
+        _locationController.text = data['location'].toString();
+      }
+      if (data['birthDate'] != null &&
+          data['birthDate'].toString().isNotEmpty) {
+        _birthDateController.text = data['birthDate'].toString();
+      }
+      if (data['gender'] != null && data['gender'].toString().isNotEmpty) {
+        _genderController.text = data['gender'].toString();
+      }
+    });
+  }
+
   Widget _buildStickySaveBar(bool isSaving) {
     final l10n = AppLocalizations.of(context)!;
 
@@ -425,39 +483,6 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
                       ),
                       child: Text(l10n.cancel),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  VoiceInputPill(
-                    entityType: 'contact',
-                    isCompact: true,
-                    onParsed: (data) {
-                      setState(() {
-                        if (data['fullName'] != null &&
-                            data['fullName'].toString().isNotEmpty) {
-                          _nameController.text = data['fullName'];
-                        }
-                        if (data['email'] != null &&
-                            data['email'].toString().isNotEmpty) {
-                          _emailController.text = data['email'];
-                        }
-                        if (data['phoneNumber'] != null &&
-                            data['phoneNumber'].toString().isNotEmpty) {
-                          _phoneController.text = data['phoneNumber'];
-                        }
-                        if (data['location'] != null &&
-                            data['location'].toString().isNotEmpty) {
-                          _locationController.text = data['location'];
-                        }
-                        if (data['birthDate'] != null &&
-                            data['birthDate'].toString().isNotEmpty) {
-                          _birthDateController.text = data['birthDate'];
-                        }
-                        if (data['gender'] != null &&
-                            data['gender'].toString().isNotEmpty) {
-                          _genderController.text = data['gender'];
-                        }
-                      });
-                    },
                   ),
                   const SizedBox(width: 12),
                   Expanded(

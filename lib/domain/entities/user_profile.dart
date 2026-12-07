@@ -9,6 +9,8 @@ export 'education.dart';
 export 'certification.dart';
 export 'skill.dart';
 
+const Object _unset = Object();
+
 class UserProfile extends Equatable {
   final String fullName;
   final String email;
@@ -45,7 +47,7 @@ class UserProfile extends Equatable {
     List<Education>? education,
     List<Skill>? skills,
     List<Certification>? certifications,
-    String? photoUrl,
+    Object? photoUrl = _unset,
     String? birthDate,
     String? gender,
   }) {
@@ -58,7 +60,9 @@ class UserProfile extends Equatable {
       education: education ?? this.education,
       skills: skills ?? this.skills,
       certifications: certifications ?? this.certifications,
-      photoUrl: photoUrl ?? this.photoUrl,
+      photoUrl: identical(photoUrl, _unset)
+          ? this.photoUrl
+          : photoUrl as String?,
       birthDate: birthDate ?? this.birthDate,
       gender: gender ?? this.gender,
     );

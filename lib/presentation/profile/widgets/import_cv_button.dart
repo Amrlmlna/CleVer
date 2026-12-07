@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/user_profile.dart';
+import '../../auth/utils/auth_guard.dart';
 import '../utils/cv_import_handler.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -17,10 +18,14 @@ class ImportCVButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return InkWell(
-      onTap: () => CVImportHandler.showImportDialog(
-        context: context,
-        ref: ref,
-        onImportSuccess: onImportSuccess,
+      onTap: AuthGuard.protected(
+        context,
+        () => CVImportHandler.showImportDialog(
+          context: context,
+          ref: ref,
+          onImportSuccess: onImportSuccess,
+        ),
+        featureTitle: l10n.importFromCV,
       ),
       child: Container(
         width: double.infinity,

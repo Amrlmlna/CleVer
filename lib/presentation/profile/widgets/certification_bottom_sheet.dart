@@ -124,6 +124,17 @@ class _CertificationBottomSheetState
   }
 
   void _save() {
+    if (_isVoiceMode) {
+      if (_nameController.text.trim().isEmpty ||
+          _issuerController.text.trim().isEmpty ||
+          _descController.text.trim().isEmpty) {
+        setState(() => _isVoiceMode = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _formKey.currentState?.validate();
+        });
+        return;
+      }
+    }
     if (_formKey.currentState!.validate()) {
       final cert = Certification(
         id:
@@ -133,6 +144,7 @@ class _CertificationBottomSheetState
         issuer: _issuerController.text,
         description: _descController.text,
         date: _selectedDate,
+        fingerprint: widget.existing?.fingerprint,
       );
       setState(() => _canPopNow = true);
       Navigator.pop(context, cert);
@@ -169,6 +181,8 @@ class _CertificationBottomSheetState
     try {
       final repository = ref.read(cvRepositoryProvider);
       final locale = ref.read(localeNotifierProvider);
+      final contentLocale =
+          ref.read(cvCreationProvider).contentLocale ?? locale.languageCode;
 
       String? instruction;
       if (_nameController.text.isNotEmpty ||
@@ -179,7 +193,7 @@ class _CertificationBottomSheetState
 
       final newText = await repository.rewriteContent(
         _descController.text,
-        locale: locale.languageCode,
+        locale: contentLocale,
         instruction: instruction,
       );
 

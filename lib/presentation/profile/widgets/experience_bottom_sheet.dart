@@ -130,6 +130,17 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
   }
 
   void _save() {
+    if (_isVoiceMode) {
+      if (_titleCtrl.text.trim().isEmpty ||
+          _companyCtrl.text.trim().isEmpty ||
+          _descCtrl.text.trim().isEmpty) {
+        setState(() => _isVoiceMode = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _formKey.currentState?.validate();
+        });
+        return;
+      }
+    }
     if (_formKey.currentState!.validate()) {
       final exp = Experience(
         id:
@@ -140,6 +151,7 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
         startDate: _startCtrl.text,
         endDate: _endCtrl.text.isEmpty ? null : _endCtrl.text,
         description: _descCtrl.text,
+        fingerprint: widget.existing?.fingerprint,
       );
       setState(() => _canPopNow = true);
       Navigator.pop(context, exp);
@@ -154,7 +166,9 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      controller.text = DateFormat('MMM yyyy').format(picked);
+      setState(() {
+        controller.text = DateFormat('MMM yyyy').format(picked);
+      });
     }
   }
 
@@ -174,6 +188,8 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
     try {
       final repository = ref.read(cvRepositoryProvider);
       final locale = ref.read(localeNotifierProvider);
+      final contentLocale =
+          ref.read(cvCreationProvider).contentLocale ?? locale.languageCode;
 
       String? instruction;
       if (_titleCtrl.text.isNotEmpty || _companyCtrl.text.isNotEmpty) {
@@ -183,7 +199,7 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
 
       final newText = await repository.rewriteContent(
         _descCtrl.text,
-        locale: locale.languageCode,
+        locale: contentLocale,
         instruction: instruction,
       );
 
@@ -348,6 +364,7 @@ class _ExperienceBottomSheetState extends ConsumerState<ExperienceBottomSheet> {
                             hint: l10n.untilNow,
                             icon: Icons.event,
                             onTap: () => _pickDate(_endCtrl),
+                            onClear: () => setState(() => _endCtrl.clear()),
                           ),
                         ),
                       ],
@@ -411,12 +428,14 @@ class _LegacyDateField extends StatelessWidget {
     required this.hint,
     required this.icon,
     required this.onTap,
+    this.onClear,
   });
 
   final TextEditingController controller;
   final String hint;
   final IconData icon;
   final VoidCallback onTap;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -425,6 +444,12 @@ class _LegacyDateField extends StatelessWidget {
       hintText: hint,
       surface: CleverFieldSurface.inset,
       prefixIcon: icon,
+      suffixIcon: (onClear != null && controller.text.isNotEmpty)
+          ? IconButton(
+              icon: const Icon(Icons.close_rounded, size: 18),
+              onPressed: onClear,
+            )
+          : null,
       readOnly: true,
       onTap: onTap,
     );

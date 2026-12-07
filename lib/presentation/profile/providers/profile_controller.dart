@@ -1,7 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/user_profile.dart';
-import '../../../domain/utils/profile_merger.dart';
-import '../../auth/providers/auth_state_provider.dart';
 import './master_profile_provider.dart';
 import './profile_state.dart';
 import './profile_sync_provider.dart';
@@ -124,18 +123,8 @@ class ProfileController extends StateNotifier<ProfileState> {
     );
   }
 
-  void importProfile(UserProfile importedProfile) {
-    final mergedProfile = ProfileMerger.merge(
-      state.currentProfile,
-      importedProfile,
-      overwriteExisting: false,
-    );
-
-    state = state.copyWith(currentProfile: mergedProfile);
-  }
-
   Future<bool> saveProfile() async {
-    if (state.currentProfile.fullName.isEmpty) {
+    if (state.currentProfile.fullName.trim().isEmpty) {
       return false;
     }
 
@@ -145,14 +134,19 @@ class ProfileController extends StateNotifier<ProfileState> {
           .read(masterProfileProvider.notifier)
           .saveProfile(state.currentProfile);
 
-      // Trigger immediate cloud sync after saving local master profile
-      await ref.read(profileSyncProvider).syncProfileNow();
-
       if (mounted) {
         state = state.copyWith(
           initialProfile: state.currentProfile,
           isSaving: false,
         );
+      }
+
+      // Sync immediately when possible; if offline or transient error occurs,
+      // local save is already committed and heartbeat will retry.
+      try {
+        await ref.read(profileSyncProvider).syncProfileNow();
+      } catch (e) {
+        debugPrint('[ProfileController] Cloud sync deferred: $e');
       }
       return true;
     } catch (e) {
@@ -163,44 +157,19 @@ class ProfileController extends StateNotifier<ProfileState> {
     }
   }
 
-  Future<void> deleteAccount({
-    required bool keepLocalData,
-    bool confirmSubscriptionLoss = false,
-  }) async {
-    state = state.copyWith(isSaving: true);
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .deleteAccount(confirmSubscriptionLoss: confirmSubscriptionLoss);
-
-      if (!keepLocalData) {
-        await ref.read(masterProfileProvider.notifier).clearProfile();
-      }
-
-      if (mounted) {
-        state = state.copyWith(
-          initialProfile: keepLocalData ? state.initialProfile : null,
-          currentProfile: keepLocalData
-              ? state.currentProfile
-              : const UserProfile(
-                  fullName: '',
-                  email: '',
-                  experience: [],
-                  education: [],
-                  skills: [],
-                  certifications: [],
-                ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        state = state.copyWith(isSaving: false);
-      }
-    }
-  }
-
   void discardChanges() {
-    state = state.copyWith(currentProfile: state.initialProfile);
+    state = state.copyWith(
+      currentProfile:
+          state.initialProfile ??
+          const UserProfile(
+            fullName: '',
+            email: '',
+            experience: [],
+            education: [],
+            skills: [],
+            certifications: [],
+          ),
+    );
   }
 }
 

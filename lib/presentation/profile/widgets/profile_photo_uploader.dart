@@ -25,6 +25,24 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
   final _picker = ImagePicker();
   final _storageService = StorageService();
   bool _isUploading = false;
+  bool _didAttemptRefresh = false;
+
+  @override
+  void didUpdateWidget(covariant ProfilePhotoUploader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.photoUrl != oldWidget.photoUrl) {
+      _didAttemptRefresh = false;
+    }
+  }
+
+  Future<void> _refreshExpiredPhotoUrl() async {
+    if (_didAttemptRefresh) return;
+    _didAttemptRefresh = true;
+    final freshUrl = await _storageService.getFreshProfilePhotoUrl();
+    if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
+      widget.onPhotoChanged?.call(freshUrl);
+    }
+  }
 
   Future<void> _pickAndUploadImage(ImageSource source) async {
     File? normalizedFile;
@@ -64,6 +82,11 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
         CustomSnackBar.showSuccess(
           context,
           AppLocalizations.of(context)!.photoUpdateSuccess,
+        );
+      } else if (mounted) {
+        CustomSnackBar.showError(
+          context,
+          AppLocalizations.of(context)!.photoUpdateError('Upload failed'),
         );
       }
     } catch (e) {
@@ -117,7 +140,9 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
                     ? NetworkImage(photoUrl)
                     : null,
                 onBackgroundImageError: photoUrl != null
-                    ? (exception, stackTrace) {}
+                    ? (exception, stackTrace) {
+                        _refreshExpiredPhotoUrl();
+                      }
                     : null,
                 child: photoUrl == null && !_isUploading
                     ? const Icon(
