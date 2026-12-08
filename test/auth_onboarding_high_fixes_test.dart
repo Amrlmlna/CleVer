@@ -304,6 +304,10 @@ void main() {
       );
       await tester.pump();
 
+      final startPosition = tester.getCenter(find.byType(ElevatedButton));
+      await tester.tapAt(startPosition);
+      expect(finishCalls, 1);
+
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pump();
       expect(container.read(onboardingFormProvider).currentPage, 5);
@@ -311,9 +315,11 @@ void main() {
       // While isSaving is true, tapping Start Now does nothing.
       notifier.state = notifier.state.copyWith(isSaving: true);
       await tester.pump();
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tapAt(startPosition);
       await tester.pump();
-      expect(finishCalls, 0);
+      expect(finishCalls, 1);
     });
   });
 

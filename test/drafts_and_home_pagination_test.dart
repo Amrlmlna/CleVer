@@ -122,6 +122,35 @@ void main() {
     expect(find.text('Software Engineer 7'), findsNothing);
   });
 
+  testWidgets('RecentPdfsSection empty state centers its illustration', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          completedCVProvider.overrideWith(
+            () => _FakeCompletedCVNotifier(const []),
+          ),
+        ],
+        child: wrap(const SizedBox(width: 720, child: RecentPdfsSection())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The section column is crossAxisAlignment.start — the empty block must
+    // still center against the full section width, not hug its widest child.
+    final section = tester.getRect(find.byType(RecentPdfsSection));
+    final image = tester.getRect(find.byType(Image));
+    final title = tester.getRect(find.text('belum ada cv terbaru'));
+    expect(image.center.dx, closeTo(section.center.dx, 1));
+    expect(title.center.dx, closeTo(section.center.dx, 1));
+  });
+
   testWidgets('CompletedCVsGrid paginates 14 PDFs (6 per page) and resets on search', (
     tester,
   ) async {

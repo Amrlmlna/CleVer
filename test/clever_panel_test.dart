@@ -408,7 +408,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('semua siap!'), findsOneWidget);
-      expect(find.text('mulai sekarang'), findsOneWidget);
+      expect(find.text('mulai'), findsOneWidget);
       // All five rows exist even though the box is shorter than their fixed
       // height — they scroll instead of blowing the column.
       expect(find.byType(Scrollable), findsWidgets);

@@ -21,6 +21,7 @@ void main() {
         seconds: 5,
         milliseconds: 400,
       ),
+      'assets/Lottie/ThumbsUpBirdie.json': Duration(seconds: 5),
     };
 
     for (final entry in exports.entries) {

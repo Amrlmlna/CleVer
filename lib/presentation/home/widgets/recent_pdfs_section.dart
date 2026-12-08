@@ -99,32 +99,38 @@ class _RecentPdfsEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    // Center: the section column is crossAxisAlignment.start, so without it
+    // this block shrink-wraps to its widest child and sits flush left.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: [
-          Image.asset(
-            'assets/images/home/empty_recent_pdfs.png',
-            width: 190,
-            cacheWidth: 570,
-            fit: BoxFit.contain,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.recentPdfsEmptyTitle,
-            style: CleverTypography.h4.copyWith(
-              color: CleverColors.textPrimary,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/home/empty_recent_pdfs.png',
+              width: 190,
+              cacheWidth: 570,
+              fit: BoxFit.contain,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.recentPdfsEmptySubtitle,
-            style: CleverTypography.label.copyWith(
-              color: CleverColors.textPrimary,
+            const SizedBox(height: 16),
+            Text(
+              l10n.recentPdfsEmptyTitle,
+              textAlign: TextAlign.center,
+              style: CleverTypography.h4.copyWith(
+                color: CleverColors.textPrimary,
+              ),
             ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              l10n.recentPdfsEmptySubtitle,
+              style: CleverTypography.label.copyWith(
+                color: CleverColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
