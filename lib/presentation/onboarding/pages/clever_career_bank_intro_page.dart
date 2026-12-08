@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../common/widgets/clever/clever_button.dart';
@@ -111,6 +112,7 @@ class _CleverCareerBankIntroPageState
     );
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final screenH = MediaQuery.sizeOf(context).height;
+    final sheetHeightFraction = currentPage == 6 ? 0.84 : 0.90;
 
     // Track real edits: only user-driven formData changes count as touching
     // the panel (async draft hydration does not).
@@ -236,35 +238,42 @@ class _CleverCareerBankIntroPageState
               // The panel sheet. Not rendered while fully closed — a closed
               // sheet under an open keyboard would otherwise lay out as an
               // inverted (negative-height) box and paint a sliver of sheet.
-              AnimatedBuilder(
-                animation: _sheetAnimation,
-                builder: (context, child) {
-                  final t = _sheetAnimation.value;
-                  if (t == 0) return const SizedBox.shrink();
-                  final top = screenH * (1 - 0.90 * t);
-                  // The keyboard inset can never exceed the sheet's own
-                  // height: mid-close under an open keyboard it would invert
-                  // the box.
-                  final maxBottom = 0.90 * t * screenH;
-                  final bottom = bottomInset > maxBottom
-                      ? maxBottom
-                      : bottomInset;
-                  // Closing or dragging under an open keyboard squeezes the
-                  // sheet below the panel steps' fixed content (title +
-                  // subtitle + nav bar ≈ 222px) — lay it out instead of
-                  // overflowing. The keyboard is dismissed on close/drag
-                  // start, so this window is at most a frame in production.
-                  if (t < 1 && maxBottom - bottom < 240) {
-                    return const SizedBox.shrink();
-                  }
-                  return Positioned(
-                    left: 0,
-                    right: 0,
-                    top: top,
-                    bottom: bottom,
-                    child: child!,
-                  );
-                },
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: sheetHeightFraction),
+                duration: CleverMotion.reduceMotion(context)
+                    ? Duration.zero
+                    : CleverMotion.transition,
+                curve: CleverMotion.easeInOut,
+                builder: (context, heightFraction, child) => AnimatedBuilder(
+                  animation: _sheetAnimation,
+                  child: child,
+                  builder: (context, child) {
+                    final t = _sheetAnimation.value;
+                    if (t == 0) return const SizedBox.shrink();
+                    final openHeight = screenH * heightFraction * t;
+                    // The keyboard inset can never exceed the sheet's own
+                    // height: mid-close under an open keyboard it would invert
+                    // the box.
+                    final bottom = bottomInset > openHeight
+                        ? openHeight
+                        : bottomInset;
+                    // Closing or dragging under an open keyboard squeezes the
+                    // sheet below the panel steps' fixed content (title +
+                    // subtitle + nav bar ≈ 222px) — lay it out instead of
+                    // overflowing. The keyboard is dismissed on close/drag
+                    // start, so this window is at most a frame in production.
+                    if (t < 1 && openHeight - bottom < 240) {
+                      return const SizedBox.shrink();
+                    }
+                    return Positioned(
+                      left: 0,
+                      right: 0,
+                      top: screenH - openHeight,
+                      bottom: bottom,
+                      child: child!,
+                    );
+                  },
+                ),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onVerticalDragStart: (_) {
@@ -274,7 +283,9 @@ class _CleverCareerBankIntroPageState
                   },
                   onVerticalDragUpdate: (details) {
                     _sheet.value =
-                        (_sheet.value - details.primaryDelta! / (screenH * 0.9))
+                        (_sheet.value -
+                                details.primaryDelta! /
+                                    (screenH * sheetHeightFraction))
                             .clamp(0.0, 1.0);
                   },
                   onVerticalDragEnd: (details) {

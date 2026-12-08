@@ -204,7 +204,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
         CleverSpacing.space16,
         CleverSpacing.space24,
         CleverSpacing.space16,
-        120,
+        CleverSpacing.space16,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

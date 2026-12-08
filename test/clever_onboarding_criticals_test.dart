@@ -11,6 +11,7 @@ import 'package:clever/presentation/auth/pages/clever_login_page.dart';
 import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
 import 'package:clever/presentation/common/utils/account_actions.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_dictate_panel.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_sheet.dart';
 import 'package:clever/presentation/common/widgets/voice_input_pill.dart';
 import 'package:clever/presentation/cv/providers/cv_generation_provider.dart';
 import 'package:clever/presentation/onboarding/pages/clever_career_bank_intro_page.dart';
@@ -290,6 +291,51 @@ void main() {
   });
 
   group('Critical #7: CleverCareerBankIntroPage disposes _sheet cleanly', () {
+    testWidgets('completion lowers the sheet and going back restores it', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(440, 760);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('id'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CleverCareerBankIntroPage(),
+          ),
+        ),
+      );
+      await tester.pump();
+      final form = container.read(onboardingFormProvider.notifier);
+      for (var step = 0; step < 5; step++) {
+        form.nextPage();
+      }
+      await tester.pump();
+      await tester.tap(find.text('mulai sekarang'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 850));
+
+      final handle = find.byType(CleverSheetHandle);
+      final inputTop = tester.getTopLeft(handle).dy;
+      form.skipToFinal();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.getTopLeft(handle).dy, closeTo(inputTop + 760 * 0.06, 1));
+      expect(find.text('mulai').hitTestable(), findsOneWidget);
+
+      form.prevPage();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.getTopLeft(handle).dy, closeTo(inputTop, 1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('unmounting mid-animation throws zero active-ticker errors', (
       tester,
     ) async {
