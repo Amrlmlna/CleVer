@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
@@ -31,6 +32,12 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService().trackGrowth('auth_entry_viewed', {'entry': 'login'});
+  }
 
   @override
   void dispose() {

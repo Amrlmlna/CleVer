@@ -87,11 +87,8 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   }
 
   void _checkTutorial() async {
+    AnalyticsService().trackGrowth('cv_started');
     final hasShown = await TutorialService().hasShownJobOcr();
-    AnalyticsService().trackMomentumStep(
-      'job_input',
-      properties: {'has_tutorial': !hasShown},
-    );
 
     if (!hasShown && mounted) {
       _initTutorial();

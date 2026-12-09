@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/payment_service.dart';
@@ -41,6 +42,7 @@ class TemplatePreviewPage extends ConsumerStatefulWidget {
 class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
   bool _usePhoto = true;
   bool _isUploading = false;
+  bool _exportInProgress = false;
   bool _didSyncInitialPage = false;
   late PageController _pageController;
 
@@ -50,10 +52,9 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     _pageController = PageController(viewportFraction: 0.80, initialPage: 1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      AnalyticsService().trackMomentumStep(
-        'template_preview',
-        properties: {'template_id': ref.read(cvCreationProvider).selectedStyle},
-      );
+      AnalyticsService().trackGrowth('template_previewed', {
+        'template_id': ref.read(cvCreationProvider).selectedStyle,
+      });
     });
   }
 
@@ -86,16 +87,37 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
   }
 
   Future<void> _handleDownload() async {
+    if (_exportInProgress) return;
+    _exportInProgress = true;
+    final attemptId = const Uuid().v4();
+    final analytics = AnalyticsService();
+    analytics.trackGrowth('export_requested', {'attempt_id': attemptId});
+    try {
+      await _requestDownload(attemptId);
+    } finally {
+      _exportInProgress = false;
+    }
+  }
+
+  Future<void> _requestDownload(String attemptId) async {
+    void blocked(String reason) {
+      AnalyticsService().trackGrowth('export_blocked', {
+        'attempt_id': attemptId,
+        'reason': reason,
+      });
+    }
+
     final creationState = ref.read(cvCreationProvider);
     final selectedStyleId = creationState.selectedStyle;
     final templates = ref.read(templatesProvider).value ?? [];
-    if (templates.isEmpty) return;
+    if (templates.isEmpty) {
+      blocked('templates_unavailable');
+      return;
+    }
     var template = templates.firstWhere(
       (t) => t.id == selectedStyleId,
       orElse: () => templates.first,
     );
-
-    AnalyticsService().trackCvExportStarted(templateId: template.id);
 
     if (_usePhoto && template.supportsPhoto) {
       final photoUrl = ref
@@ -108,7 +130,10 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         if (!mounted) return;
         final result = await PhotoRequiredBottomSheet.show(context);
 
-        if (result == null) return;
+        if (result == null) {
+          blocked('photo_required_dismissed');
+          return;
+        }
 
         if (result == 'upload') {
           await _pickAndUploadPhoto();
@@ -117,6 +142,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
               .currentProfile
               .photoUrl;
           if (newPhotoUrl == null || newPhotoUrl.isEmpty) {
+            blocked('photo_unavailable');
             return;
           }
         } else if (result == 'switch') {
@@ -141,6 +167,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           context,
         )!.authWallBuyCreditsDesc,
       )) {
+        blocked('auth_required');
         return;
       }
 
@@ -149,19 +176,28 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         source: PaywallSource.templateLocked,
         templateId: template.id,
       );
-      if (!purchased || !mounted) return;
+      if (!purchased || !mounted) {
+        blocked(purchased ? 'navigation_ended' : 'template_locked');
+        return;
+      }
 
       final refreshedTemplates = await refreshTemplatesAfterPurchase(
         invalidate: () => ref.invalidate(templatesProvider),
         readFuture: () => ref.read(templatesProvider.future),
       );
-      if (!mounted || refreshedTemplates.isEmpty) return;
+      if (!mounted || refreshedTemplates.isEmpty) {
+        blocked('templates_unavailable');
+        return;
+      }
 
       template = refreshedTemplates.firstWhere(
         (t) => t.id == selectedStyleId,
         orElse: () => refreshedTemplates.first,
       );
-      if (template.isLocked) return;
+      if (template.isLocked) {
+        blocked('template_still_locked');
+        return;
+      }
     }
 
     final globalLocale = ref.read(localeNotifierProvider).languageCode;
@@ -173,6 +209,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         .read(cvDownloadProvider.notifier)
         .attemptDownload(
           context: context,
+          attemptId: attemptId,
           styleId: template.id,
           locale: effectiveLocale,
           usePhoto: template.supportsPhoto && _usePhoto,
@@ -320,9 +357,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                         if (template.supportsPhoto) ...[
                           const SizedBox(height: 12),
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: PhotoToggleSettings(
                               photoUrl: profile.photoUrl,
                               usePhoto: _usePhoto,
@@ -336,9 +371,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                                     _pageController.hasClients) {
                                   _pageController.animateToPage(
                                     val ? 1 : 0,
-                                    duration: const Duration(
-                                      milliseconds: 300,
-                                    ),
+                                    duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeInOut,
                                   );
                                 }

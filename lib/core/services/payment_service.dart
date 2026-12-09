@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -54,10 +55,7 @@ class PaymentService {
       await Purchases.configure(configuration);
     } catch (e) {
       _initFuture = null;
-      _analytics.trackEvent(
-        'payment_service_init_error',
-        properties: {'error': e.toString()},
-      );
+      _trackFailure('payment_service_init_error', e);
     }
   }
 
@@ -73,7 +71,10 @@ class PaymentService {
       if (catalog.isEmpty) {
         _analytics.trackEvent(
           'paywall_error',
-          properties: {'reason': 'no_packages_available', 'source': source.name},
+          properties: {
+            'reason': 'no_packages_available',
+            'source': source.name,
+          },
         );
         if (context.mounted) {
           CustomSnackBar.showError(
@@ -100,10 +101,7 @@ class PaymentService {
 
       return action != PaywallResultAction.dismissed;
     } catch (e) {
-      _analytics.trackEvent(
-        'paywall_error',
-        properties: {'error': e.toString(), 'source': source.name},
-      );
+      _trackFailure('paywall_error', e, source: source);
       if (context.mounted) {
         CustomSnackBar.showError(
           context,
@@ -130,10 +128,7 @@ class PaymentService {
         }
       }
     } catch (e) {
-      _analytics.trackEvent(
-        'subscription_management_open_error',
-        properties: {'error': e.toString()},
-      );
+      _trackFailure('subscription_management_open_error', e);
     }
 
     if (!context.mounted) return false;
@@ -145,10 +140,7 @@ class PaymentService {
       await ensureInitialized();
       await Purchases.logIn(uid);
     } catch (e) {
-      _analytics.trackEvent(
-        'payment_login_error',
-        properties: {'error': e.toString()},
-      );
+      _trackFailure('payment_login_error', e);
     }
   }
 
@@ -157,10 +149,23 @@ class PaymentService {
       await ensureInitialized();
       await Purchases.logOut();
     } catch (e) {
-      _analytics.trackEvent(
-        'payment_logout_error',
-        properties: {'error': e.toString()},
-      );
+      _trackFailure('payment_logout_error', e);
     }
+  }
+
+  static void _trackFailure(
+    String event,
+    Object error, {
+    PaywallSource? source,
+  }) {
+    _analytics.trackEvent(
+      event,
+      properties: {
+        'reason': error is PlatformException
+            ? PurchasesErrorHelper.getErrorCode(error).name
+            : 'unexpected',
+        if (source != null) 'source': source.name,
+      },
+    );
   }
 }

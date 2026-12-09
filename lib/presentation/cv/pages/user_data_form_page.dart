@@ -52,14 +52,13 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AnalyticsService().trackMomentumStep('data_review');
+      if (!mounted) return;
+      AnalyticsService().trackGrowth('cv_data_review_viewed');
       final masterProfile = ref.read(masterProfileProvider);
       final creationState = ref.read(cvCreationProvider);
 
       final profileToUse = widget.tailoredResult?.profile ?? masterProfile;
       final isTailored = widget.tailoredResult != null;
-
-      if (!mounted) return;
 
       if (profileToUse != null && _nameController.text.isEmpty) {
         setState(() {

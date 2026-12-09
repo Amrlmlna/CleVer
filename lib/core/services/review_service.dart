@@ -13,6 +13,17 @@ class ReviewService {
   static const String _reviewFlagKey = 'has_prompted_native_review_v1';
   static const String _successFlagKey = 'has_generated_at_least_one_cv';
 
+  Future<bool> reserveFirstPdfFeedback(String accountId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'first_pdf_feedback_requested_$accountId';
+      if (prefs.getBool(key) ?? false) return false;
+      return await prefs.setBool(key, true);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> hasGeneratedAtLeastOneCv() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_successFlagKey) ?? false;
@@ -50,7 +61,7 @@ class ReviewService {
       }
 
       await prefs.setBool(_reviewFlagKey, true);
-      AnalyticsService().trackEvent('review_prompt_requested');
+      AnalyticsService().trackGrowth('native_review_requested');
       await _inAppReview.requestReview();
     } catch (e) {
       debugPrint('[ReviewService] Native in-app review error: $e');

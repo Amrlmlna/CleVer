@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
@@ -30,6 +31,13 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService().trackGrowth('signup_started');
+    AnalyticsService().trackGrowth('auth_entry_viewed', {'entry': 'signup'});
+  }
 
   @override
   void dispose() {
@@ -70,7 +78,10 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
     if (userId != null) {
       await EmailVerificationBottomSheet.show(
         context,
-        onVerified: _completeAuth,
+        onVerified: () {
+          AnalyticsService().trackGrowth('signup_email_verified');
+          _completeAuth();
+        },
       );
     }
   }

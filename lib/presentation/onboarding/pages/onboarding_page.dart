@@ -29,9 +29,32 @@ class OnboardingPage extends ConsumerStatefulWidget {
 }
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
+  bool _saving = false;
   late final PageController _pageController = PageController(
     initialPage: widget.initialPage,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialPage > 0) {
+      _recordPanelStep(widget.initialPage);
+    }
+  }
+
+  void _recordPanelStep(int page) {
+    AnalyticsService().trackGrowth('onboarding_panel_step_viewed', {
+      'step': switch (page) {
+        0 => 'contact',
+        1 => 'entry_method',
+        2 => 'experience',
+        3 => 'education',
+        4 => 'certifications',
+        5 => 'skills',
+        _ => 'final_review',
+      },
+    });
+  }
 
   @override
   void dispose() {
@@ -43,6 +66,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final notifier = ref.read(onboardingFormProvider.notifier);
 
     notifier.populateFromImport(profile);
+    AnalyticsService().trackGrowth('onboarding_method_used', {
+      'method': 'import',
+    });
     notifier.skipToFinal();
 
     if (mounted) {
@@ -54,10 +80,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _handleManualEntry() {
+    AnalyticsService().trackGrowth('onboarding_method_used', {
+      'method': 'manual',
+    });
     ref.read(onboardingFormProvider.notifier).nextPage();
   }
 
   Future<void> _finishOnboarding() async {
+    if (_saving) return;
+    _saving = true;
     final authCaptureNotifier = ref.read(
       onboardingAuthCaptureProvider.notifier,
     );
@@ -69,12 +100,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               authCaptureNotifier.state = true;
             },
           );
-      AnalyticsService().trackEvent('onboarding_completed');
+      AnalyticsService().trackGrowth('onboarding_completed');
 
       if (mounted) {
         context.go(AppRoutes.home);
       }
     } catch (e) {
+      _saving = false;
+      AnalyticsService().trackGrowth('onboarding_save_failed');
       authCaptureNotifier.state = false;
       if (mounted) {
         CustomSnackBar.showError(context, e.toString());
@@ -99,7 +132,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
         );
-        AnalyticsService().trackOnboardingStep('data_input', next.currentPage);
+        _recordPanelStep(next.currentPage);
       }
     });
 

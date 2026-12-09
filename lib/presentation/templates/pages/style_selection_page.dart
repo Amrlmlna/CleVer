@@ -21,7 +21,7 @@ class _StyleSelectionPageState extends ConsumerState<StyleSelectionPage> {
   @override
   void initState() {
     super.initState();
-    AnalyticsService().trackMomentumStep('template_selection');
+    AnalyticsService().trackGrowth('templates_viewed');
   }
 
   Future<void> _navigateToPreview(BuildContext context) async {

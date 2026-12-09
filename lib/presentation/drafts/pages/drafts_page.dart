@@ -88,7 +88,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
 
   void _handleDelete(String id, int currentFolderCount) {
     // 1. Analytics
-    AnalyticsService().trackDraftDeleted(id);
+    AnalyticsService().trackDraftDeleted();
 
     // 2. Immediate Cloud Sync
     ref.read(draftSyncProvider).deleteDraftNow(id);
@@ -105,7 +105,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
 
   void _handleFolderDelete(String title, List<String> ids) {
     // 1. Analytics
-    AnalyticsService().trackFolderDeleted(title, ids.length);
+    AnalyticsService().trackFolderDeleted(ids.length);
 
     // 2. Immediate Cloud Sync
     ref.read(draftSyncProvider).deleteFolderNow(ids);

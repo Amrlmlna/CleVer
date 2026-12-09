@@ -13,12 +13,14 @@ class CleverOptionTile extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.trailingIcon,
+    this.compact = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final bool selected;
   final IconData? trailingIcon;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -34,39 +36,54 @@ class CleverOptionTile extends StatelessWidget {
             CleverColors.surfaceInverse,
           );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(CleverRadius.button),
-      child: AnimatedContainer(
-        duration: CleverMotion.micro,
-        curve: CleverMotion.easeOut,
-        color: fill,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              CleverFeedback.selection();
-              onTap();
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: 34,
-                top: 17,
-                bottom: 17,
-                right: 24,
-              ),
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: CleverTypography.h4.copyWith(color: foreground),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(CleverRadius.button),
+        child: AnimatedContainer(
+          duration: CleverMotion.micro,
+          curve: CleverMotion.easeOut,
+          color: fill,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                CleverFeedback.selection();
+                onTap();
+              },
+              child: Padding(
+                padding: compact
+                    ? const EdgeInsets.symmetric(horizontal: 18, vertical: 12)
+                    : const EdgeInsets.only(
+                        left: 34,
+                        top: 17,
+                        bottom: 17,
+                        right: 24,
+                      ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      fit: compact ? FlexFit.tight : FlexFit.loose,
+                      child: Text(
+                        label,
+                        style:
+                            (compact
+                                    ? CleverTypography.bodyStrong
+                                    : CleverTypography.h4)
+                                .copyWith(color: foreground),
+                      ),
                     ),
-                  ),
-                  if (trailingIcon != null) ...[
-                    const SizedBox(width: CleverSpacing.space12),
-                    Icon(trailingIcon, size: 24, color: iconColor),
+                    if (trailingIcon != null) ...[
+                      const SizedBox(width: CleverSpacing.space12),
+                      Icon(
+                        trailingIcon,
+                        size: compact ? 20 : 24,
+                        color: iconColor,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

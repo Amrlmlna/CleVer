@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/review_service.dart';
@@ -16,8 +15,10 @@ import '../../../core/services/analytics_service.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 
 import '../widgets/home_hero.dart';
+import '../widgets/first_pdf_feedback_card.dart';
 import '../widgets/quick_action_pills.dart';
 import '../widgets/recent_pdfs_section.dart';
+import '../../auth/providers/auth_state_provider.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -34,10 +35,8 @@ class _HomePageState extends ConsumerState<HomePage>
     WidgetsBinding.instance.addObserver(this);
     final isNewUserFlow = ref.read(onboardingAuthCaptureProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       AnalyticsService().trackHomepageViewed(isNewUserFlow: isNewUserFlow);
-      if (kDebugMode) {
-        AnalyticsService().debugWarmup();
-      }
       _checkAndShowSequentialPrompts();
     });
   }
@@ -56,6 +55,7 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   bool _isCheckingPrompts = false;
+  bool _showFirstPdfFeedback = false;
 
   Future<void> _checkAndShowSequentialPrompts() async {
     if (_isCheckingPrompts || !mounted) return;
@@ -88,6 +88,9 @@ class _HomePageState extends ConsumerState<HomePage>
     await ReviewService().maybeRequestReview();
 
     if (!mounted) return;
+    if (!_showFirstPdfFeedback) {
+      setState(() => _showFirstPdfFeedback = true);
+    }
     final hasGenerated = await ReviewService().hasGeneratedAtLeastOneCv();
     final hasShown = await TutorialService().hasShownNavTutorial();
     if (hasGenerated && !hasShown && mounted) {
@@ -100,6 +103,11 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    final feedback = ref.watch(firstPdfFeedbackProvider);
+    final showFeedback =
+        _showFirstPdfFeedback &&
+        feedback != null &&
+        feedback.accountId == ref.watch(authStateProvider).value?.uid;
     ref.listen(reviewCheckProvider, (previous, next) {
       if (next > 0 && mounted) {
         if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -121,10 +129,7 @@ class _HomePageState extends ConsumerState<HomePage>
           body: SingleChildScrollView(
             child: Stack(
               children: [
-                HomeHero(
-                  height: heroHeight,
-                  bottomBleed: CleverRadius.card,
-                ),
+                HomeHero(height: heroHeight, bottomBleed: CleverRadius.card),
                 Padding(
                   padding: EdgeInsets.only(top: heroHeight),
                   child: Container(
@@ -141,6 +146,17 @@ class _HomePageState extends ConsumerState<HomePage>
                         // 26 px clears the lower half of the straddling pills
                         // (53 - 27) plus 13 px gap before RecentPdfsSection.
                         const SizedBox(height: 39),
+                        if (showFeedback)
+                          FirstPdfFeedbackCard(
+                            key: ValueKey(feedback.attemptId),
+                            attemptId: feedback.attemptId,
+                            onResolved: () {
+                              ref
+                                      .read(firstPdfFeedbackProvider.notifier)
+                                      .state =
+                                  null;
+                            },
+                          ),
                         const RecentPdfsSection(),
                         // Floating nav + FAB clearance.
                         const SizedBox(height: 120 + CleverSpacing.space24),

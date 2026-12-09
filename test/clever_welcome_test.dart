@@ -44,6 +44,7 @@ void main() {
         applicationsPerDay: 42,
         reasons: {CleverReason.manualTemplate, CleverReason.repeatedForms},
         consented: true,
+        discoverySource: CleverDiscoverySource.tiktok,
       );
 
       final restored = CleverWelcomeState.fromJson(
@@ -57,6 +58,18 @@ void main() {
       expect(restored.applicationsPerDay, state.applicationsPerDay);
       expect(restored.reasons, state.reasons);
       expect(restored.consented, state.consented);
+      expect(restored.discoverySource, CleverDiscoverySource.tiktok);
+    });
+
+    test('saved agreement step still leads to the optional discovery step', () {
+      final restored = CleverWelcomeState.fromJson({
+        'step': 6,
+        'consented': true,
+      });
+
+      expect(restored.currentStep, CleverWelcomeStep.agreement);
+      expect(restored.isComplete, isFalse);
+      expect(restored.discoverySource, isNull);
     });
 
     test('falls back to defaults on unknown values', () {
@@ -116,6 +129,7 @@ void main() {
       notifier.setConsented(true);
       expect(notifier.state.canContinue, isTrue);
       notifier.next();
+      expect(notifier.state.currentStep, CleverWelcomeStep.discovery);
       expect(notifier.state.isComplete, isTrue);
     });
   });
@@ -163,7 +177,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('7/8'), findsOneWidget);
+    expect(find.text('7/9'), findsOneWidget);
     expect(find.byType(Checkbox), findsOneWidget);
     expect(find.text('read more'), findsOneWidget);
 
@@ -180,6 +194,57 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(nextButton);
     await tester.pump(const Duration(milliseconds: 400));
+    expect(completed, 0);
+    expect(
+      find.text('where did you first hear about CleverCV?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('TikTok'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'next'));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(completed, 1);
+  });
+
+  testWidgets('discovery can be skipped without selecting a source', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
+    final seeded = CleverWelcomeNotifier();
+    seedFinalStep(seeded);
+    seeded
+      ..setConsented(true)
+      ..next();
+
+    var completed = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [cleverWelcomeProvider.overrideWith((ref) => seeded)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: CleverWelcomeQuestionnairePage(onCompleted: () => completed++),
+        ),
+      ),
+    );
+
+    expect(find.text('8/9'), findsOneWidget);
+    final next = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'next'),
+    );
+    expect(next.onPressed, isNull);
+    await tester.tap(find.text('skip'));
+    await tester.pump();
+    expect(completed, 1);
+    expect(seeded.state.discoverySource, isNull);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb;
-import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -166,7 +165,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         isAuthenticated: isAuthenticated,
       );
     },
-    observers: [PosthogObserver()],
     routes: [
       // Auth Routes
       GoRoute(

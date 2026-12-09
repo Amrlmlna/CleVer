@@ -54,6 +54,31 @@ class FirebaseAuthRepository implements AuthRepository {
     );
   }
 
+  Future<void> _recordAuthentication(
+    String uid, {
+    required String method,
+    required bool isNewAccount,
+  }) async {
+    final analytics = AnalyticsService();
+    await analytics.identifyUser(uid);
+    analytics.trackGrowth('auth_succeeded', {
+      'method': method,
+      'account_status': isNewAccount ? 'new' : 'returning',
+    });
+  }
+
+  void _recordAuthFailure(String method, Object error) {
+    final reason = switch (error) {
+      fb.FirebaseAuthException(:final code) => code,
+      GoogleSignInException(:final code) => code.name,
+      _ => 'unexpected',
+    };
+    AnalyticsService().trackGrowth('auth_failed', {
+      'method': method,
+      'reason': reason,
+    });
+  }
+
   @override
   Stream<AppUser?> get authStateChanges =>
       _firebaseAuth.userChanges().map(_mapFirebaseUser);
@@ -66,6 +91,7 @@ class FirebaseAuthRepository implements AuthRepository {
     String email,
     String password,
   ) async {
+    AnalyticsService().trackGrowth('auth_attempted', {'method': 'email_login'});
     try {
       final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
         email: email,
@@ -73,11 +99,16 @@ class FirebaseAuthRepository implements AuthRepository {
       );
       final user = _mapFirebaseUser(userCredential.user);
       if (user != null) {
+        await _recordAuthentication(
+          user.uid,
+          method: 'email_login',
+          isNewAccount: false,
+        );
         await PaymentService.login(user.uid);
-        await AnalyticsService().identifyUser(user.uid);
       }
       return user;
     } catch (e) {
+      _recordAuthFailure('email_login', e);
       throw DataErrorMapper.map(e);
     }
   }
@@ -88,22 +119,37 @@ class FirebaseAuthRepository implements AuthRepository {
     String password,
     String name,
   ) async {
+    AnalyticsService().trackGrowth('auth_attempted', {
+      'method': 'email_signup',
+    });
+    var accountCreated = false;
     try {
       final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
 
-      if (userCredential.user != null) {
-        await userCredential.user!.updateDisplayName(name);
-        await userCredential.user!.sendEmailVerification();
-        await userCredential.user!.reload();
-        await PaymentService.login(userCredential.user!.uid);
-        await AnalyticsService().identifyUser(userCredential.user!.uid);
+      final user = userCredential.user;
+      if (user != null) {
+        accountCreated = true;
+        await _recordAuthentication(
+          user.uid,
+          method: 'email_signup',
+          isNewAccount: true,
+        );
+        await user.updateDisplayName(name);
+        await user.sendEmailVerification();
+        await user.reload();
+        await PaymentService.login(user.uid);
       }
 
       return _mapFirebaseUser(_firebaseAuth.currentUser);
     } catch (e) {
+      if (accountCreated) {
+        AnalyticsService().trackGrowth('signup_setup_failed');
+      } else {
+        _recordAuthFailure('email_signup', e);
+      }
       throw DataErrorMapper.map(e);
     }
   }
@@ -124,6 +170,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser?> signInWithGoogle() async {
+    AnalyticsService().trackGrowth('auth_attempted', {'method': 'google'});
     try {
       await _ensureGoogleSignInInitialized();
       final googleUser =
@@ -143,11 +190,16 @@ class FirebaseAuthRepository implements AuthRepository {
           .signInWithCredential(credential);
       final user = _mapFirebaseUser(userCredential.user);
       if (user != null) {
+        await _recordAuthentication(
+          user.uid,
+          method: 'google',
+          isNewAccount: userCredential.additionalUserInfo?.isNewUser == true,
+        );
         await PaymentService.login(user.uid);
-        await AnalyticsService().identifyUser(user.uid);
       }
       return user;
     } catch (e) {
+      _recordAuthFailure('google', e);
       throw DataErrorMapper.map(e);
     }
   }

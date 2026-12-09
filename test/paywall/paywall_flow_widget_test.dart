@@ -82,6 +82,7 @@ class _FakePaywallGateway implements PaywallGateway {
 
 class _FakeAnalyticsService implements AnalyticsService {
   final List<String> events = [];
+  final propertiesByEvent = <String, Map<String, Object>?>{};
 
   @override
   Future<void> trackEvent(
@@ -89,6 +90,7 @@ class _FakeAnalyticsService implements AnalyticsService {
     Map<String, Object>? properties,
   }) async {
     events.add(eventName);
+    propertiesByEvent[eventName] = properties;
   }
 
   @override
@@ -158,6 +160,54 @@ void main() {
     analytics = _FakeAnalyticsService();
   });
 
+  test('an existing active entitlement does not emit a purchase', () async {
+    final gateway = _FakePaywallGateway(
+      catalog: catalog,
+      nextOutcome: PurchaseSuccess(
+        PaywallSuccessData(package: annualPkg, tier: PaywallPlanTier.annual),
+        alreadyActive: true,
+      ),
+    );
+    final controller = PaywallController(
+      catalog: catalog,
+      gateway: gateway,
+      analytics: analytics,
+      onEntitlementUnlocked: () {},
+      source: PaywallSource.wallet,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.purchase(fromDownsell: false);
+
+    expect(analytics.events, contains('paywall_already_active'));
+    expect(analytics.events, isNot(contains('subscription_purchased')));
+  });
+
+  test('purchase error analytics only includes the stable reason', () async {
+    final gateway = _FakePaywallGateway(
+      catalog: catalog,
+      nextOutcome: const PurchaseFailure(
+        'Store SDK error containing purchase details',
+        reason: 'networkError',
+      ),
+    );
+    final controller = PaywallController(
+      catalog: catalog,
+      gateway: gateway,
+      analytics: analytics,
+      onEntitlementUnlocked: () {},
+      source: PaywallSource.wallet,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.purchase(fromDownsell: false);
+
+    expect(analytics.propertiesByEvent['purchase_failed'], {
+      'package': annualPkg.identifier,
+      'reason': 'networkError',
+    });
+  });
+
   Widget buildApp(
     WidgetTester tester, {
     required PaywallGateway gateway,
@@ -214,27 +264,28 @@ void main() {
     },
   );
 
-  testWidgets('wallet source uses wallet headline and fits compact 360x640 screen without overflow', (
-    tester,
-  ) async {
-    final gateway = _FakePaywallGateway(
-      catalog: catalog,
-      nextOutcome: const PurchaseCancelled(),
-    );
+  testWidgets(
+    'wallet source uses wallet headline and fits compact 360x640 screen without overflow',
+    (tester) async {
+      final gateway = _FakePaywallGateway(
+        catalog: catalog,
+        nextOutcome: const PurchaseCancelled(),
+      );
 
-    await tester.pumpWidget(
-      buildApp(
-        tester,
-        gateway: gateway,
-        source: PaywallSource.wallet,
-        viewport: const Size(360, 640),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpWidget(
+        buildApp(
+          tester,
+          gateway: gateway,
+          source: PaywallSource.wallet,
+          viewport: const Size(360, 640),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('satu pass,\nsemua lamaran.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('satu pass,\nsemua lamaran.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'exit triggers DownsellSheet once, supports mingguan/24h switch & return to annual',
@@ -299,6 +350,11 @@ void main() {
       expect(find.text('hemat Rp401rb'), findsOneWidget);
       expect(find.text('download cv-ku sekarang'), findsOneWidget);
       expect(find.text('lihat riwayat transaksi'), findsOneWidget);
+      expect(
+        analytics.events.where((event) => event == 'subscription_purchased'),
+        hasLength(1),
+      );
+      expect(analytics.events, isNot(contains('paywall_interaction')));
     },
   );
 
@@ -328,11 +384,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        buildApp(
-          tester,
-          gateway: gateway,
-          viewport: const Size(360, 640),
-        ),
+        buildApp(tester, gateway: gateway, viewport: const Size(360, 640)),
       );
       await tester.pump(const Duration(milliseconds: 350));
 

@@ -94,6 +94,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
           tier: tier,
           catalog: catalog,
           expirationDate: expiry,
+          alreadyActive: true,
         );
       }
 
@@ -108,10 +109,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
           : null;
 
       final result = await _executePurchase(
-        PurchaseParams.package(
-          package,
-          googleProductChangeInfo: changeInfo,
-        ),
+        PurchaseParams.package(package, googleProductChangeInfo: changeInfo),
       );
 
       final entitlement =
@@ -128,7 +126,10 @@ class RevenueCatPaywallGateway implements PaywallGateway {
         );
       }
 
-      return const PurchaseFailure('entitlement_not_active');
+      return const PurchaseFailure(
+        'entitlement_not_active',
+        reason: 'entitlement_not_active',
+      );
     } on PlatformException catch (e) {
       final code = PurchasesErrorHelper.getErrorCode(e);
       if (code == PurchasesErrorCode.purchaseCancelledError) {
@@ -137,7 +138,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
       if (code == PurchasesErrorCode.paymentPendingError) {
         return const PurchasePendingPayment();
       }
-      return PurchaseFailure(e.message ?? code.toString());
+      return PurchaseFailure(e.message ?? code.toString(), reason: code.name);
     } catch (e) {
       return PurchaseFailure(e.toString());
     }
@@ -148,6 +149,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     required PaywallPlanTier tier,
     required PaywallCatalog catalog,
     required DateTime expirationDate,
+    bool alreadyActive = false,
   }) {
     String? compactSavings;
     if (tier == PaywallPlanTier.annual && catalog.monthly != null) {
@@ -170,6 +172,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
         expirationDate: expirationDate,
         savingsCompactAmount: compactSavings,
       ),
+      alreadyActive: alreadyActive,
     );
   }
 
@@ -419,10 +422,10 @@ class PaywallController extends ChangeNotifier {
     if (_disposed) return outcome;
 
     switch (outcome) {
-      case PurchaseSuccess(:final data):
+      case PurchaseSuccess(:final data, :final alreadyActive):
         _onEntitlementUnlocked();
         _analytics.trackEvent(
-          'subscription_purchased',
+          alreadyActive ? 'paywall_already_active' : 'subscription_purchased',
           properties: {
             'package': package.identifier,
             'product_id': package.storeProduct.identifier,
@@ -430,11 +433,6 @@ class PaywallController extends ChangeNotifier {
             'from_downsell': fromDownsell,
             'source': source.name,
           },
-        );
-        _analytics.trackPaywallInteraction(
-          'purchase_success',
-          templateId: templateId,
-          packageId: package.identifier,
         );
         _state = _state.copyWith(isBusy: false, successData: data);
       case PurchaseCancelled():
@@ -455,13 +453,10 @@ class PaywallController extends ChangeNotifier {
           },
         );
         _state = _state.copyWith(isBusy: false);
-      case PurchaseFailure(:final message):
+      case PurchaseFailure(:final reason):
         _analytics.trackEvent(
           'purchase_failed',
-          properties: {
-            'package': package.identifier,
-            'error': message,
-          },
+          properties: {'package': package.identifier, 'reason': reason},
         );
         _state = _state.copyWith(isBusy: false);
     }

@@ -9,6 +9,28 @@ enum CleverBudget { under20k, around30k, around50k, over100k }
 
 enum CleverReason { companyResearch, repromptAi, manualTemplate, repeatedForms }
 
+enum CleverDiscoverySource {
+  tiktok,
+  instagram,
+  youtube,
+  linkedin,
+  googleSearch,
+  appStore,
+  wordOfMouth,
+  other,
+}
+
+enum CleverWelcomeStep {
+  persona,
+  budget,
+  existingCv,
+  applicationVolume,
+  friction,
+  socialProof,
+  agreement,
+  discovery,
+}
+
 class CleverWelcomeState {
   const CleverWelcomeState({
     this.step = 0,
@@ -18,9 +40,10 @@ class CleverWelcomeState {
     this.applicationsPerDay = 10,
     this.reasons = const {},
     this.consented = false,
+    this.discoverySource,
   });
 
-  static const int stepCount = 7;
+  static final int stepCount = CleverWelcomeStep.values.length;
 
   final int step;
   final CleverPersona? persona;
@@ -29,6 +52,8 @@ class CleverWelcomeState {
   final int applicationsPerDay;
   final Set<CleverReason> reasons;
   final bool consented;
+  final CleverDiscoverySource? discoverySource;
+  CleverWelcomeStep get currentStep => CleverWelcomeStep.values[step];
 
   bool get canContinue {
     return switch (step) {
@@ -38,7 +63,7 @@ class CleverWelcomeState {
       3 => true,
       4 => reasons.isNotEmpty,
       5 => true,
-      6 => consented,
+      6 || 7 => consented,
       _ => false,
     };
   }
@@ -53,6 +78,7 @@ class CleverWelcomeState {
     int? applicationsPerDay,
     Set<CleverReason>? reasons,
     bool? consented,
+    CleverDiscoverySource? discoverySource,
   }) {
     return CleverWelcomeState(
       step: step ?? this.step,
@@ -62,6 +88,7 @@ class CleverWelcomeState {
       applicationsPerDay: applicationsPerDay ?? this.applicationsPerDay,
       reasons: reasons ?? this.reasons,
       consented: consented ?? this.consented,
+      discoverySource: discoverySource ?? this.discoverySource,
     );
   }
 
@@ -73,6 +100,7 @@ class CleverWelcomeState {
     'applicationsPerDay': applicationsPerDay,
     'reasons': reasons.map((r) => r.name).toList(),
     'consented': consented,
+    if (discoverySource != null) 'discoverySource': discoverySource!.name,
   };
 
   factory CleverWelcomeState.fromJson(Map<String, dynamic> json) {
@@ -92,6 +120,10 @@ class CleverWelcomeState {
           if (_enumOrNull(CleverReason.values, name) case final r?) r,
       },
       consented: json['consented'] == true,
+      discoverySource: _enumOrNull(
+        CleverDiscoverySource.values,
+        json['discoverySource'],
+      ),
     );
   }
 
@@ -159,6 +191,9 @@ class CleverWelcomeNotifier extends StateNotifier<CleverWelcomeState> {
   }
 
   void setConsented(bool value) => _update(state.copyWith(consented: value));
+
+  void selectDiscoverySource(CleverDiscoverySource source) =>
+      _update(state.copyWith(discoverySource: source));
 
   void next() {
     if (!state.canContinue) return;

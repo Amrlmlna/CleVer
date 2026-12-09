@@ -28,7 +28,7 @@ class RecentPdfCard extends ConsumerWidget {
         onTap: isDownloading
             ? null
             : () {
-                AnalyticsService().trackRecentPdfCardTapped(cvId: cv.id);
+                AnalyticsService().trackRecentPdfCardTapped();
                 handleCompletedCVTap(context, ref, cv);
               },
         child: Stack(

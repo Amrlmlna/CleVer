@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,26 +21,56 @@ import '../widgets/clever_welcome/clever_budget_picker.dart';
 
 const _budgetLabels = ['Rp0 - 20.000', 'Rp30.000', 'Rp50.000', 'Rp100.000+'];
 
-class CleverWelcomeQuestionnairePage extends ConsumerWidget {
+class CleverWelcomeQuestionnairePage extends ConsumerStatefulWidget {
   const CleverWelcomeQuestionnairePage({super.key, this.onCompleted});
 
   final VoidCallback? onCompleted;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CleverWelcomeQuestionnairePage> createState() =>
+      _CleverWelcomeQuestionnairePageState();
+}
+
+class _CleverWelcomeQuestionnairePageState
+    extends ConsumerState<CleverWelcomeQuestionnairePage> {
+  final _seenSteps = <CleverWelcomeStep>{};
+  bool _completed = false;
+
+  void _recordStep(CleverWelcomeStep step) {
+    if (!_seenSteps.add(step)) return;
+    AnalyticsService().trackGrowth('welcome_step_viewed', {'step': step.name});
+  }
+
+  void _complete({required bool skipped}) {
+    if (_completed) return;
+    _completed = true;
+    final source = ref.read(cleverWelcomeProvider).discoverySource;
+    AnalyticsService().trackGrowth('discovery_resolved', {
+      'outcome': skipped ? 'skipped' : 'answered',
+      if (!skipped && source != null) 'discovery_source': source.name,
+    });
+    AnalyticsService().trackGrowth('welcome_completed');
+    widget.onCompleted?.call();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _recordStep(ref.read(cleverWelcomeProvider).currentStep);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(cleverWelcomeProvider);
     final notifier = ref.read(cleverWelcomeProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
 
-    ref.listen<int>(cleverWelcomeProvider.select((s) => s.step), (prev, next) {
-      if (prev != next) {
-        unawaited(
-          AnalyticsService()
-              .trackOnboardingStep('welcome', next)
-              .catchError((_) {}),
-        );
-      }
-    });
+    ref.listen(
+      cleverWelcomeProvider.select((state) => state.currentStep),
+      (_, step) => _recordStep(step),
+    );
 
     return PopScope(
       canPop: state.step == 0,
@@ -63,7 +91,10 @@ class CleverWelcomeQuestionnairePage extends ConsumerWidget {
                   const SizedBox(height: 32),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 21),
-                    child: CleverProgressBar(index: state.step + 1, total: 8),
+                    child: CleverProgressBar(
+                      index: state.step + 1,
+                      total: CleverWelcomeState.stepCount + 1,
+                    ),
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
@@ -80,7 +111,7 @@ class CleverWelcomeQuestionnairePage extends ConsumerWidget {
                     child: _BottomNav(
                       state: state,
                       notifier: notifier,
-                      onCompleted: onCompleted,
+                      onCompleted: _complete,
                       l10n: l10n,
                     ),
                   ),
@@ -217,7 +248,8 @@ class _StepBody extends ConsumerWidget {
         ),
       ),
       5 => _SocialProofStep(headline: l10n.cleverWelcomeSocialProofTitle),
-      _ => _ConsentStep(state: state, notifier: notifier),
+      6 => _ConsentStep(state: state, notifier: notifier),
+      _ => _DiscoveryStep(state: state, notifier: notifier),
     };
   }
 
@@ -242,6 +274,57 @@ class _StepBody extends ConsumerWidget {
         selected: selected,
         trailingIcon: icon,
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _DiscoveryStep extends StatelessWidget {
+  const _DiscoveryStep({required this.state, required this.notifier});
+
+  final CleverWelcomeState state;
+  final CleverWelcomeNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(32, 30, 32, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.cleverDiscoveryTitle,
+            style: CleverTypography.h2.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 22),
+          for (final source in CleverDiscoverySource.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: CleverOptionTile(
+                compact: true,
+                label: switch (source) {
+                  CleverDiscoverySource.tiktok => 'TikTok',
+                  CleverDiscoverySource.instagram => 'Instagram',
+                  CleverDiscoverySource.youtube => 'YouTube',
+                  CleverDiscoverySource.linkedin => 'LinkedIn',
+                  CleverDiscoverySource.googleSearch =>
+                    l10n.cleverDiscoveryGoogle,
+                  CleverDiscoverySource.appStore => l10n.cleverDiscoveryStore,
+                  CleverDiscoverySource.wordOfMouth =>
+                    l10n.cleverDiscoveryFriend,
+                  CleverDiscoverySource.other => l10n.other,
+                },
+                selected: state.discoverySource == source,
+                trailingIcon: state.discoverySource == source
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                onTap: () => notifier.selectDiscoverySource(source),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -482,7 +565,7 @@ class _BottomNav extends StatelessWidget {
 
   final CleverWelcomeState state;
   final CleverWelcomeNotifier notifier;
-  final VoidCallback? onCompleted;
+  final void Function({required bool skipped}) onCompleted;
   final AppLocalizations l10n;
 
   @override
@@ -497,19 +580,29 @@ class _BottomNav extends StatelessWidget {
     }
 
     final isFinalStep = state.step == CleverWelcomeState.stepCount - 1;
-
     return CleverNavActionBar(
       backLabel: l10n.back,
-      tone: isFinalStep ? CleverNavTone.cream : CleverNavTone.midnight,
+      nextLabel: isFinalStep ? l10n.next : null,
+      secondaryAction: isFinalStep
+          ? TextButton(
+              onPressed: enabled ? () => onCompleted(skipped: true) : null,
+              child: Text(
+                l10n.cleverSkip,
+                style: CleverTypography.bodyStrong.copyWith(
+                  color: CleverColors.textPrimary,
+                ),
+              ),
+            )
+          : null,
+      tone: state.currentStep == CleverWelcomeStep.agreement
+          ? CleverNavTone.cream
+          : CleverNavTone.midnight,
       onBack: notifier.back,
-      onNext: () {
-        if (!enabled) return;
-        if (state.isComplete) {
-          onCompleted?.call();
-        } else {
-          notifier.next();
-        }
-      },
+      onNext: !enabled || (isFinalStep && state.discoverySource == null)
+          ? null
+          : isFinalStep
+          ? () => onCompleted(skipped: false)
+          : notifier.next,
     );
   }
 }

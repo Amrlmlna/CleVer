@@ -388,6 +388,7 @@ void main() {
       expect(playBillingCalled, isFalse);
       expect(outcome, isA<PurchaseSuccess>());
       final success = outcome as PurchaseSuccess;
+      expect(success.alreadyActive, isTrue);
       expect(success.data.tier, PaywallPlanTier.annual);
       expect(
         success.data.expirationDate,

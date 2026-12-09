@@ -12,11 +12,12 @@ import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_progress_bar.dart';
 import '../../common/widgets/clever/clever_sheet.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/clever_welcome_provider.dart';
 import '../widgets/clever_panel/clever_header_step.dart';
 import '../widgets/clever_panel/clever_ufo_illustration.dart';
 import 'onboarding_page.dart';
 
-/// InputStep1 — the career-bank pitch screen (8/8). "Mulai sekarang" slides
+/// The last welcome screen introduces Career Bank. "Mulai sekarang" slides
 /// the input panel up as a bottom sheet over this page; the hero morphs
 /// from its intro position to the centered top position.
 class CleverCareerBankIntroPage extends ConsumerStatefulWidget {
@@ -49,6 +50,7 @@ class _CleverCareerBankIntroPageState
   @override
   void initState() {
     super.initState();
+    AnalyticsService().trackGrowth('career_bank_intro_viewed');
     _sheet.addStatusListener(_handleSheetStatus);
   }
 
@@ -67,9 +69,13 @@ class _CleverCareerBankIntroPageState
   }
 
   Future<void> _openSheet() async {
+    AnalyticsService().trackGrowth('onboarding_panel_opened');
+    if (ref.read(onboardingFormProvider).currentPage == 0) {
+      AnalyticsService().trackGrowth('onboarding_panel_step_viewed', {
+        'step': 'contact',
+      });
+    }
     setState(() => _touched = false);
-    // Legacy parity: the panel mount used to fire the first data_input hit.
-    AnalyticsService().trackOnboardingStep('data_input', 0);
     await _sheet.forward();
   }
 
@@ -157,8 +163,8 @@ class _CleverCareerBankIntroPageState
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 21),
                       child: CleverProgressBar(
-                        index: 8,
-                        total: 8,
+                        index: CleverWelcomeState.stepCount + 1,
+                        total: CleverWelcomeState.stepCount + 1,
                         height: 5,
                         labelStyle: CleverTypography.bodySm,
                       ),

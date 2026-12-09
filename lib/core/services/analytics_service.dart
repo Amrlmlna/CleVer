@@ -1,5 +1,7 @@
-import 'package:posthog_flutter/posthog_flutter.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 class AnalyticsService {
   static final AnalyticsService _instance = AnalyticsService._internal();
@@ -14,28 +16,40 @@ class AnalyticsService {
     String eventName, {
     Map<String, Object>? properties,
   }) async {
-    debugPrint('📊 Analytics: Tracking $eventName with $properties');
-    await Posthog().capture(eventName: eventName, properties: properties);
+    try {
+      await Posthog().capture(eventName: eventName, properties: properties);
+    } catch (_) {
+      debugPrint('Analytics capture failed for $eventName');
+    }
+  }
+
+  void trackGrowth(String eventName, [Map<String, Object>? properties]) {
+    unawaited(
+      trackEvent(
+        'growth_$eventName',
+        properties: {
+          ...?properties,
+          'analytics_schema': 2,
+          'analytics_environment': kReleaseMode ? 'production' : 'development',
+          'app_platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+        },
+      ),
+    );
   }
 
   Future<void> identifyUser(
     String userId, {
     Map<String, Object>? userProperties,
   }) async {
-    await Posthog().identify(userId: userId, userProperties: userProperties);
+    try {
+      await Posthog().identify(userId: userId, userProperties: userProperties);
+    } catch (_) {
+      debugPrint('Analytics identify failed');
+    }
   }
 
   Future<void> reset() async {
     await Posthog().reset();
-  }
-
-  // MARK: - Granular Analytics
-
-  Future<void> trackOnboardingStep(String phase, int stepIndex) async {
-    await trackEvent(
-      'onboarding_${phase}_step_viewed',
-      properties: {'phase': phase, 'step_index': stepIndex},
-    );
   }
 
   Future<void> trackAuthGuardViewed({String? feature}) async {
@@ -56,21 +70,6 @@ class AnalyticsService {
         'action': action,
         if (feature != null) 'feature': feature,
         if (method != null) 'method': method,
-      },
-    );
-  }
-
-  Future<void> trackPaywallInteraction(
-    String action, {
-    String? templateId,
-    String? packageId,
-  }) async {
-    await trackEvent(
-      'paywall_interaction',
-      properties: {
-        'action': action,
-        if (templateId != null) 'template_id': templateId,
-        if (packageId != null) 'package_id': packageId,
       },
     );
   }
@@ -136,10 +135,7 @@ class AnalyticsService {
   }) async {
     await trackEvent(
       'paywall_dismissed',
-      properties: {
-        'after_downsell': afterDownsell,
-        'source': source,
-      },
+      properties: {'after_downsell': afterDownsell, 'source': source},
     );
   }
 
@@ -150,35 +146,6 @@ class AnalyticsService {
     );
   }
 
-  // MARK: - Momentum Flow
-
-  Future<void> trackMomentumStep(
-    String stepName, {
-    Map<String, Object>? properties,
-  }) async {
-    await trackEvent(
-      'momentum_step_viewed',
-      properties: {'momentum_step': stepName, ...?properties},
-    );
-  }
-
-  Future<void> trackCvExportStarted({required String templateId}) async {
-    await trackEvent(
-      'cv_export_started',
-      properties: {'template_id': templateId},
-    );
-  }
-
-  Future<void> trackCvExportSucceeded({
-    required String templateId,
-    required String locale,
-  }) async {
-    await trackEvent(
-      'cv_export_succeeded',
-      properties: {'template_id': templateId, 'locale': locale},
-    );
-  }
-
   Future<void> trackHomepageViewed({bool isNewUserFlow = false}) async {
     await trackEvent(
       'homepage_viewed',
@@ -186,11 +153,8 @@ class AnalyticsService {
     );
   }
 
-  Future<void> trackRecentPdfCardTapped({required String cvId}) async {
-    await trackEvent(
-      'recent_pdf_card_tapped',
-      properties: {'cv_id': cvId},
-    );
+  Future<void> trackRecentPdfCardTapped() async {
+    await trackEvent('recent_pdf_card_tapped');
   }
 
   Future<void> trackRecentPdfViewAll() async {
@@ -208,15 +172,12 @@ class AnalyticsService {
     );
   }
 
-  Future<void> trackDraftDeleted(String draftId) async {
-    await trackEvent('draft_deleted', properties: {'draft_id': draftId});
+  Future<void> trackDraftDeleted() async {
+    await trackEvent('draft_deleted');
   }
 
-  Future<void> trackFolderDeleted(String jobTitle, int count) async {
-    await trackEvent(
-      'folder_deleted',
-      properties: {'job_title': jobTitle, 'draft_count': count},
-    );
+  Future<void> trackFolderDeleted(int count) async {
+    await trackEvent('folder_deleted', properties: {'draft_count': count});
   }
 
   // MARK: - Create CV Flow
@@ -275,18 +236,6 @@ class AnalyticsService {
     await trackEvent(
       'cv_manual_item_created',
       properties: {'section': section},
-    );
-  }
-
-  /// Sends a dummy event to force PostHog to register property names for suggestions.
-  Future<void> debugWarmup() async {
-    await trackEvent(
-      'analytics_debug_ping',
-      properties: {
-        'momentum_step': 'warmup',
-        'feature': 'warmup',
-        'action': 'warmup',
-      },
     );
   }
 }

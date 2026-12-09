@@ -119,8 +119,9 @@ sealed class PurchaseOutcome {
 
 final class PurchaseSuccess extends PurchaseOutcome {
   final PaywallSuccessData data;
+  final bool alreadyActive;
 
-  const PurchaseSuccess(this.data);
+  const PurchaseSuccess(this.data, {this.alreadyActive = false});
 }
 
 final class PurchaseCancelled extends PurchaseOutcome {
@@ -133,8 +134,9 @@ final class PurchasePendingPayment extends PurchaseOutcome {
 
 final class PurchaseFailure extends PurchaseOutcome {
   final String message;
+  final String reason;
 
-  const PurchaseFailure(this.message);
+  const PurchaseFailure(this.message, {this.reason = 'unexpected'});
 }
 
 /// Pricing calculations & formatting helpers matching the Figma paywall typography.
@@ -170,9 +172,7 @@ abstract final class PaywallPriceFormatter {
     required String currencyCode,
   }) {
     final normalizedSample = normalizeDisplayPrice(samplePriceString);
-    final prefix = normalizedSample
-        .replaceFirst(RegExp(r'[\d].*$'), '')
-        .trim();
+    final prefix = normalizedSample.replaceFirst(RegExp(r'[\d].*$'), '').trim();
     final upperCode = currencyCode.toUpperCase();
     final isZeroDecimal =
         _zeroDecimalCurrencies.contains(upperCode) || prefix == 'Rp';
@@ -198,7 +198,8 @@ abstract final class PaywallPriceFormatter {
   }) {
     final normalizedSample = normalizeDisplayPrice(samplePriceString);
     final isIdr =
-        currencyCode.toUpperCase() == 'IDR' || normalizedSample.startsWith('Rp');
+        currencyCode.toUpperCase() == 'IDR' ||
+        normalizedSample.startsWith('Rp');
     if (isIdr && amount >= 10000) {
       return 'Rp${(amount / 1000).round()}rb';
     }
