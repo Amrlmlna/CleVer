@@ -1,4 +1,5 @@
 import 'package:clever/core/router/app_routes.dart';
+import 'package:clever/core/router/clever_route_transitions.dart';
 import 'package:clever/data/repositories/api_completed_cv_repository.dart';
 import 'package:clever/domain/entities/app_user.dart';
 import 'package:clever/domain/entities/completed_cv.dart';
@@ -129,6 +130,14 @@ void main() {
       );
       final design = draft.copyWith(id: 'draft-2', jobTitle: 'Designer');
       final otherDesign = design.copyWith(id: 'draft-3', company: 'Other');
+      final additionalDrafts = [
+        for (var i = 4; i <= 12; i++)
+          draft.copyWith(
+            id: 'draft-$i',
+            jobTitle: 'Role $i',
+            createdAt: draft.createdAt.subtract(Duration(days: i)),
+          ),
+      ];
       final pdfs = [
         CompletedCV(
           id: 'pdf-1',
@@ -175,7 +184,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           draftsProvider.overrideWith(
-            () => _Drafts([draft, design, otherDesign]),
+            () => _Drafts([draft, design, otherDesign, ...additionalDrafts]),
           ),
           authStateProvider.overrideWith(
             (_) => Stream.value(
@@ -190,17 +199,55 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+      final rootNavigatorKey = GlobalKey<NavigatorState>();
+      const navbarKey = ValueKey('test-navbar');
+      const flight = ValueKey('draft-folder-flight');
+      const fade = ValueKey('scroll-bottom-fade');
       final router = GoRouter(
+        navigatorKey: rootNavigatorKey,
+        initialLocation: AppRoutes.drafts,
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const DraftsPage()),
-          GoRoute(
-            path: AppRoutes.draftFolder,
-            builder: (_, state) =>
-                DraftFolderPage(folderKey: state.uri.queryParameters['folder']),
-          ),
-          GoRoute(
-            path: AppRoutes.draftArchive,
-            builder: (_, _) => const DraftArchivePage(),
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => Scaffold(
+              extendBody: true,
+              body: shell,
+              bottomNavigationBar: const SizedBox(key: navbarKey, height: 70),
+            ),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.drafts,
+                    builder: (_, _) => const DraftsPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'folder',
+                        parentNavigatorKey: rootNavigatorKey,
+                        pageBuilder: (_, state) {
+                          final fromGrid =
+                              state.extra == CleverTransitionKind.folder;
+                          return buildCleverPage(
+                            child: DraftFolderPage(
+                              folderKey: state.uri.queryParameters['folder'],
+                              animateFromGrid: fromGrid,
+                            ),
+                            state: state,
+                            kind: fromGrid
+                                ? CleverTransitionKind.folder
+                                : CleverTransitionKind.fade,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'archive',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, _) => const DraftArchivePage(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.createUserData,
@@ -228,6 +275,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('12 folder'), findsOneWidget);
+      expect(find.byKey(fade), findsOneWidget);
       expect(find.textContaining('1 PDF'), findsOneWidget);
       await tester
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
@@ -249,6 +298,8 @@ void main() {
         design.id,
       );
       router.push(AppRoutes.folderFor(emptyFolder));
+      await tester.pump();
+      expect(find.byKey(flight), findsNothing);
       await tester.pumpAndSettle();
       final emptyTitle = find.text('Belum ada PDF');
       expect(emptyTitle, findsOneWidget);
@@ -269,6 +320,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text(draft.jobTitle));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(find.byKey(flight), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.text('2'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
@@ -292,6 +346,61 @@ void main() {
         state.exportReturnPath,
         AppRoutes.folderFor(application.folderKey),
       );
+
+      router.pop();
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      final grid = find.byKey(const PageStorageKey('draft-folder-grid'));
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: grid,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Scrollable &&
+                    widget.axisDirection == AxisDirection.down,
+              ),
+            ),
+          )
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.byKey(fade), findsNothing);
+      final last = find.text('Role 12');
+      final lastHome = tester.getCenter(last);
+      expect(
+        lastHome.dy,
+        lessThan(tester.getTopLeft(find.byKey(navbarKey)).dy),
+      );
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(flight), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(last), lastHome);
+
+      final dispatcher = tester.platformDispatcher;
+      dispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpAndSettle();
+      await tester.tap(last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(flight), findsNothing);
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      dispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(dispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      final delegate =
+          tester.widget<SliverGrid>(find.byType(SliverGrid)).gridDelegate
+              as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(delegate.crossAxisCount, 1);
     },
   );
 }

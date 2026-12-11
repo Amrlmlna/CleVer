@@ -3,26 +3,34 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/clever/clever_motion.dart';
 
-enum CleverTransitionKind { push, modal, fade }
+enum CleverTransitionKind { push, modal, fade, folder }
 
 CustomTransitionPage<void> buildCleverPage({
   required Widget child,
   required GoRouterState state,
   CleverTransitionKind kind = CleverTransitionKind.push,
+  bool reduceMotion = false,
 }) {
   final (enterDuration, exitDuration) = switch (kind) {
     CleverTransitionKind.push => (
-        CleverMotion.transition,
-        CleverMotion.reverseTransition,
-      ),
+      CleverMotion.transition,
+      CleverMotion.reverseTransition,
+    ),
     CleverTransitionKind.modal => (
-        CleverMotion.sheet,
-        const Duration(milliseconds: 220),
-      ),
+      CleverMotion.sheet,
+      const Duration(milliseconds: 220),
+    ),
     CleverTransitionKind.fade => (
-        const Duration(milliseconds: 220),
-        CleverMotion.fast,
-      ),
+      const Duration(milliseconds: 220),
+      CleverMotion.fast,
+    ),
+    CleverTransitionKind.folder =>
+      reduceMotion
+          ? (CleverMotion.reduced, CleverMotion.reduced)
+          : (
+              const Duration(milliseconds: 340),
+              const Duration(milliseconds: 300),
+            ),
   };
 
   return CustomTransitionPage<void>(
@@ -61,7 +69,8 @@ Widget _buildTransition({
   switch (kind) {
     case CleverTransitionKind.push:
       final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.easeOut;
-      final secondaryCurve = secondaryAnimation.status == AnimationStatus.reverse
+      final secondaryCurve =
+          secondaryAnimation.status == AnimationStatus.reverse
           ? CleverMotion.exitCurve
           : CleverMotion.easeOut;
       final primarySlide = animation.drive(
@@ -78,10 +87,7 @@ Widget _buildTransition({
       );
       return SlideTransition(
         position: secondarySlide,
-        child: SlideTransition(
-          position: primarySlide,
-          child: child,
-        ),
+        child: SlideTransition(position: primarySlide, child: child),
       );
     case CleverTransitionKind.modal:
       final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.drawer;
@@ -92,6 +98,11 @@ Widget _buildTransition({
             end: Offset.zero,
           ).chain(CurveTween(curve: curve)),
         ),
+        child: child,
+      );
+    case CleverTransitionKind.folder:
+      return FadeTransition(
+        opacity: animation.drive(CurveTween(curve: const Interval(.25, 1))),
         child: child,
       );
     case CleverTransitionKind.fade:

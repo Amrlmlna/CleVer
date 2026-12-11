@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/clever_route_transitions.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
@@ -16,6 +17,7 @@ import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_scroll_fade.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
@@ -26,6 +28,7 @@ import '../providers/completed_cv_sync_provider.dart';
 import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
 import '../widgets/application_sheets.dart';
+import '../widgets/draft_folder_pocket.dart';
 import '../widgets/workspace_pdf_row.dart';
 
 class _Folder {
@@ -158,110 +161,212 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
           ProfileAvatar(),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            MediaQuery.paddingOf(context).bottom + 12,
-          ),
-          children: [
-            TextField(
-              onChanged: (value) =>
-                  setState(() => _query = value.trim().toLowerCase()),
-              decoration: InputDecoration(
-                hintText: l10n.workspaceSearch,
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: CleverColors.surfaceRaised,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: const BorderSide(
-                    color: CleverColors.borderSubtle,
-                  ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context);
+          final columns =
+              constraints.maxWidth >= 352 && textScale.scale(16) <= 20 ? 2 : 1;
+          final tileHeight =
+              166.0 + (textScale.scale(105) - 105).clamp(0.0, double.infinity);
+          final archiveHeight =
+              112.0 + (textScale.scale(50) - 50).clamp(0.0, double.infinity);
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: CleverScrollFade(
+              scrollAwareBottomFadeHeight: 40,
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                child: CustomScrollView(
+                  key: const PageStorageKey('draft-folder-grid'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              onChanged: (value) => setState(
+                                () => _query = value.trim().toLowerCase(),
+                              ),
+                              decoration: InputDecoration(
+                                hintText: l10n.workspaceSearch,
+                                prefixIcon: const Icon(Icons.search_rounded),
+                                filled: true,
+                                fillColor: CleverColors.surfaceRaised,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide: const BorderSide(
+                                    color: CleverColors.borderSubtle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (workspace.archive.isNotEmpty) ...[
+                              const SizedBox(height: 20),
+                              SizedBox(
+                                height: archiveHeight,
+                                child: DraftFolderPocket(
+                                  pdfs: workspace.archive,
+                                  color: CleverColors.surfaceRaised,
+                                  archive: true,
+                                  onTap: () =>
+                                      context.push(AppRoutes.draftArchive),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          l10n.workspaceArchive,
+                                          style: CleverTypography.bodyStrong,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: CleverColors.surfaceField,
+                                            borderRadius: BorderRadius.circular(
+                                              99,
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            child: Text(
+                                              '${workspace.archive.length} PDF',
+                                              style: CleverTypography.label,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const Icon(Icons.chevron_right, size: 20),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.workspaceTitle,
+                                    style: CleverTypography.h4,
+                                  ),
+                                ),
+                                if (result.isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.workspaceFolderCount(result.length),
+                                      textAlign: TextAlign.end,
+                                      style: CleverTypography.caption.copyWith(
+                                        color: CleverColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (folders.isEmpty &&
+                                (draftsState.isLoading ||
+                                    pdfState.isLoading ||
+                                    appState.isLoading))
+                              const Center(child: CircularProgressIndicator())
+                            else if (result.isEmpty) ...[
+                              const SizedBox(height: 12),
+                              _WorkspaceCard(
+                                child: Text(l10n.workspaceNoMatch),
+                              ),
+                            ],
+                            if (draftsState.hasError ||
+                                pdfState.hasError ||
+                                appState.hasError)
+                              TextButton(
+                                onPressed: _refresh,
+                                child: Text(l10n.workspaceStatusUnavailable),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisExtent: tileHeight,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                        ),
+                        itemCount: result.length,
+                        itemBuilder: (context, index) =>
+                            _folderTile(context, result[index]),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            Text(l10n.workspaceTitle, style: CleverTypography.h4),
-            const SizedBox(height: 12),
-            if (workspace.archive.isNotEmpty) ...[
-              _WorkspaceCard(
-                onTap: () => context.push(AppRoutes.draftArchive),
-                child: Row(
-                  children: [
-                    _IconBox(Icons.description_outlined),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.workspaceArchive,
-                        style: CleverTypography.bodyStrong,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _folderTile(BuildContext context, _Folder folder) {
+    final l10n = AppLocalizations.of(context)!;
+    final title = folder.title.isEmpty ? l10n.untitled : folder.title;
+    return DraftFolderHero(
+      key: ValueKey(folder.key),
+      folderKey: folder.key,
+      title: title,
+      pdfs: folder.pdfs,
+      child: DraftFolderPocket(
+        pdfs: folder.pdfs,
+        color: DraftFolderPocket.colorFor(folder.key),
+        onTap: () => context.push(
+          AppRoutes.folderFor(folder.key),
+          extra: CleverTransitionKind.folder,
+        ),
+        onLongPress: folder.hasActions
+            ? () => _folderMenu(context, ref, folder)
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (folder.applications.isNotEmpty) ...[
+              _StatusSummary(folder.applications, compact: true),
+              const SizedBox(height: 4),
             ],
-            if (folders.isEmpty &&
-                (draftsState.isLoading ||
-                    pdfState.isLoading ||
-                    appState.isLoading))
-              const Center(child: CircularProgressIndicator())
-            else if (result.isEmpty)
-              _WorkspaceCard(child: Text(l10n.workspaceNoMatch)),
-            if (draftsState.hasError || pdfState.hasError || appState.hasError)
-              TextButton(
-                onPressed: _refresh,
-                child: Text(l10n.workspaceStatusUnavailable),
+            Text(
+              title,
+              style: CleverTypography.bodyStrong,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              [
+                if (folder.company?.trim().isNotEmpty == true) folder.company!,
+                '${folder.pdfs.length} PDF',
+              ].join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: CleverTypography.caption.copyWith(
+                color: CleverColors.textSecondary,
               ),
-            for (final folder in result) ...[
-              _WorkspaceCard(
-                onTap: () => context.push(AppRoutes.folderFor(folder.key)),
-                onLongPress: folder.hasActions
-                    ? () => _folderMenu(context, ref, folder)
-                    : null,
-                fill: CleverColors.surfaceSelected,
-                child: Row(
-                  children: [
-                    _IconBox(Icons.folder_outlined),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            folder.title.isEmpty ? l10n.untitled : folder.title,
-                            style: CleverTypography.bodyStrong,
-                          ),
-                          if (folder.company?.trim().isNotEmpty == true)
-                            Text(
-                              folder.company!,
-                              style: CleverTypography.label,
-                            ),
-                          Text(
-                            '${folder.pdfs.length} PDF · ${formatRelativeTime(folder.latest, l10n)}',
-                            style: CleverTypography.caption.copyWith(
-                              color: CleverColors.textSecondary,
-                            ),
-                          ),
-                          if (folder.applications.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            _StatusSummary(folder.applications, compact: true),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, size: 18),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+            ),
           ],
         ),
       ),
@@ -297,9 +402,15 @@ class DraftArchivePage extends ConsumerWidget {
 }
 
 class DraftFolderPage extends ConsumerStatefulWidget {
-  const DraftFolderPage({super.key, this.folderKey, this.applicationId});
+  const DraftFolderPage({
+    super.key,
+    this.folderKey,
+    this.applicationId,
+    this.animateFromGrid = false,
+  });
   final String? folderKey;
   final String? applicationId;
+  final bool animateFromGrid;
 
   @override
   ConsumerState<DraftFolderPage> createState() => _DraftFolderPageState();
@@ -430,150 +541,156 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _WorkspaceCard(
-                  glow: true,
-                  onLongPress: folder.hasActions
-                      ? () => _folderMenu(context, ref, folder)
-                      : null,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        folder.title.isEmpty ? l10n.untitled : folder.title,
-                        style: CleverTypography.h3,
-                      ),
-                      if (folder.company?.trim().isNotEmpty == true)
+                DraftFolderHero(
+                  enabled: widget.animateFromGrid,
+                  folderKey: folder.key,
+                  title: folder.title.isEmpty ? l10n.untitled : folder.title,
+                  pdfs: folder.pdfs,
+                  child: _WorkspaceCard(
+                    glow: true,
+                    onLongPress: folder.hasActions
+                        ? () => _folderMenu(context, ref, folder)
+                        : null,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Text(
-                          folder.company!,
-                          style: CleverTypography.body.copyWith(
+                          folder.title.isEmpty ? l10n.untitled : folder.title,
+                          style: CleverTypography.h3,
+                        ),
+                        if (folder.company?.trim().isNotEmpty == true)
+                          Text(
+                            folder.company!,
+                            style: CleverTypography.body.copyWith(
+                              color: CleverColors.textSecondary,
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        Text(
+                          draft == null
+                              ? l10n.workspaceNoDraft
+                              : '${l10n.workspaceUpdated} ${formatRelativeTime(draft.createdAt, l10n)}',
+                          style: CleverTypography.label.copyWith(
                             color: CleverColors.textSecondary,
                           ),
                         ),
-                      const SizedBox(height: 12),
-                      Text(
-                        draft == null
-                            ? l10n.workspaceNoDraft
-                            : '${l10n.workspaceUpdated} ${formatRelativeTime(draft.createdAt, l10n)}',
-                        style: CleverTypography.label.copyWith(
-                          color: CleverColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${folder.pdfs.length}',
-                                  style: CleverTypography.display,
-                                ),
-                                Text(
-                                  l10n.workspacePdfTotal,
-                                  style: CleverTypography.label,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 60,
-                            child: VerticalDivider(
-                              width: 24,
-                              color: CleverColors.borderSubtle,
-                            ),
-                          ),
-                          Expanded(
-                            flex: 3,
-                            child: apps.hasError || apps.isLoading
-                                ? TextButton(
-                                    onPressed: _refresh,
-                                    child: Text(
-                                      l10n.workspaceStatusUnavailable,
-                                    ),
-                                  )
-                                : folder.applications.isEmpty
-                                ? Text(
-                                    l10n.workspaceNoApplication,
-                                    style: CleverTypography.caption,
-                                  )
-                                : _StatusSummary(folder.applications),
-                          ),
-                        ],
-                      ),
-                      if (draft != null) ...[
                         const SizedBox(height: 12),
-                        LayoutBuilder(
-                          builder: (context, dimensions) {
-                            const buttonPadding = 12.0;
-                            const gap = 8.0;
-                            final labelWidth =
-                                (dimensions.maxWidth - gap) / 2 -
-                                2 * buttonPadding;
-                            final stack =
-                                [
-                                  l10n.workspaceReview,
-                                  l10n.workspaceTemplates,
-                                ].any(
-                                  (label) =>
-                                      TextPainter.computeWidth(
-                                        text: TextSpan(
-                                          text: label,
-                                          style: CleverTypography.bodyStrong,
-                                        ),
-                                        textDirection: Directionality.of(
-                                          context,
-                                        ),
-                                        textScaler: MediaQuery.textScalerOf(
-                                          context,
-                                        ),
-                                      ) >
-                                      labelWidth,
-                                );
-                            final review = CleverButton(
-                              label: l10n.workspaceReview,
-                              height: 50,
-                              labelStyle: CleverTypography.bodyStrong,
-                              horizontalPadding: buttonPadding,
-                              onTap: () =>
-                                  _openDraft(context, ref, draft, folder.key),
-                            );
-                            final choose = CleverButton(
-                              label: l10n.workspaceTemplates,
-                              height: 50,
-                              labelStyle: CleverTypography.bodyStrong,
-                              horizontalPadding: buttonPadding,
-                              style: CleverButtonStyle.canvas,
-                              onTap: () => _openDraft(
-                                context,
-                                ref,
-                                draft,
-                                folder.key,
-                                chooseTemplate: true,
-                              ),
-                            );
-                            if (stack) {
-                              return Column(
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  review,
-                                  const SizedBox(height: gap),
-                                  choose,
+                                  Text(
+                                    '${folder.pdfs.length}',
+                                    style: CleverTypography.display,
+                                  ),
+                                  Text(
+                                    l10n.workspacePdfTotal,
+                                    style: CleverTypography.label,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 60,
+                              child: VerticalDivider(
+                                width: 24,
+                                color: CleverColors.borderSubtle,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: apps.hasError || apps.isLoading
+                                  ? TextButton(
+                                      onPressed: _refresh,
+                                      child: Text(
+                                        l10n.workspaceStatusUnavailable,
+                                      ),
+                                    )
+                                  : folder.applications.isEmpty
+                                  ? Text(
+                                      l10n.workspaceNoApplication,
+                                      style: CleverTypography.caption,
+                                    )
+                                  : _StatusSummary(folder.applications),
+                            ),
+                          ],
+                        ),
+                        if (draft != null) ...[
+                          const SizedBox(height: 12),
+                          LayoutBuilder(
+                            builder: (context, dimensions) {
+                              const buttonPadding = 12.0;
+                              const gap = 8.0;
+                              final labelWidth =
+                                  (dimensions.maxWidth - gap) / 2 -
+                                  2 * buttonPadding;
+                              final stack =
+                                  [
+                                    l10n.workspaceReview,
+                                    l10n.workspaceTemplates,
+                                  ].any(
+                                    (label) =>
+                                        TextPainter.computeWidth(
+                                          text: TextSpan(
+                                            text: label,
+                                            style: CleverTypography.bodyStrong,
+                                          ),
+                                          textDirection: Directionality.of(
+                                            context,
+                                          ),
+                                          textScaler: MediaQuery.textScalerOf(
+                                            context,
+                                          ),
+                                        ) >
+                                        labelWidth,
+                                  );
+                              final review = CleverButton(
+                                label: l10n.workspaceReview,
+                                height: 50,
+                                labelStyle: CleverTypography.bodyStrong,
+                                horizontalPadding: buttonPadding,
+                                onTap: () =>
+                                    _openDraft(context, ref, draft, folder.key),
+                              );
+                              final choose = CleverButton(
+                                label: l10n.workspaceTemplates,
+                                height: 50,
+                                labelStyle: CleverTypography.bodyStrong,
+                                horizontalPadding: buttonPadding,
+                                style: CleverButtonStyle.canvas,
+                                onTap: () => _openDraft(
+                                  context,
+                                  ref,
+                                  draft,
+                                  folder.key,
+                                  chooseTemplate: true,
+                                ),
+                              );
+                              if (stack) {
+                                return Column(
+                                  children: [
+                                    review,
+                                    const SizedBox(height: gap),
+                                    choose,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                children: [
+                                  Expanded(child: review),
+                                  const SizedBox(width: gap),
+                                  Expanded(child: choose),
                                 ],
                               );
-                            }
-                            return Row(
-                              children: [
-                                Expanded(child: review),
-                                const SizedBox(width: gap),
-                                Expanded(child: choose),
-                              ],
-                            );
-                          },
-                        ),
+                            },
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
                 if (recorded != null) ...[
@@ -829,10 +946,14 @@ class _StatusSummary extends StatelessWidget {
         Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            Icon(applicationStatusIcon(status), size: 12),
+            Icon(applicationStatusIcon(status), size: 12, color: color),
             const SizedBox(width: 4),
             if (compact)
-              Text('$count $label', style: style)
+              Semantics(
+                label: '$label: $count',
+                excludeSemantics: true,
+                child: Text('$count', style: style),
+              )
             else ...[
               Expanded(child: Text(label, style: style)),
               Text('$count', style: CleverTypography.caption),
@@ -842,38 +963,29 @@ class _StatusSummary extends StatelessWidget {
       );
     }
     return compact
-        ? Wrap(spacing: 8, runSpacing: 4, children: rows)
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              spacing: 8,
+              mainAxisSize: MainAxisSize.min,
+              children: rows,
+            ),
+          )
         : Column(children: rows);
   }
-}
-
-class _IconBox extends StatelessWidget {
-  const _IconBox(this.icon);
-  final IconData icon;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      color: CleverColors.surfaceRaised,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Icon(icon, size: 21),
-  );
 }
 
 class _WorkspaceCard extends StatelessWidget {
   const _WorkspaceCard({
     required this.child,
     this.fill = CleverColors.surfaceRaised,
-    this.onTap,
     this.onLongPress,
     this.glow = false,
     this.padding = const EdgeInsets.all(12),
   });
   final Widget child;
   final Color fill;
-  final VoidCallback? onTap;
   final bool glow;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onLongPress;
@@ -889,7 +1001,6 @@ class _WorkspaceCard extends StatelessWidget {
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
-      onTap: onTap,
       onLongPress: onLongPress,
       child: Stack(
         children: [

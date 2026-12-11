@@ -287,14 +287,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'folder',
                     parentNavigatorKey: _rootNavigatorKey,
-                    pageBuilder: (context, state) => buildCleverPage(
-                      child: DraftFolderPage(
-                        folderKey: state.uri.queryParameters['folder'],
-                        applicationId: state.uri.queryParameters['application'],
-                      ),
-                      state: state,
-                      kind: CleverTransitionKind.push,
-                    ),
+                    pageBuilder: (context, state) {
+                      final fromGrid =
+                          state.extra == CleverTransitionKind.folder;
+                      return buildCleverPage(
+                        child: DraftFolderPage(
+                          folderKey: state.uri.queryParameters['folder'],
+                          applicationId:
+                              state.uri.queryParameters['application'],
+                          animateFromGrid: fromGrid,
+                        ),
+                        state: state,
+                        kind: fromGrid
+                            ? CleverTransitionKind.folder
+                            : CleverTransitionKind.fade,
+                        reduceMotion: CleverMotion.reduceMotion(context),
+                      );
+                    },
                   ),
                   GoRoute(
                     path: 'archive',
@@ -302,7 +311,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     pageBuilder: (context, state) => buildCleverPage(
                       child: const DraftArchivePage(),
                       state: state,
-                      kind: CleverTransitionKind.push,
+                      kind: CleverTransitionKind.fade,
                     ),
                   ),
                 ],

@@ -1203,6 +1203,7 @@
   "pdfItemFilteredCount": "{shown} dari {total} pdf",
   "profileRowSoundEffects": "efek suara",
   "workspaceTitle": "Folder lamaran",
+  "workspaceFolderCount": "{count} folder",
   "workspaceSearch": "Cari posisi atau perusahaan",
   "workspaceArchive": "PDF tanpa folder",
   "workspaceArchiveHelp": "PDF lama tetap tersedia di sini.",

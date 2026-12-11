@@ -1392,6 +1392,8 @@
   },
   "profileRowSoundEffects": "sound effects",
   "workspaceTitle": "Applications",
+  "workspaceFolderCount": "{count, plural, one {1 folder} other {{count} folders}}",
+  "@workspaceFolderCount": {"placeholders": {"count": {"type": "int"}}},
   "workspaceSearch": "Search roles or companies",
   "workspaceArchive": "PDFs without a folder",
   "workspaceArchiveHelp": "Older PDFs are still available here.",
