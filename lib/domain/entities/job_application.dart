@@ -2,12 +2,13 @@ import 'dart:convert';
 
 enum JobApplicationStatus { pending, accepted, rejected }
 
+String normalizeCvFolderPart(String value) =>
+    value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
 String cvFolderKey(String title, String? company, String sourceDraftId) {
-  String normalize(String value) =>
-      value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-  final employer = normalize(company ?? '');
+  final employer = normalizeCvFolderPart(company ?? '');
   return jsonEncode([
-    normalize(title),
+    normalizeCvFolderPart(title),
     employer,
     employer.isEmpty ? sourceDraftId : '',
   ]);

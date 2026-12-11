@@ -17,6 +17,7 @@ class CleverButton extends StatefulWidget {
     this.style = CleverButtonStyle.inverse,
     this.height = CleverSizes.actionBar,
     this.labelStyle,
+    this.horizontalPadding = CleverSpacing.space24,
     this.busy = false,
     this.expand = true,
   });
@@ -26,6 +27,7 @@ class CleverButton extends StatefulWidget {
   final CleverButtonStyle style;
   final double height;
   final TextStyle? labelStyle;
+  final double horizontalPadding;
 
   /// While true the label swaps for a spinner (via ButtonStates) and taps
   /// are disabled — for save/submit actions. Backwards compatible: every
@@ -110,8 +112,8 @@ class _CleverButtonState extends State<CleverButton> {
                 ? Size.fromHeight(widget.height)
                 : Size(0, widget.height),
           ),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: CleverSpacing.space24),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: widget.horizontalPadding),
           ),
           textStyle: WidgetStatePropertyAll(
             widget.labelStyle ?? CleverTypography.h4,
@@ -133,7 +135,7 @@ class _CleverButtonState extends State<CleverButton> {
                 : foreground,
           ),
         ),
-        child: Text(widget.label),
+        child: Text(widget.label, textAlign: TextAlign.center),
       ),
     );
 

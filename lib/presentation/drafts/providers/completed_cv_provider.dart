@@ -291,14 +291,15 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
           debugPrint("[Download] Thumbnail regeneration failed: $e");
         }
 
-        final updatedCV = cv.copyWith(
+        final current = state.value ?? [];
+        final storedCV = current.where((item) => item.id == cv.id).firstOrNull;
+        final updatedCV = (storedCV ?? cv).copyWith(
           pdfPath: localFile.path,
           thumbnailPath: thumbnailPath,
-          remotePath: effectiveRemotePath ?? cv.remotePath,
+          remotePath: effectiveRemotePath,
           remotePdfUrl: downloadUrl,
         );
 
-        final current = state.value ?? [];
         final updatedList = current
             .map((item) => item.id == cv.id ? updatedCV : item)
             .toList();

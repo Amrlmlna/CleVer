@@ -46,35 +46,76 @@ class _Folder {
   ].reduce((a, b) => a.isAfter(b) ? a : b);
 }
 
-final _foldersProvider = Provider<List<_Folder>>((ref) {
-  final folders = <String, _Folder>{};
-  _Folder find(String title, String? company, String id) {
-    final key = cvFolderKey(title, company, id);
-    return folders.putIfAbsent(key, () => _Folder(key, title, company));
-  }
+final _workspaceProvider =
+    Provider<({List<_Folder> folders, List<CompletedCV> archive})>((ref) {
+      final folders = <String, _Folder>{};
+      final draftFoldersByTitle = <String, Set<_Folder>>{};
+      final archive = <CompletedCV>[];
+      _Folder find(String title, String? company, String id) {
+        final key = cvFolderKey(title, company, id);
+        return folders.putIfAbsent(key, () => _Folder(key, title, company));
+      }
 
-  for (final draft in ref.watch(draftsProvider).value ?? const <CVData>[]) {
-    find(draft.jobTitle, draft.company, draft.id).drafts.add(draft);
-  }
-  for (final pdf
-      in ref.watch(completedCVProvider).value ?? const <CompletedCV>[]) {
-    final source = pdf.sourceDraftId;
-    if (source != null && source.isNotEmpty)
-      find(pdf.jobTitle, pdf.company, source).pdfs.add(pdf);
-  }
-  for (final app
-      in ref.watch(applicationLibraryProvider).value?.applications ??
-          const <JobApplication>[]) {
-    find(app.jobTitle, app.company, app.sourceDraftId).applications.add(app);
-  }
+      for (final draft in ref.watch(draftsProvider).value ?? const <CVData>[]) {
+        final folder = find(draft.jobTitle, draft.company, draft.id);
+        folder.drafts.add(draft);
+        final title = normalizeCvFolderPart(draft.jobTitle);
+        if (title.isNotEmpty) {
+          draftFoldersByTitle.putIfAbsent(title, () => {}).add(folder);
+        }
+      }
+      for (final pdf
+          in ref.watch(completedCVProvider).value ?? const <CompletedCV>[]) {
+        final source = pdf.sourceDraftId;
+        if (source != null && source.isNotEmpty) {
+          find(pdf.jobTitle, pdf.company, source).pdfs.add(pdf);
+          continue;
+        }
+        final title = normalizeCvFolderPart(pdf.jobTitle);
+        final employer = normalizeCvFolderPart(pdf.company ?? '');
+        final matches = (draftFoldersByTitle[title] ?? const <_Folder>{}).where(
+          (folder) =>
+              employer.isEmpty ||
+              normalizeCvFolderPart(folder.company ?? '') == employer,
+        );
+        final folder = matches.singleOrNull;
+        if (folder == null) {
+          archive.add(pdf);
+          continue;
+        }
+        // Legacy exports lack a draft ID. Only infer a link when one folder fits.
+        folder.pdfs.add(
+          pdf.copyWith(
+            jobTitle: folder.title,
+            company: folder.company,
+            sourceDraftId: folder.drafts.first.id,
+          ),
+        );
+      }
+      for (final app
+          in ref.watch(applicationLibraryProvider).value?.applications ??
+              const <JobApplication>[]) {
+        find(
+          app.jobTitle,
+          app.company,
+          app.sourceDraftId,
+        ).applications.add(app);
+      }
 
-  for (final folder in folders.values) {
-    folder.drafts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    folder.pdfs.sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
-    folder.applications.sort((a, b) => b.submittedOn.compareTo(a.submittedOn));
-  }
-  return folders.values.toList()..sort((a, b) => b.latest.compareTo(a.latest));
-});
+      for (final folder in folders.values) {
+        folder.drafts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        folder.pdfs.sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+        folder.applications.sort(
+          (a, b) => b.submittedOn.compareTo(a.submittedOn),
+        );
+      }
+      return (
+        folders: folders.values.toList()
+          ..sort((a, b) => b.latest.compareTo(a.latest)),
+        archive: archive
+          ..sort((a, b) => b.generatedAt.compareTo(a.generatedAt)),
+      );
+    });
 
 class DraftsPage extends ConsumerStatefulWidget {
   const DraftsPage({super.key});
@@ -95,13 +136,11 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final folders = ref.watch(_foldersProvider);
+    final workspace = ref.watch(_workspaceProvider);
+    final folders = workspace.folders;
     final draftsState = ref.watch(draftsProvider);
     final pdfState = ref.watch(completedCVProvider);
     final appState = ref.watch(applicationLibraryProvider);
-    final hasArchive = (pdfState.value ?? const <CompletedCV>[]).any(
-      (pdf) => pdf.sourceDraftId?.isNotEmpty != true,
-    );
     final result = folders
         .where(
           (folder) => '${folder.title} ${folder.company ?? ''}'
@@ -201,7 +240,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
               ),
               const SizedBox(height: 12),
             ],
-            if (hasArchive)
+            if (workspace.archive.isNotEmpty)
               _WorkspaceCard(
                 onTap: () => context.push(AppRoutes.draftArchive),
                 child: Row(
@@ -230,11 +269,7 @@ class DraftArchivePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final pdfs =
-        (ref.watch(completedCVProvider).value ?? const <CompletedCV>[])
-            .where((pdf) => pdf.sourceDraftId?.isNotEmpty != true)
-            .toList()
-          ..sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+    final pdfs = ref.watch(_workspaceProvider).archive;
     return CleverPageScaffold(
       title: l10n.workspaceArchive,
       onClose: () =>
@@ -468,7 +503,8 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
         .firstOrNull;
     final key = widget.folderKey ?? selected?.folderKey;
     final folder = ref
-        .watch(_foldersProvider)
+        .watch(_workspaceProvider)
+        .folders
         .where((folder) => folder.key == key)
         .firstOrNull;
     if (selected != null && !_opened) {
@@ -590,16 +626,43 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                         const SizedBox(height: 12),
                         LayoutBuilder(
                           builder: (context, dimensions) {
+                            const buttonPadding = 12.0;
+                            const gap = 8.0;
+                            final labelWidth =
+                                (dimensions.maxWidth - gap) / 2 -
+                                2 * buttonPadding;
+                            final stack =
+                                [
+                                  l10n.workspaceReview,
+                                  l10n.workspaceTemplates,
+                                ].any(
+                                  (label) =>
+                                      TextPainter.computeWidth(
+                                        text: TextSpan(
+                                          text: label,
+                                          style: CleverTypography.bodyStrong,
+                                        ),
+                                        textDirection: Directionality.of(
+                                          context,
+                                        ),
+                                        textScaler: MediaQuery.textScalerOf(
+                                          context,
+                                        ),
+                                      ) >
+                                      labelWidth,
+                                );
                             final review = CleverButton(
                               label: l10n.workspaceReview,
                               height: 50,
                               labelStyle: CleverTypography.bodyStrong,
+                              horizontalPadding: buttonPadding,
                               onTap: () => _openDraft(draft, folder.key),
                             );
                             final choose = CleverButton(
                               label: l10n.workspaceTemplates,
                               height: 50,
                               labelStyle: CleverTypography.bodyStrong,
+                              horizontalPadding: buttonPadding,
                               style: CleverButtonStyle.canvas,
                               onTap: () => _openDraft(
                                 draft,
@@ -607,19 +670,19 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                                 chooseTemplate: true,
                               ),
                             );
-                            if (dimensions.maxWidth < 275 ||
-                                MediaQuery.textScalerOf(context).scale(16) > 19)
+                            if (stack) {
                               return Column(
                                 children: [
                                   review,
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: gap),
                                   choose,
                                 ],
                               );
+                            }
                             return Row(
                               children: [
                                 Expanded(child: review),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: gap),
                                 Expanded(child: choose),
                               ],
                             );
@@ -660,10 +723,20 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                 if (folder.pdfs.isEmpty)
                   _WorkspaceCard(
                     fill: CleverColors.surfaceSelected,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 24,
+                    ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Icon(Icons.description_outlined),
-                        Text(l10n.workspaceNoPdf, style: CleverTypography.h4),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.workspaceNoPdf,
+                          style: CleverTypography.h4,
+                          textAlign: TextAlign.center,
+                        ),
                         if (draft != null)
                           Text(
                             l10n.workspaceNoPdfHelp,

@@ -22,11 +22,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Drafts extends DraftsNotifier {
-  _Drafts(this.draft);
-  final CVData draft;
+  _Drafts(this.drafts);
+  final List<CVData> drafts;
 
   @override
-  Future<List<CVData>> build() async => [draft];
+  Future<List<CVData>> build() async => drafts;
 
   @override
   Future<void> refresh() async {}
@@ -107,10 +107,14 @@ void main() {
   });
 
   testWidgets(
-    'workspace refresh loads cloud PDFs and the folder resumes both CV flows',
+    'workspace matches legacy exports and keeps ambiguous PDFs in the archive',
     (tester) async {
       GoogleFonts.config.allowRuntimeFetching = false;
       SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(380, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final draft = CVData(
         id: 'draft-1',
         userProfile: const UserProfile(
@@ -123,17 +127,40 @@ void main() {
         jobTitle: 'Engineer',
         company: 'Acme',
       );
+      final design = draft.copyWith(id: 'draft-2', jobTitle: 'Designer');
+      final otherDesign = design.copyWith(id: 'draft-3', company: 'Other');
       final pdfs = [
-        for (final id in ['pdf-1', 'pdf-2'])
-          CompletedCV(
-            id: id,
-            jobTitle: draft.jobTitle,
-            company: draft.company,
-            sourceDraftId: draft.id,
-            templateId: 'ats',
-            pdfPath: '',
-            generatedAt: draft.createdAt,
-          ),
+        CompletedCV(
+          id: 'pdf-1',
+          jobTitle: '  engineer ',
+          templateId: 'ats',
+          pdfPath: '',
+          generatedAt: draft.createdAt,
+        ),
+        CompletedCV(
+          id: 'pdf-2',
+          jobTitle: draft.jobTitle,
+          company: draft.company,
+          sourceDraftId: draft.id,
+          templateId: 'ats',
+          pdfPath: '',
+          generatedAt: draft.createdAt,
+        ),
+        CompletedCV(
+          id: 'ambiguous',
+          jobTitle: design.jobTitle,
+          templateId: 'ats',
+          pdfPath: '',
+          generatedAt: draft.createdAt,
+        ),
+        CompletedCV(
+          id: 'known-company',
+          jobTitle: design.jobTitle,
+          company: 'other',
+          templateId: 'ats',
+          pdfPath: '',
+          generatedAt: draft.createdAt,
+        ),
       ];
       final application = JobApplication.fromJson({
         'id': 'app-1',
@@ -143,11 +170,13 @@ void main() {
         'submittedOn': '2026-12-01',
         'status': 'pending',
         'revision': 1,
-        'pdfIds': pdfs.map((pdf) => pdf.id).toList(),
+        'pdfIds': ['pdf-1', 'pdf-2'],
       });
       final container = ProviderContainer(
         overrides: [
-          draftsProvider.overrideWith(() => _Drafts(draft)),
+          draftsProvider.overrideWith(
+            () => _Drafts([draft, design, otherDesign]),
+          ),
           authStateProvider.overrideWith(
             (_) => Stream.value(
               const AppUser(uid: 'test', email: 'cv@example.com'),
@@ -166,8 +195,12 @@ void main() {
           GoRoute(path: '/', builder: (_, _) => const DraftsPage()),
           GoRoute(
             path: AppRoutes.draftFolder,
-            builder: (_, _) =>
-                DraftFolderPage(folderKey: application.folderKey),
+            builder: (_, state) =>
+                DraftFolderPage(folderKey: state.uri.queryParameters['folder']),
+          ),
+          GoRoute(
+            path: AppRoutes.draftArchive,
+            builder: (_, _) => const DraftArchivePage(),
           ),
           GoRoute(
             path: AppRoutes.createUserData,
@@ -187,7 +220,7 @@ void main() {
           container: container,
           child: MaterialApp.router(
             routerConfig: router,
-            locale: const Locale('en'),
+            locale: const Locale('id'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
           ),
@@ -201,17 +234,38 @@ void main() {
           .onRefresh();
       await tester.pumpAndSettle();
       expect(find.textContaining('2 PDF'), findsOneWidget);
+      await tester.tap(find.text('PDF tanpa folder'));
+      await tester.pumpAndSettle();
+      expect(find.text('Designer'), findsOneWidget);
+      expect(find.text(draft.jobTitle), findsNothing);
+      router.pop();
+      final emptyFolder = cvFolderKey(
+        design.jobTitle,
+        design.company,
+        design.id,
+      );
+      router.push(AppRoutes.folderFor(emptyFolder));
+      await tester.pumpAndSettle();
+      final emptyTitle = find.text('Belum ada PDF');
+      expect(emptyTitle, findsOneWidget);
+      expect(tester.getCenter(emptyTitle).dx, closeTo(190, 1));
+      router.pop();
+      await tester.pumpAndSettle();
       await tester.tap(find.text(draft.jobTitle));
       await tester.pumpAndSettle();
       expect(find.text('2'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
+      expect(
+        tester.getSize(find.text('Pilih Template')).height,
+        tester.getSize(find.text('Review Data')).height,
+      );
       await tester.tap(find.text('Review Data'));
       await tester.pumpAndSettle();
       expect(find.text(draft.summary), findsOneWidget);
 
       router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose Template'));
+      await tester.tap(find.text('Pilih Template'));
       await tester.pumpAndSettle();
       expect(find.text('Template gallery'), findsOneWidget);
       final state = container.read(cvCreationProvider);
