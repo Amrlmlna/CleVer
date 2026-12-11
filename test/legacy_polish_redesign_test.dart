@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:clever/core/theme/clever/clever_colors.dart';
 import 'package:clever/core/utils/custom_snackbar.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/common/pages/error_page.dart';
@@ -10,8 +13,10 @@ import 'package:clever/presentation/onboarding/providers/clever_welcome_provider
 import 'package:clever/presentation/templates/widgets/photo_required_bottom_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 void main() {
   setUpAll(() {
@@ -242,6 +247,87 @@ void main() {
       expect(find.text(l10n.goHome), findsOneWidget);
     },
   );
+
+  testWidgets('coach mark leaves a small target bright and outlines it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final target = GlobalKey();
+    final viewport = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: viewport,
+        child: wrap(
+          Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: ColoredBox(
+                key: target,
+                color: Colors.red,
+                child: const SizedBox.square(dimension: 44),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final bounds = tester.getRect(find.byKey(target));
+    final tutorial = TutorialCoachMark(
+      targets: [
+        cleverCoachMarkTarget(
+          identify: 'button',
+          keyTarget: target,
+          contents: [],
+        ),
+      ],
+      colorShadow: Colors.black,
+      opacityShadow: 0.64,
+      hideSkip: true,
+    );
+    tutorial.show(context: target.currentContext!);
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(Durations.long4);
+    await tester.pump();
+    expect(tutorial.isShowing, isTrue);
+
+    await tester.runAsync(() async {
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(viewport),
+      );
+      final image = await boundary.toImage();
+      try {
+        final pixels = (await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        int pixelAt(Offset point) => pixels.getUint32(
+          (point.dy.toInt() * image.width + point.dx.toInt()) * 4,
+        );
+        int rgba(Color color) {
+          final argb = color.toARGB32();
+          return ((argb & 0xffffff) << 8) | (argb >> 24);
+        }
+
+        expect(
+          pixelAt(bounds.centerRight + const Offset(12, 0)),
+          isNot(rgba(Colors.white)),
+        );
+        expect(pixelAt(bounds.center), rgba(Colors.red));
+        expect(
+          pixelAt(bounds.centerRight + const Offset(5, 0)),
+          rgba(CleverColors.surfaceOnDark),
+        );
+      } finally {
+        image.dispose();
+      }
+    });
+    tutorial.finish();
+    await tester.pumpAndSettle();
+  });
 
   testWidgets(
     'CoachMarkPopoverCard shows step counter and conditional back button',

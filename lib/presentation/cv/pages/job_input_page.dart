@@ -100,13 +100,9 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
     final l10n = AppLocalizations.of(context)!;
     _tutorialCoachMark = TutorialCoachMark(
       targets: [
-        TargetFocus(
+        cleverCoachMarkTarget(
           identify: 'scan_button',
           keyTarget: _scanButtonKey,
-          shape: ShapeLightFocus.RRect,
-          radius: CleverRadius.chip,
-          enableOverlayTab: false,
-          enableTargetTab: true,
           contents: [
             TargetContent(
               align: ContentAlign.bottom,
@@ -131,7 +127,6 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
       },
       colorShadow: CleverColors.surfaceInverse,
       opacityShadow: 0.64,
-      paddingFocus: 6,
       hideSkip: true,
       onFinish: () => TutorialService().markJobOcrAsShown(),
       onSkip: () {

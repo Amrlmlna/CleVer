@@ -28,7 +28,7 @@ class ProfileSectionCard extends StatelessWidget {
           opacity: 0.62,
           child: Text(
             heading,
-            style: CleverTypography.bodyStrong.copyWith(
+            style: CleverTypography.label.copyWith(
               color: CleverColors.textPrimary,
             ),
           ),
@@ -96,7 +96,9 @@ class ProfileRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: CleverTypography.h4.copyWith(
+              style: CleverTypography.h4Weight(FontWeight.w500).copyWith(
+                fontSize: 18,
+                height: 24 / 18,
                 color: iconColor ?? CleverColors.textPrimary,
               ),
               maxLines: 1,

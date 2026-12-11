@@ -10,6 +10,7 @@ import 'clever_page_header.dart';
 /// `SafeArea(top: false)`.
 class CleverPageScaffold extends StatelessWidget {
   final String title;
+  final TextStyle? titleStyle;
   final Widget body;
   final VoidCallback? onClose;
   final bool? showBack;
@@ -30,6 +31,7 @@ class CleverPageScaffold extends StatelessWidget {
   const CleverPageScaffold({
     super.key,
     required this.title,
+    this.titleStyle,
     required this.body,
     this.onClose,
     this.showBack,
@@ -62,6 +64,7 @@ class CleverPageScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget header = CleverPageHeader(
       title: title,
+      titleStyle: titleStyle,
       onClose: onClose,
       showBack: showBack,
       trailing: headerTrailing,

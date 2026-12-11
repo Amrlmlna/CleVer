@@ -198,6 +198,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
 
     return CleverPageScaffold(
       title: l10n.profileSettingsTitle,
+      titleStyle: CleverTypography.h3,
       onClose: widget.onClose,
       scrollable: true,
       contentPadding: const EdgeInsets.fromLTRB(
@@ -220,7 +221,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
             opacity: 0.62,
             child: Text(
               l10n.profileSectionSubscription,
-              style: CleverTypography.bodyStrong.copyWith(
+              style: CleverTypography.label.copyWith(
                 color: CleverColors.textPrimary,
               ),
             ),
@@ -398,6 +399,8 @@ class _AccountCard extends StatelessWidget {
                 Text(
                   (name != null && name!.isNotEmpty) ? name! : l10n.untitled,
                   style: CleverTypography.h4.copyWith(
+                    fontSize: 18,
+                    height: 24 / 18,
                     color: CleverColors.textPrimary,
                   ),
                   maxLines: 1,
@@ -408,7 +411,7 @@ class _AccountCard extends StatelessWidget {
                   opacity: 0.62,
                   child: Text(
                     email,
-                    style: CleverTypography.body.copyWith(
+                    style: CleverTypography.bodySm.copyWith(
                       color: CleverColors.textPrimary,
                     ),
                     maxLines: 1,

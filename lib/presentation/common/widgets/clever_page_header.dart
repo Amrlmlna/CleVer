@@ -11,6 +11,7 @@ import '../../../core/theme/clever/clever_typography.dart';
 /// optional trailing action.
 class CleverPageHeader extends StatelessWidget {
   final String title;
+  final TextStyle? titleStyle;
 
   /// Close callback — Profile Settings passes the OpenContainer collapse;
   /// plain pushed pages may omit it to use the navigator/router.
@@ -34,6 +35,7 @@ class CleverPageHeader extends StatelessWidget {
   const CleverPageHeader({
     super.key,
     required this.title,
+    this.titleStyle,
     this.onClose,
     this.showBack,
     this.trailing,
@@ -116,7 +118,8 @@ class CleverPageHeader extends StatelessWidget {
                       Expanded(
                         child: _AutoFitHeaderTitle(
                           title: title,
-                          color: fgColor,
+                          style: (titleStyle ?? CleverTypography.pageHeader)
+                              .copyWith(color: fgColor),
                         ),
                       ),
                       if (trailing != null) ...[
@@ -155,28 +158,26 @@ class CleverPageHeader extends StatelessWidget {
 class _AutoFitHeaderTitle extends StatelessWidget {
   const _AutoFitHeaderTitle({
     required this.title,
-    required this.color,
+    required this.style,
   });
 
   final String title;
-  final Color color;
-
-  static const double _maxSize = 26.0;
-  static const double _minSize = 18.0;
+  final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = CleverTypography.pageHeader.copyWith(color: color);
+    final maxSize = style.fontSize ?? 26.0;
+    final minSize = maxSize.clamp(0.0, 18.0);
     final textDirection = Directionality.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        var chosenSize = _maxSize;
+        var chosenSize = maxSize;
 
         double measureWidth(double size) {
-          final candidate = baseStyle.copyWith(
+          final candidate = style.copyWith(
             fontSize: size,
             letterSpacing: size * -0.02,
           );
@@ -192,18 +193,18 @@ class _AutoFitHeaderTitle extends StatelessWidget {
         }
 
         if (maxWidth.isFinite && maxWidth > 0) {
-          final maxMeasured = measureWidth(_maxSize);
+          final maxMeasured = measureWidth(maxSize);
           if (maxMeasured > maxWidth) {
-            chosenSize = (_maxSize * (maxWidth / maxMeasured))
+            chosenSize = (maxSize * (maxWidth / maxMeasured))
                 .floorToDouble()
-                .clamp(_minSize, _maxSize);
-            while (chosenSize > _minSize && measureWidth(chosenSize) > maxWidth) {
+                .clamp(minSize, maxSize);
+            while (chosenSize > minSize && measureWidth(chosenSize) > maxWidth) {
               chosenSize -= 1.0;
             }
           }
         }
 
-        final resolvedStyle = baseStyle.copyWith(
+        final resolvedStyle = style.copyWith(
           fontSize: chosenSize,
           letterSpacing: chosenSize * -0.02,
         );

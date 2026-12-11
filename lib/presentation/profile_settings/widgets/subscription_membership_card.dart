@@ -120,10 +120,10 @@ class SubscriptionMembershipCard extends StatelessWidget {
                         child: Text(
                           'Pro',
                           style: GoogleFonts.inter(
-                            fontSize: 22,
-                            height: 26 / 22,
+                            fontSize: 20,
+                            height: 24 / 20,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: -0.03 * 22,
+                            letterSpacing: -0.03 * 20,
                             color: Colors.white,
                           ),
                         ),
@@ -133,10 +133,10 @@ class SubscriptionMembershipCard extends StatelessWidget {
                         Text(
                           '· $tierSuffix',
                           style: GoogleFonts.inter(
-                            fontSize: 16,
-                            height: 22 / 16,
+                            fontSize: 15,
+                            height: 22 / 15,
                             fontWeight: FontWeight.w500,
-                            letterSpacing: -0.01 * 16,
+                            letterSpacing: -0.01 * 15,
                             color: CleverColors.textSecondary,
                           ),
                         ),
@@ -257,11 +257,7 @@ class SubscriptionMembershipCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.subscriptionPlanFree,
-                  style: GoogleFonts.inter(
-                    fontSize: 18,
-                    height: 24 / 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.02 * 18,
+                  style: CleverTypography.body.copyWith(
                     color: CleverColors.textPrimary,
                   ),
                 ),

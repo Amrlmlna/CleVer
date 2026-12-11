@@ -9,6 +9,23 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 
 enum CoachMarkCaretDirection { up, down }
 
+TargetFocus cleverCoachMarkTarget({
+  required String identify,
+  required GlobalKey keyTarget,
+  required List<TargetContent> contents,
+}) {
+  return TargetFocus(
+    identify: identify,
+    keyTarget: keyTarget,
+    contents: contents,
+    shape: ShapeLightFocus.RRect,
+    // The spotlight painter uses the radius as-is, even on small targets.
+    radius: CleverRadius.field,
+    paddingFocus: 10,
+    borderSide: const BorderSide(color: CleverColors.surfaceOnDark, width: 2),
+  );
+}
+
 class DashboardTutorialFactory {
   static TutorialCoachMark create({
     required BuildContext context,
@@ -20,13 +37,9 @@ class DashboardTutorialFactory {
     final l10n = AppLocalizations.of(context)!;
 
     final List<TargetFocus> targets = [
-      TargetFocus(
+      cleverCoachMarkTarget(
         identify: 'nav_drafts',
         keyTarget: draftsKey,
-        shape: ShapeLightFocus.RRect,
-        radius: CleverRadius.chip,
-        enableOverlayTab: false,
-        enableTargetTab: true,
         contents: [
           TargetContent(
             align: ContentAlign.top,
@@ -46,13 +59,9 @@ class DashboardTutorialFactory {
           ),
         ],
       ),
-      TargetFocus(
+      cleverCoachMarkTarget(
         identify: 'nav_profile',
         keyTarget: profileKey,
-        shape: ShapeLightFocus.RRect,
-        radius: CleverRadius.chip,
-        enableOverlayTab: false,
-        enableTargetTab: true,
         contents: [
           TargetContent(
             align: ContentAlign.top,
@@ -87,7 +96,6 @@ class DashboardTutorialFactory {
       },
       colorShadow: CleverColors.surfaceInverse,
       opacityShadow: 0.64,
-      paddingFocus: 6,
       hideSkip: true,
       onFinish: () {
         TutorialService().markNavTutorialAsShown();
