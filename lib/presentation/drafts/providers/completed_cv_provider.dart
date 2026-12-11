@@ -11,6 +11,8 @@ import '../../auth/providers/auth_state_provider.dart';
 import '../providers/completed_cv_sync_provider.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/config/api_config.dart';
+import '../../../data/datasources/remote_cv_datasource.dart';
+import '../../../data/utils/data_error_mapper.dart';
 import 'package:pdfx/pdfx.dart';
 
 const _storageKey = 'completed_cvs';
@@ -235,67 +237,33 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     final downloadingSet = ref.read(downloadingCVsProvider.notifier);
     downloadingSet.update((state) => {...state, cv.id});
 
-    debugPrint("[Download] Starting download for CV: ${cv.id}");
-    debugPrint("[Download] Remote Path: ${cv.remotePath}");
-    debugPrint("[Download] Original URL: ${cv.remotePdfUrl}");
-
     try {
       String? downloadUrl = cv.remotePdfUrl;
-      String? effectiveRemotePath = cv.remotePath;
-
-      if (effectiveRemotePath == null || effectiveRemotePath.isEmpty) {
-        if (cv.remotePdfUrl != null) {
-          effectiveRemotePath = _recoverPathFromUrl(cv.remotePdfUrl!);
-          if (effectiveRemotePath != null) {
-            debugPrint(
-              "[Download] Proactively recovered path: $effectiveRemotePath",
-            );
-
-            final updatedCV = cv.copyWith(remotePath: effectiveRemotePath);
-            final current = state.value ?? [];
-            final updatedList = current
-                .map((item) => item.id == cv.id ? updatedCV : item)
-                .toList();
-            await _saveToStorage(updatedList);
-            state = AsyncData(updatedList);
-
-            await ref.read(completedCVSyncProvider).syncCVNow(updatedCV);
-          }
-        }
-      }
+      final effectiveRemotePath = cv.remotePath?.isNotEmpty == true
+          ? cv.remotePath
+          : _recoverPathFromUrl(downloadUrl ?? '');
 
       if (effectiveRemotePath != null && effectiveRemotePath.isNotEmpty) {
-        try {
-          final authHeaders = await ApiConfig.getAuthHeaders();
-          final refreshUri = Uri.parse(
-            '${ApiConfig.baseUrl}/cv/url',
-          ).replace(queryParameters: {'path': effectiveRemotePath});
-
-          debugPrint("[Download] Refreshing URL via: $refreshUri");
-
-          final refreshResponse = await http
-              .get(refreshUri, headers: authHeaders)
-              .timeout(const Duration(seconds: 30));
-
-          if (refreshResponse.statusCode == 200) {
-            final data = jsonDecode(refreshResponse.body);
-            downloadUrl = data['pdfUrl'];
-            debugPrint("[Download] URL refreshed successfully.");
-          } else {
-            debugPrint(
-              "[Download] URL refresh FAILED: ${refreshResponse.statusCode} - ${refreshResponse.body}",
-            );
-          }
-        } catch (e) {
-          debugPrint("[Download] Exception during URL refresh: $e");
+        final refreshUri = Uri.parse(
+          '${ApiConfig.baseUrl}/cv/url',
+        ).replace(queryParameters: {'path': effectiveRemotePath});
+        final refreshResponse = await http
+            .get(refreshUri, headers: await ApiConfig.getAuthHeaders())
+            .timeout(const Duration(seconds: 30));
+        if (refreshResponse.statusCode != 200) {
+          throw ApiException(
+            refreshResponse.statusCode,
+            responseBody: refreshResponse.body,
+          );
         }
+        final data = jsonDecode(refreshResponse.body);
+        downloadUrl = data['pdfUrl'] as String?;
       }
 
       if (downloadUrl == null || downloadUrl.isEmpty) {
         throw Exception("No download URL available. Please sync first.");
       }
 
-      debugPrint("[Download] Fetching file from: $downloadUrl");
       final response = await http
           .get(Uri.parse(downloadUrl))
           .timeout(const Duration(seconds: 30));
@@ -354,16 +322,10 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         debugPrint("[Download] State updated successfully.");
         return updatedCV;
       } else {
-        debugPrint(
-          "[Download] GCS Download FAILED: ${response.statusCode} - ${response.body}",
-        );
-        throw Exception(
-          "GCS Error ${response.statusCode}: Link expired or invalid.",
-        );
+        throw ApiException(response.statusCode);
       }
     } catch (e) {
-      debugPrint("[Download] Critical failure: $e");
-      rethrow;
+      throw DataErrorMapper.map(e);
     } finally {
       downloadingSet.update(
         (state) => state.where((id) => id != cv.id).toSet(),
