@@ -366,6 +366,21 @@ void main() {
         tester.getSize(find.text('Pilih Template')).height,
         tester.getSize(find.text('Review Data')).height,
       );
+      tester.view.physicalSize = const Size(380, 640);
+      await tester.pumpAndSettle();
+      final reviewButton = find.text('Review Data');
+      final reviewPosition = tester.getTopLeft(reviewButton);
+      final pdfList = find.byType(ListView);
+      final pdfScroll = tester.state<ScrollableState>(
+        find.descendant(of: pdfList, matching: find.byType(Scrollable)),
+      );
+      await tester.drag(pdfList, const Offset(0, -110));
+      await tester.pumpAndSettle();
+      expect(pdfScroll.position.pixels, greaterThan(0));
+      expect(tester.getTopLeft(reviewButton), reviewPosition);
+      tester.view.physicalSize = const Size(380, 900);
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Review Data'));
       await tester.pumpAndSettle();
       expect(find.text(draft.summary), findsOneWidget);
