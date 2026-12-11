@@ -127,6 +127,7 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
       },
       colorShadow: CleverColors.surfaceInverse,
       opacityShadow: 0.64,
+      pulseEnable: false,
       hideSkip: true,
       onFinish: () => TutorialService().markJobOcrAsShown(),
       onSkip: () {

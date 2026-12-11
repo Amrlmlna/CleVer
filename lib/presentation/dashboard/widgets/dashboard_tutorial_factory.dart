@@ -96,6 +96,7 @@ class DashboardTutorialFactory {
       },
       colorShadow: CleverColors.surfaceInverse,
       opacityShadow: 0.64,
+      pulseEnable: false,
       hideSkip: true,
       onFinish: () {
         TutorialService().markNavTutorialAsShown();

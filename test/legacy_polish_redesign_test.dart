@@ -286,13 +286,13 @@ void main() {
       ],
       colorShadow: Colors.black,
       opacityShadow: 0.64,
+      pulseEnable: false,
       hideSkip: true,
     );
     tutorial.show(context: target.currentContext!);
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
-    await tester.pump(Durations.long4);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(tutorial.isShowing, isTrue);
 
     await tester.runAsync(() async {
