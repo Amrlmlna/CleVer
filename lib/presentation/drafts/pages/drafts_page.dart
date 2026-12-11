@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show FlutterView;
 
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -127,8 +128,42 @@ class DraftsPage extends ConsumerStatefulWidget {
   ConsumerState<DraftsPage> createState() => _DraftsPageState();
 }
 
-class _DraftsPageState extends ConsumerState<DraftsPage> {
+class _DraftsPageState extends ConsumerState<DraftsPage>
+    with WidgetsBindingObserver {
+  final _searchFocus = FocusNode();
+  late FlutterView _view;
+  bool _keyboardWasVisible = false;
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _view = View.of(context);
+    _keyboardWasVisible = _view.viewInsets.bottom > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    final keyboardIsVisible = _view.viewInsets.bottom > 0;
+    // The system Back action can hide the keyboard while leaving focus intact.
+    if (_keyboardWasVisible && !keyboardIsVisible && _searchFocus.hasFocus) {
+      _searchFocus.unfocus();
+    }
+    _keyboardWasVisible = keyboardIsVisible;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _refresh() => Future.wait([
     ref.read(draftsProvider.notifier).refresh(),
@@ -181,6 +216,8 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
                 child: CustomScrollView(
                   key: const PageStorageKey('draft-folder-grid'),
                   physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   slivers: [
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
@@ -189,6 +226,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             TextField(
+                              focusNode: _searchFocus,
+                              textInputAction: TextInputAction.search,
+                              onTapOutside: (_) => _searchFocus.unfocus(),
                               onChanged: (value) => setState(
                                 () => _query = value.trim().toLowerCase(),
                               ),

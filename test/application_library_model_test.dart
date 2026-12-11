@@ -287,11 +287,33 @@ void main() {
         tester.getTopLeft(find.text('PDF tanpa folder')).dy,
         lessThan(tester.getTopLeft(find.text(draft.jobTitle)).dy),
       );
+
+      final search = find.byType(TextField);
+      await tester.enterText(search, 'Engineer');
+      final searchFocus = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .focusNode;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      expect(searchFocus.hasFocus, isTrue);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(searchFocus.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('Engineer'), findsNWidgets(2));
+      expect(find.text('Designer'), findsNothing);
+
       await tester.tap(find.text('PDF tanpa folder'));
       await tester.pumpAndSettle();
       expect(find.text('Designer'), findsOneWidget);
       expect(find.text(draft.jobTitle), findsNothing);
       router.pop();
+      await tester.pumpAndSettle();
+      expect(searchFocus.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.enterText(search, '');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
       final emptyFolder = cvFolderKey(
         design.jobTitle,
         design.company,
