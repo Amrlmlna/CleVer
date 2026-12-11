@@ -36,6 +36,7 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
   }
 
   Future<bool> mergeProfile(UserProfile newProfile) async {
+    await _initFuture;
     if (state == null) {
       await saveProfile(newProfile);
       return true;
@@ -52,56 +53,8 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
     return false;
   }
 
-  void updatePersonalInfo({
-    required String fullName,
-    required String email,
-    required String phoneNumber,
-    required String location,
-  }) {
-    final current =
-        state ??
-        const UserProfile(
-          fullName: '',
-          email: '',
-          experience: [],
-          education: [],
-          skills: [],
-        );
-
-    final updated = current.copyWith(
-      fullName: fullName,
-      email: email,
-      phoneNumber: phoneNumber,
-      location: location,
-    );
-    saveProfile(updated);
-  }
-
-  void updateExperience(List<Experience> experience) {
-    if (state == null) return;
-    final updated = state!.copyWith(experience: experience);
-    saveProfile(updated);
-  }
-
-  void updateEducation(List<Education> education) {
-    if (state == null) return;
-    final updated = state!.copyWith(education: education);
-    saveProfile(updated);
-  }
-
-  void updateSkills(List<Skill> skills) {
-    if (state == null) return;
-    final updated = state!.copyWith(skills: skills);
-    saveProfile(updated);
-  }
-
-  void updatePhoto(String? photoUrl) {
-    if (state == null) return;
-    final updated = state!.copyWith(photoUrl: photoUrl);
-    saveProfile(updated);
-  }
-
   Future<void> clearProfile() async {
+    await _initFuture;
     state = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);

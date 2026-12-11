@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/feedback_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import 'clever/clever_button.dart';
+import 'clever/clever_sheet.dart';
 
 class SuccessBottomSheet extends StatelessWidget {
   final String title;
@@ -21,12 +28,15 @@ class SuccessBottomSheet extends StatelessWidget {
     String buttonText = 'OK',
     required VoidCallback onConfirm,
   }) {
+    CleverFeedback.celebrate();
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
       ),
       builder: (_) => SuccessBottomSheet(
         title: title,
@@ -39,83 +49,74 @@ class SuccessBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color:
-                    Theme.of(context).dividerTheme.color ??
-                    Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(2),
+    final reduceMotion = CleverMotion.reduceMotion(context);
+    return CleverSheet(
+      showHandle: true,
+      handleColor: CleverColors.surfaceInverse.withValues(alpha: 0.25),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(40, 0, 40, CleverSpacing.space32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: CleverSpacing.space12),
+              Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: reduceMotion ? 1.0 : 0.0, end: 1.0),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  curve: CleverMotion.easeOut,
+                  builder: (context, value, child) => Opacity(
+                    opacity: value,
+                    child: Transform.scale(
+                      scale: reduceMotion ? 1.0 : 0.88 + 0.12 * value,
+                      child: child,
+                    ),
+                  ),
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.surfaceInverse,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: CleverColors.textOnDark,
+                      size: 36,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                shape: BoxShape.circle,
+              const SizedBox(height: CleverSpacing.space24),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: CleverTypography.h3.copyWith(
+                  color: CleverColors.textPrimary,
+                ),
               ),
-              child: Icon(
-                Icons.check_rounded,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                size: 36,
+              const SizedBox(height: CleverSpacing.space12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: CleverTypography.body.copyWith(
+                  color: CleverColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.6),
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
+              const SizedBox(height: CleverSpacing.space32),
+              CleverButton(
+                label: buttonText,
+                onTap: () {
                   Navigator.pop(context);
                   onConfirm();
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  buttonText,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

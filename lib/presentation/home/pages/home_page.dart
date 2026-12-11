@@ -1,17 +1,24 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/review_service.dart';
 import '../../../core/services/tutorial_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../providers/paywall_provider.dart';
 import '../providers/review_check_provider.dart';
 import '../../../core/services/payment_service.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../dashboard/providers/dashboard_tutorial_provider.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 
-import '../widgets/huge_profile_header.dart';
-import '../widgets/bento_quick_actions.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../widgets/home_hero.dart';
+import '../widgets/first_pdf_feedback_card.dart';
+import '../widgets/quick_action_pills.dart';
+import '../widgets/recent_pdfs_section.dart';
+import '../../auth/providers/auth_state_provider.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -26,11 +33,10 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final isNewUserFlow = ref.read(onboardingAuthCaptureProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AnalyticsService().trackHomepageViewed(
-        isNewUserFlow: ref.read(onboardingAuthCaptureProvider),
-      );
-      AnalyticsService().debugWarmup(); // Force PostHog property ingestion
+      if (!mounted) return;
+      AnalyticsService().trackHomepageViewed(isNewUserFlow: isNewUserFlow);
       _checkAndShowSequentialPrompts();
     });
   }
@@ -49,6 +55,7 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   bool _isCheckingPrompts = false;
+  bool _showFirstPdfFeedback = false;
 
   Future<void> _checkAndShowSequentialPrompts() async {
     if (_isCheckingPrompts || !mounted) return;
@@ -58,7 +65,10 @@ class _HomePageState extends ConsumerState<HomePage>
       final hasPendingPaywall = ref.read(pendingPaywallProvider);
       if (hasPendingPaywall) {
         ref.read(pendingPaywallProvider.notifier).state = false;
-        await PaymentService.presentPaywall(context);
+        await PaymentService.presentPaywall(
+          context,
+          source: PaywallSource.postExport,
+        );
       }
 
       final reviewSignal = ref.read(reviewCheckProvider);
@@ -75,9 +85,12 @@ class _HomePageState extends ConsumerState<HomePage>
   Future<void> _triggerReviewAndTutorials() async {
     if (!mounted) return;
 
-    await ReviewService().requestReviewWithBlur(context);
+    await ReviewService().maybeRequestReview();
 
     if (!mounted) return;
+    if (!_showFirstPdfFeedback) {
+      setState(() => _showFirstPdfFeedback = true);
+    }
     final hasGenerated = await ReviewService().hasGeneratedAtLeastOneCv();
     final hasShown = await TutorialService().hasShownNavTutorial();
     if (hasGenerated && !hasShown && mounted) {
@@ -90,9 +103,11 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(reviewCheckProvider);
-    ref.watch(pendingPaywallProvider);
-
+    final feedback = ref.watch(firstPdfFeedbackProvider);
+    final showFeedback =
+        _showFirstPdfFeedback &&
+        feedback != null &&
+        feedback.accountId == ref.watch(authStateProvider).value?.uid;
     ref.listen(reviewCheckProvider, (previous, next) {
       if (next > 0 && mounted) {
         if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -101,35 +116,65 @@ class _HomePageState extends ConsumerState<HomePage>
       }
     });
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
+    // Vertical composition, fixed-fraction anchoring: the navy hero ends
+    // where the cream sheet begins; the quick-action pills straddle the
+    // boundary (27 px of a 53 px pill sits in the hero), per the Figma frame
+    // (hero 380 of 874 ≈ 0.435).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final heroHeight = math.max(340.0, constraints.maxHeight * 0.435);
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HugeProfileHeader(),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                l10n.quickActions.toUpperCase(),
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
+        return Scaffold(
+          backgroundColor: CleverColors.surfaceInverse,
+          body: SingleChildScrollView(
+            child: Stack(
+              children: [
+                HomeHero(height: heroHeight, bottomBleed: CleverRadius.card),
+                Padding(
+                  padding: EdgeInsets.only(top: heroHeight),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.textOnInverse,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(CleverRadius.card),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 26 px clears the lower half of the straddling pills
+                        // (53 - 27) plus 13 px gap before RecentPdfsSection.
+                        const SizedBox(height: 39),
+                        if (showFeedback)
+                          FirstPdfFeedbackCard(
+                            key: ValueKey(feedback.attemptId),
+                            attemptId: feedback.attemptId,
+                            onResolved: () {
+                              ref
+                                      .read(firstPdfFeedbackProvider.notifier)
+                                      .state =
+                                  null;
+                            },
+                          ),
+                        const RecentPdfsSection(),
+                        // Floating nav + FAB clearance.
+                        const SizedBox(height: 120 + CleverSpacing.space24),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: heroHeight - 27,
+                  left: 0,
+                  right: 0,
+                  child: const QuickActionPills(),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            const BentoQuickActions(),
-            const SizedBox(height: 100),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

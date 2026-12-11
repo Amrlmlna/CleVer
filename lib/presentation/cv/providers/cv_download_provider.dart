@@ -11,6 +11,10 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/services/payment_service.dart';
+import '../../../core/services/review_service.dart';
+import '../../auth/providers/auth_state_provider.dart';
+import '../../home/providers/review_check_provider.dart';
+import '../../paywall/models/paywall_models.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../data/utils/data_error_mapper.dart';
 import '../../../domain/entities/cv_data.dart';
@@ -78,11 +82,22 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
 
   Future<void> attemptDownload({
     required BuildContext context,
+    String? attemptId,
     required String styleId,
     String? locale,
     bool usePhoto = false,
     VoidCallback? onSuccess,
   }) async {
+    final analytics = AnalyticsService();
+    final exportAttemptId = attemptId ?? const Uuid().v4();
+    void exportEvent(String event, Map<String, Object> properties) {
+      analytics.trackGrowth(event, {
+        ...properties,
+        'attempt_id': exportAttemptId,
+        'template_id': styleId,
+      });
+    }
+
     final effectiveLocale =
         locale ?? ref.read(localeNotifierProvider).languageCode;
     final cacheKey = _buildCacheKey(
@@ -94,14 +109,19 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     if (_localCache.containsKey(cacheKey)) {
       final path = _localCache[cacheKey]!;
       if (await File(path).exists()) {
+        exportEvent('ad_bypassed', {'outcome': 'cached_pdf'});
         await OpenFilex.open(path);
+        exportEvent('pdf_reopened', {'path': 'cache'});
         if (onSuccess != null) onSuccess();
         return;
       }
     }
 
     final templates = ref.read(templatesProvider).value ?? [];
-    if (templates.isEmpty) return;
+    if (templates.isEmpty) {
+      exportEvent('export_blocked', {'reason': 'templates_unavailable'});
+      return;
+    }
     final template = templates.firstWhere(
       (t) => t.id == styleId,
       orElse: () => templates.first,
@@ -110,7 +130,10 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     final adService = ref.read(adServiceProvider);
     final creationState = ref.read(cvCreationProvider);
 
-    if (creationState.userProfile == null) return;
+    if (creationState.userProfile == null) {
+      exportEvent('export_blocked', {'reason': 'missing_profile'});
+      return;
+    }
 
     final cvId = const Uuid().v4();
     final cvData = CVData(
@@ -127,64 +150,102 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         .currentProfile
         .photoUrl;
 
-    await ref.read(draftsProvider.notifier).saveFromState(creationState);
+    try {
+      await ref.read(draftsProvider.notifier).saveFromState(creationState);
+    } catch (_) {
+      exportEvent('export_failed', {'reason': 'draft_save'});
+      rethrow;
+    }
 
-    final Future<PDFGenerationResult> pdfFuture = ref
-        .read(cvRepositoryProvider)
-        .downloadPDF(
-          cvData: cvData,
-          templateId: styleId,
-          locale: effectiveLocale,
-          usePhoto: usePhoto,
-          photoUrl: photoUrl,
+    Future<void> runExport(String accessPath) async {
+      if (!context.mounted) {
+        exportEvent('export_blocked', {'reason': 'navigation_ended'});
+        return;
+      }
+      if (accessPath != 'free') {
+        exportEvent('ad_bypassed', {'outcome': accessPath});
+      }
+      exportEvent('export_generation_started', {'path': accessPath});
+      state = state.copyWith(status: DownloadStatus.generating);
+      try {
+        final result = await ref
+            .read(cvRepositoryProvider)
+            .downloadPDF(
+              cvData: cvData,
+              templateId: styleId,
+              locale: effectiveLocale,
+              usePhoto: usePhoto,
+              photoUrl: photoUrl,
+            );
+        if (!context.mounted) {
+          exportEvent('export_blocked', {'reason': 'navigation_ended'});
+          return;
+        }
+        final path = await _processResult(
+          context,
+          result,
+          cvData,
+          styleId,
+          effectiveLocale,
+          exportAttemptId,
+          accessPath,
+          onSuccess,
         );
+        _localCache[cacheKey] = path;
+      } catch (e) {
+        final reason = e is DataError
+            ? e.code ?? 'generation_error'
+            : 'generation_error';
+        final blocked =
+            reason == 'DEVICE_LIMIT_REACHED' || reason == 'PAYMENT_REQUIRED';
+        exportEvent(blocked ? 'export_blocked' : 'export_failed', {
+          'reason': reason,
+        });
+        if (!context.mounted) return;
+        _handleError(context, e, styleId);
+      } finally {
+        if (state.status == DownloadStatus.generating) {
+          state = state.copyWith(status: DownloadStatus.idle);
+        }
+      }
+    }
 
+    if (!context.mounted) return;
     if (template.isSubscribed || template.hasFreeGeneration) {
       if (template.isSubscribed) {
         // Subscribers: Generate directly (No ads)
-        state = state.copyWith(status: DownloadStatus.generating);
-        try {
-          final result = await pdfFuture;
-          if (!context.mounted) return;
-          final path = await _processResult(
-            context,
-            result,
-            cvData,
-            styleId,
-            onSuccess,
-          );
-          _localCache[cacheKey] = path;
-        } catch (e) {
-          if (!context.mounted) return;
-          _handleError(context, e, effectiveLocale, styleId);
+        await runExport('paid');
+      } else {
+        // Free exports continue when an ad closes or is unavailable.
+        if (!context.mounted) return;
+        await adService.showForExport(context, attemptId: exportAttemptId);
+        await Future.delayed(const Duration(milliseconds: 300));
+        await runExport('free');
+      }
+    } else {
+      final purchased = await PaymentService.presentPaywall(
+        context,
+        source: PaywallSource.templateLocked,
+        templateId: styleId,
+      );
+      if (purchased) {
+        final refreshedTemplates = await refreshTemplatesAfterPurchase(
+          invalidate: () => ref.invalidate(templatesProvider),
+          readFuture: () => ref.read(templatesProvider.future),
+        );
+        final refreshed = refreshedTemplates.isEmpty
+            ? null
+            : refreshedTemplates.firstWhere(
+                (t) => t.id == styleId,
+                orElse: () => refreshedTemplates.first,
+              );
+        if (refreshed != null && refreshed.isSubscribed && context.mounted) {
+          await runExport('paid_after_paywall');
+        } else {
+          exportEvent('export_blocked', {'reason': 'template_still_locked'});
         }
       } else {
-        // Free Users: Show Mandatory Ad before generation
-        if (!context.mounted) return;
-        await adService.showInterstitialAd(
-          context,
-          onAdClosed: () async {
-            await Future.delayed(const Duration(milliseconds: 300));
-            if (context.mounted) {
-              state = state.copyWith(status: DownloadStatus.generating);
-              try {
-                final result = await pdfFuture;
-                if (!context.mounted) return;
-                final path = await _processResult(
-                  context,
-                  result,
-                  cvData,
-                  styleId,
-                  onSuccess,
-                );
-                _localCache[cacheKey] = path;
-              } catch (e) {
-                if (!context.mounted) return;
-                _handleError(context, e, effectiveLocale, styleId);
-              }
-            }
-          },
-        );
+        exportEvent('export_blocked', {'reason': 'template_locked'});
       }
     }
   }
@@ -194,6 +255,9 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     PDFGenerationResult result,
     CVData cvData,
     String styleId,
+    String locale,
+    String attemptId,
+    String accessPath,
     VoidCallback? onSuccess,
   ) async {
     final completedCV = await PDFExportService.finalizeExport(
@@ -206,6 +270,23 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     );
 
     await ref.read(completedCVProvider.notifier).addCompletedCV(completedCV);
+    AnalyticsService().trackGrowth('pdf_saved', {
+      'attempt_id': attemptId,
+      'template_id': styleId,
+      'content_locale': locale,
+      'path': accessPath,
+    });
+    final accountId = ref.read(authStateProvider).value?.uid;
+    if (accountId != null &&
+        await ReviewService().reserveFirstPdfFeedback(accountId)) {
+      ref.read(firstPdfFeedbackProvider.notifier).state = (
+        accountId: accountId,
+        attemptId: attemptId,
+      );
+      AnalyticsService().trackGrowth('first_pdf_feedback_eligible', {
+        'attempt_id': attemptId,
+      });
+    }
     ref.invalidate(templatesProvider);
     state = state.copyWith(status: DownloadStatus.success);
 
@@ -221,27 +302,15 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     if (onSuccess != null) onSuccess();
 
     Future.delayed(const Duration(seconds: 1), () {
-      state = state.copyWith(status: DownloadStatus.idle);
+      if (state.status == DownloadStatus.success) {
+        state = state.copyWith(status: DownloadStatus.idle);
+      }
     });
 
     return completedCV.pdfPath;
   }
 
-  void _handleError(
-    BuildContext context,
-    dynamic e,
-    String locale,
-    String styleId,
-  ) {
-    AnalyticsService().trackEvent(
-      'cv_generation_failed',
-      properties: {
-        'template_id': styleId,
-        'error': e.toString(),
-        'locale': locale,
-      },
-    );
-
+  void _handleError(BuildContext context, dynamic e, String styleId) {
     // Detect paywall-triggering errors from the backend (402 responses)
     if (e is DataError && e.statusCode == 402) {
       final code = e.code;
@@ -266,9 +335,16 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           // Then present the paywall so they can upgrade
           Future.delayed(const Duration(milliseconds: 500), () async {
             if (context.mounted) {
-              final purchased = await PaymentService.presentPaywall(context);
+              final purchased = await PaymentService.presentPaywall(
+                context,
+                source: PaywallSource.exportLimit402,
+                templateId: styleId,
+              );
               if (purchased) {
-                ref.invalidate(templatesProvider);
+                await refreshTemplatesAfterPurchase(
+                  invalidate: () => ref.invalidate(templatesProvider),
+                  readFuture: () => ref.read(templatesProvider.future),
+                );
               }
             }
           });

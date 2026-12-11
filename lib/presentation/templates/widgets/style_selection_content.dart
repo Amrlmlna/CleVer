@@ -1,69 +1,123 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../common/widgets/app_loading_screen.dart';
-import '../providers/template_selection_controller.dart';
-import '../../../core/services/payment_service.dart';
-import '../../../core/utils/subscription_formatter.dart';
-import 'template_grid_item.dart';
 import 'dart:async';
+
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../core/services/payment_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/subscription_formatter.dart';
+import '../../auth/utils/auth_guard.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_loading_screen.dart';
+import '../../common/widgets/clever/clever_offline_screen.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
+import '../../paywall/models/paywall_models.dart';
+import '../../paywall/widgets/paywall_visuals.dart';
+import '../providers/template_provider.dart';
+import '../providers/template_selection_controller.dart';
+import 'template_grid_item.dart';
 
 class StyleSelectionContent extends ConsumerWidget {
   final VoidCallback onExport;
 
   const StyleSelectionContent({super.key, required this.onExport});
 
+  Future<void> _openPaywall(
+    BuildContext context,
+    WidgetRef ref, {
+    String? templateId,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!AuthGuard.check(
+      context,
+      featureTitle: l10n.authWallBuyCredits,
+      featureDescription: l10n.authWallBuyCreditsDesc,
+    )) {
+      return;
+    }
+
+    final purchased = await PaymentService.presentPaywall(
+      context,
+      source: PaywallSource.templateLocked,
+      templateId: templateId,
+    );
+    if (purchased) {
+      await refreshTemplatesAfterPurchase(
+        invalidate: () => ref.invalidate(templatesProvider),
+        readFuture: () => ref.read(templatesProvider.future),
+      );
+      if (!context.mounted) return;
+      ref.invalidate(templateSelectionControllerProvider);
+      if (templateId != null) {
+        ref
+            .read(templateSelectionControllerProvider.notifier)
+            .selectStyle(templateId);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(templateSelectionControllerProvider);
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     if (state.isLoading) {
-      return AppLoadingScreen(
-        badge: AppLocalizations.of(context)!.loadingTemplatesBadge,
+      return CleverLoadingScreen(
+        showBatal: false,
         messages: [
-          AppLocalizations.of(context)!.fetchingTemplates,
-          AppLocalizations.of(context)!.preparingGallery,
-          AppLocalizations.of(context)!.loadingPreview,
+          l10n.fetchingTemplates,
+          l10n.preparingGallery,
+          l10n.loadingPreview,
         ],
       );
     }
 
     if (state.errorMessage != null) {
-      return Center(child: Text(state.errorMessage!));
+      return CleverOfflineScreen(
+        title: state.errorMessage!,
+        message: l10n.errorRetryHint,
+        onRetry: () => ref.invalidate(templatesProvider),
+      );
     }
 
     final templates = state.templates;
     final selectedStyleId = state.selectedStyleId;
+    final isSubscribed = templates.any((t) => t.isSubscribed);
+    final allLocked = templates.isNotEmpty && templates.every((t) => t.isLocked);
+    final remainingFree = templates.isEmpty
+        ? 0
+        : (templates.first.maxFreeGenerations - templates.first.currentUsage)
+              .clamp(0, templates.first.maxFreeGenerations);
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: colorScheme.surface,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          AppLocalizations.of(context)!.selectTemplate,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.5,
-          ),
-        ),
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
-        actions: [
-          if (templates.isNotEmpty)
-            _SubscriptionBadge(
-              isSubscribed: templates.any((t) => t.isSubscribed),
+    return CleverPageScaffold(
+      title: l10n.selectTemplate,
+      showBack: true,
+      headerTrailing: templates.isEmpty
+          ? null
+          : _SubscriptionBadge(
+              isSubscribed: isSubscribed,
               expiryDate: templates.first.subscriptionExpiry,
+              remainingFree: remainingFree,
+              allLocked: allLocked,
+              onTap: () => _openPaywall(context, ref),
             ),
-        ],
-      ),
       body: Column(
         children: [
+          if (allLocked)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: _LockedGalleryBanner(
+                onTap: () => _openPaywall(context, ref),
+              ),
+            ),
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              padding: EdgeInsets.fromLTRB(24, allLocked ? 16 : 24, 24, 8),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 childAspectRatio: 0.7,
@@ -76,14 +130,9 @@ class StyleSelectionContent extends ConsumerWidget {
                 return TemplateGridItem(
                   template: template,
                   isSelected: template.id == selectedStyleId,
-                  onTap: () async {
+                  onTap: () {
                     if (template.isLocked) {
-                      final purchased = await PaymentService.presentPaywall(
-                        context,
-                      );
-                      if (purchased) {
-                        ref.invalidate(templateSelectionControllerProvider);
-                      }
+                      _openPaywall(context, ref, templateId: template.id);
                     } else {
                       ref
                           .read(templateSelectionControllerProvider.notifier)
@@ -94,11 +143,83 @@ class StyleSelectionContent extends ConsumerWidget {
               },
             ),
           ),
-          _BottomExportButton(
-            onPressed: onExport,
-            label: AppLocalizations.of(context)!.previewTemplate,
-          ),
         ],
+      ),
+      bottomBarPadding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+      bottomBar: allLocked
+          ? PaywallPrimaryCta(
+              label: l10n.templateUnlockAllCta,
+              onTap: () => _openPaywall(context, ref),
+            )
+          : CleverButton(label: l10n.previewTemplate, onTap: onExport),
+    );
+  }
+}
+
+class _LockedGalleryBanner extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _LockedGalleryBanner({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return TapFeedback.scale(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(CleverRadius.card),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.templateLockedBannerTitle,
+                      style: CleverTypography.labelWeight(
+                        FontWeight.w600,
+                      ).copyWith(color: CleverColors.textPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.templateLockedBannerSubtitle,
+                      style: CleverTypography.caption.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: PaywallPalette.ctaEspresso,
+                  borderRadius: BorderRadius.circular(CleverRadius.chip),
+                ),
+                child: Text(
+                  l10n.templateUnlockProBadge,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w600,
+                    color: CleverColors.textOnDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -107,8 +228,17 @@ class StyleSelectionContent extends ConsumerWidget {
 class _SubscriptionBadge extends StatefulWidget {
   final bool isSubscribed;
   final DateTime? expiryDate;
+  final int remainingFree;
+  final bool allLocked;
+  final VoidCallback onTap;
 
-  const _SubscriptionBadge({required this.isSubscribed, this.expiryDate});
+  const _SubscriptionBadge({
+    required this.isSubscribed,
+    this.expiryDate,
+    required this.remainingFree,
+    required this.allLocked,
+    required this.onTap,
+  });
 
   @override
   State<_SubscriptionBadge> createState() => _SubscriptionBadgeState();
@@ -165,115 +295,52 @@ class _SubscriptionBadgeState extends State<_SubscriptionBadge> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final isLifetime =
         widget.isSubscribed &&
         widget.expiryDate != null &&
         widget.expiryDate!.difference(DateTime.now()).inDays > 365 * 10;
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 24),
-      child: Center(
+    if (widget.isSubscribed) {
+      final label = isLifetime
+          ? 'Pro · ∞'
+          : (_timeLeft.isEmpty ? 'Pro' : 'Pro · $_timeLeft');
+      return PaywallMintPill(label: label, dense: true);
+    }
+
+    return TapFeedback.scale(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: widget.isSubscribed
-                ? colorScheme.primary.withValues(alpha: 0.1)
-                : colorScheme.onSurface.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: widget.isSubscribed
-                  ? colorScheme.primary.withValues(alpha: 0.3)
-                  : colorScheme.onSurface.withValues(alpha: 0.1),
-            ),
+            color: CleverColors.bgCanvas,
+            borderRadius: BorderRadius.circular(CleverRadius.chip),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                widget.isSubscribed ? Icons.bolt_rounded : Icons.stars_rounded,
-                size: 14,
-                color: widget.isSubscribed
-                    ? colorScheme.primary
-                    : colorScheme.onSurface,
-              ),
-              const SizedBox(width: 4),
-              if (isLifetime) ...[
-                Text(
-                  l10n.passLifetime.toUpperCase(),
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: colorScheme.primary,
-                    fontSize: 10,
+              if (widget.allLocked) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: PaywallPalette.mintAccent,
+                    shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 2),
-                Icon(
-                  Icons.all_inclusive_rounded,
-                  size: 12,
-                  color: colorScheme.primary,
-                ),
-              ] else ...[
-                Text(
-                  widget.isSubscribed
-                      ? (_timeLeft.isEmpty
-                            ? l10n.active.toUpperCase()
-                            : _timeLeft.toUpperCase())
-                      : l10n.free.toUpperCase(),
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: widget.isSubscribed
-                        ? colorScheme.primary
-                        : colorScheme.onSurface,
-                    fontSize: 10,
-                  ),
-                ),
+                const SizedBox(width: 6),
               ],
+              Text(
+                widget.allLocked
+                    ? l10n.templateUnlockProBadge
+                    : l10n.templateQuotaRemaining(widget.remainingFree),
+                style: CleverTypography.microWeight(FontWeight.w600).copyWith(
+                  color: CleverColors.textPrimary,
+                ),
+              ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomExportButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String label;
-
-  const _BottomExportButton({required this.onPressed, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: SizedBox(
-          width: double.infinity,
-          height: 56,
-          child: ElevatedButton(
-            onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colorScheme.onSurface,
-              foregroundColor: colorScheme.surface,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: Text(
-              label,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.5,
-                color: colorScheme.onPrimary,
-              ),
-            ),
           ),
         ),
       ),

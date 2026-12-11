@@ -1,42 +1,71 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../data/repositories/firestore_profile_repository.dart';
+import '../../../data/repositories/api_profile_repository.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import 'profile_provider.dart';
-import '../../../core/providers/firebase_providers.dart';
 
-final firestoreProfileRepositoryProvider = Provider<FirestoreProfileRepository>(
-  (ref) {
-    final dataSource = ref.watch(firestoreDataSourceProvider);
-    return FirestoreProfileRepository(dataSource: dataSource);
-  },
-);
+final apiProfileRepositoryProvider = Provider<ApiProfileRepository>((ref) {
+  return ApiProfileRepository();
+});
 
 final profileSyncProvider = Provider<ProfileSyncManager>((ref) {
-  return ProfileSyncManager(ref);
+  final manager = ProfileSyncManager(ref);
+  ref.onDispose(manager.dispose);
+  return manager;
 });
 
 class ProfileSyncManager {
   final Ref _ref;
   Timer? _heartbeatTimer;
   UserProfile? _lastSyncedProfile;
+  Future<void>? _cacheLoadFuture;
+  int _cacheVersion = 0;
+  bool _isInitialized = false;
   static const String _syncKey = 'last_synced_profile_json';
 
-  late final FirestoreProfileRepository _firestoreRepo;
+  late final ApiProfileRepository _apiRepo;
 
   ProfileSyncManager(this._ref) {
-    _firestoreRepo = _ref.read(firestoreProfileRepositoryProvider);
+    _apiRepo = _ref.read(apiProfileRepositoryProvider);
+  }
+
+  String? _currentUid() {
+    final fromStream = _ref.read(authStateProvider).value?.uid;
+    if (fromStream != null) return fromStream;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _ensureCacheLoaded() {
+    if (_cacheVersion > 0) return Future.value();
+    return _cacheLoadFuture ??= _loadLastSyncedCache().catchError((Object e) {
+      _cacheLoadFuture = null;
+      debugPrint("[SyncManager] Error loading sync cache: $e");
+    });
   }
 
   void init() {
+    if (_isInitialized) return;
+    _isInitialized = true;
+
+    unawaited(_ensureCacheLoaded());
+    final initialUid = _currentUid();
+    if (initialUid != null) {
+      unawaited(initialCloudFetch(initialUid));
+    }
+
     _ref.listen(authStateProvider, (prev, next) {
       final user = next.value;
       if (user != null && (prev == null || prev.value == null)) {
-        initialCloudFetch(user.uid);
+        unawaited(initialCloudFetch(user.uid));
       }
     });
 
@@ -45,12 +74,12 @@ class ProfileSyncManager {
       const Duration(seconds: 30),
       (_) => _heartbeat(),
     );
-
-    _loadLastSyncedCache();
   }
 
   Future<void> _loadLastSyncedCache() async {
+    final startVersion = _cacheVersion;
     final prefs = await SharedPreferences.getInstance();
+    if (_cacheVersion != startVersion) return;
     final json = prefs.getString(_syncKey);
     if (json != null) {
       try {
@@ -62,44 +91,64 @@ class ProfileSyncManager {
   }
 
   Future<void> _updateLastSyncedCache(UserProfile profile) async {
+    _cacheVersion++;
     _lastSyncedProfile = profile;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_syncKey, jsonEncode(profile.toJson()));
   }
 
-  Future<void> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) async {
     try {
-      final cloudProfile = await _firestoreRepo.getProfile(uid);
+      final cloudProfile = await _apiRepo.getProfile(uid);
       if (cloudProfile != null) {
         await _ref
             .read(masterProfileProvider.notifier)
             .mergeProfile(cloudProfile);
-        _updateLastSyncedCache(_ref.read(masterProfileProvider)!);
+        await _updateLastSyncedCache(cloudProfile);
+        final merged = _ref.read(masterProfileProvider);
+        if (merged != null && merged != cloudProfile) {
+          await syncProfileNow();
+        }
       }
+      return true;
     } catch (e) {
       debugPrint("[SyncManager] Initial fetch error: $e");
+      return false;
     }
   }
 
   Future<void> _heartbeat() async {
-    await syncProfileNow();
+    try {
+      await syncProfileNow();
+    } catch (e) {
+      debugPrint("[SyncManager] Heartbeat error: $e");
+    }
   }
 
   Future<void> syncProfileNow() async {
+    await _ensureCacheLoaded();
     final currentProfile = _ref.read(masterProfileProvider);
-    final user = _ref.read(authStateProvider).value;
+    final uid = _currentUid();
 
-    if (currentProfile == null || user == null) return;
+    if (currentProfile == null || uid == null) return;
 
     if (currentProfile != _lastSyncedProfile) {
       try {
-        await _firestoreRepo.saveProfile(user.uid, currentProfile);
+        await _apiRepo.saveProfile(uid, currentProfile);
         await _updateLastSyncedCache(currentProfile);
       } catch (e) {
         debugPrint("[SyncManager] Sync error: $e");
         rethrow;
       }
     }
+  }
+
+  Future<void> clearLocalCache() async {
+    _cacheVersion++;
+    _lastSyncedProfile = null;
+    _cacheLoadFuture = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_syncKey);
   }
 
   void dispose() {

@@ -3,19 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import '../../../core/services/tutorial_service.dart';
-import '../../../core/theme/app_colors.dart';
 
 import '../../../core/utils/custom_snackbar.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../../auth/utils/auth_guard.dart';
+import '../../dashboard/widgets/dashboard_tutorial_factory.dart';
 import '../providers/job_input_controller.dart';
 import '../widgets/job/job_input_content.dart';
-import '../widgets/job/job_scan_bottom_sheet.dart';
-import '../widgets/job/job_submit_button.dart';
+import '../../common/widgets/clever/clever_media_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../core/services/analytics_service.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 
 import '../../../domain/entities/job_input.dart';
 
+/// "Buat CV" entry — the refaced job posting input. Same flow and state as
+/// the legacy page (drafts, OCR scan tutorial, validation), in the Clever
+/// language: header band with the scan action, fields on the canvas,
+/// CleverButton submit.
 class JobInputPage extends ConsumerStatefulWidget {
   final JobInput? initialJobInput;
   const JobInputPage({super.key, this.initialJobInput});
@@ -79,11 +87,8 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   }
 
   void _checkTutorial() async {
+    AnalyticsService().trackGrowth('cv_started');
     final hasShown = await TutorialService().hasShownJobOcr();
-    AnalyticsService().trackMomentumStep(
-      'job_input',
-      properties: {'has_tutorial': !hasShown},
-    );
 
     if (!hasShown && mounted) {
       _initTutorial();
@@ -96,57 +101,38 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
     _tutorialCoachMark = TutorialCoachMark(
       targets: [
         TargetFocus(
-          identify: "scan_button",
+          identify: 'scan_button',
           keyTarget: _scanButtonKey,
-          alignSkip: Alignment.bottomCenter,
+          shape: ShapeLightFocus.RRect,
+          radius: CleverRadius.chip,
+          enableOverlayTab: false,
+          enableTargetTab: true,
           contents: [
             TargetContent(
               align: ContentAlign.bottom,
-              builder: (context, controller) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.tutorialJobOcrTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20.0,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.tutorialJobOcrDesc,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 20),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: ElevatedButton(
-                      onPressed: () => controller.next(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(l10n.tutorialFinish),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              builder: (contentContext, controller) => AnchoredCoachMarkBubble(
+                targetKey: _scanButtonKey,
+                caretDirection: CoachMarkCaretDirection.up,
+                title: l10n.tutorialJobOcrTitle,
+                description: l10n.tutorialJobOcrDesc,
+                stepIndex: 0,
+                totalSteps: 1,
+                nextLabel: l10n.tutorialFinish,
+                onClose: controller.skip,
+                onNext: controller.next,
               ),
             ),
           ],
         ),
       ],
       onClickTarget: (target) {
-        if (target.identify == "scan_button") _showScanDialog();
+        if (target.identify == 'scan_button') _showScanDialog();
       },
-      colorShadow: Colors.black,
-      textSkip: l10n.skipIntro,
-      paddingFocus: 10,
-      opacityShadow: 0.8,
+      colorShadow: CleverColors.surfaceInverse,
+      opacityShadow: 0.64,
+      paddingFocus: 6,
+      hideSkip: true,
       onFinish: () => TutorialService().markJobOcrAsShown(),
       onSkip: () {
         TutorialService().markJobOcrAsShown();
@@ -156,9 +142,14 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   }
 
   void _showScanDialog() {
-    JobScanBottomSheet.show(
+    if (!AuthGuard.check(context)) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    showCleverMediaSheet(
       context,
-      onImageSelected: (source) => ref
+      title: l10n.scanJobPosting,
+      subtitle: l10n.jobListScannerHint,
+      onPickImage: (source) => ref
           .read(jobInputControllerProvider.notifier)
           .scanJobPosting(
             context: context,
@@ -169,7 +160,7 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
               _descController.text = input.jobDescription ?? '';
             },
           ),
-      onPdfSelected: () => ref
+      onPickFile: () => ref
           .read(jobInputControllerProvider.notifier)
           .scanJobPostingFromPDF(
             context: context,
@@ -212,102 +203,56 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
+    return CleverPageScaffold(
+      title: l10n.createCV,
+      showBack: true,
+      headerTrailing: IconButton(
+        key: _scanButtonKey,
+        onPressed: _showScanDialog,
+        style: IconButton.styleFrom(
+          foregroundColor: CleverColors.textOnInverse,
+        ),
+        icon: const Icon(Icons.document_scanner_rounded, size: 24),
+      ),
+      scrollable: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      contentPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+      ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ─── INDUSTRIAL PEACH HEADER ───────────────────────────────
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              color: AppColors.accentPeach,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(48)),
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 64, 24, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ─── Top row: Back + Scan ─────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Colors.black,
-                        size: 20,
-                      ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.1),
-                      ),
-                    ),
-                    // Scan icon — tutorial key lives HERE
-                    IconButton(
-                      key: _scanButtonKey,
-                      onPressed: _showScanDialog,
-                      icon: const Icon(
-                        Icons.document_scanner_rounded,
-                        color: Colors.black,
-                        size: 22,
-                      ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.1),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // ─── Title ────────────────────────────────────────────
-                Text(
-                  l10n.whatJobApply,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: Colors.black,
-                    letterSpacing: 0.3,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.aiHelpCreateCV,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    height: 1.4,
-                  ),
-                ),
-              ],
+          Text(
+            l10n.whatJobApply,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
             ),
           ),
-
-          // ─── SCROLLABLE FORM CONTENT ───────────────────────────────
-          Expanded(
-            child: JobInputContent(
-              formKey: _formKey,
-              titleController: _titleController,
-              companyController: _companyController,
-              descController: _descController,
+          const SizedBox(height: 8),
+          Text(
+            l10n.aiHelpCreateCV,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
             ),
           ),
-
-          // ─── FIXED BOTTOM SUBMIT BUTTON ────────────────────────────
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: JobSubmitButton(
-                isLoading: ref.watch(jobInputControllerProvider).isLoading,
-                onTap: _handleSubmit,
-              ),
-            ),
+          JobInputContent(
+            formKey: _formKey,
+            titleController: _titleController,
+            companyController: _companyController,
+            descController: _descController,
           ),
         ],
+      ),
+      bottomBarPadding: const EdgeInsets.all(CleverSpacing.space24),
+      bottomBar: CleverButton(
+        label: l10n.continueToReview,
+        busy: ref.watch(jobInputControllerProvider).isLoading,
+        onTap: _handleSubmit,
       ),
     );
   }

@@ -1,46 +1,69 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../auth/providers/auth_state_provider.dart';
-import '../../common/widgets/spinning_text_loader.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../auth/providers/auth_state_provider.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
 class EmailVerificationBottomSheet extends ConsumerStatefulWidget {
   final String? title;
   final String? description;
-  final IconData? icon;
   final Widget? extensionContent;
-  final VoidCallback? onVerified;
+  final FutureOr<void> Function()? onVerified;
+  final String? primaryButtonLabel;
+  final bool showEmailHelpers;
+  final bool requireEmailVerification;
+  final bool showVerifiedSnackbar;
 
   const EmailVerificationBottomSheet({
     super.key,
     this.title,
     this.description,
-    this.icon,
     this.extensionContent,
     this.onVerified,
+    this.primaryButtonLabel,
+    this.showEmailHelpers = true,
+    this.requireEmailVerification = true,
+    this.showVerifiedSnackbar = true,
   });
 
   static Future<void> show(
     BuildContext context, {
     String? title,
     String? description,
-    IconData? icon,
     Widget? extensionContent,
-    VoidCallback? onVerified,
+    FutureOr<void> Function()? onVerified,
+    String? primaryButtonLabel,
+    bool showEmailHelpers = true,
+    bool requireEmailVerification = true,
+    bool showVerifiedSnackbar = true,
   }) {
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: CleverColors.bgCanvas,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
+      ),
       builder: (context) => EmailVerificationBottomSheet(
         title: title,
         description: description,
-        icon: icon,
         extensionContent: extensionContent,
         onVerified: onVerified,
+        primaryButtonLabel: primaryButtonLabel,
+        showEmailHelpers: showEmailHelpers,
+        requireEmailVerification: requireEmailVerification,
+        showVerifiedSnackbar: showVerifiedSnackbar,
       ),
     );
   }
@@ -59,6 +82,19 @@ class _EmailVerificationBottomSheetState
     setState(() => _isChecking = true);
 
     try {
+      if (!widget.requireEmailVerification) {
+        try {
+          await widget.onVerified?.call();
+        } catch (_) {
+          // Caller surfaced its own error; keep the sheet open so the user can retry.
+          return;
+        }
+        if (mounted) {
+          Navigator.pop(context);
+        }
+        return;
+      }
+
       await ref.read(authRepositoryProvider).reloadUser();
       final user = fb.FirebaseAuth.instance.currentUser;
 
@@ -71,11 +107,13 @@ class _EmailVerificationBottomSheetState
 
         if (mounted) {
           Navigator.pop(context);
-          widget.onVerified?.call();
-          CustomSnackBar.showSuccess(
-            context,
-            AppLocalizations.of(context)!.emailVerifiedSuccess,
-          );
+          if (widget.showVerifiedSnackbar) {
+            CustomSnackBar.showSuccess(
+              context,
+              AppLocalizations.of(context)!.emailVerifiedSuccess,
+            );
+          }
+          await widget.onVerified?.call();
         }
       } else {
         if (mounted) {
@@ -119,137 +157,129 @@ class _EmailVerificationBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final user = fb.FirebaseAuth.instance.currentUser;
+    fb.User? user;
+    try {
+      user = fb.FirebaseAuth.instance.currentUser;
+    } catch (_) {}
     final email = user?.email ?? '';
-
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
-      padding: EdgeInsets.fromLTRB(
-        24,
-        16,
-        24,
-        MediaQuery.of(context).padding.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
-            ),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: CleverColors.bgCanvas,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(CleverRadius.sheet),
           ),
-          const SizedBox(height: 24),
-          Text(
-            widget.title ?? l10n.verifyYourEmail,
-            textAlign: TextAlign.center,
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              color: colorScheme.onSurface,
-              letterSpacing: -1.0,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            widget.description ?? l10n.verificationSentTo(email),
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          if (widget.extensionContent != null) ...[
-            const SizedBox(height: 24),
-            widget.extensionContent!,
-          ],
-          const SizedBox(height: 32),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: colorScheme.outlineVariant),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: colorScheme.onSurfaceVariant,
-                  size: 20,
+        ),
+        padding: EdgeInsets.fromLTRB(
+          31,
+          16,
+          33,
+          MediaQuery.of(context).padding.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CleverSheetHeader(),
+            const SizedBox(height: CleverSpacing.space16),
+            Flexible(
+              child: FadingScrollArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      widget.title ?? l10n.verifyYourEmail,
+                      textAlign: TextAlign.center,
+                      style: CleverTypography.h1.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: CleverSpacing.space12),
+                    Text(
+                      widget.description ?? l10n.verificationSentTo(email),
+                      textAlign: TextAlign.center,
+                      style: CleverTypography.body.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    if (widget.extensionContent != null) ...[
+                      const SizedBox(height: CleverSpacing.space24),
+                      widget.extensionContent!,
+                    ],
+                    if (widget.showEmailHelpers) ...[
+                      const SizedBox(height: CleverSpacing.space24),
+                      Container(
+                        padding: const EdgeInsets.all(CleverSpacing.space16),
+                        decoration: BoxDecoration(
+                          color: CleverColors.surfaceSelected,
+                          borderRadius: BorderRadius.circular(CleverRadius.card),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline_rounded,
+                              color: CleverColors.textSecondary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: CleverSpacing.space16),
+                            Expanded(
+                              child: Text(
+                                l10n.checkSpamFolder,
+                                style: CleverTypography.bodySm.copyWith(
+                                  color: CleverColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
+              ),
+            ),
+            const SizedBox(height: CleverSpacing.space24),
+            CleverButton(
+              label: widget.primaryButtonLabel ?? l10n.iHaveVerified,
+              onTap: _isChecking ? null : _checkStatus,
+              busy: _isChecking,
+            ),
+            if (widget.showEmailHelpers) ...[
+              const SizedBox(height: CleverSpacing.space16),
+              if (_isChecking)
+                SizedBox(
+                  height: 20,
+                  child: TypewriterText(
+                    strings: [
+                      l10n.checkingSystem,
+                      l10n.validatingLink,
+                      l10n.almostThere,
+                    ],
+                    style: CleverTypography.bodyStrong.copyWith(
+                      color: CleverColors.textSecondary,
+                    ),
+                    pauseBetween: const Duration(milliseconds: 800),
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: _isResending ? null : _resendLink,
                   child: Text(
-                    l10n.checkSpamFolder,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+                    _isResending ? l10n.sending : l10n.resendEmail,
+                    style: CleverTypography.bodyStrong.copyWith(
+                      color: CleverColors.textLink,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 40),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: _isChecking ? null : _checkStatus,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colorScheme.onSurface,
-                foregroundColor: colorScheme.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
-              ),
-              child: _isChecking
-                  ? SpinningTextLoader(
-                      texts: [
-                        l10n.checkingSystem,
-                        l10n.validatingLink,
-                        l10n.almostThere,
-                      ],
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: colorScheme.surface,
-                      ),
-                    )
-                  : Text(
-                      l10n.iHaveVerified.toUpperCase(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 14,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: _isResending ? null : _resendLink,
-            child: Text(
-              (_isResending ? l10n.sending : l10n.resendEmail).toUpperCase(),
-              style: TextStyle(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }

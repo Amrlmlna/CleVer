@@ -3,15 +3,39 @@ import '../../../../domain/entities/certification.dart';
 import 'certification_bottom_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_entry_list.dart';
 
+/// Career bank → certifications. Same list language as the onboarding
+/// panel: title over a muted meta line, hairline rules between the entries
+/// and a circled "+" to add. Tap edits, long-press deletes.
 class CertificationListForm extends StatelessWidget {
   final List<Certification> certifications;
   final ValueChanged<List<Certification>> onChanged;
+
+  /// Replaces the header "+" flow (e.g. the review flow's tambah action
+  /// sheet). Null keeps the default add-sheet behavior.
+  final VoidCallback? onAddOverride;
+
+  /// Optional copy overrides for the long-press confirm — see
+  /// ExperienceListForm.
+  final String? removeConfirmTitle;
+  final String? removeConfirmAction;
+
+  /// Fired after a removal is actually applied (see ExperienceListForm).
+  final VoidCallback? onRemoveConfirmed;
 
   const CertificationListForm({
     super.key,
     required this.certifications,
     required this.onChanged,
+    this.onAddOverride,
+    this.removeConfirmTitle,
+    this.removeConfirmAction,
+    this.onRemoveConfirmed,
   });
 
   void _editCertification(
@@ -53,111 +77,57 @@ class CertificationListForm extends StatelessWidget {
     }
   }
 
-  void _removeCertification(BuildContext context, int index) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.confirmDelete),
-        content: Text(AppLocalizations.of(context)!.deleteConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              AppLocalizations.of(context)!.delete,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _removeCertification(BuildContext context, int index) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: removeConfirmTitle ?? l10n.cleverDeleteCertificationTitle,
+      message: certifications[index].name,
+      confirmLabel: removeConfirmAction ?? l10n.cleverConfirmDelete,
     );
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true) {
-      final newList = List<Certification>.from(certifications);
-      newList.removeAt(index);
-      onChanged(newList);
-    }
+    final newList = List<Certification>.from(certifications);
+    newList.removeAt(index);
+    onChanged(newList);
+    onRemoveConfirmed?.call();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton.icon(
-              onPressed: () => _editCertification(context),
-              icon: Icon(
-                Icons.add,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              label: Text(
-                AppLocalizations.of(context)!.add,
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-          ],
+        CleverListHeader(
+          surface: CleverEntrySurface.canvas,
+          onAdd: onAddOverride ?? () => _editCertification(context),
         ),
+        const SizedBox(height: CleverSpacing.space16),
         if (certifications.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              AppLocalizations.of(context)!.noCertifications,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          Text(
+            l10n.noCertifications,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textSecondary,
             ),
-          ),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: certifications.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final cert = certifications[index];
-            return Card(
-              margin: EdgeInsets.zero,
-              color: Theme.of(context).cardTheme.color,
-              child: ListTile(
-                title: Text(
-                  cert.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                subtitle: Text(
-                  '${cert.issuer} • ${cert.date.year}',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                trailing: IconButton(
-                  icon: Icon(
-                    Icons.delete_outline,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: () => _removeCertification(context, index),
-                ),
+          )
+        else
+          CleverEntryColumn(
+            itemCount: certifications.length,
+            surface: CleverEntrySurface.canvas,
+            rowBuilder: (index) {
+              final cert = certifications[index];
+              return CleverEntryRow(
+                surface: CleverEntrySurface.canvas,
+                title: cert.name,
+                subtitle: '${cert.issuer} · ${cert.date.year}',
                 onTap: () =>
                     _editCertification(context, existing: cert, index: index),
-              ),
-            );
-          },
-        ),
+                onLongPress: () => _removeCertification(context, index),
+              );
+            },
+          ),
       ],
     );
   }

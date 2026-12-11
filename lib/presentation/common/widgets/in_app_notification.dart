@@ -1,29 +1,50 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../core/services/feedback_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
+
+/// Top-anchored in-app push notification banner matching Clever 2.0
+/// (`PushBannerCard`: Milk surface, Plum bell icon badge, subtle border/shadow,
+/// and swipe-up grabber handle).
 class InAppNotificationOverlay {
+  static OverlayEntry? _currentEntry;
+
   static void show(
     BuildContext context, {
     required String title,
     required String body,
   }) {
-    final overlayState = Overlay.of(context);
-    late OverlayEntry overlayEntry;
+    final overlayState = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlayState == null) return;
 
+    _currentEntry?.remove();
+    _currentEntry = null;
+
+    late OverlayEntry overlayEntry;
     overlayEntry = OverlayEntry(
       builder: (context) => _InAppNotificationWidget(
         title: title,
         body: body,
-        onDismiss: () => overlayEntry.remove(),
+        onDismiss: () {
+          if (overlayEntry.mounted) {
+            overlayEntry.remove();
+          }
+          if (_currentEntry == overlayEntry) {
+            _currentEntry = null;
+          }
+        },
       ),
     );
 
+    _currentEntry = overlayEntry;
     overlayState.insert(overlayEntry);
-
-    Future.delayed(const Duration(seconds: 4), () {
-      if (overlayEntry.mounted) {
-        overlayEntry.remove();
-      }
-    });
+    CleverFeedback.notification();
   }
 }
 
@@ -45,106 +66,182 @@ class _InAppNotificationWidget extends StatefulWidget {
 
 class _InAppNotificationWidgetState extends State<_InAppNotificationWidget>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _offsetAnimation;
+  late final AnimationController _controller;
+  late final Animation<Offset> _offsetAnimation;
+  Timer? _autoDismissTimer;
+  bool _isDismissed = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: CleverMotion.sheet,
+      reverseDuration: const Duration(milliseconds: 220),
       vsync: this,
     );
 
-    _offsetAnimation = Tween<Offset>(
-      begin: const Offset(0.0, -1.5),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _offsetAnimation =
+        Tween<Offset>(begin: const Offset(0.0, -1.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: CleverMotion.easeOut,
+            reverseCurve: CleverMotion.exitCurve,
+          ),
+        );
 
     _controller.forward();
+    _autoDismissTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) {
+        _dismiss();
+      }
+    });
+  }
+
+  Future<void> _dismiss() async {
+    if (_isDismissed) return;
+    _isDismissed = true;
+    _autoDismissTimer?.cancel();
+    if (mounted) {
+      await _controller.reverse();
+    }
+    widget.onDismiss();
   }
 
   @override
   void dispose() {
+    _autoDismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Positioned(
-      top: MediaQuery.of(context).padding.top + 10,
-      left: 16,
-      right: 16,
-      child: SlideTransition(
-        position: _offsetAnimation,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: widget.onDismiss,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surface.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.1),
+      top: MediaQuery.paddingOf(context).top + 12,
+      left: 20,
+      right: 20,
+      child: Material(
+        color: Colors.transparent,
+        child: Dismissible(
+          key: UniqueKey(),
+          direction: DismissDirection.up,
+          onDismissed: (_) {
+            if (_isDismissed) return;
+            _isDismissed = true;
+            _autoDismissTimer?.cancel();
+            widget.onDismiss();
+          },
+          child: SlideTransition(
+            position: _offsetAnimation,
+            child: GestureDetector(
+              onTap: _dismiss,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: CleverColors.borderSubtle,
+                    width: CleverStrokes.hairline,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: CleverColors.surfaceInverse.withValues(
+                        alpha: 0.08,
+                      ),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).shadowColor.withValues(alpha: 0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.notifications_active,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 14,
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: CleverColors.bgAi,
+                            borderRadius: BorderRadius.circular(
+                              CleverRadius.icon,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.notifications_none_rounded,
+                            color: CleverColors.textOnInverse,
+                            size: 20,
                           ),
                         ),
-                        Text(
-                          widget.body,
-                          style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontSize: 12,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      widget.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 13.5,
+                                        height: 18 / 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: CleverColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    l10n?.justNow ?? 'baru saja',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      height: 14 / 11,
+                                      fontWeight: FontWeight.w400,
+                                      color: CleverColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (widget.body.trim().isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  widget.body,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    height: 17 / 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: CleverColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 32,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: CleverColors.surfaceInverse.withValues(
+                          alpha: 0.18,
+                        ),
+                        borderRadius: BorderRadius.circular(CleverRadius.chip),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

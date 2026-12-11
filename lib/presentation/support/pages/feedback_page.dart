@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../common/widgets/custom_text_form_field.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_pill.dart';
+import '../../common/widgets/clever/clever_text_field.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/success_bottom_sheet.dart';
 import '../../../core/services/analytics_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../core/config/api_config.dart';
+import '../../../core/utils/custom_snackbar.dart';
 
 class FeedbackPage extends StatefulWidget {
   const FeedbackPage({super.key});
@@ -43,39 +50,50 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
     setState(() => _isLoading = true);
 
-    await Future.delayed(const Duration(seconds: 1));
-
+    var submitted = false;
     try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/feedback'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'type': _feedbackType,
-          'message': _msgController.text,
-          'contact': _contactController.text,
-        }),
-      );
+      final response = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/feedback'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'type': _feedbackType,
+              'message': _msgController.text.trim(),
+              'contact': _contactController.text.trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
-      if (response.statusCode != 200 && response.statusCode != 201) {
+      submitted = response.statusCode == 200 || response.statusCode == 201;
+      if (!submitted) {
         debugPrint('Feedback API Error: ${response.statusCode}');
       }
     } catch (e) {
       debugPrint('Feedback Network Error: $e');
     }
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (!submitted) {
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.errorGeneric,
+      );
+      return;
+    }
+
     AnalyticsService().trackEvent(
       'feedback_sent',
       properties: {'type': _feedbackType},
     );
 
-    if (mounted) {
-      setState(() => _isLoading = false);
-      SuccessBottomSheet.show(
-        context: context,
-        title: AppLocalizations.of(context)!.thankYou,
-        message: AppLocalizations.of(context)!.feedbackThanksMessage,
-        onConfirm: () => Navigator.pop(context),
-      );
-    }
+    SuccessBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context)!.thankYou,
+      message: AppLocalizations.of(context)!.feedbackThanksMessage,
+      onConfirm: () => Navigator.pop(context),
+    );
   }
 
   @override
@@ -87,139 +105,91 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.sendFeedback),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.howCanWeHelp,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+    return CleverPageScaffold(
+      title: l10n.sendFeedback,
+      showBack: true,
+      scrollable: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.howCanWeHelp,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
             ),
-            const SizedBox(height: 8),
-            Text(
-              AppLocalizations.of(context)!.feedbackSubtitle,
-              style: textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+          ),
+          const SizedBox(height: CleverSpacing.space8),
+          Text(
+            l10n.feedbackSubtitle,
+            style: CleverTypography.body.copyWith(
+              color: CleverColors.textSecondary,
             ),
-            const SizedBox(height: 32),
-
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          Text(
+            l10n.category,
+            style: CleverTypography.bodyStrong.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space12),
+          Wrap(
+            spacing: CleverSpacing.space8,
+            runSpacing: CleverSpacing.space8,
+            children: _types
+                .map(
+                  (type) => CleverPill(
+                    label: type,
+                    selected: _feedbackType == type,
+                    dense: true,
+                    onTap: () => setState(() => _feedbackType = type),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: CleverSpacing.space24),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: CleverColors.surfaceSelected,
+              borderRadius: BorderRadius.circular(CleverRadius.card),
+            ),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CleverTextField(
+                    controller: _msgController,
+                    hintText: l10n.messageDetail,
+                    surface: CleverFieldSurface.raised,
+                    maxLines: 5,
+                    validator: (v) =>
+                        (v == null || v.trim().length < 5)
+                        ? l10n.writeSomething
+                        : null,
+                  ),
+                  const SizedBox(height: CleverSpacing.space16),
+                  CleverTextField(
+                    controller: _contactController,
+                    hintText: l10n.contactHint,
+                    surface: CleverFieldSurface.raised,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: CleverSpacing.space24),
+                  CleverButton(
+                    label: l10n.sendFeedback,
+                    busy: _isLoading,
+                    onTap: _isLoading ? null : _submit,
                   ),
                 ],
               ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.category,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: colorScheme.outlineVariant),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: _feedbackType,
-                          isExpanded: true,
-                          dropdownColor: colorScheme.surfaceContainerHigh,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: colorScheme.onSurface,
-                          ),
-                          items: _types
-                              .map(
-                                (e) =>
-                                    DropdownMenuItem(value: e, child: Text(e)),
-                              )
-                              .toList(),
-                          onChanged: (val) =>
-                              setState(() => _feedbackType = val!),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    CustomTextFormField(
-                      controller: _msgController,
-                      labelText: AppLocalizations.of(context)!.messageDetail,
-                      maxLines: 5,
-                      validator: (v) => v!.isEmpty
-                          ? AppLocalizations.of(context)!.writeSomething
-                          : null,
-                    ),
-                    const SizedBox(height: 24),
-
-                    CustomTextFormField(
-                      controller: _contactController,
-                      labelText: AppLocalizations.of(context)!.contactOptional,
-                      hintText: AppLocalizations.of(context)!.contactHint,
-                    ),
-
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: _isLoading
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: colorScheme.onPrimary,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                AppLocalizations.of(context)!.sendFeedback,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

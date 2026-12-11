@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/user_profile.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../common/widgets/notification_bell_button.dart';
+import '../../common/widgets/profile_avatar.dart';
 import '../providers/profile_provider.dart';
+import '../providers/profile_sync_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../widgets/import_cv_button.dart';
 import '../models/profile_section_data.dart';
@@ -13,13 +17,19 @@ import '../../../core/utils/custom_snackbar.dart';
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
-  void _handleImportSuccess(
+  Future<void> _handleImportSuccess(
     BuildContext context,
     WidgetRef ref,
     UserProfile importedProfile,
-  ) {
-    ref.read(profileControllerProvider.notifier).importProfile(importedProfile);
+  ) async {
+    await ref
+        .read(masterProfileProvider.notifier)
+        .mergeProfile(importedProfile);
+    unawaited(
+      ref.read(profileSyncProvider).syncProfileNow().catchError((_) {}),
+    );
 
+    if (!context.mounted) return;
     CustomSnackBar.showSuccess(
       context,
       AppLocalizations.of(context)!.importSuccessMessage(
@@ -36,69 +46,35 @@ class ProfilePage extends ConsumerWidget {
     final profileState = ref.watch(profileControllerProvider);
     final currentProfile = profileState.currentProfile;
 
-    final sections = [
-      ProfileSectionData(
-        title: l10n.personalInfo,
-        icon: Icons.person_outline,
-        bgColor: AppColors.vibrantPurple,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.skills,
-        icon: Icons.code,
-        bgColor: AppColors.vibrantBlue,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.educationHistory,
-        icon: Icons.school_outlined,
-        bgColor: AppColors.vibrantBlack,
-        textColor: Colors.white,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.certifications,
-        icon: Icons.card_membership,
-        bgColor: AppColors.vibrantGreen,
-        textColor: Colors.black,
-        iconBgColor: Colors.white,
-        iconColor: Colors.black,
-        child: const SizedBox.shrink(),
-      ),
-      ProfileSectionData(
-        title: l10n.experience,
-        icon: Icons.work_outline,
-        bgColor: AppColors.vibrantYellow,
-        textColor: Colors.black,
-        iconBgColor: Colors.black,
-        iconColor: Colors.white,
-        child: const SizedBox.shrink(),
-      ),
-    ];
+    final sections = ProfileSectionData.allSections(l10n);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: SafeArea(
         bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 8),
+                      // TopNav replacement: bell + avatar (the old shell bar
+                      // is retired; Profile Settings owns account actions).
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            NotificationBellButton(
+                              color: CleverColors.textPrimary,
+                            ),
+                            ProfileAvatar(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0),
                         child: ImportCVButton(
@@ -114,18 +90,14 @@ class ProfilePage extends ConsumerWidget {
                       Expanded(
                         child: ProfileStackedSections(
                           sections: sections,
-                          skillsCount: currentProfile.skills.length,
-                          skillsLabel: l10n.skills,
                           experienceCount: currentProfile.experience.length,
                           experienceLabel: l10n.experience,
                         ),
                       ),
                     ],
-                  ),
-                ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

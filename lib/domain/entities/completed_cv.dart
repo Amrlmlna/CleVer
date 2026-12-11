@@ -32,6 +32,19 @@ class CompletedCV {
     'generatedAt': generatedAt.toIso8601String(),
   };
 
+  static DateTime _parseDateTime(dynamic raw) {
+    if (raw is String) {
+      return DateTime.tryParse(raw) ?? DateTime.now();
+    }
+    if (raw is Map) {
+      final secs = raw['_seconds'] ?? raw['seconds'];
+      if (secs is num) {
+        return DateTime.fromMillisecondsSinceEpoch((secs * 1000).round());
+      }
+    }
+    return DateTime.now();
+  }
+
   factory CompletedCV.fromJson(Map<String, dynamic> json) => CompletedCV(
     id: json['id']?.toString() ?? '',
     jobTitle: json['jobTitle']?.toString() ?? '',
@@ -40,9 +53,7 @@ class CompletedCV {
     remotePdfUrl: json['remotePdfUrl']?.toString(),
     remotePath: json['remotePath']?.toString(),
     thumbnailPath: json['thumbnailPath']?.toString(),
-    generatedAt: json['generatedAt'] != null
-        ? DateTime.tryParse(json['generatedAt'].toString()) ?? DateTime.now()
-        : DateTime.now(),
+    generatedAt: _parseDateTime(json['generatedAt']),
   );
 
   CompletedCV copyWith({

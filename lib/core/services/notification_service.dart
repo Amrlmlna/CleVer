@@ -1,28 +1,86 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/datasources/remote_library_datasource.dart';
 import 'notification_controller.dart';
 
+typedef NotificationChannelConfig = ({
+  String cvChannelName,
+  String cvChannelDesc,
+  String generalChannelName,
+  String generalChannelDesc,
+});
+
 class NotificationService {
+  static StreamSubscription<User?>? _authSub;
+  static bool _isInitialized = false;
+  static NotificationChannelConfig? _pendingChannelLocalization;
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _isInitialized = false;
+    _pendingChannelLocalization = null;
+  }
+
+  @visibleForTesting
+  static NotificationChannelConfig resolveChannelConfig({
+    String? cvChannelName,
+    String? cvChannelDesc,
+    String? generalChannelName,
+    String? generalChannelDesc,
+  }) {
+    final pending = _pendingChannelLocalization;
+    return (
+      cvChannelName: cvChannelName ?? pending?.cvChannelName ?? 'CV Generation',
+      cvChannelDesc:
+          cvChannelDesc ??
+          pending?.cvChannelDesc ??
+          'Notifications for CV generation updates',
+      generalChannelName:
+          generalChannelName ?? pending?.generalChannelName ?? 'General Alerts',
+      generalChannelDesc:
+          generalChannelDesc ??
+          pending?.generalChannelDesc ??
+          'General app notifications',
+    );
+  }
+
+  static Future<void> syncFcmToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      await _saveFcmToken(token);
+    } catch (e) {
+      debugPrint('Failed to sync FCM token: $e');
+    }
+  }
+
   static Future<void> init({
     String? cvChannelName,
     String? cvChannelDesc,
     String? generalChannelName,
     String? generalChannelDesc,
   }) async {
+    final pendingAtStart = _pendingChannelLocalization;
+    final config = resolveChannelConfig(
+      cvChannelName: cvChannelName,
+      cvChannelDesc: cvChannelDesc,
+      generalChannelName: generalChannelName,
+      generalChannelDesc: generalChannelDesc,
+    );
+
     await AwesomeNotifications().initialize(
       'resource://drawable/notification_icon',
       [
         NotificationChannel(
           channelKey: 'cv_generation',
-          channelName: cvChannelName ?? 'CV Generation',
-          channelDescription:
-              cvChannelDesc ?? 'Notifications for CV generation updates',
-          defaultColor: const Color(0xFF000000),
+          channelName: config.cvChannelName,
+          channelDescription: config.cvChannelDesc,
+          defaultColor: const Color(0xFF282B4A),
           importance: NotificationImportance.High,
           channelShowBadge: true,
           onlyAlertOnce: true,
@@ -31,16 +89,22 @@ class NotificationService {
         ),
         NotificationChannel(
           channelKey: 'general_alerts',
-          channelName: generalChannelName ?? 'General Alerts',
-          channelDescription: generalChannelDesc ?? 'General app notifications',
-          defaultColor: const Color(0xFF000000),
+          channelName: config.generalChannelName,
+          channelDescription: config.generalChannelDesc,
+          defaultColor: const Color(0xFF282B4A),
           importance: NotificationImportance.Default,
           channelShowBadge: true,
           playSound: true,
         ),
       ],
-      debug: true,
+      debug: kDebugMode,
     );
+    _isInitialized = true;
+
+    final latest = _pendingChannelLocalization;
+    if (latest != null && latest != pendingAtStart) {
+      await _applyChannelLocalization(latest);
+    }
 
     await AwesomeNotifications().setListeners(
       onActionReceivedMethod: NotificationController.onActionReceivedMethod,
@@ -61,12 +125,26 @@ class NotificationService {
     required String generalChannelName,
     required String generalChannelDesc,
   }) async {
+    final config = (
+      cvChannelName: cvChannelName,
+      cvChannelDesc: cvChannelDesc,
+      generalChannelName: generalChannelName,
+      generalChannelDesc: generalChannelDesc,
+    );
+    _pendingChannelLocalization = config;
+    if (!_isInitialized) return;
+    await _applyChannelLocalization(config);
+  }
+
+  static Future<void> _applyChannelLocalization(
+    NotificationChannelConfig config,
+  ) async {
     await AwesomeNotifications().setChannel(
       NotificationChannel(
         channelKey: 'cv_generation',
-        channelName: cvChannelName,
-        channelDescription: cvChannelDesc,
-        defaultColor: const Color(0xFF000000),
+        channelName: config.cvChannelName,
+        channelDescription: config.cvChannelDesc,
+        defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.High,
         channelShowBadge: true,
         onlyAlertOnce: true,
@@ -77,9 +155,9 @@ class NotificationService {
     await AwesomeNotifications().setChannel(
       NotificationChannel(
         channelKey: 'general_alerts',
-        channelName: generalChannelName,
-        channelDescription: generalChannelDesc,
-        defaultColor: const Color(0xFF000000),
+        channelName: config.generalChannelName,
+        channelDescription: config.generalChannelDesc,
+        defaultColor: const Color(0xFF282B4A),
         importance: NotificationImportance.Default,
         channelShowBadge: true,
         playSound: true,
@@ -105,6 +183,14 @@ class NotificationService {
 
     // Listen for token refresh (tokens can rotate periodically)
     messaging.onTokenRefresh.listen(_saveFcmToken);
+
+    // Sync token as soon as a user signs in (covers brand-new first session)
+    await _authSub?.cancel();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) {
+        unawaited(syncFcmToken());
+      }
+    });
 
     // Check if the app was opened via a notification when it was terminated
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
@@ -137,22 +223,19 @@ class NotificationService {
     });
   }
 
-  /// Saves the FCM token to Firestore under users/{uid}/fcmToken.
-  /// This allows Firebase Console to send targeted or broadcast notifications.
+  /// Saves the FCM token via the backend (Stage 0 — replaces the direct
+  /// Firestore write). The backend merges it into users/{uid}, so the Firebase
+  /// Console can still send targeted or broadcast notifications.
   static Future<void> _saveFcmToken(String? token) async {
     if (token == null) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('users').doc(uid).set(
-        {
-          'fcmToken': token,
-          'fcmUpdatedAt': FieldValue.serverTimestamp(),
-          'platform': Platform.operatingSystem,
-        },
-        SetOptions(merge: true), // never overwrites other user fields
+      await RemoteLibraryDataSource().updateFcmToken(
+        token: token,
+        platform: Platform.operatingSystem,
       );
-      debugPrint('FCM token saved to Firestore for user $uid');
+      debugPrint('FCM token saved for user $uid');
     } catch (e) {
       debugPrint('Failed to save FCM token: $e');
     }
@@ -172,7 +255,7 @@ class NotificationService {
             channelKey: 'general_alerts',
             channelName: 'General Alerts',
             channelDescription: 'General app notifications',
-            defaultColor: const Color(0xFF000000),
+            defaultColor: const Color(0xFF282B4A),
             importance: NotificationImportance.High,
             channelShowBadge: true,
             playSound: true,

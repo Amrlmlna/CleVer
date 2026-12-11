@@ -1,7 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_motion.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../domain/entities/cv_template.dart';
-import './locked_overlay.dart';
+import 'locked_overlay.dart';
 
 class TemplateGridItem extends StatelessWidget {
   final CVTemplate template;
@@ -17,164 +23,150 @@ class TemplateGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final isEffectivelySelected = isSelected && !template.isLocked;
+    final innerRadius = isEffectivelySelected
+        ? CleverRadius.card - 3
+        : CleverRadius.card - 1;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: isSelected ? const EdgeInsets.all(4) : EdgeInsets.zero,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? (template.isPremium ? null : colorScheme.primary)
-                    : Colors.transparent,
-                gradient: isSelected && template.isPremium
-                    ? const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF000000),
-                          Color(0xFF0D1B2A),
-                          Color(0xFFD4AF37),
-                        ],
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(0),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: colorScheme.shadow.withValues(alpha: 0.2),
-                          blurRadius: 15,
-                          offset: const Offset(0, 10),
-                        ),
-                      ]
-                    : [],
-              ),
-              child: Container(
+    return TapFeedback.scale(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: AnimatedContainer(
+                duration: CleverMotion.transition,
+                curve: CleverMotion.transitionCurve,
+                padding: EdgeInsets.all(isEffectivelySelected ? 3 : 0),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(0),
+                  color: isEffectivelySelected
+                      ? CleverColors.surfaceInverse
+                      : (template.isLocked
+                            ? CleverColors.surfaceSelected
+                            : CleverColors.surfaceRaised),
+                  borderRadius: BorderRadius.circular(CleverRadius.card),
+                  border: Border.all(
+                    color: isEffectivelySelected
+                        ? CleverColors.surfaceInverse
+                        : CleverColors.borderSubtle,
+                    width: isEffectivelySelected
+                        ? 1.5
+                        : CleverStrokes.hairline,
+                  ),
+                  boxShadow: isEffectivelySelected
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x1A282B4A),
+                            blurRadius: 14,
+                            offset: Offset(0, 6),
+                          ),
+                        ]
+                      : null,
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: template.thumbnailUrl,
-                      cacheKey: template.id,
-                      fit: BoxFit.cover,
-                      memCacheHeight: 600,
-                      maxHeightDiskCache: 800,
-                      fadeInDuration: const Duration(milliseconds: 200),
-                      placeholder: (context, url) => Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colorScheme.primary,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(innerRadius),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl: template.thumbnailUrl,
+                        cacheKey: template.id,
+                        fit: BoxFit.cover,
+                        memCacheHeight: 600,
+                        maxHeightDiskCache: 800,
+                        fadeInDuration: const Duration(milliseconds: 200),
+                        placeholder: (context, url) => const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: CleverColors.surfaceSelected,
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: CleverColors.surfaceSelected,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.description_outlined,
+                              color: CleverColors.textSecondary,
+                              size: 24,
+                            ),
+                          ),
                         ),
                       ),
-                      errorWidget: (context, url, error) => Center(
-                        child: Icon(
-                          Icons.error_outline,
-                          color: colorScheme.error.withValues(alpha: 0.5),
+                      if (template.isLocked) const LockedOverlay(),
+                      if (isEffectivelySelected)
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: const BoxDecoration(
+                              color: CleverColors.surfaceInverse,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              size: 13,
+                              color: CleverColors.textOnDark,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    if (template.supportsPhoto)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: _PhotoIconBadge(colorScheme: colorScheme),
-                      ),
-                    if (template.isLocked)
-                      LockedOverlay(isPremium: template.isPremium),
-                  ],
+                      if (template.supportsPhoto)
+                        const Positioned(
+                          bottom: 10,
+                          right: 10,
+                          child: _PhotoIconBadge(),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _TemplateNameLabel(
-            template: template,
-            isSelected: isSelected,
-            textTheme: textTheme,
-            colorScheme: colorScheme,
-          ),
-        ],
+            const SizedBox(height: 10),
+            Text(
+              template.name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: CleverTypography.labelWeight(
+                isEffectivelySelected ? FontWeight.w600 : FontWeight.w500,
+              ).copyWith(
+                color: template.isLocked
+                    ? CleverColors.textSecondary
+                    : CleverColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _PhotoIconBadge extends StatelessWidget {
-  const _PhotoIconBadge({required this.colorScheme});
-
-  final ColorScheme colorScheme;
+  const _PhotoIconBadge();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      width: 22,
+      height: 22,
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.9),
+        color: CleverColors.bgCanvas,
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
-            blurRadius: 4,
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.add_a_photo_outlined,
-        size: 10,
-        color: colorScheme.onSurface,
-      ),
-    );
-  }
-}
-
-class _TemplateNameLabel extends StatelessWidget {
-  const _TemplateNameLabel({
-    required this.template,
-    required this.isSelected,
-    required this.textTheme,
-    required this.colorScheme,
-  });
-
-  final CVTemplate template;
-  final bool isSelected;
-  final TextTheme textTheme;
-  final ColorScheme colorScheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            template.name.toUpperCase(),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-              color: isSelected
-                  ? colorScheme.onSurface
-                  : colorScheme.onSurfaceVariant,
-              letterSpacing: 1.0,
-            ),
-          ),
+        border: Border.all(
+          color: CleverColors.borderSubtle,
+          width: CleverStrokes.hairline,
         ),
-        if (template.isPremium) ...[
-          const SizedBox(width: 4),
-          const Icon(Icons.star_rounded, size: 10, color: Color(0xFFD4AF37)),
-        ],
-      ],
+      ),
+      child: const Icon(
+        Icons.photo_camera_outlined,
+        size: 11,
+        color: CleverColors.textPrimary,
+      ),
     );
   }
 }

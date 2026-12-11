@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 import '../../core/config/api_config.dart';
+import 'remote_cv_datasource.dart';
 
 class RemoteUserDataSource {
   final http.Client _httpClient;
@@ -22,10 +23,7 @@ class RemoteUserDataSource {
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
-      throw http.ClientException(
-        'Failed to delete account: ${response.statusCode}',
-        response.request?.url,
-      );
+      throw ApiException(response.statusCode, responseBody: response.body);
     }
   }
 }

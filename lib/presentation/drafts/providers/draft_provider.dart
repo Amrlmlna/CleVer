@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/cv_data.dart';
 import '../../../domain/repositories/draft_repository.dart';
@@ -5,6 +6,7 @@ import '../../../data/repositories/draft_repository_impl.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/datasources/local_draft_datasource.dart';
+import 'draft_sync_provider.dart';
 
 final localDraftDataSourceProvider = Provider<LocalDraftDataSource>((ref) {
   return LocalDraftDataSource();
@@ -19,6 +21,10 @@ final draftsProvider = AsyncNotifierProvider<DraftsNotifier, List<CVData>>(
   DraftsNotifier.new,
 );
 
+/// Optional one-shot tab index requested before navigating to DraftsPage
+/// (0 = drafts, 1 = generated PDFs). Consumed once by DraftsPage.
+final draftsPendingTabProvider = StateProvider<int?>((ref) => null);
+
 class DraftsNotifier extends AsyncNotifier<List<CVData>> {
   late final DraftRepository _repository;
 
@@ -32,6 +38,7 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await _repository.saveDraft(cv);
+      unawaited(ref.read(draftSyncProvider).syncDraftNow(cv));
       return _repository.getDrafts();
     });
   }
@@ -52,14 +59,13 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     });
   }
 
-  Future<void> deleteDraftsByJobTitle(String jobTitle) async {
+  Future<void> deleteDraftsByIds(Iterable<String> ids) async {
+    final targetIds = ids.toSet();
+    if (targetIds.isEmpty) return;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final drafts = await _repository.getDrafts();
-      for (final draft in drafts) {
-        if (draft.jobTitle == jobTitle) {
-          await _repository.deleteDraft(draft.id);
-        }
+      for (final id in targetIds) {
+        await _repository.deleteDraft(id);
       }
       return _repository.getDrafts();
     });
@@ -83,7 +89,10 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
       styleId: creationState.selectedStyle,
       createdAt: DateTime.now(),
       jobTitle: creationState.jobInput!.jobTitle,
+      company: creationState.jobInput!.company,
       jobDescription: creationState.jobInput!.jobDescription ?? '',
+      contentLocale: creationState.contentLocale,
+      analysis: creationState.analysis,
     );
 
     await saveDraft(cvData);
@@ -92,5 +101,10 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
   Future<void> refresh() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _repository.getDrafts());
+  }
+
+  Future<void> clearAll() async {
+    await ref.read(draftRepositoryProvider).saveAllDrafts([]);
+    state = const AsyncData([]);
   }
 }

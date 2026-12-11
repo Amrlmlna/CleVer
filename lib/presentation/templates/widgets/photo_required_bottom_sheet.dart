@@ -1,5 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 
 class PhotoRequiredBottomSheet extends StatelessWidget {
   const PhotoRequiredBottomSheet({super.key});
@@ -10,6 +17,7 @@ class PhotoRequiredBottomSheet extends StatelessWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: CleverColors.scrim,
       builder: (context) => const PhotoRequiredBottomSheet(),
     );
   }
@@ -17,113 +25,79 @@ class PhotoRequiredBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        24,
-        16,
-        24,
-        MediaQuery.of(context).padding.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
+    return CleverSheet(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          CleverSpacing.space24,
+          CleverSpacing.space16,
+          CleverSpacing.space24,
+          MediaQuery.paddingOf(context).bottom + CleverSpacing.space24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CleverSheetHeader(),
+            const SizedBox(height: 20),
+            Container(
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                color: colorScheme.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
+                color: CleverColors.surfaceField,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(
+                Icons.camera_alt_outlined,
+                color: CleverColors.textPrimary,
+                size: 28,
               ),
             ),
-          ),
-          const SizedBox(height: 32),
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer,
-              shape: BoxShape.circle,
+            const SizedBox(height: 20),
+            Text(
+              l10n.templateRequiresPhoto,
+              style: CleverTypography.h3.copyWith(
+                color: CleverColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
             ),
-            child: Icon(
-              Icons.add_a_photo_rounded,
-              color: colorScheme.onPrimaryContainer,
-              size: 30,
+            const SizedBox(height: 8),
+            Text(
+              l10n.templateRequiresPhotoDesc,
+              style: CleverTypography.bodySm.copyWith(
+                color: CleverColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l10n.templateRequiresPhoto,
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
+            const SizedBox(height: 24),
+            CleverButton(
+              label: l10n.uploadPhoto,
+              onTap: () => Navigator.pop(context, 'upload'),
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.templateRequiresPhotoDesc,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(context, 'upload'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colorScheme.onSurface,
-                foregroundColor: colorScheme.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, 'switch'),
+                style: TextButton.styleFrom(
+                  backgroundColor: CleverColors.surfaceSelected,
+                  foregroundColor: CleverColors.textPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(CleverRadius.button),
+                  ),
                 ),
-                elevation: 0,
-              ),
-              child: Text(
-                l10n.uploadPhoto.toUpperCase(),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  letterSpacing: 1.0,
+                child: Text(
+                  l10n.useStyleWithoutPhoto,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: CleverColors.textPrimary,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: TextButton(
-              onPressed: () => Navigator.pop(context, 'switch'),
-              style: TextButton.styleFrom(
-                foregroundColor: colorScheme.onSurfaceVariant,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                l10n.useStyleWithoutPhoto.toUpperCase(),
-                style: TextStyle(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

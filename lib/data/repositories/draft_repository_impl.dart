@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/cv_data.dart';
 import '../../domain/repositories/draft_repository.dart';
 import '../datasources/local_draft_datasource.dart';
@@ -37,7 +38,16 @@ class DraftRepositoryImpl implements DraftRepository {
   Future<List<CVData>> getDrafts() async {
     try {
       final data = await localDataSource.getDrafts();
-      return data.map((e) => CVData.fromJson(e)).toList();
+      final drafts = <CVData>[];
+      for (final item in data) {
+        if (item is! Map) continue;
+        try {
+          drafts.add(CVData.fromJson(Map<String, dynamic>.from(item)));
+        } catch (e) {
+          debugPrint('[DraftRepositoryImpl] Skipping malformed local draft ${item['id']}: $e');
+        }
+      }
+      return drafts;
     } catch (e) {
       return [];
     }

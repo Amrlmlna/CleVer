@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 
 class FAQItem extends StatelessWidget {
   final String question;
@@ -8,38 +11,30 @@ class FAQItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: CleverSpacing.space12),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.05),
-            offset: const Offset(0, 4),
-            blurRadius: 10,
-          ),
-        ],
+        color: CleverColors.surfaceSelected,
+        borderRadius: BorderRadius.circular(CleverRadius.card),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          iconColor: colorScheme.onSurface,
-          collapsedIconColor: colorScheme.onSurfaceVariant,
+          iconColor: CleverColors.textPrimary,
+          collapsedIconColor: CleverColors.textPrimary,
           title: Text(
             question,
-            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            style: CleverTypography.bodyStrong.copyWith(
+              color: CleverColors.textPrimary,
+            ),
           ),
-          childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
             Text(
               answer,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              style: CleverTypography.bodySm.copyWith(
+                color: CleverColors.textSecondary,
                 height: 1.6,
               ),
             ),

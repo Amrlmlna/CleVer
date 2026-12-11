@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+
+import '../../../common/widgets/clever/clever_text_field.dart';
 
 class SummarySection extends StatelessWidget {
   final TextEditingController controller;
@@ -8,31 +10,16 @@ class SummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
+        CleverTextField(
           controller: controller,
+          hintText: l10n.summaryHint,
+          surface: CleverFieldSurface.outline,
           maxLines: 5,
-          decoration: InputDecoration(
-            hintText: AppLocalizations.of(context)!.summaryHint,
-            filled: true,
-            fillColor: colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.3,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return AppLocalizations.of(context)!.summaryEmpty;
-            }
-            return null;
-          },
         ),
       ],
     );

@@ -7,6 +7,8 @@ class WalletTransaction extends Equatable {
   final String? source;
   final String? description;
   final String? productDisplayName;
+  final String? productId;
+  final String? eventType;
   final DateTime timestamp;
   final DateTime? expiryDate;
   final String? status;
@@ -18,6 +20,8 @@ class WalletTransaction extends Equatable {
     this.source,
     this.description,
     this.productDisplayName,
+    this.productId,
+    this.eventType,
     required this.timestamp,
     this.expiryDate,
     this.status,
@@ -54,6 +58,8 @@ class WalletTransaction extends Equatable {
       source: json['source'] as String?,
       description: json['description'] as String?,
       productDisplayName: json['productDisplayName'] as String?,
+      productId: json['productId'] as String?,
+      eventType: json['eventType'] as String?,
       timestamp: parseTimestamp(json['timestamp']),
       expiryDate: parseOptionalTimestamp(json['expiryDate']),
       status: json['status'] as String?,
@@ -68,6 +74,8 @@ class WalletTransaction extends Equatable {
     source,
     description,
     productDisplayName,
+    productId,
+    eventType,
     timestamp,
     expiryDate,
     status,

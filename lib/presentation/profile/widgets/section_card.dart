@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:clever/core/theme/clever/clever_colors.dart';
+import 'package:clever/core/theme/clever/clever_typography.dart';
 
+/// Career Bank section card: the colored stacked layer with the brush
+/// texture at 10% opacity (the same treatment as the home quick-action
+/// pills). Top corners only — the card overlaps the one below it.
 class ProfileSectionCard extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -60,24 +65,19 @@ class ProfileSectionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                          letterSpacing: -0.3,
-                        ),
+                        style: CleverTypography.h4.copyWith(color: textColor),
                       ),
                     ),
                     Container(
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: CleverColors.textOnInverse,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.arrow_outward_rounded,
-                        color: Colors.black,
+                        color: CleverColors.textPrimary,
                         size: 18,
                       ),
                     ),

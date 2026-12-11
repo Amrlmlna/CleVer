@@ -1,10 +1,12 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/user_profile.dart';
-import '../../../domain/utils/profile_merger.dart';
-import '../../auth/providers/auth_state_provider.dart';
 import './master_profile_provider.dart';
 import './profile_state.dart';
 import './profile_sync_provider.dart';
+
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 class ProfileController extends StateNotifier<ProfileState> {
   final Ref ref;
@@ -124,18 +126,30 @@ class ProfileController extends StateNotifier<ProfileState> {
     );
   }
 
-  void importProfile(UserProfile importedProfile) {
-    final mergedProfile = ProfileMerger.merge(
-      state.currentProfile,
-      importedProfile,
-      overwriteExisting: false,
+  /// Applies a freshly signed URL returned by background photo refresh without
+  /// falsely marking the form dirty, and persists it to masterProfileProvider.
+  void syncRefreshedPhoto(String photoUrl) {
+    final nextInitial = state.initialProfile?.copyWith(photoUrl: photoUrl);
+    final nextCurrent = state.currentProfile.copyWith(photoUrl: photoUrl);
+    state = state.copyWith(
+      initialProfile: nextInitial,
+      currentProfile: nextCurrent,
     );
 
-    state = state.copyWith(currentProfile: mergedProfile);
+    final master = ref.read(masterProfileProvider);
+    if (master != null && master.photoUrl != photoUrl) {
+      unawaited(
+        ref
+            .read(masterProfileProvider.notifier)
+            .saveProfile(master.copyWith(photoUrl: photoUrl)),
+      );
+    }
   }
 
   Future<bool> saveProfile() async {
-    if (state.currentProfile.fullName.isEmpty) {
+    final fullName = state.currentProfile.fullName.trim();
+    final email = state.currentProfile.email.trim();
+    if (fullName.isEmpty || !_emailPattern.hasMatch(email)) {
       return false;
     }
 
@@ -145,14 +159,19 @@ class ProfileController extends StateNotifier<ProfileState> {
           .read(masterProfileProvider.notifier)
           .saveProfile(state.currentProfile);
 
-      // Trigger immediate cloud sync after saving local master profile
-      await ref.read(profileSyncProvider).syncProfileNow();
-
       if (mounted) {
         state = state.copyWith(
           initialProfile: state.currentProfile,
           isSaving: false,
         );
+      }
+
+      // Sync immediately when possible; if offline or transient error occurs,
+      // local save is already committed and heartbeat will retry.
+      try {
+        await ref.read(profileSyncProvider).syncProfileNow();
+      } catch (e) {
+        debugPrint('[ProfileController] Cloud sync deferred: $e');
       }
       return true;
     } catch (e) {
@@ -163,44 +182,19 @@ class ProfileController extends StateNotifier<ProfileState> {
     }
   }
 
-  Future<void> deleteAccount({
-    required bool keepLocalData,
-    bool confirmSubscriptionLoss = false,
-  }) async {
-    state = state.copyWith(isSaving: true);
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .deleteAccount(confirmSubscriptionLoss: confirmSubscriptionLoss);
-
-      if (!keepLocalData) {
-        await ref.read(masterProfileProvider.notifier).clearProfile();
-      }
-
-      if (mounted) {
-        state = state.copyWith(
-          initialProfile: keepLocalData ? state.initialProfile : null,
-          currentProfile: keepLocalData
-              ? state.currentProfile
-              : const UserProfile(
-                  fullName: '',
-                  email: '',
-                  experience: [],
-                  education: [],
-                  skills: [],
-                  certifications: [],
-                ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        state = state.copyWith(isSaving: false);
-      }
-    }
-  }
-
   void discardChanges() {
-    state = state.copyWith(currentProfile: state.initialProfile);
+    state = state.copyWith(
+      currentProfile:
+          state.initialProfile ??
+          const UserProfile(
+            fullName: '',
+            email: '',
+            experience: [],
+            education: [],
+            skills: [],
+            certifications: [],
+          ),
+    );
   }
 }
 

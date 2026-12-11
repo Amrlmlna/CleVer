@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'job_input_hero_card.dart';
 import 'job_description_field.dart';
 import 'job_tailoring_options_section.dart';
 import 'job_output_language_selector.dart';
 
-class JobInputContent extends ConsumerStatefulWidget {
+/// The form body under the header: position/company fields, job detail,
+/// output language, tailoring options. The typewriter hint cycles through
+/// example positions until the user starts typing.
+class JobInputContent extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController titleController;
   final TextEditingController companyController;
@@ -22,17 +24,18 @@ class JobInputContent extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<JobInputContent> createState() => _JobInputContentState();
+  State<JobInputContent> createState() => _JobInputContentState();
 }
 
-class _JobInputContentState extends ConsumerState<JobInputContent> {
-  String _hintText = '';
+class _JobInputContentState extends State<JobInputContent> {
+  final ValueNotifier<String> _hintText = ValueNotifier<String>('');
   int _currentStringIndex = 0;
   int _charIndex = 0;
   bool _isDeleting = false;
   Timer? _typingTimer;
+  Timer? _pauseTimer;
 
-  final List<String> _jobExamples = [
+  static const List<String> _jobExamples = [
     'Barista',
     'Software Engineer',
     'Social Media Specialist',
@@ -44,73 +47,110 @@ class _JobInputContentState extends ConsumerState<JobInputContent> {
   @override
   void initState() {
     super.initState();
-    _startTypingAnimation();
+    widget.titleController.addListener(_syncTypingAnimation);
+    _syncTypingAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant JobInputContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.titleController != widget.titleController) {
+      oldWidget.titleController.removeListener(_syncTypingAnimation);
+      widget.titleController.addListener(_syncTypingAnimation);
+      _syncTypingAnimation();
+    }
   }
 
   @override
   void dispose() {
-    _typingTimer?.cancel();
+    widget.titleController.removeListener(_syncTypingAnimation);
+    _stopTypingAnimation();
+    _hintText.dispose();
     super.dispose();
   }
 
+  void _syncTypingAnimation() {
+    if (widget.titleController.text.isNotEmpty) {
+      _stopTypingAnimation();
+    } else if (_typingTimer == null && _pauseTimer == null) {
+      _startTypingAnimation();
+    }
+  }
+
+  void _stopTypingAnimation() {
+    _typingTimer?.cancel();
+    _typingTimer = null;
+    _pauseTimer?.cancel();
+    _pauseTimer = null;
+  }
+
   void _startTypingAnimation() {
+    _typingTimer?.cancel();
     _typingTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
-      if (!mounted) return;
+      if (!mounted || widget.titleController.text.isNotEmpty) {
+        _stopTypingAnimation();
+        return;
+      }
 
-      setState(() {
-        final currentString = _jobExamples[_currentStringIndex];
+      final currentString = _jobExamples[_currentStringIndex];
 
-        if (_isDeleting) {
-          if (_charIndex > 0) {
-            _charIndex--;
-          } else {
-            _isDeleting = false;
-            _currentStringIndex =
-                (_currentStringIndex + 1) % _jobExamples.length;
-          }
+      if (_isDeleting) {
+        if (_charIndex > 0) {
+          _charIndex--;
         } else {
-          if (_charIndex < currentString.length) {
-            _charIndex++;
-          } else {
+          _isDeleting = false;
+          _currentStringIndex =
+              (_currentStringIndex + 1) % _jobExamples.length;
+        }
+      } else {
+        if (_charIndex < currentString.length) {
+          _charIndex++;
+        } else {
+          _isDeleting = true;
+        }
+      }
+
+      if (_charIndex == currentString.length && !_isDeleting) {
+        _typingTimer?.cancel();
+        _typingTimer = null;
+        _pauseTimer?.cancel();
+        _pauseTimer = Timer(const Duration(seconds: 2), () {
+          _pauseTimer = null;
+          if (mounted && widget.titleController.text.isEmpty) {
             _isDeleting = true;
+            _startTypingAnimation();
           }
-        }
-
-        if (_charIndex == currentString.length && !_isDeleting) {
-          _typingTimer?.cancel();
-          Future.delayed(const Duration(seconds: 2), () {
-            if (mounted) {
-              _isDeleting = true;
-              _startTypingAnimation();
-            }
-          });
-        } else {
-          _hintText = currentString.substring(0, _charIndex);
-        }
-      });
+        });
+      } else {
+        _hintText.value = currentString.substring(0, _charIndex);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
       child: Form(
         key: widget.formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            JobInputHeroCard(
-              controller: widget.titleController,
-              companyController: widget.companyController,
-              hintText: _hintText,
+            ValueListenableBuilder<String>(
+              valueListenable: _hintText,
+              builder: (context, hintText, _) => JobInputHeroCard(
+                controller: widget.titleController,
+                companyController: widget.companyController,
+                hintText: hintText,
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             JobDescriptionField(controller: widget.descController),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const JobOutputLanguageSelector(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const JobTailoringOptionsSection(),
+            const SizedBox(height: 8),
           ],
         ),
       ),

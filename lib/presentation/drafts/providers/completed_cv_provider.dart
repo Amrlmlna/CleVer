@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,8 @@ import '../../auth/providers/auth_state_provider.dart';
 import '../providers/completed_cv_sync_provider.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/config/api_config.dart';
+import '../../../data/datasources/remote_cv_datasource.dart';
+import '../../../data/utils/data_error_mapper.dart';
 import 'package:pdfx/pdfx.dart';
 
 const _storageKey = 'completed_cvs';
@@ -19,7 +22,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
   Future<List<CompletedCV>> build() async {
     final cvs = await _loadFromStorage();
 
-    _migrationCheck();
+    unawaited(Future.microtask(() => _migrationCheck(cvs)));
 
     return cvs;
   }
@@ -42,7 +45,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await prefs.setString(_storageKey, CompletedCV.listToJsonString(cvs));
   }
 
-  Future<void> _migrationCheck() async {
+  Future<void> _migrationCheck(List<CompletedCV> current) async {
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
 
@@ -51,7 +54,6 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     if (prefs.getBool(migrationKey) == true) return;
 
     try {
-      final current = state.value ?? [];
       bool hasChanges = false;
       final updatedList = List<CompletedCV>.from(current);
 
@@ -124,7 +126,7 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
   }
 
   Future<void> mergeRemoteCVs(List<CompletedCV> remoteCVs) async {
-    final localCVs = state.value ?? [];
+    final localCVs = await future;
     final updatedList = List<CompletedCV>.from(localCVs);
     bool hasChanges = false;
 
@@ -159,31 +161,46 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await _saveToStorage(updated);
     state = AsyncData(updated);
 
-    await ref.read(completedCVSyncProvider).syncCVNow(cv);
+    try {
+      await ref.read(completedCVSyncProvider).syncCVNow(cv);
+    } catch (e) {
+      debugPrint('[CompletedCVNotifier] Cloud sync failed (saved locally): $e');
+    }
   }
 
   Future<void> deleteCompletedCV(String id) async {
     final current = state.value ?? [];
-    final cv = current.firstWhere((c) => c.id == id);
+    final index = current.indexWhere((c) => c.id == id);
+    if (index == -1) return;
+    final cv = current[index];
 
     // 1. Delete from GCS bucket (fire-and-forget — don't block UI)
     if (cv.remotePath != null && cv.remotePath!.isNotEmpty) {
       final storageService = StorageService();
-      storageService.deleteCompletedCVFromStorage(cv.remotePath!).then((ok) {
-        if (!ok) {
-          debugPrint(
-            '[Delete] GCS cleanup failed for ${cv.remotePath} — orphan may remain',
-          );
-        }
-      });
+      unawaited(
+        storageService
+            .deleteCompletedCVFromStorage(cv.remotePath!)
+            .then((ok) {
+              if (!ok) {
+                debugPrint(
+                  '[Delete] GCS cleanup failed for ${cv.remotePath} — orphan may remain',
+                );
+              }
+            })
+            .catchError((Object e) {
+              debugPrint('[Delete] GCS cleanup error for ${cv.remotePath}: $e');
+            }),
+      );
     }
 
     // 2. Delete local PDF file
-    final pdfFile = File(cv.pdfPath);
-    if (await pdfFile.exists()) await pdfFile.delete();
+    if (cv.pdfPath.isNotEmpty) {
+      final pdfFile = File(cv.pdfPath);
+      if (await pdfFile.exists()) await pdfFile.delete();
+    }
 
     // 3. Delete local thumbnail
-    if (cv.thumbnailPath != null) {
+    if (cv.thumbnailPath != null && cv.thumbnailPath!.isNotEmpty) {
       final thumbFile = File(cv.thumbnailPath!);
       if (await thumbFile.exists()) await thumbFile.delete();
     }
@@ -192,83 +209,72 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     await ref.read(completedCVSyncProvider).deleteCV(id);
 
     // 5. Update local state
-    final updated = current.where((c) => c.id != id).toList();
+    final latest = state.value ?? current;
+    final updated = latest.where((c) => c.id != id).toList();
     await _saveToStorage(updated);
     state = AsyncData(updated);
   }
 
-  Future<void> downloadCVFile(CompletedCV cv, WidgetRef ref) async {
+  Future<void> clearAllLocal() async {
+    try {
+      final storageDir = await getStorageDir();
+      if (await storageDir.exists()) {
+        await storageDir.delete(recursive: true);
+      }
+      final thumbDir = await getThumbnailDir();
+      if (await thumbDir.exists()) {
+        await thumbDir.delete(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('[CompletedCVNotifier] Failed clearing local files: $e');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storageKey);
+    state = const AsyncData([]);
+  }
+
+  Future<CompletedCV> downloadCVFile(CompletedCV cv) async {
     final downloadingSet = ref.read(downloadingCVsProvider.notifier);
     downloadingSet.update((state) => {...state, cv.id});
 
-    debugPrint("[Download] Starting download for CV: ${cv.id}");
-    debugPrint("[Download] Remote Path: ${cv.remotePath}");
-    debugPrint("[Download] Original URL: ${cv.remotePdfUrl}");
-
     try {
       String? downloadUrl = cv.remotePdfUrl;
-      String? effectiveRemotePath = cv.remotePath;
-
-      if (effectiveRemotePath == null || effectiveRemotePath.isEmpty) {
-        if (cv.remotePdfUrl != null) {
-          effectiveRemotePath = _recoverPathFromUrl(cv.remotePdfUrl!);
-          if (effectiveRemotePath != null) {
-            debugPrint(
-              "[Download] Proactively recovered path: $effectiveRemotePath",
-            );
-
-            final updatedCV = cv.copyWith(remotePath: effectiveRemotePath);
-            final current = state.value ?? [];
-            final updatedList = current
-                .map((item) => item.id == cv.id ? updatedCV : item)
-                .toList();
-            await _saveToStorage(updatedList);
-            state = AsyncData(updatedList);
-
-            await ref.read(completedCVSyncProvider).syncCVNow(updatedCV);
-          }
-        }
-      }
+      final effectiveRemotePath = cv.remotePath?.isNotEmpty == true
+          ? cv.remotePath
+          : _recoverPathFromUrl(downloadUrl ?? '');
 
       if (effectiveRemotePath != null && effectiveRemotePath.isNotEmpty) {
-        try {
-          final authHeaders = await ApiConfig.getAuthHeaders();
-          final refreshUri = Uri.parse(
-            '${ApiConfig.baseUrl}/cv/url',
-          ).replace(queryParameters: {'path': effectiveRemotePath});
-
-          debugPrint("[Download] Refreshing URL via: $refreshUri");
-
-          final refreshResponse = await http.get(
-            refreshUri,
-            headers: authHeaders,
+        final refreshUri = Uri.parse(
+          '${ApiConfig.baseUrl}/cv/url',
+        ).replace(queryParameters: {'path': effectiveRemotePath});
+        final refreshResponse = await http
+            .get(refreshUri, headers: await ApiConfig.getAuthHeaders())
+            .timeout(const Duration(seconds: 30));
+        if (refreshResponse.statusCode != 200) {
+          throw ApiException(
+            refreshResponse.statusCode,
+            responseBody: refreshResponse.body,
           );
-
-          if (refreshResponse.statusCode == 200) {
-            final data = jsonDecode(refreshResponse.body);
-            downloadUrl = data['pdfUrl'];
-            debugPrint("[Download] URL refreshed successfully.");
-          } else {
-            debugPrint(
-              "[Download] URL refresh FAILED: ${refreshResponse.statusCode} - ${refreshResponse.body}",
-            );
-          }
-        } catch (e) {
-          debugPrint("[Download] Exception during URL refresh: $e");
         }
+        final data = jsonDecode(refreshResponse.body);
+        downloadUrl = data['pdfUrl'] as String?;
       }
 
       if (downloadUrl == null || downloadUrl.isEmpty) {
         throw Exception("No download URL available. Please sync first.");
       }
 
-      debugPrint("[Download] Fetching file from: $downloadUrl");
-      final response = await http.get(Uri.parse(downloadUrl));
+      final response = await http
+          .get(Uri.parse(downloadUrl))
+          .timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
         final storageDir = await getStorageDir();
-        final fileName = cv.pdfPath.split('/').last;
+        final rawName = cv.pdfPath.split(RegExp(r'[/\\]')).last.trim();
+        final fileName = rawName.isNotEmpty && rawName.endsWith('.pdf')
+            ? rawName
+            : '${cv.id.isNotEmpty ? cv.id : DateTime.now().millisecondsSinceEpoch}.pdf';
         final localFile = File("${storageDir.path}/$fileName");
 
         await localFile.writeAsBytes(bytes);
@@ -302,6 +308,8 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         final updatedCV = cv.copyWith(
           pdfPath: localFile.path,
           thumbnailPath: thumbnailPath,
+          remotePath: effectiveRemotePath ?? cv.remotePath,
+          remotePdfUrl: downloadUrl,
         );
 
         final current = state.value ?? [];
@@ -312,17 +320,12 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         await _saveToStorage(updatedList);
         state = AsyncData(updatedList);
         debugPrint("[Download] State updated successfully.");
+        return updatedCV;
       } else {
-        debugPrint(
-          "[Download] GCS Download FAILED: ${response.statusCode} - ${response.body}",
-        );
-        throw Exception(
-          "GCS Error ${response.statusCode}: Link expired or invalid.",
-        );
+        throw ApiException(response.statusCode);
       }
     } catch (e) {
-      debugPrint("[Download] Critical failure: $e");
-      rethrow;
+      throw DataErrorMapper.map(e);
     } finally {
       downloadingSet.update(
         (state) => state.where((id) => id != cv.id).toSet(),

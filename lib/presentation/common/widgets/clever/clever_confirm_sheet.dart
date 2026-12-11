@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+import 'clever_button.dart';
+import 'clever_sheet.dart';
+
+/// Clever-styled confirmation bottom sheet — used instead of dialogs for
+/// unsaved-changes and similar confirmations.
+///
+/// Dismissal is the ✕ button (and drag/scrim/system back): it pops null —
+/// "keep editing", never a discard. The secondary [discardLabel] button
+/// ("buang") is only rendered when a caller supplies a label that means
+/// something different from plain cancel; passing `l10n.cancel` is a
+/// known duplicate and prints nothing.
+class CleverConfirmSheet extends StatelessWidget {
+  const CleverConfirmSheet({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    this.discardLabel,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final String? discardLabel;
+
+  /// Returns true when the user chose [confirmLabel] (save), false when
+  /// discarded, null when dismissed via ✕ / drag / tap outside.
+  static Future<bool?> show(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String confirmLabel,
+    String? discardLabel,
+  }) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: CleverColors.bgCanvas,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CleverRadius.sheet),
+        ),
+      ),
+      builder: (_) => CleverConfirmSheet(
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        discardLabel: discardLabel,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(40, 16, 40, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CleverSheetHeader(onClose: () => Navigator.of(context).pop(null)),
+            const SizedBox(height: CleverSpacing.space24),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: CleverTypography.h3.copyWith(
+                color: CleverColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: CleverSpacing.space8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: CleverTypography.body.copyWith(
+                color: CleverColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: CleverSpacing.space32),
+            CleverButton(
+              label: confirmLabel,
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+            if (discardLabel != null) ...[
+              const SizedBox(height: CleverSpacing.space16),
+              CleverButton(
+                label: discardLabel!,
+                style: CleverButtonStyle.canvas,
+                onTap: () => Navigator.of(context).pop(false),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

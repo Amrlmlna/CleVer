@@ -1,14 +1,23 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:math' as math;
-
-import '../../auth/utils/auth_guard.dart';
-import '../../profile/widgets/profile_stacked_sections.dart';
-import '../utils/power_plus_navigation_handler.dart';
-import '../../../core/router/app_routes.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
+import '../../common/widgets/tinted_asset_icon.dart';
+import '../../profile/widgets/profile_stacked_sections.dart';
+import '../utils/power_plus_navigation_handler.dart';
+import '../../../core/services/feedback_service.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+
+/// Floating action button (Figma QuickAddNew): closed = vanilla-surface
+/// circle with a plus; open = blur scrim over the shell, X toggle, and a
+/// midnight menu with four section shortcuts (experience, education,
+/// certification, skills) into the existing SectionEditPage flow.
 class FloatingActionCircle extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
   const FloatingActionCircle({super.key, required this.navigationShell});
@@ -18,43 +27,12 @@ class FloatingActionCircle extends ConsumerStatefulWidget {
       _FloatingActionCircleState();
 }
 
-class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _rotationAnimation;
-
+class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle> {
   bool _isOpen = false;
-  bool _showSections = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _rotationAnimation = Tween<double>(
-      begin: 0,
-      end: math.pi / 4,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   void _toggleMenu() {
-    setState(() {
-      _isOpen = !_isOpen;
-      if (!_isOpen) {
-        _showSections = false;
-        _controller.reverse();
-      } else {
-        _controller.forward();
-      }
-    });
+    CleverFeedback.tap();
+    setState(() => _isOpen = !_isOpen);
   }
 
   void _handleSectionClick(SectionType type) {
@@ -68,158 +46,159 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final bottomOffset = MediaQuery.paddingOf(context).bottom + 12;
 
     return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.bottomCenter,
+      fit: StackFit.expand,
       children: [
-        if (_isOpen)
-          Positioned(
-            top: -2000,
-            left: -1000,
-            right: -1000,
-            bottom: -1000,
-            child: GestureDetector(
-              onTap: _toggleMenu,
-              behavior: HitTestBehavior.opaque,
-              child: Container(color: Colors.transparent),
+        // Blur scrim: fades smoothly and releases GPU blur when closed.
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_isOpen,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              reverseDuration: const Duration(milliseconds: 140),
+              switchInCurve: CleverMotion.easeOut,
+              switchOutCurve: CleverMotion.exitCurve,
+              child: _isOpen
+                  ? GestureDetector(
+                      key: const ValueKey('fab_scrim'),
+                      onTap: _toggleMenu,
+                      behavior: HitTestBehavior.opaque,
+                      child: ColoredBox(
+                        color: CleverColors.surfaceInverse.withValues(
+                          alpha: 0.48,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('fab_scrim_closed')),
             ),
           ),
+        ),
 
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOutBack,
-          width: 64,
-          height: _isOpen ? (_showSections ? 420 : 240) : 64,
-          decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: _isOpen
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    // Icons Layer
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: _showSections
-                            ? _buildSectionIcons()
-                            : _buildMainIcons(l10n),
-                      ),
+        // Anchor menu + toggle in the bottom-right corner inside Material so
+        // menu labels inherit default ink styling without yellow underlines.
+        Positioned(
+          bottom: bottomOffset,
+          right: 16,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomRight,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  reverseDuration: const Duration(milliseconds: 150),
+                  switchInCurve: CleverMotion.easeOut,
+                  switchOutCurve: CleverMotion.exitCurve,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      alignment: Alignment.bottomRight,
+                      scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
+                      child: child,
                     ),
-                    _buildMainToggle(),
-                  ],
-                )
-              : _buildMainToggle(),
+                  ),
+                  child: _isOpen
+                      ? Padding(
+                          key: const ValueKey('fab_menu'),
+                          padding: const EdgeInsets.only(bottom: 70),
+                          child: _SectionMenu(onSelected: _handleSectionClick),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('fab_closed')),
+                ),
+                _buildToggle(),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMainToggle() {
-    return GestureDetector(
-      onTap: _toggleMenu,
-      child: Container(
-        width: 64,
-        height: 64,
-        alignment: Alignment.center,
-        child: AnimatedBuilder(
-          animation: _rotationAnimation,
-          builder: (context, child) {
-            return Transform.rotate(
-              angle: _rotationAnimation.value,
-              child: const Icon(
-                Icons.add_rounded,
-                color: Colors.white,
-                size: 32,
+  Widget _buildToggle() {
+    return TapFeedback.scale(
+      child: GestureDetector(
+        onTap: _toggleMenu,
+        child: Container(
+          width: 58,
+          height: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(29),
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.6, end: 1).animate(animation),
+                child: child,
               ),
-            );
-          },
+            ),
+            child: _isOpen
+                ? const TintedAssetIcon(
+                    key: ValueKey('fab_close'),
+                    asset: 'assets/images/home/ic_close.png',
+                    color: CleverColors.textPrimary,
+                    size: 24,
+                  )
+                : const TintedAssetIcon(
+                    key: ValueKey('fab_add'),
+                    asset: 'assets/images/home/ic_add_fab.png',
+                    color: CleverColors.textPrimary,
+                    size: 33,
+                  ),
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildMainIcons(AppLocalizations l10n) {
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      child: Column(
-        key: const ValueKey('main_icons'),
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _PillIcon(
-            icon: Icons.description_rounded,
-            onTap: AuthGuard.protected(
-              context,
-              () {
-                _toggleMenu();
-                context.push(AppRoutes.createJobInput);
-              },
-              featureTitle: l10n.authWallCreateCV,
-              featureDescription: l10n.authWallCreateCVDesc,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _PillIcon(
-            icon: Icons.person_add_alt_1_rounded,
-            onTap: () => setState(() => _showSections = true),
-          ),
-          const SizedBox(height: 8),
-        ],
+class _SectionMenu extends StatelessWidget {
+  final ValueChanged<SectionType> onSelected;
+
+  const _SectionMenu({required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Container(
+      width: 279,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+      decoration: BoxDecoration(
+        color: CleverColors.surfaceInverse,
+        borderRadius: BorderRadius.circular(CleverRadius.card),
       ),
-    );
-  }
-
-  Widget _buildSectionIcons() {
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
       child: Column(
-        key: const ValueKey('section_icons'),
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _PillIcon(
-            icon: Icons.business_center_rounded,
-            onTap: () => _handleSectionClick(SectionType.experience),
+          _MenuRow(
+            label: l10n.experience,
+            iconAsset: 'assets/images/home/ic_section_experience.png',
+            onTap: () => onSelected(SectionType.experience),
           ),
-          const SizedBox(height: 10),
-          _PillIcon(
-            icon: Icons.school_rounded,
-            onTap: () => _handleSectionClick(SectionType.education),
+          _MenuRow(
+            label: l10n.education,
+            iconAsset: 'assets/images/home/ic_section_education.png',
+            onTap: () => onSelected(SectionType.education),
           ),
-          const SizedBox(height: 10),
-          _PillIcon(
-            icon: Icons.psychology_rounded,
-            onTap: () => _handleSectionClick(SectionType.skills),
+          _MenuRow(
+            label: l10n.certifications,
+            iconAsset: 'assets/images/home/ic_section_certification.png',
+            onTap: () => onSelected(SectionType.certifications),
           ),
-          const SizedBox(height: 10),
-          _PillIcon(
-            icon: Icons.workspace_premium_rounded,
-            onTap: () => _handleSectionClick(SectionType.certifications),
-          ),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: () => setState(() => _showSections = false),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: Colors.white70,
-                size: 20,
-              ),
-            ),
+          _MenuRow(
+            label: l10n.skills,
+            iconAsset: 'assets/images/home/ic_section_skills.png',
+            onTap: () => onSelected(SectionType.skills),
+            showDivider: false,
           ),
         ],
       ),
@@ -227,29 +206,53 @@ class _FloatingActionCircleState extends ConsumerState<FloatingActionCircle>
   }
 }
 
-class _PillIcon extends StatelessWidget {
-  final IconData icon;
+class _MenuRow extends StatelessWidget {
+  final String label;
+  final String iconAsset;
   final VoidCallback onTap;
+  final bool showDivider;
 
-  const _PillIcon({required this.icon, required this.onTap});
+  const _MenuRow({
+    required this.label,
+    required this.iconAsset,
+    required this.onTap,
+    this.showDivider = true,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            shape: BoxShape.circle,
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: CleverTypography.h4.copyWith(
+                color: CleverColors.textOnInverse,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          child: Icon(icon, color: Colors.white, size: 24),
-        ),
+          const SizedBox(width: CleverSpacing.space8),
+          TintedAssetIcon(
+            asset: iconAsset,
+            color: CleverColors.textOnInverse,
+          ),
+        ],
       ),
+    );
+
+    return Column(
+      children: [
+        TapFeedback.scale(child: GestureDetector(onTap: onTap, child: row)),
+        if (showDivider)
+          Container(
+            height: 1,
+            color: CleverColors.textOnInverse.withValues(alpha: 0.1),
+          ),
+      ],
     );
   }
 }

@@ -1,10 +1,26 @@
+import 'dart:math' as math;
+
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../../domain/entities/completed_cv.dart';
+import '../../common/widgets/clever/clever_pagination_bar.dart';
+import '../../common/widgets/clever/clever_pill.dart';
+import '../../common/widgets/clever/clever_scroll_fade.dart';
+import '../../common/widgets/clever/clever_text_field.dart';
 import '../providers/completed_cv_provider.dart';
 import 'completed_cv_card.dart';
+import 'drafts_empty_state.dart';
+import 'drafts_sheet_helpers.dart';
 
 class CompletedCVsGrid extends ConsumerStatefulWidget {
+  static const int pageSize = 6;
+
   const CompletedCVsGrid({super.key});
 
   @override
@@ -14,16 +30,38 @@ class CompletedCVsGrid extends ConsumerStatefulWidget {
 class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
   String _searchQuery = '';
   String? _selectedTemplateFilter;
+  int _currentPage = 0;
 
-  String _getTemplateDisplayName(BuildContext context, String id) {
-    final l10n = AppLocalizations.of(context)!;
-    switch (id) {
-      case 'ATS':
-        return l10n.atsStandard;
-      case 'Creative':
-        return l10n.creativeDesign;
-      default:
-        return id;
+  late final ScrollController _scrollController = ScrollController();
+
+  // The controller owns the field's text: rebuilding the field with a fresh
+  // controller drops the cursor and the typed query on every parent rebuild.
+  late final TextEditingController _searchController = TextEditingController(
+    text: _searchQuery,
+  );
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _resetPage() {
+    _currentPage = 0;
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
+  void _goToPage(int page) {
+    setState(() => _currentPage = page);
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -31,122 +69,226 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
   Widget build(BuildContext context) {
     final completedAsync = ref.watch(completedCVProvider);
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return completedAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(
-        child: Text(
-          'ERROR: ${err.toString().toUpperCase()}',
-          style: TextStyle(color: colorScheme.error),
+      loading: () => Padding(
+        padding: EdgeInsets.only(
+          bottom: CleverScrollFade.bottomFadeHeight(context),
+        ),
+        child: const Center(
+          child: CupertinoActivityIndicator(
+            radius: 14,
+            color: CleverColors.textPrimary,
+          ),
+        ),
+      ),
+      error: (err, _) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          CleverScrollFade.bottomFadeHeight(context),
+        ),
+        child: Center(
+          child: Text(
+            err.toString(),
+            textAlign: TextAlign.center,
+            style: CleverTypography.bodySm.copyWith(
+              color: CleverColors.textDanger,
+            ),
+          ),
         ),
       ),
       data: (cvs) {
         if (cvs.isEmpty) {
-          return _buildEmptyState(colorScheme, l10n);
+          return _buildEmptyState(l10n);
         }
 
-        // --- Derive unique template IDs for filter chips ---
+        final sortedCvs = List<CompletedCV>.from(cvs)
+          ..sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+
+        // --- Derive unique template IDs for filter pills ---
         final uniqueTemplateIds =
-            cvs.map((cv) => cv.templateId).toSet().toList()..sort();
+            sortedCvs.map((cv) => cv.templateId).toSet().toList()..sort();
 
         // --- Apply filters ---
-        final filteredCvs = cvs.where((cv) {
+        final normalizedQuery = _searchQuery.trim().toLowerCase();
+        final filteredCvs = sortedCvs.where((cv) {
           final matchesSearch =
-              _searchQuery.isEmpty ||
-              cv.jobTitle.toLowerCase().contains(_searchQuery);
+              normalizedQuery.isEmpty ||
+              cv.jobTitle.toLowerCase().contains(normalizedQuery);
           final matchesFilter =
               _selectedTemplateFilter == null ||
               cv.templateId == _selectedTemplateFilter;
           return matchesSearch && matchesFilter;
         }).toList();
 
+        final hasActiveFilter =
+            normalizedQuery.isNotEmpty || _selectedTemplateFilter != null;
+
+        final totalPages = filteredCvs.isEmpty
+            ? 1
+            : (filteredCvs.length / CompletedCVsGrid.pageSize).ceil();
+        final effectivePage = _currentPage.clamp(0, totalPages - 1);
+        final startIndex = effectivePage * CompletedCVsGrid.pageSize;
+        final endIndex = math.min(
+          startIndex + CompletedCVsGrid.pageSize,
+          filteredCvs.length,
+        );
+        final pageItems = filteredCvs.isEmpty
+            ? const <CompletedCV>[]
+            : filteredCvs.sublist(startIndex, endIndex);
+
         return Column(
           children: [
             // --- SEARCH BAR ---
-            TextField(
-              decoration: InputDecoration(
-                hintText: l10n.searchGeneratedCvs.toUpperCase(),
-                hintStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.3),
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                  fontSize: 12,
-                ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: colorScheme.onSurface,
-                ),
-                filled: true,
-                fillColor: colorScheme.onSurface.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: CleverTextField(
+                controller: _searchController,
+                hintText: l10n.searchGeneratedCvs,
+                surface: CleverFieldSurface.raised,
+                prefixIcon: Icons.search,
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _searchQuery = '';
+                            _resetPage();
+                          });
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                onChanged: (val) => setState(() {
+                  _searchQuery = val;
+                  _resetPage();
+                }),
               ),
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-              onChanged: (val) =>
-                  setState(() => _searchQuery = val.toLowerCase()),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: CleverSpacing.space12),
 
-            // --- TEMPLATE FILTER CHIPS ---
+            // --- TEMPLATE FILTER PILLS ---
             SizedBox(
-              height: 40,
+              height: 38,
               child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _buildFilterChip(
-                    context,
-                    label: l10n.allFilter.toUpperCase(),
-                    isSelected: _selectedTemplateFilter == null,
-                    onTap: () => setState(() => _selectedTemplateFilter = null),
+                  CleverPill(
+                    label: l10n.allFilter,
+                    selected: _selectedTemplateFilter == null,
+                    dense: true,
+                    onTap: () => setState(() {
+                      _selectedTemplateFilter = null;
+                      _resetPage();
+                    }),
                   ),
                   ...uniqueTemplateIds.map(
                     (id) => Padding(
                       padding: const EdgeInsets.only(left: 8),
-                      child: _buildFilterChip(
-                        context,
-                        label: _getTemplateDisplayName(
-                          context,
-                          id,
-                        ).toUpperCase(),
-                        isSelected: _selectedTemplateFilter == id,
-                        onTap: () =>
-                            setState(() => _selectedTemplateFilter = id),
+                      child: CleverPill(
+                        label: templateDisplayName(context, id),
+                        selected: _selectedTemplateFilter == id,
+                        dense: true,
+                        onTap: () => setState(() {
+                          _selectedTemplateFilter = id;
+                          _resetPage();
+                        }),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: CleverSpacing.space12),
 
-            // --- GRID ---
+            // --- COMPACT COUNT & PAGE SUMMARY ---
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      hasActiveFilter
+                          ? l10n.pdfItemFilteredCount(
+                              filteredCvs.length,
+                              sortedCvs.length,
+                            )
+                          : l10n.pdfItemCount(sortedCvs.length),
+                      style: CleverTypography.microWeight(
+                        FontWeight.w600,
+                      ).copyWith(color: CleverColors.textSecondary),
+                    ),
+                  ),
+                  if (totalPages > 1)
+                    Text(
+                      l10n.paginationPageOf(effectivePage + 1, totalPages),
+                      style: CleverTypography.microWeight(
+                        FontWeight.w600,
+                      ).copyWith(color: CleverColors.textPrimary),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: CleverSpacing.space8),
+
+            // --- PAGINATED GRID WITH SCROLL FADE & NAVBAR CLEARANCE ---
             Expanded(
               child: filteredCvs.isEmpty
-                  ? _buildNoResultsState(colorScheme, textTheme, l10n)
-                  : GridView.builder(
-                      padding: EdgeInsets.zero,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 16,
-                            mainAxisSpacing: 16,
-                            childAspectRatio: 0.72,
+                  ? _buildNoResultsState(l10n)
+                  : CleverScrollFade(
+                      child: CustomScrollView(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 14,
+                                    mainAxisSpacing: 14,
+                                    childAspectRatio: 0.68,
+                                  ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) =>
+                                    CompletedCVCard(cv: pageItems[index]),
+                                childCount: pageItems.length,
+                              ),
+                            ),
                           ),
-                      itemCount: filteredCvs.length,
-                      itemBuilder: (context, index) {
-                        return CompletedCVCard(cv: filteredCvs[index]);
-                      },
+                          if (totalPages > 1)
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                              sliver: SliverToBoxAdapter(
+                                child: CleverPaginationBar(
+                                  currentPage: effectivePage,
+                                  totalPages: totalPages,
+                                  rangeLabel: l10n.paginationRange(
+                                    startIndex + 1,
+                                    endIndex,
+                                    filteredCvs.length,
+                                  ),
+                                  onPageChanged: _goToPage,
+                                ),
+                              ),
+                            ),
+                          SliverToBoxAdapter(
+                            child: SizedBox(
+                              height: CleverScrollFade.bottomNavClearance(
+                                context,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ],
@@ -155,103 +297,14 @@ class _CompletedCVsGridState extends ConsumerState<CompletedCVsGrid> {
     );
   }
 
-  Widget _buildFilterChip(
-    BuildContext context, {
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorScheme.onSurface
-              : colorScheme.onSurface.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.8,
-            color: isSelected ? colorScheme.surface : colorScheme.onSurface,
-          ),
-        ),
-      ),
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return DraftsEmptyState(
+      title: l10n.noCompletedCVs,
+      subtitle: l10n.generateCVFirst,
     );
   }
 
-  Widget _buildEmptyState(ColorScheme colorScheme, AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.picture_as_pdf_outlined,
-            size: 48,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.noCompletedCVs.toUpperCase(),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.0,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.generateCVFirst.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoResultsState(
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-    AppLocalizations l10n,
-  ) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: 48,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.noMatchingPdfs.toUpperCase(),
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.0,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
+  Widget _buildNoResultsState(AppLocalizations l10n) {
+    return DraftsEmptyState(title: l10n.noMatchingPdfs);
   }
 }

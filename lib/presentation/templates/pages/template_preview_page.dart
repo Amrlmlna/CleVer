@@ -1,32 +1,35 @@
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
-import '../../cv/providers/cv_generation_provider.dart';
-import '../../cv/providers/cv_download_provider.dart';
-import '../providers/template_provider.dart';
-import '../../profile/providers/profile_provider.dart';
-import '../../../core/providers/locale_provider.dart';
-import '../../../../core/services/payment_service.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/services/payment_service.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/providers/locale_provider.dart';
+import '../../../core/router/app_routes.dart';
 import '../../auth/utils/auth_guard.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_lottery_text.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
+import '../../common/widgets/swipe_to_confirm_button.dart';
+import '../../cv/providers/cv_download_provider.dart';
+import '../../cv/providers/cv_generation_provider.dart';
 import '../../home/providers/paywall_provider.dart';
 import '../../home/providers/review_check_provider.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:go_router/go_router.dart';
-import '../../../core/router/app_routes.dart';
-
-import '../widgets/template_carousel_preview.dart';
-import '../widgets/photo_toggle_settings.dart';
+import '../../paywall/models/paywall_models.dart';
+import '../../profile/providers/profile_provider.dart';
+import '../providers/template_provider.dart';
+import '../utils/template_photo_uploader.dart';
 import '../widgets/photo_required_bottom_sheet.dart';
-import '../../../../core/utils/image_normalizer.dart';
-import '../../../../core/utils/custom_snackbar.dart';
-import '../../../../core/services/storage_service.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../../common/widgets/spinning_text_loader.dart';
-import '../../common/widgets/swipe_to_confirm_button.dart';
+import '../widgets/photo_toggle_settings.dart';
+import '../widgets/template_carousel_preview.dart';
 
 class TemplatePreviewPage extends ConsumerStatefulWidget {
   const TemplatePreviewPage({super.key});
@@ -39,12 +42,20 @@ class TemplatePreviewPage extends ConsumerStatefulWidget {
 class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
   bool _usePhoto = true;
   bool _isUploading = false;
+  bool _exportInProgress = false;
+  bool _didSyncInitialPage = false;
   late PageController _pageController;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.85);
+    _pageController = PageController(viewportFraction: 0.80, initialPage: 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AnalyticsService().trackGrowth('template_previewed', {
+        'template_id': ref.read(cvCreationProvider).selectedStyle,
+      });
+    });
   }
 
   @override
@@ -53,72 +64,60 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     super.dispose();
   }
 
-  Future<void> _pickAndUploadPhoto() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(
+  String _initials(String fullName) {
+    final parts = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  Future<void> _pickAndUploadPhoto() {
+    return pickAndUploadProfilePhoto(
+      context: context,
+      ref: ref,
       source: ImageSource.gallery,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 85,
+      onUploadingChanged: (val) {
+        if (mounted) setState(() => _isUploading = val);
+      },
     );
-    if (image == null) return;
-
-    setState(() => _isUploading = true);
-    File? normalizedFile;
-
-    try {
-      final userId = FirebaseAuth.instance.currentUser?.uid;
-      if (userId == null) return;
-
-      normalizedFile = await ImageNormalizer.cropToSquare(File(image.path));
-
-      final storageService = StorageService();
-      final downloadUrl = await storageService.uploadProfilePhoto(
-        normalizedFile,
-        userId,
-      );
-
-      if (downloadUrl != null) {
-        ref.read(profileControllerProvider.notifier).updatePhoto(downloadUrl);
-        await ref.read(profileControllerProvider.notifier).saveProfile();
-        if (mounted) {
-          CustomSnackBar.showSuccess(
-            context,
-            AppLocalizations.of(context)!.photoUpdateSuccess,
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        CustomSnackBar.showError(
-          context,
-          AppLocalizations.of(context)!.photoUpdateError(e.toString()),
-        );
-      }
-    } finally {
-      if (normalizedFile != null) {
-        try {
-          if (await normalizedFile.exists()) {
-            await normalizedFile.delete();
-          }
-        } catch (_) {}
-      }
-      if (mounted) {
-        setState(() => _isUploading = false);
-      }
-    }
   }
 
   Future<void> _handleDownload() async {
+    if (_exportInProgress) return;
+    _exportInProgress = true;
+    final attemptId = const Uuid().v4();
+    final analytics = AnalyticsService();
+    analytics.trackGrowth('export_requested', {'attempt_id': attemptId});
+    try {
+      await _requestDownload(attemptId);
+    } finally {
+      _exportInProgress = false;
+    }
+  }
+
+  Future<void> _requestDownload(String attemptId) async {
+    void blocked(String reason) {
+      AnalyticsService().trackGrowth('export_blocked', {
+        'attempt_id': attemptId,
+        'reason': reason,
+      });
+    }
+
     final creationState = ref.read(cvCreationProvider);
     final selectedStyleId = creationState.selectedStyle;
     final templates = ref.read(templatesProvider).value ?? [];
-    final template = templates.firstWhere(
+    if (templates.isEmpty) {
+      blocked('templates_unavailable');
+      return;
+    }
+    var template = templates.firstWhere(
       (t) => t.id == selectedStyleId,
       orElse: () => templates.first,
     );
-
-    AnalyticsService().trackCvExportStarted(templateId: template.id);
 
     if (_usePhoto && template.supportsPhoto) {
       final photoUrl = ref
@@ -131,7 +130,10 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         if (!mounted) return;
         final result = await PhotoRequiredBottomSheet.show(context);
 
-        if (result == null) return; // dismissed
+        if (result == null) {
+          blocked('photo_required_dismissed');
+          return;
+        }
 
         if (result == 'upload') {
           await _pickAndUploadPhoto();
@@ -139,11 +141,13 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
               .read(profileControllerProvider)
               .currentProfile
               .photoUrl;
-          if (newPhotoUrl == null || newPhotoUrl.isEmpty)
-            return; // cancelled or failed
+          if (newPhotoUrl == null || newPhotoUrl.isEmpty) {
+            blocked('photo_unavailable');
+            return;
+          }
         } else if (result == 'switch') {
           setState(() => _usePhoto = false);
-          if (template.previewUrls.length > 1) {
+          if (template.previewUrls.length > 1 && _pageController.hasClients) {
             _pageController.animateToPage(
               0,
               duration: const Duration(milliseconds: 300),
@@ -155,26 +159,45 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     }
 
     if (template.isLocked) {
-      if (mounted) {
-        if (!AuthGuard.check(
+      if (!mounted) return;
+      if (!AuthGuard.check(
+        context,
+        featureTitle: AppLocalizations.of(context)!.authWallBuyCredits,
+        featureDescription: AppLocalizations.of(
           context,
-          featureTitle: AppLocalizations.of(context)!.authWallBuyCredits,
-          featureDescription: AppLocalizations.of(
-            context,
-          )!.authWallBuyCreditsDesc,
-        ))
-          return;
-
-        AnalyticsService().trackPaywallViewed(
-          templateId: template.id,
-          source: 'pdf_download_attempt',
-        );
-        final purchased = await PaymentService.presentPaywall(context);
-        if (purchased) {
-          ref.invalidate(templatesProvider);
-        }
+        )!.authWallBuyCreditsDesc,
+      )) {
+        blocked('auth_required');
+        return;
       }
-      return;
+
+      final purchased = await PaymentService.presentPaywall(
+        context,
+        source: PaywallSource.templateLocked,
+        templateId: template.id,
+      );
+      if (!purchased || !mounted) {
+        blocked(purchased ? 'navigation_ended' : 'template_locked');
+        return;
+      }
+
+      final refreshedTemplates = await refreshTemplatesAfterPurchase(
+        invalidate: () => ref.invalidate(templatesProvider),
+        readFuture: () => ref.read(templatesProvider.future),
+      );
+      if (!mounted || refreshedTemplates.isEmpty) {
+        blocked('templates_unavailable');
+        return;
+      }
+
+      template = refreshedTemplates.firstWhere(
+        (t) => t.id == selectedStyleId,
+        orElse: () => refreshedTemplates.first,
+      );
+      if (template.isLocked) {
+        blocked('template_still_locked');
+        return;
+      }
     }
 
     final globalLocale = ref.read(localeNotifierProvider).languageCode;
@@ -186,332 +209,355 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         .read(cvDownloadProvider.notifier)
         .attemptDownload(
           context: context,
-          styleId: selectedStyleId,
+          attemptId: attemptId,
+          styleId: template.id,
           locale: effectiveLocale,
-          usePhoto: _usePhoto,
+          usePhoto: template.supportsPhoto && _usePhoto,
           onSuccess: () async {
-            if (mounted) {
-              if (!template.isSubscribed) {
-                ref.read(pendingPaywallProvider.notifier).state = true;
-              }
+            if (!mounted) return;
+            final container = ProviderScope.containerOf(context, listen: false);
 
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('has_generated_at_least_one_cv', true);
-
-              ref.read(reviewCheckProvider.notifier).state++;
-
-              if (mounted) {
-                context.go(AppRoutes.home);
-              }
+            if (!template.isSubscribed) {
+              container.read(pendingPaywallProvider.notifier).state = true;
             }
+
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setBool('has_generated_at_least_one_cv', true);
+
+            if (mounted) {
+              context.go(AppRoutes.home);
+            }
+
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              container.read(reviewCheckProvider.notifier).state++;
+            });
           },
         );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final templatesAsync = ref.watch(templatesProvider);
     final creationState = ref.watch(cvCreationProvider);
     final downloadState = ref.watch(cvDownloadProvider);
+    final profile = ref.watch(profileControllerProvider).currentProfile;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
-    AnalyticsService().trackMomentumStep(
-      'template_preview',
-      properties: {'template_id': creationState.selectedStyle},
-    );
-
-    final photoUrl = ref
-        .watch(profileControllerProvider)
-        .currentProfile
-        .photoUrl;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.previewCV),
-        centerTitle: true,
-      ),
+    return CleverPageScaffold(
+      title: l10n.previewCV,
+      showBack: true,
       body: templatesAsync.when(
         data: (templates) {
+          if (templates.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      l10n.paywallErrorNoProducts,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    CleverButton(
+                      label: l10n.retry,
+                      onTap: () => ref.invalidate(templatesProvider),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           final template = templates.firstWhere(
             (t) => t.id == creationState.selectedStyle,
-            orElse: () => templates.isNotEmpty
-                ? templates.first
-                : throw Exception('No template selected'),
+            orElse: () => templates.first,
           );
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+          if (!_didSyncInitialPage) {
+            _didSyncInitialPage = true;
+            final targetPage =
+                template.supportsPhoto &&
+                    template.previewUrls.length > 1 &&
+                    _usePhoto
+                ? 1
+                : 0;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted &&
+                  _pageController.hasClients &&
+                  _pageController.page?.round() != targetPage) {
+                _pageController.jumpToPage(targetPage);
+              }
+            });
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TemplateCarouselPreview(
-                  previewUrls: template.previewUrls,
-                  thumbnailUrl: template.thumbnailUrl,
-                  supportsPhoto: template.supportsPhoto,
-                  usePhoto: _usePhoto,
-                  pageController: _pageController,
-                  onPageChanged: (index) {
-                    if (template.supportsPhoto &&
-                        template.previewUrls.length > 1) {
-                      setState(() => _usePhoto = (index == 1));
-                    }
-                  },
-                ),
-                const SizedBox(height: 32),
-
                 Text(
-                  template.name,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.0,
-                    color: colorScheme.onSurface,
+                  template.name.toLowerCase(),
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    height: 28 / 22,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.5,
+                    color: CleverColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
-                  template.description,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.5,
+                  template.description.toLowerCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    height: 19 / 13,
+                    fontWeight: FontWeight.w400,
+                    color: CleverColors.textSecondary,
                   ),
                 ),
-                if (template.tags.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: template.tags
-                        .map(
-                          (tag) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.onSurface.withValues(
-                                alpha: 0.04,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: colorScheme.outlineVariant.withValues(
-                                  alpha: 0.5,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              tag.toUpperCase(),
-                              style: textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.0,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: CleverColors.surfaceSelected,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: CleverColors.borderSubtle,
+                        width: CleverStrokes.hairline,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: TemplateCarouselPreview(
+                            previewUrls: template.previewUrls,
+                            thumbnailUrl: template.thumbnailUrl,
+                            supportsPhoto: template.supportsPhoto,
+                            usePhoto: _usePhoto,
+                            pageController: _pageController,
+                            onPageChanged: (index) {
+                              if (template.supportsPhoto &&
+                                  template.previewUrls.length > 1) {
+                                setState(() => _usePhoto = (index == 1));
+                              }
+                            },
+                          ),
+                        ),
+                        if (template.supportsPhoto) ...[
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: PhotoToggleSettings(
+                              photoUrl: profile.photoUrl,
+                              usePhoto: _usePhoto,
+                              userInitials: _initials(profile.fullName),
+                              onUploadingChanged: (val) =>
+                                  setState(() => _isUploading = val),
+                              onToggleChanged: (val) {
+                                setState(() => _usePhoto = val);
+                                if (template.supportsPhoto &&
+                                    template.previewUrls.length > 1 &&
+                                    _pageController.hasClients) {
+                                  _pageController.animateToPage(
+                                    val ? 1 : 0,
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                }
+                              },
                             ),
                           ),
-                        )
-                        .toList(),
-                  ),
-                ],
-                const SizedBox(height: 32),
-
-                if (template.supportsPhoto) ...[
-                  Text(
-                    AppLocalizations.of(context)!.photoSettings,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: colorScheme.onSurface,
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  PhotoToggleSettings(
-                    photoUrl: photoUrl,
-                    usePhoto: _usePhoto,
-                    onUploadingChanged: (val) =>
-                        setState(() => _isUploading = val),
-                    onToggleChanged: (val) {
-                      setState(() => _usePhoto = val);
-                      if (template.supportsPhoto &&
-                          template.previewUrls.length > 1) {
-                        _pageController.animateToPage(
-                          val ? 1 : 0,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    },
-                  ),
-                ],
-                const SizedBox(height: 100),
+                ),
               ],
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(
+        loading: () => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoActivityIndicator(
+                  radius: 13,
+                  animating: !reduceMotion,
+                  color: CleverColors.surfaceInverse,
+                ),
+                const SizedBox(height: 14),
+                CleverLotteryText(
+                  messages: [l10n.loadingPreview.toLowerCase()],
+                  enabled: !reduceMotion,
+                  slotHeight: 26,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    height: 20 / 14,
+                    fontWeight: FontWeight.w500,
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        error: (err, stack) => Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 48, color: colorScheme.error),
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: CleverColors.surfaceField,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  size: 30,
+                  color: CleverColors.textDanger,
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context)!.templateLoadError(err.toString()),
+                l10n.templateLoadError(err.toString()),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  color: CleverColors.textSecondary,
+                ),
               ),
-              ElevatedButton(
-                onPressed: () => ref.refresh(templatesProvider),
-                child: Text(AppLocalizations.of(context)!.retry),
+              const SizedBox(height: 20),
+              CleverButton(
+                label: l10n.retry,
+                onTap: () => ref.invalidate(templatesProvider),
               ),
             ],
           ),
         ),
       ),
-      bottomSheet: _buildDownloadBottomSheet(context, downloadState),
+      bottomBarPadding: const EdgeInsets.fromLTRB(
+        CleverSpacing.space24,
+        CleverSpacing.space4,
+        CleverSpacing.space24,
+        CleverSpacing.space16,
+      ),
+      bottomBar: _buildBottomExportBar(context, downloadState, templatesAsync),
     );
   }
 
-  Widget _buildDownloadBottomSheet(
+  Widget _buildBottomExportBar(
     BuildContext context,
     dynamic downloadState,
+    AsyncValue templatesAsync,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final currentTemplates = ref.watch(templatesProvider).valueOrNull ?? [];
+    final selectedId = ref.watch(cvCreationProvider).selectedStyle;
+    final currentTemplate = currentTemplates.isEmpty
+        ? null
+        : currentTemplates.firstWhere(
+            (t) => t.id == selectedId,
+            orElse: () => currentTemplates.first,
+          );
+    final isGenerating = downloadState.status == DownloadStatus.generating;
+    final isBusy = isGenerating || _isUploading;
+    final canSlide = !templatesAsync.isLoading && currentTemplate != null;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
-            offset: const Offset(0, -4),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 56,
-          child: SwipeToConfirmButton(
-            isLoading:
-                downloadState.status == DownloadStatus.generating ||
-                _isUploading,
-            onConfirm: _handleDownload,
-            child: downloadState.status == DownloadStatus.generating
-                ? SpinningTextLoader(
-                    texts: [
-                      AppLocalizations.of(
-                        context,
-                      )!.generatingPdfBadge.toUpperCase(),
-                      AppLocalizations.of(
-                        context,
-                      )!.processingData.toUpperCase(),
-                      AppLocalizations.of(context)!.finalizingPdf.toUpperCase(),
-                    ],
-                    style: textTheme.labelLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.0,
-                      fontSize: 13,
+    String? subLabel;
+    if (currentTemplate != null) {
+      if (currentTemplate.isSubscribed) {
+        subLabel = l10n.jobHunterPass.toLowerCase();
+      } else if (currentTemplate.hasFreeGeneration) {
+        final maxFree = currentTemplate.maxFreeGenerations;
+        final left = (maxFree - currentTemplate.currentUsage).clamp(0, maxFree);
+        subLabel = l10n.freeExportsLeft(left);
+      }
+    }
+
+    return SwipeToConfirmButton(
+      isLoading: isBusy,
+      onConfirm: canSlide ? _handleDownload : null,
+      child: isBusy
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CupertinoActivityIndicator(
+                  radius: 10,
+                  animating: !reduceMotion,
+                  color: CleverColors.surfaceInverse,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CleverLotteryText(
+                    messages: isGenerating
+                        ? [
+                            l10n.generatingPdfBadge.toLowerCase(),
+                            l10n.processingData.toLowerCase(),
+                            l10n.finalizingPdf.toLowerCase(),
+                          ]
+                        : [l10n.processingData.toLowerCase()],
+                    enabled: !reduceMotion,
+                    slotHeight: 24,
+                    style: GoogleFonts.inter(
+                      fontSize: 13.5,
+                      height: 18 / 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: CleverColors.textPrimary,
                     ),
-                  )
-                : Builder(
-                    builder: (context) {
-                      final currentTemplates =
-                          ref.watch(templatesProvider).valueOrNull ?? [];
-                      if (currentTemplates.isEmpty) {
-                        return Text(
-                          AppLocalizations.of(context)!.exportPdf.toUpperCase(),
-                          style: textTheme.labelLarge?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 2.0,
-                            fontSize: 13,
-                          ),
-                        );
-                      }
-                      final currentTemplate = currentTemplates.firstWhere(
-                        (t) =>
-                            t.id == ref.watch(cvCreationProvider).selectedStyle,
-                        orElse: () => currentTemplates.first,
-                      );
-
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                currentTemplate.hasFreeGeneration
-                                    ? AppLocalizations.of(
-                                        context,
-                                      )!.generateCvFree.toUpperCase()
-                                    : AppLocalizations.of(
-                                        context,
-                                      )!.exportPdf.toUpperCase(),
-                                style: textTheme.labelLarge?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 2.0,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.05,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  currentTemplate.hasFreeGeneration
-                                      ? AppLocalizations.of(
-                                          context,
-                                        )!.free.toUpperCase()
-                                      : AppLocalizations.of(
-                                          context,
-                                        )!.jobHunterPass.toUpperCase(),
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: currentTemplate.hasFreeGeneration
-                                        ? colorScheme.onSurfaceVariant
-                                        : Colors.greenAccent,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.0,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (currentTemplate.hasFreeGeneration)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2.0),
-                              child: Text(
-                                AppLocalizations.of(context)!.freeExportsLeft(
-                                  2 - currentTemplate.currentUsage,
-                                ),
-                                style: textTheme.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: colorScheme.onSurfaceVariant,
-                                  letterSpacing: 0.5,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
                   ),
-          ),
-        ),
-      ),
+                ),
+                const SizedBox(width: 20),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.slideToExport,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    height: 18 / 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+                if (subLabel != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      height: 14 / 11,
+                      fontWeight: FontWeight.w500,
+                      color: CleverColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }

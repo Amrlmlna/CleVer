@@ -2,11 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import '../../../core/services/notification_controller.dart';
 import '../../auth/providers/auth_state_provider.dart';
-import '../../common/widgets/custom_app_bar.dart';
 import '../../common/widgets/in_app_notification.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
 import '../providers/dashboard_tutorial_provider.dart';
@@ -28,7 +26,6 @@ class MainWrapperPage extends ConsumerStatefulWidget {
 class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
   final GlobalKey _draftsKey = GlobalKey();
   final GlobalKey _profileKey = GlobalKey();
-  TutorialCoachMark? _navTutorialCoachMark;
   late StreamSubscription _notificationSub;
 
   @override
@@ -77,17 +74,17 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
         ref: ref,
       );
 
-  void _initNavTutorial() {
-    _navTutorialCoachMark = DashboardTutorialFactory.create(
+  void _showNavTutorial() {
+    DashboardTutorialFactory.create(
       context: context,
       draftsKey: _draftsKey,
       profileKey: _profileKey,
       onTabTap: _onTabTap,
       onComplete: () {
+        if (!mounted) return;
         ref.read(navigationTutorialPendingProvider.notifier).state = false;
-        setState(() => _navTutorialCoachMark = null);
       },
-    );
+    ).show(context: context);
   }
 
   @override
@@ -97,16 +94,17 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
       if (next) _handleOnboardingSuccess();
     });
     ref.listen(navigationTutorialPendingProvider, (_, next) {
-      if (next) {
-        _initNavTutorial();
-        _navTutorialCoachMark?.show(context: context);
-      }
+      if (next) _showNavTutorial();
     });
 
     return Stack(
       children: [
         Scaffold(
-          appBar: const CustomAppBar(),
+          // Every tab renders its own header now: home has its hero TopNav,
+          // drafts/career-bank use the shared CleverPageHeader band
+          // (bell, language and account actions live there / in Profile
+          // Settings). The legacy app bar is retired.
+          appBar: null,
           extendBodyBehindAppBar: true,
           extendBody: true,
           body: widget.navigationShell,
@@ -123,23 +121,26 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
-                    FloatingNavbarCapsule(
-                      currentIndex: widget.navigationShell.currentIndex,
-                      onTabTap: _onTabTap,
-                      draftsKey: _draftsKey,
-                      profileKey: _profileKey,
+                    // The capsule runs to the FAB circle so the career-bank
+                    // pill (which expands to the capsule's right edge when
+                    // active) has no untoggled capsule color after it.
+                    Expanded(
+                      child: FloatingNavbarCapsule(
+                        currentIndex: widget.navigationShell.currentIndex,
+                        onTabTap: _onTabTap,
+                        draftsKey: _draftsKey,
+                        profileKey: _profileKey,
+                      ),
                     ),
                     const SizedBox(width: 12),
-                    const SizedBox(width: 64, height: 64),
+                    const SizedBox(width: 58, height: 58),
                   ],
                 ),
               ),
             ),
           ),
         ),
-        Positioned(
-          bottom: MediaQuery.of(context).padding.bottom + 12,
-          right: 16,
+        Positioned.fill(
           child: FloatingActionCircle(navigationShell: widget.navigationShell),
         ),
       ],

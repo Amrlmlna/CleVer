@@ -4,15 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../domain/entities/cv_data.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../data/utils/data_error_mapper.dart';
 import '../providers/cv_generation_provider.dart';
 import '../providers/ocr_provider.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../drafts/providers/draft_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
-import '../../common/widgets/app_loading_screen.dart';
+import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../../core/providers/locale_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
@@ -21,8 +25,19 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
   static const String _kDraftCompanyKey = 'draft_job_company';
   static const String _kDraftDescKey = 'draft_job_desc';
 
+  /// Monotonic counter shared across AutoDispose controller lifetimes so a
+  /// newer tailor request always supersedes any older in-flight tailor.
+  static int _latestTailorRequestId = 0;
+
+  bool _disposed = false;
+
   @override
-  Future<void> build() async {}
+  Future<void> build() async {
+    _disposed = false;
+    ref.onDispose(() {
+      _disposed = true;
+    });
+  }
 
   Future<Map<String, String>> loadDrafts() async {
     final prefs = await SharedPreferences.getInstance();
@@ -65,21 +80,39 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
       return;
     }
 
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            AppLoadingScreen(
-              messages: [
-                l10n.validatingData,
-                l10n.preparingProfile,
-                l10n.continuingToForm,
-              ],
-            ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
-    );
+    final requestId = ++_latestTailorRequestId;
+    final creationNotifier = ref.read(cvCreationProvider.notifier);
+    final draftsNotifier = ref.read(draftsProvider.notifier);
+    final repository = ref.read(cvRepositoryProvider);
+    final locale = ref.read(localeNotifierProvider);
+
+    // The tailoring screen can be dismissed early ("batal" or system back);
+    // the push future reports that so a late result neither pops the
+    // job-input page nor navigates on against a cancelled wait.
+    var loadingVisible = true;
+    var settled = false;
+    final stageLabel = ValueNotifier<String>(l10n.aiTailoringResearchingCompany);
+    Navigator.of(context)
+        .push(
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                CleverLoadingScreen(liveMessage: stageLabel),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+          ),
+        )
+        .then((_) {
+          loadingVisible = false;
+          // The route closed before the tailor settled — the user dismissed
+          // via batal / system back (our own pop only happens post-settle).
+          if (!settled) {
+            unawaited(AnalyticsService().trackTailoringCancelled());
+          }
+          stageLabel.dispose();
+        });
+
+    unawaited(AnalyticsService().trackCvTailorStarted());
 
     try {
       final jobInput = JobInput(
@@ -88,33 +121,99 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
         jobDescription: description,
       );
 
-      ref.read(cvCreationProvider.notifier).setJobInput(jobInput);
+      creationNotifier.startNewCV(jobInput);
 
-      final repository = ref.read(cvRepositoryProvider);
-      final locale = ref.read(localeNotifierProvider);
-      final creationState = ref.read(cvCreationProvider);
-
+      final initialCreationState = ref.read(cvCreationProvider);
       final effectiveLocale =
-          creationState.tailoringOptions.outputLanguage ?? locale.languageCode;
+          initialCreationState.tailoringOptions.outputLanguage ??
+          locale.languageCode;
 
-      ref.read(cvCreationProvider.notifier).setContentLocale(effectiveLocale);
+      creationNotifier.setContentLocale(effectiveLocale);
+
+      final requestSnapshot = initialCreationState.copyWith(
+        contentLocale: effectiveLocale,
+      );
 
       final tailoredResult = await repository.tailorProfile(
         masterProfile: masterProfile,
         jobInput: jobInput,
         locale: effectiveLocale,
-        options: creationState.tailoringOptions,
+        options: requestSnapshot.tailoringOptions,
+        onStage: (stage) {
+          final label = _mapTailorStage(stage, l10n);
+          if (label != null &&
+              loadingVisible &&
+              requestId == _latestTailorRequestId) {
+            stageLabel.value = label;
+          }
+        },
       );
 
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        await clearDrafts();
-        if (context.mounted) {
-          context.push('/create/user-data', extra: tailoredResult);
+      settled = true;
+      // A newer tailor request superseded this in-flight call — ignore the
+      // stale response completely so it cannot overwrite cvCreationProvider or
+      // save a mixed draft.
+      if (requestId != _latestTailorRequestId) {
+        return;
+      }
+
+      unawaited(AnalyticsService().trackCvTailorSucceeded());
+
+      final completedState = requestSnapshot.copyWith(
+        userProfile: tailoredResult.profile,
+        summary: tailoredResult.summary,
+        analysis: tailoredResult.analysis,
+      );
+
+      if (!_disposed && context.mounted && loadingVisible) {
+        creationNotifier.setUserProfile(tailoredResult.profile);
+        creationNotifier.setSummary(tailoredResult.summary);
+        creationNotifier.setAnalysis(tailoredResult.analysis);
+        await draftsNotifier.saveFromState(completedState);
+
+        if (requestId == _latestTailorRequestId &&
+            context.mounted &&
+            loadingVisible) {
+          Navigator.of(context).pop();
+          await clearDrafts();
+          if (requestId == _latestTailorRequestId && context.mounted) {
+            context.push('/create/user-data', extra: tailoredResult);
+          }
         }
+      } else {
+        // Autosave (approved decision): when dismissed/popped early with no
+        // newer request, persist Request's own snapshot directly as a resumable
+        // draft without touching cvCreationProvider or a disposed `ref`.
+        await draftsNotifier.saveDraft(
+          CVData(
+            id: completedState.currentDraftId ?? const Uuid().v4(),
+            userProfile: tailoredResult.profile,
+            summary: tailoredResult.summary,
+            styleId: completedState.selectedStyle,
+            createdAt: DateTime.now(),
+            jobTitle: jobInput.jobTitle,
+            company: jobInput.company,
+            jobDescription: jobInput.jobDescription ?? '',
+            contentLocale: effectiveLocale,
+            analysis: tailoredResult.analysis,
+          ),
+        );
       }
     } catch (e) {
-      if (context.mounted) {
+      settled = true;
+      if (requestId != _latestTailorRequestId) {
+        return;
+      }
+      unawaited(
+        AnalyticsService().trackCvTailorFailed(
+          reason: e is DataError
+              ? (e.code ?? 'error')
+              : e.runtimeType.toString(),
+        ),
+      );
+      // A result arriving after "batal" is silently dropped — the user
+      // already chose to stop waiting and their typed job input stays.
+      if (context.mounted && loadingVisible) {
         Navigator.of(context).pop();
         if (e is DataError && e.code == 'email_not_verified') {
           EmailVerificationBottomSheet.show(context);
@@ -134,17 +233,23 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     required Function(JobInput) onFound,
   }) async {
     final ocrNotifier = ref.read(ocrProvider.notifier);
-    bool loadingShown = false;
+    var loadingVisible = false;
 
     final result = await ocrNotifier.scanJobPosting(
       source,
       onProcessingStart: () {
-        loadingShown = true;
-        _showOCRProcessingLoading(context);
+        loadingVisible = true;
+        unawaited(
+          _showOCRProcessingLoading(context).then((_) {
+            loadingVisible = false;
+          }),
+        );
       },
     );
 
-    if (loadingShown && context.mounted) {
+    // "batal" / system back on the loading screen already popped it — only
+    // pop here when it is still up; the extracted data lands either way.
+    if (loadingVisible && context.mounted) {
       Navigator.of(context).pop();
     }
 
@@ -157,16 +262,20 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     required Function(JobInput) onFound,
   }) async {
     final ocrNotifier = ref.read(ocrProvider.notifier);
-    bool loadingShown = false;
+    var loadingVisible = false;
 
     final result = await ocrNotifier.scanJobPostingFromPDF(
       onProcessingStart: () {
-        loadingShown = true;
-        _showOCRProcessingLoading(context);
+        loadingVisible = true;
+        unawaited(
+          _showOCRProcessingLoading(context).then((_) {
+            loadingVisible = false;
+          }),
+        );
       },
     );
 
-    if (loadingShown && context.mounted) {
+    if (loadingVisible && context.mounted) {
       Navigator.of(context).pop();
     }
 
@@ -174,26 +283,41 @@ class JobInputController extends AutoDisposeAsyncNotifier<void> {
     _handleOCRResult(context, result, onFound);
   }
 
-  void _showOCRProcessingLoading(BuildContext context) {
-    if (!context.mounted) return;
+  Future<void> _showOCRProcessingLoading(BuildContext context) {
+    if (!context.mounted) return Future.value();
     final l10n = AppLocalizations.of(context)!;
 
-    Navigator.of(context).push(
+    return Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
         barrierDismissible: false,
         pageBuilder: (context, animation, secondaryAnimation) =>
-            AppLoadingScreen(
-              badge: l10n.ocrScanning,
+            CleverLoadingScreen(
               messages: [
-                l10n.analyzingText,
-                l10n.identifyingVacancy,
-                l10n.organizingData,
-                l10n.finalizing,
+                l10n.ocrReadingDocument,
+                l10n.ocrExtractingText,
+                l10n.ocrReadingVacancy,
+                l10n.ocrFilteringRequirements,
+                l10n.ocrOrganizingData,
               ],
             ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
       ),
     );
+  }
+
+  String? _mapTailorStage(String stage, AppLocalizations l10n) {
+    return switch (stage) {
+      'researching_company' => l10n.aiTailoringResearchingCompany,
+      'analyzing_profile' => l10n.aiTailoringCheckingCareerBank,
+      'writing_summary' => l10n.aiTailoringRewritingDescriptions,
+      'tailoring_experience' => l10n.aiTailoringPickingRelevantHistory,
+      'matching_skills' => l10n.aiTailoringMatchingKeywords,
+      'checking_fit' => l10n.aiTailoringCheckingRecruiter,
+      _ => null,
+    };
   }
 
   void _handleOCRResult(

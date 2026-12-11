@@ -1,8 +1,14 @@
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../widgets/clever/clever_button.dart';
 
 class ErrorPageArgs {
   final String title;
@@ -33,67 +39,70 @@ class ErrorPage extends StatelessWidget {
     }
   }
 
+  void _goHome(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: CleverColors.bgCanvas,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-
               Container(
-                padding: const EdgeInsets.all(24),
+                width: 88,
+                height: 88,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer,
-                  shape: BoxShape.circle,
+                  color: CleverColors.surfaceField,
+                  borderRadius: BorderRadius.circular(28),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.error_outline_rounded,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.error,
+                  size: 36,
+                  color: CleverColors.textDanger,
                 ),
               ),
-              const SizedBox(height: 32),
-
+              const SizedBox(height: 16),
               Text(
                 args.title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  height: 1.2,
+                style: GoogleFonts.inter(
+                  fontSize: 28,
+                  height: 34 / 28,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.6,
+                  color: CleverColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
-
               Text(
                 args.message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.7),
-                  height: 1.5,
+                style: CleverTypography.bodySm.copyWith(
+                  color: CleverColors.textSecondary,
                 ),
               ),
-
               if (args.technicalDetails != null) ...[
-                const SizedBox(height: 32),
+                const SizedBox(height: 20),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
+                    color: CleverColors.surfaceSelected,
+                    borderRadius: BorderRadius.circular(CleverRadius.field),
                     border: Border.all(
-                      color:
-                          Theme.of(context).dividerTheme.color ??
-                          Theme.of(context).dividerColor,
+                      color: CleverColors.borderSubtle,
+                      width: CleverStrokes.hairline,
                     ),
                   ),
                   child: Column(
@@ -103,24 +112,36 @@ class ErrorPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context)!.technicalDetails,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                            l10n.technicalDetails,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              height: 16 / 12,
+                              fontWeight: FontWeight.w600,
+                              color: CleverColors.textSecondary,
                             ),
                           ),
-                          InkWell(
+                          GestureDetector(
                             onTap: () => _copyToClipboard(context),
-                            child: Icon(
-                              Icons.copy,
-                              size: 14,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: CleverColors.bgCanvas,
+                                borderRadius: BorderRadius.circular(
+                                  CleverRadius.chip,
+                                ),
+                              ),
+                              child: Text(
+                                l10n.copyLabel,
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  height: 16 / 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: CleverColors.textPrimary,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -128,9 +149,11 @@ class ErrorPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         args.technicalDetails!,
-                        style: const TextStyle(
+                        style: GoogleFonts.inter(
                           fontSize: 12,
-                          fontFamily: 'Courier',
+                          height: 16 / 12,
+                          fontWeight: FontWeight.w400,
+                          color: CleverColors.textSecondary,
                         ),
                         maxLines: 4,
                         overflow: TextOverflow.ellipsis,
@@ -139,50 +162,39 @@ class ErrorPage extends StatelessWidget {
                   ),
                 ),
               ],
-
               const Spacer(),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        if (context.canPop()) {
-                          context.pop();
-                        } else {
-                          context.go('/');
-                        }
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: BorderSide(
-                          color:
-                              Theme.of(context).dividerTheme.color ??
-                              Theme.of(context).dividerColor,
+              if (args.onRetry != null) ...[
+                CleverButton(label: l10n.retry, onTap: args.onRetry),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: TextButton(
+                    onPressed: () => _goHome(context),
+                    style: TextButton.styleFrom(
+                      backgroundColor: CleverColors.surfaceSelected,
+                      foregroundColor: CleverColors.textPrimary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          CleverRadius.button,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onSurface,
                       ),
-                      child: Text(AppLocalizations.of(context)!.goHome),
+                    ),
+                    child: Text(
+                      l10n.goHome,
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: CleverColors.textPrimary,
+                      ),
                     ),
                   ),
-
-                  if (args.onRetry != null || true) ...[
-                    const SizedBox(width: 0),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (Navigator.of(context).canPop())
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(AppLocalizations.of(context)!.close),
                 ),
-              const SizedBox(height: 24),
+              ] else
+                CleverButton(
+                  label: l10n.goHome,
+                  onTap: () => _goHome(context),
+                ),
             ],
           ),
         ),

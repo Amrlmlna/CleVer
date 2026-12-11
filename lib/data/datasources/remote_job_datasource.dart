@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../core/config/api_config.dart';
-import '../models/job_posting_model.dart';
-import '../models/curated_account_model.dart';
+import 'remote_cv_datasource.dart';
 
 class RemoteJobDataSource {
   final http.Client _httpClient;
@@ -24,45 +23,7 @@ class RemoteJobDataSource {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw http.ClientException(
-        'Failed to extract job posting: ${response.statusCode}',
-        response.request?.url,
-      );
-    }
-  }
-
-  Future<List<JobPostingModel>> getJobPostings() async {
-    final response = await _httpClient
-        .get(Uri.parse(_jobBaseUrl), headers: await ApiConfig.getAuthHeaders())
-        .timeout(const Duration(seconds: 30));
-
-    if (response.statusCode == 200) {
-      final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => JobPostingModel.fromJson(json)).toList();
-    } else {
-      throw http.ClientException(
-        'Failed to load jobs: ${response.statusCode}',
-        response.request?.url,
-      );
-    }
-  }
-
-  Future<List<CuratedAccountModel>> getCuratedAccounts() async {
-    final response = await _httpClient
-        .get(
-          Uri.parse('$_jobBaseUrl/accounts'),
-          headers: await ApiConfig.getAuthHeaders(),
-        )
-        .timeout(const Duration(seconds: 30));
-
-    if (response.statusCode == 200) {
-      final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => CuratedAccountModel.fromJson(json)).toList();
-    } else {
-      throw http.ClientException(
-        'Failed to load accounts: ${response.statusCode}',
-        response.request?.url,
-      );
+      throw ApiException(response.statusCode, responseBody: response.body);
     }
   }
 }

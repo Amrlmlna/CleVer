@@ -6,9 +6,10 @@ class AppRoutes {
   // Core
   static const String home = '/';
   static const String onboarding = '/onboarding';
-  static const String onboardingForm = '/onboarding/form';
-
-  static const String dashboard = '/dashboard';
+  static const String onboardingLegal = '/onboarding/legal';
+  static const String onboardingSteps = '/onboarding/steps';
+  static const String onboardingIntro = '/onboarding/intro';
+  static const String onboardingLoading = '/onboarding/loading';
 
   // Profile & Support
   static const String profile = '/profile';
@@ -18,9 +19,7 @@ class AppRoutes {
 
   // Content
   static const String drafts = '/drafts';
-  static const String jobs = '/jobs';
-  static const String wallet = '/wallet';
-  static const String transactionHistory = '/wallet/history';
+  static const String transactionHistory = '/transactions';
 
   // CV Creation Flow
   static const String createJobInput = '/create/job-input';

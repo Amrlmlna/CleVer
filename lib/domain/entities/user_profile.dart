@@ -9,6 +9,8 @@ export 'education.dart';
 export 'certification.dart';
 export 'skill.dart';
 
+const Object _unset = Object();
+
 class UserProfile extends Equatable {
   final String fullName;
   final String email;
@@ -45,7 +47,7 @@ class UserProfile extends Equatable {
     List<Education>? education,
     List<Skill>? skills,
     List<Certification>? certifications,
-    String? photoUrl,
+    Object? photoUrl = _unset,
     String? birthDate,
     String? gender,
   }) {
@@ -58,7 +60,9 @@ class UserProfile extends Equatable {
       education: education ?? this.education,
       skills: skills ?? this.skills,
       certifications: certifications ?? this.certifications,
-      photoUrl: photoUrl ?? this.photoUrl,
+      photoUrl: identical(photoUrl, _unset)
+          ? this.photoUrl
+          : photoUrl as String?,
       birthDate: birthDate ?? this.birthDate,
       gender: gender ?? this.gender,
     );
@@ -82,35 +86,38 @@ class UserProfile extends Equatable {
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
-      fullName: json['fullName'] as String,
-      email: json['email'] as String,
-      phoneNumber: json['phoneNumber'] as String?,
-      location: json['location'] as String?,
+      fullName: json['fullName']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phoneNumber: json['phoneNumber']?.toString(),
+      location: json['location']?.toString(),
       experience:
           (json['experience'] as List<dynamic>?)
-              ?.map((e) => Experience.fromJson(e as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((e) => Experience.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           const [],
       education:
           (json['education'] as List<dynamic>?)
-              ?.map((e) => Education.fromJson(e as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((e) => Education.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           const [],
       skills:
           (json['skills'] as List<dynamic>?)?.map((e) {
             if (e is String) return Skill.fromString(e);
-            if (e is Map<String, dynamic>) return Skill.fromJson(e);
+            if (e is Map) return Skill.fromJson(Map<String, dynamic>.from(e));
             return Skill.fromString(e.toString());
           }).toList() ??
           const [],
       certifications:
           (json['certifications'] as List<dynamic>?)
-              ?.map((e) => Certification.fromJson(e as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((e) => Certification.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           const [],
-      photoUrl: json['photoUrl'] as String?,
-      birthDate: json['birthDate'] as String?,
-      gender: json['gender'] as String?,
+      photoUrl: json['photoUrl']?.toString(),
+      birthDate: json['birthDate']?.toString(),
+      gender: json['gender']?.toString(),
     );
   }
 

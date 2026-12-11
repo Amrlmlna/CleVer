@@ -7,7 +7,7 @@ class ImageNormalizer {
   static const int targetSize = 400;
 
   /// Takes an image file, center-crops it to a 1:1 square,
-  /// resizes to [targetSize]×[targetSize], and returns a new JPEG file.
+  /// resizes to [targetSize]×[targetSize], and returns a new PNG file.
   static Future<File> cropToSquare(File inputFile) async {
     try {
       final bytes = await inputFile.readAsBytes();
@@ -42,7 +42,7 @@ class ImageNormalizer {
       // Save to temporary directory
       final tempDir = await getTemporaryDirectory();
       final outputFile = File(
-        '${tempDir.path}/normalized_${DateTime.now().millisecondsSinceEpoch}.jpg',
+        '${tempDir.path}/normalized_${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await outputFile.writeAsBytes(pngBytes);
 

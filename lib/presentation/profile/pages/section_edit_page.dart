@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/profile_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import '../../common/widgets/unsaved_changes_dialog.dart';
 import '../../../core/utils/custom_snackbar.dart';
-import '../widgets/profile_stacked_sections.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_motion.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
+import '../models/profile_section_data.dart';
 import '../widgets/personal_info_form.dart';
 import '../widgets/experience_list_form.dart';
 import '../widgets/education_list_form.dart';
@@ -14,7 +19,6 @@ import '../widgets/experience_bottom_sheet.dart';
 import '../widgets/education_bottom_sheet.dart';
 import '../widgets/certification_bottom_sheet.dart';
 import '../widgets/skills_bottom_sheet.dart';
-import '../../common/widgets/voice_input_pill.dart';
 import '../../../../domain/entities/user_profile.dart';
 
 class SectionEditPage extends ConsumerStatefulWidget {
@@ -38,6 +42,40 @@ class SectionEditPage extends ConsumerStatefulWidget {
     required this.sectionType,
     this.autoOpenAddSheet = false,
   });
+
+  static Future<void> push(
+    BuildContext context,
+    ProfileSectionData section, {
+    bool autoOpenAddSheet = false,
+  }) {
+    return Navigator.of(context, rootNavigator: true).push(
+      PageRouteBuilder(
+        transitionDuration: CleverMotion.sheet,
+        reverseTransitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return SectionEditPage(
+            title: section.title,
+            icon: section.icon,
+            bgColor: section.bgColor,
+            textColor: section.textColor,
+            iconBgColor: section.iconBgColor,
+            iconColor: section.iconColor,
+            sectionType: section.type,
+            autoOpenAddSheet: autoOpenAddSheet,
+          );
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curve = animation.status == AnimationStatus.reverse
+              ? CleverMotion.exitCurve
+              : CleverMotion.easeOut;
+          return FadeTransition(
+            opacity: animation.drive(CurveTween(curve: curve)),
+            child: child,
+          );
+        },
+      ),
+    );
+  }
 
   @override
   ConsumerState<SectionEditPage> createState() => _SectionEditPageState();
@@ -125,45 +163,43 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   }
 
   void _triggerAddSheet() async {
-    final profileState = ref.read(profileControllerProvider);
     final notifier = ref.read(profileControllerProvider.notifier);
 
     switch (widget.sectionType) {
       case SectionType.experience:
         final result = await ExperienceBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Experience>.from(
-            profileState.currentProfile.experience,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Experience>.from(fresh.experience)..add(result);
           notifier.updateExperience(newList);
         }
         break;
       case SectionType.education:
         final result = await EducationBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Education>.from(
-            profileState.currentProfile.education,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Education>.from(fresh.education)..add(result);
           notifier.updateEducation(newList);
         }
         break;
       case SectionType.certifications:
         final result = await CertificationBottomSheet.show(context);
         if (result != null && mounted) {
-          final newList = List<Certification>.from(
-            profileState.currentProfile.certifications,
-          )..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Certification>.from(fresh.certifications)
+            ..add(result);
           notifier.updateCertifications(newList);
         }
         break;
       case SectionType.skills:
-        final result = await SkillsBottomSheet.show(
-          context,
-          profileState.currentProfile.skills,
-        );
+        final initialSkills = ref
+            .read(profileControllerProvider)
+            .currentProfile
+            .skills;
+        final result = await SkillsBottomSheet.show(context, initialSkills);
         if (result != null && mounted) {
-          final newList = List<Skill>.from(profileState.currentProfile.skills)
-            ..add(result);
+          final fresh = ref.read(profileControllerProvider).currentProfile;
+          final newList = List<Skill>.from(fresh.skills)..add(result);
           notifier.updateSkills(newList);
         }
         break;
@@ -174,15 +210,33 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
   }
 
   void _handleSave() async {
-    final success = await ref
-        .read(profileControllerProvider.notifier)
-        .saveProfile();
-    if (success && mounted) {
-      CustomSnackBar.showSuccess(
-        context,
-        AppLocalizations.of(context)!.profileSavedSuccess,
-      );
+    try {
+      final success = await ref
+          .read(profileControllerProvider.notifier)
+          .saveProfile();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      if (success) {
+        CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+      } else {
+        CustomSnackBar.showWarning(context, l10n.requiredField);
+      }
+    } catch (e) {
+      if (mounted) {
+        CustomSnackBar.showError(
+          context,
+          AppLocalizations.of(context)!.errorGeneric,
+        );
+      }
     }
+  }
+
+  /// Batal means undo: revert the draft and leave — no prompt. The unsaved
+  /// confirm belongs to accidental exits (back arrow, ✕, system back).
+  void _discardAndLeave() {
+    ref.read(profileControllerProvider.notifier).discardChanges();
+    setState(() => _canPopNow = true);
+    Navigator.pop(context);
   }
 
   void _handlePop() async {
@@ -195,17 +249,37 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
       return;
     }
 
-    final result = await UnsavedChangesDialog.show(
+    final l10n = AppLocalizations.of(context)!;
+    final result = await CleverConfirmSheet.show(
       context,
-      onSave: () async {
-        await ref.read(profileControllerProvider.notifier).saveProfile();
-      },
-      onDiscard: () async {
-        ref.read(profileControllerProvider.notifier).discardChanges();
-      },
+      title: l10n.cleverConfirmTitle,
+      message: l10n.cleverConfirmMessage,
+      confirmLabel: l10n.save,
+      discardLabel: l10n.cleverConfirmDiscard,
     );
+    if (!mounted) return;
 
-    if (result == true && mounted) {
+    // ✕ / scrim = stay and keep editing. Simpan merges and leaves;
+    // buang reverts the draft and leaves.
+    if (result == null) return;
+    if (result) {
+      try {
+        final saved = await ref
+            .read(profileControllerProvider.notifier)
+            .saveProfile();
+        if (!mounted) return;
+        if (!saved) {
+          CustomSnackBar.showWarning(context, l10n.requiredField);
+          return;
+        }
+      } catch (e) {
+        if (mounted) CustomSnackBar.showError(context, l10n.errorGeneric);
+        return;
+      }
+    } else {
+      ref.read(profileControllerProvider.notifier).discardChanges();
+    }
+    if (mounted) {
       setState(() => _canPopNow = true);
       Navigator.pop(context);
     }
@@ -225,6 +299,7 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
         genderController: _genderController,
         photoUrl: currentProfile.photoUrl,
         onPhotoChanged: notifier.updatePhoto,
+        onPhotoRefreshed: notifier.syncRefreshedPhoto,
       ),
       SectionType.experience => ExperienceListForm(
         experiences: currentProfile.experience,
@@ -256,252 +331,144 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
         if (didPop) return;
         _handlePop();
       },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: Column(
-          children: [
-            Hero(
-              tag: 'section_card_${widget.title}',
-              child: Material(
-                type: MaterialType.transparency,
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: widget.bgColor,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(40),
-                      bottomRight: Radius.circular(40),
-                    ),
-                  ),
-                  padding: EdgeInsets.fromLTRB(
-                    24,
-                    MediaQuery.of(context).padding.top + 20,
-                    24,
-                    32,
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: _handlePop,
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: Colors.black,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: widget.textColor,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: widget.iconBgColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          widget.icon,
-                          color: widget.iconColor,
-                          size: 20,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      child: CleverPageScaffold(
+        title: widget.title,
+        onClose: _handlePop,
+        headerBackgroundColor: widget.bgColor,
+        headerForegroundColor: widget.textColor,
+        headerHeroTag: 'section_card_${widget.title}',
+        headerTrailing: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: widget.iconBgColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            widget.icon,
+            color: widget.iconColor,
+            size: 20,
+          ),
+        ),
+        scrollable: true,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        contentPadding: const EdgeInsets.all(CleverSpacing.space24),
+        body: _buildSectionForm(profileState),
+        bottomBarPadding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+        bottomBarDecoration: BoxDecoration(
+          color: CleverColors.bgCanvas,
+          boxShadow: [
+            BoxShadow(
+              color: CleverColors.textPrimary.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -4),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: _buildSectionForm(profileState),
-              ),
-            ),
-            if (hasChanges) _buildStickySaveBar(profileState.isSaving),
           ],
         ),
+        bottomBar: hasChanges ? _buildStickySaveBar(profileState.isSaving) : null,
       ),
     );
   }
 
   Widget _buildStickySaveBar(bool isSaving) {
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: widget.sectionType == SectionType.personalInfo
-            ? Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _handlePop,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        side: BorderSide(
-                          color: Colors.black.withValues(alpha: 0.1),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Text(
-                        l10n.cancel.toUpperCase(),
-                        style: textTheme.titleSmall?.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.2,
-                        ),
+    return widget.sectionType == SectionType.personalInfo
+        ? Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _discardAndLeave,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    foregroundColor: CleverColors.textPrimary,
+                    side: const BorderSide(
+                      color: CleverColors.borderSubtle,
+                      width: CleverStrokes.hairline,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        CleverRadius.field,
                       ),
                     ),
+                    textStyle: CleverTypography.bodyStrong,
                   ),
-                  const SizedBox(width: 12),
-                  VoiceInputPill(
-                    entityType: 'contact',
-                    isCompact: true,
-                    onParsed: (data) {
-                      setState(() {
-                        if (data['fullName'] != null &&
-                            data['fullName'].toString().isNotEmpty) {
-                          _nameController.text = data['fullName'];
-                        }
-                        if (data['email'] != null &&
-                            data['email'].toString().isNotEmpty) {
-                          _emailController.text = data['email'];
-                        }
-                        if (data['phoneNumber'] != null &&
-                            data['phoneNumber'].toString().isNotEmpty) {
-                          _phoneController.text = data['phoneNumber'];
-                        }
-                        if (data['location'] != null &&
-                            data['location'].toString().isNotEmpty) {
-                          _locationController.text = data['location'];
-                        }
-                        if (data['birthDate'] != null &&
-                            data['birthDate'].toString().isNotEmpty) {
-                          _birthDateController.text = data['birthDate'];
-                        }
-                        if (data['gender'] != null &&
-                            data['gender'].toString().isNotEmpty) {
-                          _genderController.text = data['gender'];
-                        }
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: Material(
-                      color: isSaving
-                          ? Colors.black.withValues(alpha: 0.5)
-                          : Colors.black,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        onTap: isSaving ? null : _handleSave,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          child: isSaving
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.5,
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: Text(
-                                    l10n.saveProfile.toUpperCase(),
-                                    style: textTheme.titleSmall?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.2,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : SizedBox(
-                width: double.infinity,
-                child: Material(
-                  color: isSaving
-                      ? Colors.black.withValues(alpha: 0.5)
-                      : Colors.black,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: isSaving ? null : _handleSave,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      child: isSaving
-                          ? const Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.5,
-                                ),
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  l10n.saveProfile.toUpperCase(),
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                const Icon(
-                                  Icons.check_circle_outline_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ],
-                            ),
-                    ),
-                  ),
+                  child: Text(l10n.cancel),
                 ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: _SaveButton(
+                  label: l10n.saveProfile,
+                  isSaving: isSaving,
+                  onTap: _handleSave,
+                ),
+              ),
+            ],
+          )
+        : _SaveButton(
+            label: l10n.saveProfile,
+            isSaving: isSaving,
+            onTap: _handleSave,
+          );
+  }
+}
+
+/// Midnight pill save action — the Clever counterpart of the old black
+/// Material button.
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({
+    required this.label,
+    required this.isSaving,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSaving;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSaving
+          ? CleverColors.stateDisabled
+          : CleverColors.surfaceInverse,
+      borderRadius: BorderRadius.circular(CleverRadius.field),
+      child: InkWell(
+        onTap: isSaving ? null : onTap,
+        borderRadius: BorderRadius.circular(CleverRadius.field),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: isSaving
+              ? const Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: CleverColors.textOnDark,
+                      strokeWidth: 2.5,
+                    ),
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: CleverTypography.h4.copyWith(
+                        color: CleverColors.textOnDark,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: CleverColors.textOnDark,
+                      size: 20,
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

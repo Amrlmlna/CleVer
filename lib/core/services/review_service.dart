@@ -1,8 +1,7 @@
-import 'package:in_app_review/in_app_review.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../presentation/common/widgets/review_success_dialog.dart';
+
 import 'analytics_service.dart';
 
 class ReviewService {
@@ -14,12 +13,26 @@ class ReviewService {
   static const String _reviewFlagKey = 'has_prompted_native_review_v1';
   static const String _successFlagKey = 'has_generated_at_least_one_cv';
 
+  Future<bool> reserveFirstPdfFeedback(String accountId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'first_pdf_feedback_requested_$accountId';
+      if (prefs.getBool(key) ?? false) return false;
+      return await prefs.setBool(key, true);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> hasGeneratedAtLeastOneCv() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_successFlagKey) ?? false;
   }
 
-  Future<void> requestReviewWithBlur(BuildContext context) async {
+  /// Requests the native Google Play / App Store In-App Review sheet directly
+  /// once after the user has generated their first CV. Never falls back to a
+  /// custom modal or an unsolicited Store Listing redirect.
+  Future<void> maybeRequestReview() async {
     final prefs = await SharedPreferences.getInstance();
     final hasPrompted = prefs.getBool(_reviewFlagKey) ?? false;
     final hasGenerated = prefs.getBool(_successFlagKey) ?? false;
@@ -33,56 +46,25 @@ class ReviewService {
 
     if (!hasGenerated) {
       debugPrint(
-        '[ReviewService] No successful generation detected yet. skipping.',
+        '[ReviewService] No successful generation detected yet. Skipping.',
       );
       return;
     }
 
-    if (context.mounted) {
-      AnalyticsService().trackEvent('review_prompt_viewed');
-      final result = await ReviewSuccessDialog.show(context);
-
-      await prefs.setBool(_reviewFlagKey, true);
-
-      if (result == true) {
-        AnalyticsService().trackReviewInteraction('positive');
-        await requestReview();
-      } else if (result == false) {
-        AnalyticsService().trackReviewInteraction('constructive');
-        await requestReview();
-      } else {
-        AnalyticsService().trackReviewInteraction('dismissed');
-      }
-    }
-  }
-
-  Future<void> requestReview() async {
     try {
-      if (kDebugMode) {
+      final isAvailable = await _inAppReview.isAvailable();
+      if (!isAvailable) {
         debugPrint(
-          '[ReviewService] Debug mode: Forcing Store Listing fallback.',
+          '[ReviewService] Native in-app review is unavailable on this device/build.',
         );
-        await openStoreListing();
         return;
       }
 
-      final isAvailable = await _inAppReview.isAvailable();
-      if (isAvailable) {
-        await _inAppReview.requestReview();
-      } else {
-        await openStoreListing();
-      }
+      await prefs.setBool(_reviewFlagKey, true);
+      AnalyticsService().trackGrowth('native_review_requested');
+      await _inAppReview.requestReview();
     } catch (e) {
-      debugPrint('ReviewService Error: $e');
-      await openStoreListing();
-    }
-  }
-
-  Future<void> openStoreListing() async {
-    try {
-      await _inAppReview.openStoreListing(appStoreId: 'com.clevermaster.app');
-    } catch (e) {
-      debugPrint('ReviewService Store Error: $e');
+      debugPrint('[ReviewService] Native in-app review error: $e');
     }
   }
 }

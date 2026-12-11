@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../common/widgets/clever/clever_text_field.dart';
 
+/// The pasted job description — the raw material the tailoring reads.
 class JobDescriptionField extends StatelessWidget {
   final TextEditingController controller;
 
@@ -8,62 +12,23 @@ class JobDescriptionField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              l10n.jobDetailLabel.toUpperCase(),
-              style: textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface.withValues(alpha: 0.35),
-                letterSpacing: 1.5,
-                fontSize: 10,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Divider(
-                thickness: 1,
-                color: colorScheme.onSurface.withValues(alpha: 0.06),
-              ),
-            ),
-          ],
+        Text(
+          l10n.jobDetailLabel,
+          style: CleverTypography.label.copyWith(
+            color: CleverColors.textSecondary,
+          ),
         ),
-        const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-            color: colorScheme.onSurface.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: colorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-          ),
-          child: TextFormField(
-            controller: controller,
-            maxLines: 4,
-            minLines: 3,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface,
-              height: 1.5,
-            ),
-            decoration: InputDecoration(
-              hintText: l10n.jobDetailHint,
-              hintStyle: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-                height: 1.5,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.all(16),
-            ),
-          ),
+        const SizedBox(height: 8),
+        CleverTextField(
+          controller: controller,
+          hintText: l10n.jobDetailHint,
+          maxLines: 6,
+          keyboardType: TextInputType.multiline,
         ),
       ],
     );

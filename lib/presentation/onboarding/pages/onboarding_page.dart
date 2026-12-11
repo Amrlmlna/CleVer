@@ -1,147 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../providers/onboarding_provider.dart';
-import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/router/app_routes.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+import '../../../core/utils/custom_snackbar.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../providers/onboarding_provider.dart';
 import '../providers/onboarding_auth_capture_provider.dart';
 import '../../../core/services/analytics_service.dart';
 
-import '../widgets/onboarding_personal_step.dart';
-import '../widgets/onboarding_import_step.dart';
-import '../widgets/onboarding_experience_step.dart';
-import '../widgets/onboarding_education_step.dart';
-import '../widgets/onboarding_certification_step.dart';
-import '../widgets/onboarding_skills_step.dart';
-import '../widgets/onboarding_final_step.dart';
-import '../widgets/onboarding_shell.dart';
-import '../widgets/onboarding_navigation_bar.dart';
+import '../widgets/clever_panel/clever_certification_step.dart';
+import '../widgets/clever_panel/clever_education_step.dart';
+import '../widgets/clever_panel/clever_skills_step.dart';
+import '../widgets/clever_panel/clever_experience_step.dart';
+import '../widgets/clever_panel/clever_method_choice_step.dart';
+import '../widgets/clever_panel/clever_complete_step.dart';
 
+/// Host for panel pages 1–6, embedded in the intro page's bottom sheet.
+/// Page 0 (header) renders outside this widget — the intro swaps it in —
+/// so the PageView keeps a placeholder at index 0 to stay aligned with
+/// [onboardingFormProvider]'s currentPage indices.
 class OnboardingPage extends ConsumerStatefulWidget {
-  final bool shouldTrackOnInit;
-  const OnboardingPage({super.key, this.shouldTrackOnInit = true});
+  final int initialPage;
+
+  const OnboardingPage({super.key, this.initialPage = 0});
 
   @override
   ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
-  final PageController _pageController = PageController();
-  final _formKey = GlobalKey<FormState>();
-
-  late TextEditingController _nameController;
-  late TextEditingController _emailController;
-  late TextEditingController _phoneController;
-  late TextEditingController _locationController;
-  late TextEditingController _birthDateController;
-  late TextEditingController _genderController;
+  bool _saving = false;
+  late final PageController _pageController = PageController(
+    initialPage: widget.initialPage,
+  );
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController();
-    _emailController = TextEditingController();
-    _phoneController = TextEditingController();
-    _locationController = TextEditingController();
-    _birthDateController = TextEditingController();
-    _genderController = TextEditingController();
-
-    _nameController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updateName(_nameController.text),
-    );
-    _emailController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updateEmail(_emailController.text),
-    );
-    _phoneController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updatePhone(_phoneController.text),
-    );
-    _locationController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updateLocation(_locationController.text),
-    );
-    _birthDateController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updateBirthDate(_birthDateController.text),
-    );
-    _genderController.addListener(
-      () => ref
-          .read(onboardingFormProvider.notifier)
-          .updateGender(_genderController.text),
-    );
-
-    _prefillFromAuth();
-    if (widget.shouldTrackOnInit) {
-      AnalyticsService().trackOnboardingStep('data_input', 0);
+    if (widget.initialPage > 0) {
+      _recordPanelStep(widget.initialPage);
     }
   }
 
-  void _prefillFromAuth() {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      if (user.displayName != null && user.displayName!.isNotEmpty) {
-        _nameController.text = user.displayName!;
-      }
-      if (user.email != null && user.email!.isNotEmpty) {
-        _emailController.text = user.email!;
-      }
-    }
+  void _recordPanelStep(int page) {
+    AnalyticsService().trackGrowth('onboarding_panel_step_viewed', {
+      'step': switch (page) {
+        0 => 'contact',
+        1 => 'entry_method',
+        2 => 'experience',
+        3 => 'education',
+        4 => 'certifications',
+        5 => 'skills',
+        _ => 'final_review',
+      },
+    });
   }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _locationController.dispose();
-    _birthDateController.dispose();
-    _genderController.dispose();
     super.dispose();
-  }
-
-  void _nextPage() {
-    final notifier = ref.read(onboardingFormProvider.notifier);
-
-    if (ref.read(onboardingFormProvider).currentPage == 0) {
-      if (_nameController.text.isEmpty) {
-        CustomSnackBar.showWarning(
-          context,
-          AppLocalizations.of(context)!.fillNameError,
-        );
-        return;
-      }
-    }
-
-    if (notifier.nextPage()) {
-    } else {}
-  }
-
-  void _prevPage() {
-    ref.read(onboardingFormProvider.notifier).prevPage();
   }
 
   void _handleImportSuccess(profile) {
     final notifier = ref.read(onboardingFormProvider.notifier);
 
     notifier.populateFromImport(profile);
-
-    _nameController.text = profile.fullName;
-    _emailController.text = profile.email;
-    _phoneController.text = profile.phoneNumber ?? '';
-    _locationController.text = profile.location ?? '';
-    _birthDateController.text = profile.birthDate ?? '';
-    _genderController.text = profile.gender ?? '';
-
+    AnalyticsService().trackGrowth('onboarding_method_used', {
+      'method': 'import',
+    });
     notifier.skipToFinal();
 
     if (mounted) {
@@ -153,29 +80,50 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _handleManualEntry() {
+    AnalyticsService().trackGrowth('onboarding_method_used', {
+      'method': 'manual',
+    });
     ref.read(onboardingFormProvider.notifier).nextPage();
   }
 
   Future<void> _finishOnboarding() async {
-    await ref.read(onboardingFormProvider.notifier).submit();
-    AnalyticsService().trackEvent('onboarding_completed');
+    if (_saving) return;
+    _saving = true;
+    final authCaptureNotifier = ref.read(
+      onboardingAuthCaptureProvider.notifier,
+    );
+    try {
+      await ref
+          .read(onboardingFormProvider.notifier)
+          .submit(
+            beforeComplete: () {
+              authCaptureNotifier.state = true;
+            },
+          );
+      AnalyticsService().trackGrowth('onboarding_completed');
 
-    if (mounted) {
-      ref.read(onboardingAuthCaptureProvider.notifier).state = true;
-      context.go(AppRoutes.home);
+      if (mounted) {
+        context.go(AppRoutes.home);
+      }
+    } catch (e) {
+      _saving = false;
+      AnalyticsService().trackGrowth('onboarding_save_failed');
+      authCaptureNotifier.state = false;
+      if (mounted) {
+        CustomSnackBar.showError(context, e.toString());
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(onboardingFormProvider);
-    final currentPage = state.currentPage;
-    final isSaving = state.isSaving;
+    final currentPage = ref.watch(
+      onboardingFormProvider.select((s) => s.currentPage),
+    );
 
-    final bool isImportStep = currentPage == 1;
-    final bool isLastPage = currentPage == 6;
-
-    final bool isSkippable = currentPage >= 2 && currentPage <= 5;
+    void nextPage() {
+      ref.read(onboardingFormProvider.notifier).nextPage();
+    }
 
     ref.listen(onboardingFormProvider, (prev, next) {
       if (prev?.currentPage != next.currentPage) {
@@ -184,76 +132,38 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
         );
-        AnalyticsService().trackOnboardingStep('data_input', next.currentPage);
+        _recordPanelStep(next.currentPage);
       }
     });
 
-    return OnboardingShell(
-      currentPage: currentPage,
-      totalSteps: 7,
-      child: Column(
-        children: [
-          Expanded(
-            child: Form(
-              key: _formKey,
-              child: PageView(
-                controller: _pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  OnboardingPersonalStep(
-                    nameController: _nameController,
-                    emailController: _emailController,
-                    phoneController: _phoneController,
-                    locationController: _locationController,
-                    birthDateController: _birthDateController,
-                    genderController: _genderController,
-                  ),
-                  OnboardingImportStep(
-                    onManualEntry: _handleManualEntry,
-                    onImportSuccess: _handleImportSuccess,
-                  ),
-                  OnboardingExperienceStep(
-                    experiences: state.formData.experience,
-                    onChanged: (val) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateExperience(val),
-                  ),
-                  OnboardingEducationStep(
-                    education: state.formData.education,
-                    onChanged: (val) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateEducation(val),
-                  ),
-                  OnboardingCertificationStep(
-                    certifications: state.formData.certifications,
-                    onChanged: (val) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateCertifications(val),
-                  ),
-                  OnboardingSkillsStep(
-                    skills: state.formData.skills,
-                    onChanged: (val) => ref
-                        .read(onboardingFormProvider.notifier)
-                        .updateSkills(val),
-                  ),
-                  const OnboardingFinalStep(),
-                ],
-              ),
-            ),
-          ),
-
-          if (!isImportStep)
-            OnboardingNavigationBar(
-              currentPage: currentPage,
-              isLastPage: isLastPage,
-              isLoading: isSaving,
-              onNext: currentPage < 6 ? _nextPage : _finishOnboarding,
-              onBack: _prevPage,
-              isSkippable: isSkippable,
-              onSkip: isSkippable ? _nextPage : null,
-            ),
-        ],
-      ),
+    // Embedded in the Clever panel sheet: the sheet provides the chrome
+    // (drag handle, midnight container), so no legacy shell here.
+    return PageView(
+      controller: _pageController,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        // Index 0: the header step renders OUTSIDE this PageView (intro
+        // page swaps it in) — placeholder keeps indices aligned.
+        const SizedBox.shrink(),
+        CleverMethodChoiceStep(
+          onManualEntry: _handleManualEntry,
+          onImportSuccess: _handleImportSuccess,
+          onBack: () => ref.read(onboardingFormProvider.notifier).prevPage(),
+        ),
+        CleverExperienceStep(
+          onNext: currentPage < 6 ? nextPage : _finishOnboarding,
+        ),
+        CleverEducationStep(
+          onNext: currentPage < 6 ? nextPage : _finishOnboarding,
+        ),
+        CleverCertificationStep(
+          onNext: currentPage < 6 ? nextPage : _finishOnboarding,
+        ),
+        CleverSkillsStep(
+          onNext: currentPage < 6 ? nextPage : _finishOnboarding,
+        ),
+        CleverCompleteStep(onFinish: _finishOnboarding),
+      ],
     );
   }
 }

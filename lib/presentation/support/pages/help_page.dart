@@ -3,7 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/faq_item.dart';
-import '../../../../core/utils/custom_snackbar.dart';
+import '../../../core/utils/custom_snackbar.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../legal/data/clever_legal_doc.dart';
+import '../../common/widgets/clever_page_scaffold.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
 class HelpPage extends StatefulWidget {
@@ -24,6 +30,7 @@ class _HelpPageState extends State<HelpPage> {
 
   Future<void> _loadVersion() async {
     final packageInfo = await PackageInfo.fromPlatform();
+    if (!mounted) return;
     setState(() {
       _appVersion = 'v${packageInfo.version} (${packageInfo.buildNumber})';
     });
@@ -49,128 +56,125 @@ class _HelpPageState extends State<HelpPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.helpSupport),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return CleverPageScaffold(
+      title: l10n.helpSupport,
+      showBack: true,
+      scrollable: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _SupportCard(
+                  icon: Icons.email_outlined,
+                  title: 'Email',
+                  subtitle: l10n.contactSupport,
+                  onTap: _contactSupport,
+                ),
+              ),
+              const SizedBox(width: CleverSpacing.space16),
+              Expanded(
+                child: _SupportCard(
+                  icon: Icons.feedback_outlined,
+                  title: l10n.feedback,
+                  subtitle: l10n.suggestionsBugs,
+                  onTap: () => context.push('/support/feedback'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: CleverSpacing.space40),
+          Text(
+            l10n.frequentQuestions,
+            style: CleverTypography.h3.copyWith(
+              color: CleverColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: CleverSpacing.space16),
+          FAQItem(
+            question: l10n.faqFreeQuestion,
+            answer: l10n.faqFreeAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqEditQuestion,
+            answer: l10n.faqEditAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqDataQuestion,
+            answer: l10n.faqDataAnswer,
+          ),
+          FAQItem(
+            question: l10n.faqPdfQuestion,
+            answer: l10n.faqPdfAnswer,
+          ),
+          const SizedBox(height: CleverSpacing.space40),
+          Center(
+            child: Column(
               children: [
-                Expanded(
-                  child: _SupportCard(
-                    icon: Icons.email_outlined,
-                    title: 'Email',
-                    subtitle: AppLocalizations.of(context)!.contactSupport,
-                    onTap: _contactSupport,
+                Opacity(
+                  opacity: 0.5,
+                  child: Image.asset(
+                    'assets/icon/logo_mark.png',
+                    width: 48,
+                    height: 48,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const Icon(
+                          Icons.description,
+                          size: 48,
+                          color: CleverColors.textSecondary,
+                        ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _SupportCard(
-                    icon: Icons.feedback_outlined,
-                    title: AppLocalizations.of(context)!.feedback,
-                    subtitle: AppLocalizations.of(context)!.suggestionsBugs,
-                    onTap: () => context.push('/support/feedback'),
+                const SizedBox(height: CleverSpacing.space12),
+                Text(
+                  'CleVer $_appVersion',
+                  style: CleverTypography.caption.copyWith(
+                    color: CleverColors.textSecondary,
                   ),
+                ),
+                const SizedBox(height: CleverSpacing.space8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.push(
+                        AppRoutes.legal,
+                        extra: CleverLegalDoc.privacy,
+                      ),
+                      child: Text(
+                        l10n.privacyPolicy,
+                        style: CleverTypography.label.copyWith(
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '|',
+                      style: CleverTypography.caption.copyWith(
+                        color: CleverColors.textSecondary,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push(
+                        AppRoutes.legal,
+                        extra: CleverLegalDoc.terms,
+                      ),
+                      child: Text(
+                        l10n.termsOfService,
+                        style: CleverTypography.label.copyWith(
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-
-            const SizedBox(height: 48),
-            const SizedBox(height: 48),
-            Text(
-              AppLocalizations.of(context)!.frequentQuestions,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            FAQItem(
-              question: AppLocalizations.of(context)!.faqFreeQuestion,
-              answer: AppLocalizations.of(context)!.faqFreeAnswer,
-            ),
-            FAQItem(
-              question: AppLocalizations.of(context)!.faqEditQuestion,
-              answer: AppLocalizations.of(context)!.faqEditAnswer,
-            ),
-            FAQItem(
-              question: AppLocalizations.of(context)!.faqDataQuestion,
-              answer: AppLocalizations.of(context)!.faqDataAnswer,
-            ),
-            FAQItem(
-              question: AppLocalizations.of(context)!.faqPdfQuestion,
-              answer: AppLocalizations.of(context)!.faqPdfAnswer,
-            ),
-
-            const SizedBox(height: 48),
-            Center(
-              child: Column(
-                children: [
-                  Opacity(
-                    opacity: 0.5,
-                    child: Image.asset(
-                      'assets/icon/icon.png',
-                      width: 48,
-                      height: 48,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.description,
-                        size: 48,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'CV Master $_appVersion',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: () => context.push('/legal/privacy'),
-                        child: Text(
-                          AppLocalizations.of(context)!.privacyPolicy,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '|',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => context.push('/legal/terms'),
-                        child: Text(
-                          AppLocalizations.of(context)!.termsOfService,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -191,55 +195,43 @@ class _SupportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
-            offset: const Offset(0, 4),
-            blurRadius: 10,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(CleverRadius.card),
+        child: Container(
+          padding: const EdgeInsets.all(CleverSpacing.space16),
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(CleverRadius.card),
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: colorScheme.onPrimary, size: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: CleverColors.surfaceInverse,
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Icon(icon, color: CleverColors.textOnDark, size: 20),
+              ),
+              const SizedBox(height: CleverSpacing.space16),
+              Text(
+                title,
+                style: CleverTypography.bodyStrong.copyWith(
+                  color: CleverColors.textPrimary,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              ),
+              const SizedBox(height: CleverSpacing.space4),
+              Text(
+                subtitle,
+                style: CleverTypography.caption.copyWith(
+                  color: CleverColors.textSecondary,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
