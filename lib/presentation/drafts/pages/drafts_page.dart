@@ -23,6 +23,7 @@ import '../../common/widgets/profile_avatar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import '../providers/application_library_provider.dart';
 import '../providers/completed_cv_provider.dart';
+import '../providers/completed_cv_sync_provider.dart';
 import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
 import '../widgets/application_sheets.dart';
@@ -85,6 +86,12 @@ class DraftsPage extends ConsumerStatefulWidget {
 class _DraftsPageState extends ConsumerState<DraftsPage> {
   String _query = '';
 
+  Future<void> _refresh() => Future.wait([
+    ref.read(draftsProvider.notifier).refresh(),
+    ref.read(completedCVSyncProvider).refresh(),
+    ref.read(applicationLibraryProvider.notifier).refresh(),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -113,12 +120,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            ref.read(draftsProvider.notifier).refresh(),
-            ref.read(applicationLibraryProvider.notifier).refresh(),
-          ]);
-        },
+        onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
@@ -156,8 +158,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
               _WorkspaceCard(child: Text(l10n.workspaceNoMatch)),
             if (draftsState.hasError || pdfState.hasError || appState.hasError)
               TextButton(
-                onPressed: () =>
-                    ref.read(applicationLibraryProvider.notifier).refresh(),
+                onPressed: _refresh,
                 child: Text(l10n.workspaceStatusUnavailable),
               ),
             for (final folder in result) ...[

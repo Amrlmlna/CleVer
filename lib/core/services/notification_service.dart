@@ -252,6 +252,9 @@ class NotificationService {
         await AwesomeNotifications().requestPermissionToSendNotifications();
       }
       if (!await AwesomeNotifications().isNotificationAllowed()) return;
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_reminderOptIn(uid), locale);
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null || FirebaseAuth.instance.currentUser?.uid != uid)
         return;
@@ -259,8 +262,6 @@ class NotificationService {
         token,
         locale: locale == 'en' ? 'en' : 'id',
       );
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_reminderOptIn(uid), locale);
     } catch (_) {
       // The durable reminder still appears in the in-app inbox.
       debugPrint('Application reminder device registration failed');
@@ -382,12 +383,5 @@ class NotificationService {
         locked: true,
       ),
     );
-  }
-
-  static Future<void> requestPermissions() async {
-    bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
-    if (!isAllowed) {
-      await AwesomeNotifications().requestPermissionToSendNotifications();
-    }
   }
 }

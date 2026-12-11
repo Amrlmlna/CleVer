@@ -68,6 +68,11 @@ class CompletedCVSyncManager {
     }
   }
 
+  Future<void> refresh() async {
+    final uid = _currentUid();
+    if (uid != null) await initialCloudFetch(uid);
+  }
+
   Future<void> syncCVNow(CompletedCV cv) async {
     final uid = _currentUid();
     if (uid == null) return;

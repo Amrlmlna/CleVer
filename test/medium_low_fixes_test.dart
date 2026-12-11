@@ -12,7 +12,7 @@ import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_confirm_sheet.dart';
 import 'package:clever/presentation/common/widgets/university_picker.dart';
 import 'package:clever/presentation/dashboard/widgets/floating_action_circle.dart';
-import 'package:clever/presentation/drafts/widgets/completed_cv_card.dart';
+import 'package:clever/presentation/drafts/widgets/workspace_pdf_row.dart';
 import 'package:go_router/go_router.dart';
 import 'package:clever/presentation/legal/data/clever_legal_doc.dart';
 import 'package:clever/presentation/legal/pages/clever_legal_page.dart';
@@ -226,7 +226,7 @@ void main() {
       expect(client.drained, isTrue);
     });
 
-    testWidgets('CompletedCVCard shows confirmation sheet on Delete before deleting', (
+    testWidgets('Workspace PDF row confirms before deleting', (
       tester,
     ) async {
       final cv = CompletedCV(
@@ -241,9 +241,8 @@ void main() {
         _wrapApp(
           Center(
             child: SizedBox(
-              width: 170,
-              height: 220,
-              child: CompletedCVCard(cv: cv),
+              width: 360,
+              child: WorkspacePdfRow(pdf: cv),
             ),
           ),
         ),
@@ -251,10 +250,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       final l10n = AppLocalizations.of(
-        tester.element(find.byType(CompletedCVCard)),
+        tester.element(find.byType(WorkspacePdfRow)),
       )!;
 
-      await tester.longPress(find.byType(CompletedCVCard));
+      await tester.tap(find.byIcon(Icons.more_horiz));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text(l10n.delete));

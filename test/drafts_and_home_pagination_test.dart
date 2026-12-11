@@ -1,13 +1,7 @@
 import 'package:clever/domain/entities/completed_cv.dart';
-import 'package:clever/domain/entities/cv_data.dart';
-import 'package:clever/domain/entities/user_profile.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
-import 'package:clever/presentation/common/widgets/clever/clever_pagination_bar.dart';
 import 'package:clever/presentation/common/widgets/clever_page_header.dart';
 import 'package:clever/presentation/drafts/providers/completed_cv_provider.dart';
-import 'package:clever/presentation/drafts/widgets/completed_cv_card.dart';
-import 'package:clever/presentation/drafts/widgets/completed_cvs_grid.dart';
-import 'package:clever/presentation/drafts/widgets/drafts_content.dart';
 import 'package:clever/presentation/home/widgets/recent_pdf_card.dart';
 import 'package:clever/presentation/home/widgets/recent_pdfs_section.dart';
 import 'package:flutter/material.dart';
@@ -38,17 +32,6 @@ CompletedCV _makeCv(
   );
 }
 
-CVData _makeDraft(int index, {String? jobTitle, DateTime? createdAt}) {
-  return CVData(
-    id: 'draft_$index',
-    userProfile: const UserProfile(fullName: 'Test User', email: 't@test.com'),
-    summary: 'Summary $index',
-    styleId: 'ATS',
-    createdAt: createdAt ?? DateTime(2026, 12, 1).add(Duration(hours: index)),
-    jobTitle: jobTitle ?? 'Role $index',
-  );
-}
-
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -62,23 +45,6 @@ void main() {
       home: Scaffold(body: child),
     );
   }
-
-  group('CleverPaginationBar.buildPageSlots', () {
-    test('returns sequential slots when totalPages <= 5', () {
-      expect(CleverPaginationBar.buildPageSlots(0, 1), [0]);
-      expect(CleverPaginationBar.buildPageSlots(1, 3), [0, 1, 2]);
-      expect(CleverPaginationBar.buildPageSlots(2, 5), [0, 1, 2, 3, 4]);
-    });
-
-    test('truncates middle with ellipsis for larger page counts', () {
-      expect(CleverPaginationBar.buildPageSlots(0, 8), [0, 1, 2, null, 7]);
-      expect(CleverPaginationBar.buildPageSlots(1, 8), [0, 1, 2, null, 7]);
-      expect(CleverPaginationBar.buildPageSlots(3, 8), [0, null, 3, null, 7]);
-      expect(CleverPaginationBar.buildPageSlots(6, 8), [0, null, 5, 6, 7]);
-      expect(CleverPaginationBar.buildPageSlots(7, 8), [0, null, 5, 6, 7]);
-      expect(CleverPaginationBar.buildPageSlots(5, 12), [0, null, 5, null, 11]);
-    });
-  });
 
   testWidgets('RecentPdfsSection caps carousel to 3 newest PDFs', (
     tester,
@@ -149,166 +115,6 @@ void main() {
     final title = tester.getRect(find.text('belum ada cv terbaru'));
     expect(image.center.dx, closeTo(section.center.dx, 1));
     expect(title.center.dx, closeTo(section.center.dx, 1));
-  });
-
-  testWidgets('CompletedCVsGrid paginates 14 PDFs (6 per page) and resets on search', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(400, 840);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final items = List.generate(14, (i) => _makeCv(i + 1));
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          completedCVProvider.overrideWith(
-            () => _FakeCompletedCVNotifier(items),
-          ),
-        ],
-        child: wrap(const CompletedCVsGrid()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CompletedCVCard), findsNWidgets(6));
-    expect(find.text('14 pdf'), findsOneWidget);
-    expect(find.text('hal 1/3'), findsOneWidget);
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    expect(find.text('1–6 dari 14'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('pagination_next')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CompletedCVCard), findsNWidgets(6));
-    expect(find.text('hal 2/3'), findsOneWidget);
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    expect(find.text('7–12 dari 14'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('pagination_page_2')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CompletedCVCard), findsNWidgets(2));
-    expect(find.text('hal 3/3'), findsOneWidget);
-    expect(find.text('13–14 dari 14'), findsOneWidget);
-
-    // Search resets back to page 1.
-    await tester.enterText(find.byType(TextFormField), '14');
-    await tester.pumpAndSettle();
-    expect(find.byType(CompletedCVCard), findsOneWidget);
-    expect(find.text('Software Engineer 14'), findsOneWidget);
-    expect(find.text('1 dari 14 pdf'), findsOneWidget);
-  });
-
-  testWidgets('DraftsContent paginates 10 folders (6 per page)', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(400, 840);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final folders = <String, List<CVData>>{
-      for (var i = 1; i <= 10; i++)
-        'Folder $i': [_makeDraft(i, jobTitle: 'Folder $i')],
-    };
-
-    await tester.pumpWidget(
-      wrap(
-        DraftsContent(
-          folders: folders,
-          currentDrafts: const [],
-          selectedFolderName: null,
-          searchQuery: '',
-          totalFolderCount: 10,
-          isLoading: false,
-          onSearchChanged: (_) {},
-          onFolderSelected: (_) {},
-          onDraftSelected: (_) {},
-          onDraftDeleted: (_) {},
-          onFolderDeleted: (_, __) {},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('10 folder'), findsOneWidget);
-    expect(find.text('hal 1/2'), findsOneWidget);
-    expect(find.text('Folder 10'), findsOneWidget);
-    expect(find.text('Folder 5'), findsOneWidget);
-    expect(find.text('Folder 4'), findsNothing);
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    expect(find.text('1–6 dari 10'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('pagination_next')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('hal 2/2'), findsOneWidget);
-    expect(find.text('7–10 dari 10'), findsOneWidget);
-    expect(find.text('Folder 4'), findsOneWidget);
-    expect(find.text('Folder 1'), findsOneWidget);
-    expect(find.text('Folder 10'), findsNothing);
-  });
-
-  testWidgets('DraftsContent paginates 11 drafts inside a folder (8 per page) with continuous versions', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(400, 840);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final drafts = List.generate(
-      11,
-      (i) => _makeDraft(i + 1, jobTitle: 'Software Engineer'),
-    );
-
-    await tester.pumpWidget(
-      wrap(
-        DraftsContent(
-          folders: {'Software Engineer': drafts},
-          currentDrafts: drafts,
-          selectedFolderName: 'Software Engineer',
-          searchQuery: '',
-          totalFolderCount: 1,
-          isLoading: false,
-          onSearchChanged: (_) {},
-          onFolderSelected: (_) {},
-          onDraftSelected: (_) {},
-          onDraftDeleted: (_) {},
-          onFolderDeleted: (_, __) {},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('11 draf'), findsOneWidget);
-    expect(find.text('hal 1/2'), findsOneWidget);
-    expect(find.text('V11'), findsOneWidget);
-    expect(find.text('V04'), findsOneWidget);
-    expect(find.text('V03'), findsNothing);
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-    await tester.pumpAndSettle();
-    expect(find.text('1–8 dari 11'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('pagination_next')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('hal 2/2'), findsOneWidget);
-    expect(find.text('9–11 dari 11'), findsOneWidget);
-    expect(find.text('V03'), findsOneWidget);
-    expect(find.text('V02'), findsOneWidget);
-    expect(find.text('V01'), findsOneWidget);
-    expect(find.text('V11'), findsNothing);
   });
 
   testWidgets('CleverPageHeader gives title full remaining width at 360px instead of splitting with Spacer', (

@@ -1,20 +1,25 @@
 import 'package:clever/core/router/app_routes.dart';
+import 'package:clever/data/repositories/api_completed_cv_repository.dart';
+import 'package:clever/domain/entities/app_user.dart';
 import 'package:clever/domain/entities/completed_cv.dart';
 import 'package:clever/domain/entities/cv_data.dart';
 import 'package:clever/domain/entities/job_application.dart';
 import 'package:clever/domain/entities/tailored_cv_result.dart';
 import 'package:clever/domain/entities/user_profile.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
 import 'package:clever/presentation/cv/providers/cv_generation_provider.dart';
 import 'package:clever/presentation/drafts/pages/drafts_page.dart';
 import 'package:clever/presentation/drafts/providers/application_library_provider.dart';
 import 'package:clever/presentation/drafts/providers/completed_cv_provider.dart';
+import 'package:clever/presentation/drafts/providers/completed_cv_sync_provider.dart';
 import 'package:clever/presentation/drafts/providers/draft_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Drafts extends DraftsNotifier {
   _Drafts(this.draft);
@@ -22,6 +27,9 @@ class _Drafts extends DraftsNotifier {
 
   @override
   Future<List<CVData>> build() async => [draft];
+
+  @override
+  Future<void> refresh() async {}
 }
 
 class _Pdfs extends CompletedCVNotifier {
@@ -41,6 +49,14 @@ class _Applications extends ApplicationLibraryNotifier {
 
   @override
   Future<void> refresh() async {}
+}
+
+class _CloudPdfs extends ApiCompletedCVRepository {
+  _CloudPdfs(this.pdfs);
+  final List<CompletedCV> pdfs;
+
+  @override
+  Future<List<CompletedCV>> getCompletedCVs(String uid) async => pdfs;
 }
 
 void main() {
@@ -91,9 +107,10 @@ void main() {
   });
 
   testWidgets(
-    'folder counts PDFs and resumes both flows with the same CV data',
+    'workspace refresh loads cloud PDFs and the folder resumes both CV flows',
     (tester) async {
       GoogleFonts.config.allowRuntimeFetching = false;
+      SharedPreferences.setMockInitialValues({});
       final draft = CVData(
         id: 'draft-1',
         userProfile: const UserProfile(
@@ -131,7 +148,13 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           draftsProvider.overrideWith(() => _Drafts(draft)),
-          completedCVProvider.overrideWith(() => _Pdfs(pdfs)),
+          authStateProvider.overrideWith(
+            (_) => Stream.value(
+              const AppUser(uid: 'test', email: 'cv@example.com'),
+            ),
+          ),
+          completedCVProvider.overrideWith(() => _Pdfs([pdfs.first])),
+          apiCompletedCVRepositoryProvider.overrideWithValue(_CloudPdfs(pdfs)),
           applicationLibraryProvider.overrideWith(
             () => _Applications(ApplicationLibrary([application], [])),
           ),
@@ -140,8 +163,9 @@ void main() {
       addTearDown(container.dispose);
       final router = GoRouter(
         routes: [
+          GoRoute(path: '/', builder: (_, _) => const DraftsPage()),
           GoRoute(
-            path: '/',
+            path: AppRoutes.draftFolder,
             builder: (_, _) =>
                 DraftFolderPage(folderKey: application.folderKey),
           ),
@@ -171,6 +195,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.textContaining('1 PDF'), findsOneWidget);
+      await tester
+          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .onRefresh();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 PDF'), findsOneWidget);
+      await tester.tap(find.text(draft.jobTitle));
+      await tester.pumpAndSettle();
       expect(find.text('2'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
       await tester.tap(find.text('Review Data'));
