@@ -1,17 +1,7 @@
-import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
-
-String templateDisplayName(BuildContext context, String id) {
-  final l10n = AppLocalizations.of(context)!;
-  return switch (id) {
-    'ATS' => l10n.atsStandard,
-    'Creative' => l10n.creativeDesign,
-    _ => id,
-  };
-}
 
 /// Dimmed spinner overlay rendered on completed-CV cards while downloading.
 class CompletedCvDownloadOverlay extends StatelessWidget {

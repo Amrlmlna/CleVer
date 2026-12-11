@@ -266,24 +266,22 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Flexible(
-                                        child: DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: CleverColors.surfaceField,
-                                            borderRadius: BorderRadius.circular(
-                                              99,
-                                            ),
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: CleverColors.surfaceField,
+                                          borderRadius: BorderRadius.circular(
+                                            99,
                                           ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 4,
-                                            ),
-                                            child: Text(
-                                              '${workspace.archive.length} PDF',
-                                              style: CleverTypography.label,
-                                              textAlign: TextAlign.center,
-                                            ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          child: Text(
+                                            '${workspace.archive.length} PDF',
+                                            style: CleverTypography.label,
+                                            textAlign: TextAlign.center,
                                           ),
                                         ),
                                       ),

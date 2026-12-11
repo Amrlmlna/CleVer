@@ -459,7 +459,7 @@
   "cvOutputLanguage": "bahasa output cv",
   "cvOutputLanguageDesc": "ai akan menulis konten cv kamu dalam bahasa ini",
   "cvOutputLanguageAuto": "otomatis",
-  "atsStandard": "ats standard",
+  "atsHarvard": "ATS Harvard",
   "autoFillFromMaster": "data otomatis diisi dari career bank kamu",
   "createCV": "buat cv",
   "creativeDesign": "creative design",

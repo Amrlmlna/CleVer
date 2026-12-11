@@ -7,6 +7,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
+import '../../../core/utils/template_display_name.dart';
 import '../../../domain/entities/completed_cv.dart';
 import 'tinted_asset_icon.dart';
 
@@ -81,6 +82,7 @@ class CleverCvPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ClipRRect(
       borderRadius: BorderRadius.circular(CleverRadius.field),
       child: AspectRatio(
@@ -131,7 +133,7 @@ class CleverCvPreview extends StatelessWidget {
                   ),
                   constraints: const BoxConstraints(maxWidth: 130),
                   child: Text(
-                    cv.templateId,
+                    templateDisplayName(cv.templateId, l10n),
                     style: CleverTypography.microWeight(
                       FontWeight.w600,
                     ).copyWith(color: CleverColors.textPrimary),

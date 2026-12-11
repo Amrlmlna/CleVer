@@ -8,13 +8,13 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
+import '../../../core/utils/template_display_name.dart';
 import '../../../domain/entities/completed_cv.dart';
 import '../../../domain/entities/job_application.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../providers/completed_cv_provider.dart';
 import '../utils/completed_cv_tap_handler.dart';
 import 'application_sheets.dart';
-import 'drafts_sheet_helpers.dart';
 
 class WorkspacePdfStatus extends StatelessWidget {
   const WorkspacePdfStatus({super.key, required this.applications, this.onTap});
@@ -127,11 +127,12 @@ class WorkspacePdfRow extends ConsumerWidget {
     final local = pdf.pdfPath.isNotEmpty && File(pdf.pdfPath).existsSync();
     final label = local ? l10n.openPDF : l10n.download;
     final date = formatRelativeTime(pdf.generatedAt, l10n);
+    final templateName = templateDisplayName(pdf.templateId, l10n);
     Future<void> open() => handleCompletedCVTap(context, ref, pdf);
     Future<void> showMenu() async {
       final choice = await showWorkspaceSheet<String>(
         context,
-        templateDisplayName(context, pdf.templateId),
+        templateName,
         Column(
           children: [
             ListTile(
@@ -202,7 +203,7 @@ class WorkspacePdfRow extends ConsumerWidget {
                     Text(
                       pdf.sourceDraftId == null && pdf.jobTitle.isNotEmpty
                           ? pdf.jobTitle
-                          : templateDisplayName(context, pdf.templateId),
+                          : templateName,
                       style: CleverTypography.bodyStrong,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -211,7 +212,7 @@ class WorkspacePdfRow extends ConsumerWidget {
                       [
                         if (pdf.sourceDraftId == null &&
                             pdf.jobTitle.isNotEmpty)
-                          templateDisplayName(context, pdf.templateId),
+                          templateName,
                         date,
                         if (!local) l10n.workspaceInCloud,
                       ].join(' · '),

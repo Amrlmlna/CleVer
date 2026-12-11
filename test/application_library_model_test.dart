@@ -15,6 +15,7 @@ import 'package:clever/presentation/drafts/providers/application_library_provide
 import 'package:clever/presentation/drafts/providers/completed_cv_provider.dart';
 import 'package:clever/presentation/drafts/providers/completed_cv_sync_provider.dart';
 import 'package:clever/presentation/drafts/providers/draft_provider.dart';
+import 'package:clever/presentation/drafts/widgets/draft_folder_pocket.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,7 +159,7 @@ void main() {
         CompletedCV(
           id: 'ambiguous',
           jobTitle: design.jobTitle,
-          templateId: 'ats',
+          templateId: 'ATS',
           pdfPath: '',
           generatedAt: draft.createdAt,
         ),
@@ -283,6 +284,17 @@ void main() {
           .onRefresh();
       await tester.pumpAndSettle();
       expect(find.textContaining('2 PDF'), findsOneWidget);
+      final archive = find.byWidgetPredicate(
+        (widget) => widget is DraftFolderPocket && widget.archive,
+      );
+      final archiveArrow = find.descendant(
+        of: archive,
+        matching: find.byIcon(Icons.chevron_right),
+      );
+      expect(
+        tester.getRect(archive).right - tester.getRect(archiveArrow).right,
+        lessThan(20),
+      );
       expect(
         tester.getTopLeft(find.text('PDF tanpa folder')).dy,
         lessThan(tester.getTopLeft(find.text(draft.jobTitle)).dy),
@@ -306,6 +318,7 @@ void main() {
       await tester.tap(find.text('PDF tanpa folder'));
       await tester.pumpAndSettle();
       expect(find.text('Designer'), findsOneWidget);
+      expect(find.textContaining('ATS Harvard'), findsOneWidget);
       expect(find.text(draft.jobTitle), findsNothing);
       router.pop();
       await tester.pumpAndSettle();
@@ -348,6 +361,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
+      expect(find.textContaining('ATS Harvard'), findsNWidgets(2));
       expect(
         tester.getSize(find.text('Pilih Template')).height,
         tester.getSize(find.text('Review Data')).height,

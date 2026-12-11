@@ -473,7 +473,7 @@
   "cvOutputLanguage": "cv output language",
   "cvOutputLanguageDesc": "ai will write your cv content in this language",
   "cvOutputLanguageAuto": "auto",
-  "atsStandard": "ats standard",
+  "atsHarvard": "ATS Harvard",
   "autoFillFromMaster": "data auto-filled from your career bank",
   "createCV": "create cv",
   "creativeDesign": "creative design",

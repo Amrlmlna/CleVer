@@ -433,6 +433,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CompletedCvDownloadOverlay), findsOneWidget);
+      expect(find.text('ATS Harvard'), findsOneWidget);
       await tester.tap(find.byType(RecentPdfCard));
       await tester.pump();
       expect(find.byType(SnackBar), findsNothing);
