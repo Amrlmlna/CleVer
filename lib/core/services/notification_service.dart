@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/datasources/remote_library_datasource.dart';
 import 'notification_controller.dart';
 
@@ -73,32 +74,38 @@ class NotificationService {
       generalChannelDesc: generalChannelDesc,
     );
 
-    await AwesomeNotifications().initialize(
-      'resource://drawable/notification_icon',
-      [
-        NotificationChannel(
-          channelKey: 'cv_generation',
-          channelName: config.cvChannelName,
-          channelDescription: config.cvChannelDesc,
-          defaultColor: const Color(0xFF282B4A),
-          importance: NotificationImportance.High,
-          channelShowBadge: true,
-          onlyAlertOnce: true,
-          playSound: true,
-          criticalAlerts: true,
-        ),
-        NotificationChannel(
-          channelKey: 'general_alerts',
-          channelName: config.generalChannelName,
-          channelDescription: config.generalChannelDesc,
-          defaultColor: const Color(0xFF282B4A),
-          importance: NotificationImportance.Default,
-          channelShowBadge: true,
-          playSound: true,
-        ),
-      ],
-      debug: kDebugMode,
-    );
+    await AwesomeNotifications()
+        .initialize('resource://drawable/notification_icon', [
+          NotificationChannel(
+            channelKey: 'cv_generation',
+            channelName: config.cvChannelName,
+            channelDescription: config.cvChannelDesc,
+            defaultColor: const Color(0xFF282B4A),
+            importance: NotificationImportance.High,
+            channelShowBadge: true,
+            onlyAlertOnce: true,
+            playSound: true,
+            criticalAlerts: true,
+          ),
+          NotificationChannel(
+            channelKey: 'general_alerts',
+            channelName: config.generalChannelName,
+            channelDescription: config.generalChannelDesc,
+            defaultColor: const Color(0xFF282B4A),
+            importance: NotificationImportance.Default,
+            channelShowBadge: true,
+            playSound: true,
+          ),
+          NotificationChannel(
+            channelKey: 'application_reminders',
+            channelName: 'Pengingat lamaran',
+            channelDescription: 'Pengingat tindak lanjut lamaran',
+            defaultColor: const Color(0xFF282B4A),
+            importance: NotificationImportance.Default,
+            onlyAlertOnce: true,
+            playSound: true,
+          ),
+        ], debug: kDebugMode);
     _isInitialized = true;
 
     final latest = _pendingChannelLocalization;
@@ -115,6 +122,10 @@ class NotificationService {
       onDismissActionReceivedMethod:
           NotificationController.onDismissActionReceivedMethod,
     );
+    final initialAction = await AwesomeNotifications()
+        .getInitialNotificationAction(removeFromActionEvents: true);
+    if (initialAction != null)
+      await NotificationController.onActionReceivedMethod(initialAction);
 
     await _initFirebaseMessaging();
   }
@@ -168,42 +179,32 @@ class NotificationService {
   static Future<void> _initFirebaseMessaging() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    NotificationSettings settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-    debugPrint('User granted FCM permission: ${settings.authorizationStatus}');
-
     // Save token to Firestore so Firebase Console campaigns reach this device
-    String? token = await messaging.getToken();
-    debugPrint('FCM Token: $token');
-    await _saveFcmToken(token);
+    await syncFcmToken();
 
     // Listen for token refresh (tokens can rotate periodically)
-    messaging.onTokenRefresh.listen(_saveFcmToken);
+    messaging.onTokenRefresh.listen((token) async {
+      await _saveFcmToken(token);
+      await _restoreReminderDevice();
+    });
 
     // Sync token as soon as a user signs in (covers brand-new first session)
     await _authSub?.cancel();
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user != null) {
         unawaited(syncFcmToken());
+        unawaited(_restoreReminderDevice());
       }
     });
 
     // Check if the app was opened via a notification when it was terminated
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
-      debugPrint(
-        'App opened from terminated state via FCM: ${initialMessage.data}',
-      );
       NotificationController.handleFcmTap(initialMessage.data);
     }
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       debugPrint('Got a message whilst in the foreground!');
-      debugPrint('Message data: ${message.data}');
 
       String? title = message.notification?.title ?? message.data['title'];
       String? body = message.notification?.body ?? message.data['body'];
@@ -213,6 +214,9 @@ class NotificationService {
           title: title ?? '',
           body: body ?? '',
           payload: message.data,
+          channelKey: message.data['type'] == 'application_reminder'
+              ? 'application_reminders'
+              : 'general_alerts',
         );
       }
     });
@@ -221,6 +225,68 @@ class NotificationService {
       debugPrint('A new onMessageOpenedApp event was published!');
       NotificationController.handleFcmTap(message.data);
     });
+  }
+
+  static String _reminderOptIn(String uid) =>
+      'application_reminder_opt_in_$uid';
+
+  static Future<void> _restoreReminderDevice() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final locale = prefs.getString(_reminderOptIn(uid));
+    if (locale != null && FirebaseAuth.instance.currentUser?.uid == uid) {
+      await syncApplicationReminderDevice(locale);
+    }
+  }
+
+  static Future<void> syncApplicationReminderDevice(
+    String locale, {
+    bool askPermission = false,
+  }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      if (askPermission &&
+          !await AwesomeNotifications().isNotificationAllowed()) {
+        await AwesomeNotifications().requestPermissionToSendNotifications();
+      }
+      if (!await AwesomeNotifications().isNotificationAllowed()) return;
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token == null || FirebaseAuth.instance.currentUser?.uid != uid)
+        return;
+      await RemoteLibraryDataSource().updateReminderDevice(
+        token,
+        locale: locale == 'en' ? 'en' : 'id',
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_reminderOptIn(uid), locale);
+    } catch (_) {
+      // The durable reminder still appears in the in-app inbox.
+      debugPrint('Application reminder device registration failed');
+    }
+  }
+
+  static Future<void> unregisterApplicationReminderDevice() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!prefs.containsKey(_reminderOptIn(uid))) return;
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null)
+        await RemoteLibraryDataSource().updateReminderDevice(
+          token,
+          locale: 'id',
+          remove: true,
+        );
+    } catch (_) {
+      try {
+        await FirebaseMessaging.instance.deleteToken();
+      } catch (_) {
+        debugPrint('Application reminder device removal failed');
+      }
+    }
   }
 
   /// Saves the FCM token via the backend (Stage 0 — replaces the direct

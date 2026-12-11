@@ -57,6 +57,8 @@ class CompletedCVSyncManager {
     try {
       final cloudCVs = await _apiRepo.getCompletedCVs(uid);
       if (cloudCVs.isNotEmpty) {
+        await _ref.read(authStateProvider.future);
+        if (_currentUid() != uid) return false;
         await _ref.read(completedCVProvider.notifier).mergeRemoteCVs(cloudCVs);
       }
       return true;

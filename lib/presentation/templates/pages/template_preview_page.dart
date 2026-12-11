@@ -225,7 +225,10 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             await prefs.setBool('has_generated_at_least_one_cv', true);
 
             if (mounted) {
-              context.go(AppRoutes.home);
+              context.go(
+                container.read(cvCreationProvider).exportReturnPath ??
+                    AppRoutes.home,
+              );
             }
 
             WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -2,8 +2,16 @@ import 'dart:async';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../router/app_routes.dart';
+
+typedef NotificationDestination = ({
+  String location,
+  String? uid,
+  String? notificationId,
+});
 
 class NotificationController {
+  static final destination = ValueNotifier<NotificationDestination?>(null);
   static final StreamController<ReceivedNotification> displayStreamController =
       StreamController<ReceivedNotification>.broadcast();
 
@@ -39,17 +47,7 @@ class NotificationController {
   ) async {
     debugPrint('Notification action received: ${receivedAction.id}');
 
-    // Check for a URL in the payload and launch it
-    final payload = receivedAction.payload;
-    final url =
-        payload?['url'] ??
-        payload?['route'] ??
-        payload?['link'] ??
-        payload?['target_url'];
-
-    if (url != null && url.isNotEmpty) {
-      await _launchUrl(url);
-    }
+    await handleFcmTap(receivedAction.payload ?? const {});
   }
 
   /// Opens a URL externally (browser or Play Store app)
@@ -67,6 +65,30 @@ class NotificationController {
 
   /// Call this from onMessageOpenedApp (FCM tap when app was killed/background)
   static Future<void> handleFcmTap(Map<String, dynamic> data) async {
+    if (data['type'] == 'application_reminder') {
+      final uid = data['uid'];
+      final application = data['applicationId'];
+      final id = data['id'];
+      if (uid is String &&
+          uid.isNotEmpty &&
+          application is String &&
+          RegExp(r'^[\w-]{1,128}$').hasMatch(application)) {
+        destination.value = (
+          location: AppRoutes.applicationFor(application),
+          uid: uid,
+          notificationId: id is String ? id : null,
+        );
+      }
+      return;
+    }
+    if (data['route'] == AppRoutes.drafts) {
+      destination.value = (
+        location: AppRoutes.drafts,
+        uid: null,
+        notificationId: null,
+      );
+      return;
+    }
     final url =
         data['url'] ?? data['route'] ?? data['link'] ?? data['target_url'];
 

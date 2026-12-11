@@ -19,6 +19,12 @@ class AppRoutes {
 
   // Content
   static const String drafts = '/drafts';
+  static const String draftFolder = '/drafts/folder';
+  static const String draftArchive = '/drafts/archive';
+  static String folderFor(String key) =>
+      Uri(path: draftFolder, queryParameters: {'folder': key}).toString();
+  static String applicationFor(String id) =>
+      Uri(path: draftFolder, queryParameters: {'application': id}).toString();
   static const String transactionHistory = '/transactions';
 
   // CV Creation Flow

@@ -10,6 +10,8 @@ class PDFExportService {
     required String cvId,
     required String jobTitle,
     required String styleId,
+    String? company,
+    String? sourceDraftId,
     String? remotePdfUrl,
     String? remotePath,
   }) async {
@@ -56,6 +58,8 @@ class PDFExportService {
     return CompletedCV(
       id: cvId,
       jobTitle: jobTitle,
+      company: company,
+      sourceDraftId: sourceDraftId,
       templateId: styleId,
       pdfPath: pdfFile.path,
       remotePdfUrl: remotePdfUrl,

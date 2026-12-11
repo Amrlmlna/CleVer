@@ -3,6 +3,8 @@ import 'dart:convert';
 class CompletedCV {
   final String id;
   final String jobTitle;
+  final String? company;
+  final String? sourceDraftId;
   final String templateId;
   final String pdfPath;
   final String? remotePdfUrl;
@@ -13,6 +15,8 @@ class CompletedCV {
   const CompletedCV({
     required this.id,
     required this.jobTitle,
+    this.company,
+    this.sourceDraftId,
     required this.templateId,
     required this.pdfPath,
     this.remotePdfUrl,
@@ -24,6 +28,8 @@ class CompletedCV {
   Map<String, dynamic> toJson() => {
     'id': id,
     'jobTitle': jobTitle,
+    'company': company,
+    'sourceDraftId': sourceDraftId,
     'templateId': templateId,
     'pdfPath': pdfPath,
     'remotePdfUrl': remotePdfUrl,
@@ -48,6 +54,8 @@ class CompletedCV {
   factory CompletedCV.fromJson(Map<String, dynamic> json) => CompletedCV(
     id: json['id']?.toString() ?? '',
     jobTitle: json['jobTitle']?.toString() ?? '',
+    company: json['company'] as String?,
+    sourceDraftId: json['sourceDraftId'] as String?,
     templateId: json['templateId']?.toString() ?? '',
     pdfPath: json['pdfPath']?.toString() ?? '',
     remotePdfUrl: json['remotePdfUrl']?.toString(),
@@ -59,6 +67,8 @@ class CompletedCV {
   CompletedCV copyWith({
     String? id,
     String? jobTitle,
+    String? company,
+    String? sourceDraftId,
     String? templateId,
     String? pdfPath,
     String? remotePdfUrl,
@@ -69,6 +79,8 @@ class CompletedCV {
     return CompletedCV(
       id: id ?? this.id,
       jobTitle: jobTitle ?? this.jobTitle,
+      company: company ?? this.company,
+      sourceDraftId: sourceDraftId ?? this.sourceDraftId,
       templateId: templateId ?? this.templateId,
       pdfPath: pdfPath ?? this.pdfPath,
       remotePdfUrl: remotePdfUrl ?? this.remotePdfUrl,
@@ -96,6 +108,8 @@ class CompletedCV {
           runtimeType == other.runtimeType &&
           id == other.id &&
           jobTitle == other.jobTitle &&
+          company == other.company &&
+          sourceDraftId == other.sourceDraftId &&
           templateId == other.templateId &&
           pdfPath == other.pdfPath &&
           remotePdfUrl == other.remotePdfUrl &&
@@ -107,6 +121,8 @@ class CompletedCV {
   int get hashCode =>
       id.hashCode ^
       jobTitle.hashCode ^
+      company.hashCode ^
+      sourceDraftId.hashCode ^
       templateId.hashCode ^
       pdfPath.hashCode ^
       remotePdfUrl.hashCode ^

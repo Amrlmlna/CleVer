@@ -7,6 +7,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/core/utils/custom_snackbar.dart';
 
 import '../../../core/providers/notification_provider.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
@@ -67,6 +68,7 @@ abstract final class AccountActions {
     final rootNav = Navigator.of(context, rootNavigator: true);
     final router = GoRouter.of(context);
 
+    await NotificationService.unregisterApplicationReminderDevice();
     await container.read(authRepositoryProvider).signOut();
     await clearLocalUserData(container, keepProfileAndLibrary: false);
 
@@ -145,10 +147,7 @@ abstract final class AccountActions {
           await container
               .read(authRepositoryProvider)
               .deleteAccount(confirmSubscriptionLoss: isSubscribed);
-          await clearLocalUserData(
-            container,
-            keepProfileAndLibrary: keepData,
-          );
+          await clearLocalUserData(container, keepProfileAndLibrary: keepData);
           if (context.mounted) {
             CustomSnackBar.showSuccess(context, l10n.accountDeletedGoodbye);
           }

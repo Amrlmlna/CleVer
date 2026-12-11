@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../../presentation/home/pages/home_page.dart';
 import '../../presentation/dashboard/pages/main_wrapper_page.dart';
 
 import '../../presentation/drafts/pages/drafts_page.dart';
+import '../../presentation/drafts/providers/application_library_provider.dart';
 import '../../presentation/profile/pages/profile_page.dart';
 import '../../presentation/cv/pages/job_input_page.dart';
 import '../../presentation/cv/pages/user_data_form_page.dart';
@@ -33,6 +36,7 @@ import 'package:clever/l10n/generated/app_localizations.dart';
 import 'app_routes.dart';
 import 'clever_route_transitions.dart';
 import '../theme/clever/clever_motion.dart';
+import '../services/notification_controller.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -279,6 +283,29 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.drafts,
                 builder: (context, state) => const DraftsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'folder',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) => buildCleverPage(
+                      child: DraftFolderPage(
+                        folderKey: state.uri.queryParameters['folder'],
+                        applicationId: state.uri.queryParameters['application'],
+                      ),
+                      state: state,
+                      kind: CleverTransitionKind.push,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'archive',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) => buildCleverPage(
+                      child: const DraftArchivePage(),
+                      state: state,
+                      kind: CleverTransitionKind.push,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -391,7 +418,48 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   router.routerDelegate.addListener(syncReturnFlagOnRouteChange);
 
+  void openNotification() {
+    final destination = NotificationController.destination.value;
+    if (destination == null || !ref.read(onboardingProvider)) return;
+    final auth = ref.read(authStateProvider);
+    if (auth.isLoading) return;
+    NotificationController.destination.value = null;
+    if (destination.uid != null && destination.uid != auth.value?.uid) return;
+    final id = destination.notificationId;
+    if (id != null) {
+      unawaited(
+        ref
+            .read(applicationLibraryProvider.notifier)
+            .markRead(id)
+            .catchError((Object _) {}),
+      );
+    }
+    router.go(destination.location);
+  }
+
+  bool disposed = false;
+  void queueNotification() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!disposed) openNotification();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  NotificationController.destination.addListener(queueNotification);
+  ref.listen(authStateProvider, (_, _) => queueNotification());
+  ref.listen(onboardingProvider, (_, _) => queueNotification());
+  final reminderListener = NotificationController.displayStreamController.stream
+      .listen((notification) {
+        if (notification.payload?['type'] == 'application_reminder') {
+          unawaited(ref.read(applicationLibraryProvider.notifier).refresh());
+        }
+      });
+  queueNotification();
+
   ref.onDispose(() {
+    disposed = true;
+    NotificationController.destination.removeListener(queueNotification);
+    unawaited(reminderListener.cancel());
     router.routerDelegate.removeListener(syncReturnFlagOnRouteChange);
     router.dispose();
     refreshNotifier.dispose();

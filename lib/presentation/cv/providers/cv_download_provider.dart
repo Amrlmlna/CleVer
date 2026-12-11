@@ -8,6 +8,8 @@ import 'package:open_filex/open_filex.dart';
 
 import '../../../core/services/ad_service.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/providers/notification_provider.dart';
+import '../../../domain/entities/notification_entity.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/services/payment_service.dart';
@@ -63,6 +65,8 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         .photoUrl;
 
     final payload = {
+      'uid': ref.read(authStateProvider).value?.uid,
+      'sourceDraftId': creationState.currentDraftId,
       'cvData': {
         ...?creationState.userProfile?.toJson(),
         'summary': creationState.summary,
@@ -143,6 +147,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
       styleId: styleId,
       createdAt: DateTime.now(),
       jobTitle: creationState.jobInput?.jobTitle ?? 'Untitled CV',
+      company: creationState.jobInput?.company,
       jobDescription: creationState.jobInput?.jobDescription ?? '',
     );
     final photoUrl = ref
@@ -152,10 +157,22 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
 
     try {
       await ref.read(draftsProvider.notifier).saveFromState(creationState);
+      if (ref.read(draftsProvider).hasError) {
+        throw ref.read(draftsProvider).error!;
+      }
     } catch (_) {
       exportEvent('export_failed', {'reason': 'draft_save'});
       rethrow;
     }
+
+    final sourceDraftId =
+        creationState.currentDraftId ??
+        ref.read(cvCreationProvider).currentDraftId;
+    final savedCacheKey = _buildCacheKey(
+      styleId,
+      effectiveLocale,
+      usePhoto: usePhoto,
+    );
 
     Future<void> runExport(String accessPath) async {
       if (!context.mounted) {
@@ -190,8 +207,9 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           exportAttemptId,
           accessPath,
           onSuccess,
+          sourceDraftId,
         );
-        _localCache[cacheKey] = path;
+        _localCache[savedCacheKey] = path;
       } catch (e) {
         final reason = e is DataError
             ? e.code ?? 'generation_error'
@@ -259,11 +277,14 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     String attemptId,
     String accessPath,
     VoidCallback? onSuccess,
+    String? sourceDraftId,
   ) async {
     final completedCV = await PDFExportService.finalizeExport(
       pdfBytes: result.bytes,
       cvId: cvData.id,
       jobTitle: cvData.jobTitle,
+      company: cvData.company,
+      sourceDraftId: sourceDraftId,
       styleId: styleId,
       remotePdfUrl: result.pdfUrl,
       remotePath: result.remotePath,
@@ -291,10 +312,22 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     state = state.copyWith(status: DownloadStatus.success);
 
     if (context.mounted) {
+      final l10n = AppLocalizations.of(context)!;
+      ref
+          .read(notificationProvider.notifier)
+          .addNotification(
+            NotificationEntity(
+              id: completedCV.id,
+              title: l10n.cvGeneratedSuccess,
+              body: l10n.cvReadyMessage(cvData.jobTitle),
+              timestamp: completedCV.generatedAt,
+              payload: '{"route":"/drafts"}',
+            ),
+          );
       NotificationService.showSimpleNotification(
-        title: AppLocalizations.of(context)!.cvGeneratedSuccess,
-        body: AppLocalizations.of(context)!.cvReadyMessage(cvData.jobTitle),
-        payload: {'route': '/drafts'},
+        title: l10n.cvGeneratedSuccess,
+        body: l10n.cvReadyMessage(cvData.jobTitle),
+        payload: {'route': '/drafts', 'type': 'cv_export'},
       );
     }
 

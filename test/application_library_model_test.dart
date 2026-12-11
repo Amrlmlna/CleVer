@@ -1,0 +1,194 @@
+import 'package:clever/core/router/app_routes.dart';
+import 'package:clever/domain/entities/completed_cv.dart';
+import 'package:clever/domain/entities/cv_data.dart';
+import 'package:clever/domain/entities/job_application.dart';
+import 'package:clever/domain/entities/tailored_cv_result.dart';
+import 'package:clever/domain/entities/user_profile.dart';
+import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:clever/presentation/cv/providers/cv_generation_provider.dart';
+import 'package:clever/presentation/drafts/pages/drafts_page.dart';
+import 'package:clever/presentation/drafts/providers/application_library_provider.dart';
+import 'package:clever/presentation/drafts/providers/completed_cv_provider.dart';
+import 'package:clever/presentation/drafts/providers/draft_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class _Drafts extends DraftsNotifier {
+  _Drafts(this.draft);
+  final CVData draft;
+
+  @override
+  Future<List<CVData>> build() async => [draft];
+}
+
+class _Pdfs extends CompletedCVNotifier {
+  _Pdfs(this.pdfs);
+  final List<CompletedCV> pdfs;
+
+  @override
+  Future<List<CompletedCV>> build() async => pdfs;
+}
+
+class _Applications extends ApplicationLibraryNotifier {
+  _Applications(this.library);
+  final ApplicationLibrary library;
+
+  @override
+  Future<ApplicationLibrary> build() async => library;
+
+  @override
+  Future<void> refresh() async {}
+}
+
+void main() {
+  test(
+    'folder identity separates employers and drafts without an employer',
+    () {
+      final acme = cvFolderKey(' Software  Engineer ', 'Acme', 'draft-1');
+      expect(cvFolderKey('software engineer', 'acme ', 'draft-2'), acme);
+      expect(cvFolderKey('Software Engineer', 'Other', 'draft-1'), isNot(acme));
+      expect(
+        cvFolderKey('Design', null, 'draft-1'),
+        isNot(cvFolderKey('Design', null, 'draft-2')),
+      );
+    },
+  );
+
+  test(
+    'legacy PDF JSON stays unlinked and current export context round-trips',
+    () {
+      final legacy = CompletedCV.fromJson({
+        'id': 'legacy',
+        'jobTitle': 'Engineer',
+      });
+      expect(legacy.sourceDraftId, isNull);
+      final linked = legacy.copyWith(sourceDraftId: 'draft-1', company: 'Acme');
+      expect(CompletedCV.fromJson(linked.toJson()), linked);
+    },
+  );
+
+  test('two PDF versions resolve to the same tracked application', () {
+    final app = JobApplication.fromJson({
+      'id': 'app-1',
+      'jobTitle': 'Engineer',
+      'company': 'Acme',
+      'sourceDraftId': 'draft-1',
+      'submittedOn': '2026-12-11',
+      'status': 'accepted',
+      'revision': 2,
+      'pdfIds': ['pdf-1', 'pdf-2'],
+    });
+    final library = ApplicationLibrary([app], []);
+    expect(
+      library.forPdf('pdf-1').single.status,
+      JobApplicationStatus.accepted,
+    );
+    expect(library.forPdf('pdf-2').single, same(app));
+    expect(library.forPdf('legacy'), isEmpty);
+  });
+
+  testWidgets(
+    'folder counts PDFs and resumes both flows with the same CV data',
+    (tester) async {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      final draft = CVData(
+        id: 'draft-1',
+        userProfile: const UserProfile(
+          fullName: 'Clever User',
+          email: 'cv@example.com',
+        ),
+        summary: 'An existing tailored summary',
+        styleId: 'ats',
+        createdAt: DateTime(2026, 12, 1),
+        jobTitle: 'Engineer',
+        company: 'Acme',
+      );
+      final pdfs = [
+        for (final id in ['pdf-1', 'pdf-2'])
+          CompletedCV(
+            id: id,
+            jobTitle: draft.jobTitle,
+            company: draft.company,
+            sourceDraftId: draft.id,
+            templateId: 'ats',
+            pdfPath: '',
+            generatedAt: draft.createdAt,
+          ),
+      ];
+      final application = JobApplication.fromJson({
+        'id': 'app-1',
+        'jobTitle': draft.jobTitle,
+        'company': draft.company,
+        'sourceDraftId': draft.id,
+        'submittedOn': '2026-12-01',
+        'status': 'pending',
+        'revision': 1,
+        'pdfIds': pdfs.map((pdf) => pdf.id).toList(),
+      });
+      final container = ProviderContainer(
+        overrides: [
+          draftsProvider.overrideWith(() => _Drafts(draft)),
+          completedCVProvider.overrideWith(() => _Pdfs(pdfs)),
+          applicationLibraryProvider.overrideWith(
+            () => _Applications(ApplicationLibrary([application], [])),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                DraftFolderPage(folderKey: application.folderKey),
+          ),
+          GoRoute(
+            path: AppRoutes.createUserData,
+            builder: (_, state) => Scaffold(
+              body: Text((state.extra! as TailoredCVResult).summary),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.createStyleSelection,
+            builder: (_, _) => const Scaffold(body: Text('Template gallery')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      await tester.tap(find.text('Review Data'));
+      await tester.pumpAndSettle();
+      expect(find.text(draft.summary), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose Template'));
+      await tester.pumpAndSettle();
+      expect(find.text('Template gallery'), findsOneWidget);
+      final state = container.read(cvCreationProvider);
+      expect(state.currentDraftId, draft.id);
+      expect(state.summary, draft.summary);
+      expect(
+        state.exportReturnPath,
+        AppRoutes.folderFor(application.folderKey),
+      );
+    },
+  );
+}

@@ -1,9 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/notification_provider.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/services/notification_controller.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/services/permission_service.dart';
 import '../../../domain/entities/notification_entity.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
@@ -12,6 +20,9 @@ import '../../../core/utils/relative_time_formatter.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
+import '../../drafts/providers/application_library_provider.dart';
+import '../../drafts/widgets/application_sheets.dart';
+import 'dart:convert';
 
 /// Notifications page (Figma 738:1215): band header, semua/belum dibaca
 /// chips, unread/read cards, "baca semua". Data stays the existing local
@@ -25,15 +36,59 @@ class NotificationPage extends ConsumerStatefulWidget {
 
 class _NotificationPageState extends ConsumerState<NotificationPage> {
   bool _showUnreadOnly = false;
+  bool? _pushAllowed;
+  bool _openingSettings = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    unawaited(ref.read(applicationLibraryProvider.notifier).refresh());
+    try {
+      final allowed = await AwesomeNotifications().isNotificationAllowed();
+      if (!mounted) return;
+      setState(() => _pushAllowed = allowed);
+      if (_openingSettings && allowed) {
+        await NotificationService.syncApplicationReminderDevice(
+          Localizations.localeOf(context).languageCode,
+        );
+      }
+      _openingSettings = false;
+    } catch (_) {
+      // The in-app inbox works on platforms without device notifications.
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notifications = ref.watch(notificationProvider);
+    final tracking = ref.watch(applicationLibraryProvider);
+    final library = tracking.value;
+    final reminders = (library?.notifications ?? [])
+        .where((item) => !_showUnreadOnly || !item.isRead)
+        .toList();
+    final upcoming =
+        (library?.applications ?? [])
+            .where((app) => !_showUnreadOnly && app.reminderAt != null)
+            .toList()
+          ..sort((a, b) => a.reminderAt!.compareTo(b.reminderAt!));
     final filtered = _showUnreadOnly
         ? notifications.where((n) => !n.isRead).toList()
         : notifications;
-    final unreadCount = notifications.where((n) => !n.isRead).length;
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
 
     return CleverPageScaffold(
       title: l10n.notifications,
@@ -70,9 +125,18 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                 alignment: Alignment.centerRight,
                 child: TapFeedback.scale(
                   child: GestureDetector(
-                    onTap: () => ref
-                        .read(notificationProvider.notifier)
-                        .markAllAsRead(),
+                    onTap: () async {
+                      ref.read(notificationProvider.notifier).markAllAsRead();
+                      if (library?.notifications.any((item) => !item.isRead) ==
+                          true) {
+                        await runWorkspaceMutation(
+                          context,
+                          ref
+                              .read(applicationLibraryProvider.notifier)
+                              .markAllRead,
+                        );
+                      }
+                    },
                     child: Text(
                       l10n.notifMarkAllRead,
                       style: CleverTypography.bodyStrong.copyWith(
@@ -85,11 +149,94 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
               ),
             ),
           const SizedBox(height: CleverSpacing.space24),
-          if (filtered.isEmpty)
+          if (tracking.hasError)
+            TextButton(
+              onPressed: _refresh,
+              child: Text(l10n.workspaceStatusUnavailable),
+            ),
+          if (_pushAllowed == false && upcoming.isNotEmpty)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.notifications_off_outlined),
+                title: Text(l10n.workspaceReminderPermission),
+                subtitle: Text(l10n.workspaceReminderPermissionHelp),
+                onTap: () async {
+                  _openingSettings = true;
+                  if (!await PermissionService.openSettings())
+                    _openingSettings = false;
+                },
+              ),
+            ),
+          if (reminders.isNotEmpty || upcoming.isNotEmpty) ...[
+            Text(l10n.workspaceReminders, style: CleverTypography.h4),
+            const SizedBox(height: 8),
+            for (final reminder in reminders)
+              Card(
+                color: CleverColors.surfaceRaised,
+                child: ListTile(
+                  leading: Icon(
+                    Icons.notifications_active_outlined,
+                    color: reminder.isRead
+                        ? CleverColors.textSecondary
+                        : CleverColors.textAccent,
+                  ),
+                  title: Text(l10n.workspaceReminderDue),
+                  subtitle: Text(
+                    [
+                      if (library?.applications
+                              .where((app) => app.id == reminder.applicationId)
+                              .firstOrNull
+                          case final app?)
+                        [
+                          app.jobTitle,
+                          if (app.company?.isNotEmpty == true) app.company!,
+                        ].join(' · '),
+                      formatRelativeTime(reminder.createdAt, l10n),
+                    ].join('\n'),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    await runWorkspaceMutation(
+                      context,
+                      () => ref
+                          .read(applicationLibraryProvider.notifier)
+                          .markRead(reminder.id),
+                    );
+                    if (context.mounted)
+                      context.push(
+                        AppRoutes.applicationFor(reminder.applicationId),
+                      );
+                  },
+                ),
+              ),
+            for (final app in upcoming)
+              Card(
+                color: CleverColors.surfaceRaised,
+                child: ListTile(
+                  leading: const Icon(Icons.calendar_today_outlined),
+                  title: Text(app.jobTitle),
+                  subtitle: Text(
+                    [
+                      if (app.company?.isNotEmpty == true) app.company!,
+                      reminderLabel(context, app.reminderAt!),
+                    ].join(' · '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showApplicationReminder(context, ref, app),
+                ),
+              ),
+            const SizedBox(height: 16),
+          ],
+          if (filtered.isEmpty && reminders.isEmpty && upcoming.isEmpty)
             const _EmptyState()
           else
             Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (filtered.isNotEmpty) ...[
+                  Text(l10n.workspaceActivity, style: CleverTypography.h4),
+                  const SizedBox(height: 8),
+                ],
                 for (final notification in filtered)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
@@ -117,9 +264,19 @@ class _NotificationCard extends ConsumerWidget {
       opacity: isRead ? 0.6 : 1,
       child: TapFeedback.scale(
         child: GestureDetector(
-          onTap: () => ref
-              .read(notificationProvider.notifier)
-              .markAsRead(notification.id),
+          onTap: () {
+            ref.read(notificationProvider.notifier).markAsRead(notification.id);
+            final payload = notification.payload;
+            if (payload != null) {
+              try {
+                final data = jsonDecode(payload);
+                if (data is Map<String, dynamic>)
+                  unawaited(NotificationController.handleFcmTap(data));
+              } on FormatException {
+                // An older notification may have no readable destination.
+              }
+            }
+          },
           child: Container(
             padding: const EdgeInsets.only(
               left: 27,
@@ -198,28 +355,26 @@ class _EmptyState extends StatelessWidget {
 
     return Column(
       children: [
-          Image.asset(
-            'assets/images/home/empty_notifications.png',
-            width: 190,
-            cacheWidth: 570,
-            fit: BoxFit.contain,
+        Image.asset(
+          'assets/images/home/empty_notifications.png',
+          width: 190,
+          cacheWidth: 570,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.notifEmptyTitle,
+          style: CleverTypography.h4.copyWith(color: CleverColors.textPrimary),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.notifEmptySubtitle,
+          style: CleverTypography.label.copyWith(
+            color: CleverColors.textPrimary,
           ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.notifEmptyTitle,
-            style: CleverTypography.h4.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.notifEmptySubtitle,
-            style: CleverTypography.label.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      );
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
   }
 }

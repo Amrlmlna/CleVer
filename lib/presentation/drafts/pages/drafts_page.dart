@@ -1,20 +1,79 @@
+import 'dart:async';
+
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:clever/l10n/generated/app_localizations.dart';
+
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/relative_time_formatter.dart';
+import '../../../domain/entities/completed_cv.dart';
 import '../../../domain/entities/cv_data.dart';
+import '../../../domain/entities/job_application.dart';
 import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
-import '../../common/widgets/clever/clever_form_toggle.dart';
+import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_confirm_sheet.dart';
+import '../../common/widgets/clever/clever_scroll_fade.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
+import '../providers/application_library_provider.dart';
+import '../providers/completed_cv_provider.dart';
 import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
-import '../../../core/services/analytics_service.dart';
-import '../widgets/drafts_content.dart';
-import '../widgets/completed_cvs_grid.dart';
+import '../widgets/application_sheets.dart';
+import '../widgets/workspace_pdf_row.dart';
+
+class _Folder {
+  _Folder(this.key, this.title, this.company);
+
+  final String key;
+  final String title;
+  final String? company;
+  final drafts = <CVData>[];
+  final pdfs = <CompletedCV>[];
+  final applications = <JobApplication>[];
+
+  DateTime get latest => [
+    ...drafts.map((draft) => draft.createdAt),
+    ...pdfs.map((pdf) => pdf.generatedAt),
+    ...applications.map((app) => DateTime.parse(app.submittedOn)),
+  ].reduce((a, b) => a.isAfter(b) ? a : b);
+}
+
+final _foldersProvider = Provider<List<_Folder>>((ref) {
+  final folders = <String, _Folder>{};
+  _Folder find(String title, String? company, String id) {
+    final key = cvFolderKey(title, company, id);
+    return folders.putIfAbsent(key, () => _Folder(key, title, company));
+  }
+
+  for (final draft in ref.watch(draftsProvider).value ?? const <CVData>[]) {
+    find(draft.jobTitle, draft.company, draft.id).drafts.add(draft);
+  }
+  for (final pdf
+      in ref.watch(completedCVProvider).value ?? const <CompletedCV>[]) {
+    final source = pdf.sourceDraftId;
+    if (source != null && source.isNotEmpty)
+      find(pdf.jobTitle, pdf.company, source).pdfs.add(pdf);
+  }
+  for (final app
+      in ref.watch(applicationLibraryProvider).value?.applications ??
+          const <JobApplication>[]) {
+    find(app.jobTitle, app.company, app.sourceDraftId).applications.add(app);
+  }
+
+  for (final folder in folders.values) {
+    folder.drafts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    folder.pdfs.sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+    folder.applications.sort((a, b) => b.submittedOn.compareTo(a.submittedOn));
+  }
+  return folders.values.toList()..sort((a, b) => b.latest.compareTo(a.latest));
+});
 
 class DraftsPage extends ConsumerStatefulWidget {
   const DraftsPage({super.key});
@@ -23,121 +82,28 @@ class DraftsPage extends ConsumerStatefulWidget {
   ConsumerState<DraftsPage> createState() => _DraftsPageState();
 }
 
-class _DraftsPageState extends ConsumerState<DraftsPage>
-    with SingleTickerProviderStateMixin {
-  String _searchQuery = '';
-  String? _selectedFolder;
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    final pendingTab = ref.read(draftsPendingTabProvider);
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: pendingTab?.clamp(0, 1) ?? 0,
-    );
-    if (pendingTab != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          ref.read(draftsPendingTabProvider.notifier).state = null;
-        }
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  void _handleDraftSelection(CVData draft) {
-    final notifier = ref.read(cvCreationProvider.notifier);
-
-    notifier.setJobInput(
-      JobInput(
-        jobTitle: draft.jobTitle,
-        company: draft.company,
-        jobDescription: draft.jobDescription,
-      ),
-    );
-
-    notifier.setUserProfile(draft.userProfile);
-
-    notifier.setSummary(draft.summary);
-
-    notifier.setAnalysis(draft.analysis);
-
-    notifier.setStyle(draft.styleId);
-
-    notifier.setContentLocale(draft.contentLocale);
-
-    notifier.setCurrentDraftId(draft.id);
-
-    final tailoredResult = TailoredCVResult(
-      profile: draft.userProfile,
-      summary: draft.summary,
-      analysis: draft.analysis,
-      // Resume never auto-opens the analysis sheet; the card covers it.
-      fromDraft: true,
-    );
-    context.push('/create/user-data', extra: tailoredResult);
-  }
-
-  void _handleDelete(String id, int currentFolderCount) {
-    // 1. Analytics
-    AnalyticsService().trackDraftDeleted();
-
-    // 2. Immediate Cloud Sync
-    ref.read(draftSyncProvider).deleteDraftNow(id);
-
-    // 3. Local Delete
-    ref.read(draftsProvider.notifier).deleteDraft(id);
-
-    if (currentFolderCount <= 1 && _selectedFolder != null) {
-      setState(() {
-        _selectedFolder = null;
-      });
-    }
-  }
-
-  void _handleFolderDelete(String title, List<String> ids) {
-    // 1. Analytics
-    AnalyticsService().trackFolderDeleted(ids.length);
-
-    // 2. Immediate Cloud Sync
-    ref.read(draftSyncProvider).deleteFolderNow(ids);
-
-    // 3. Local Delete by explicit folder draft IDs (handles untitled folders)
-    ref.read(draftsProvider.notifier).deleteDraftsByIds(ids);
-
-    if (_selectedFolder == title) {
-      setState(() {
-        _selectedFolder = null;
-      });
-    }
-  }
+class _DraftsPageState extends ConsumerState<DraftsPage> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final draftsAsync = ref.watch(draftsProvider);
-
-    ref.listen<int?>(draftsPendingTabProvider, (_, next) {
-      if (next != null) {
-        setState(() => _selectedFolder = null);
-        _tabController.animateTo(next.clamp(0, 1));
-        ref.read(draftsPendingTabProvider.notifier).state = null;
-      }
-    });
-
+    final l10n = AppLocalizations.of(context)!;
+    final folders = ref.watch(_foldersProvider);
+    final draftsState = ref.watch(draftsProvider);
+    final pdfState = ref.watch(completedCVProvider);
+    final appState = ref.watch(applicationLibraryProvider);
+    final hasArchive = (pdfState.value ?? const <CompletedCV>[]).any(
+      (pdf) => pdf.sourceDraftId?.isNotEmpty != true,
+    );
+    final result = folders
+        .where(
+          (folder) => '${folder.title} ${folder.company ?? ''}'
+              .toLowerCase()
+              .contains(_query),
+        )
+        .toList();
     return CleverPageScaffold(
-      // Folder mode: back arrow clears the selection instead of popping.
-      title: _selectedFolder ?? AppLocalizations.of(context)!.myCVs,
-      onClose: _selectedFolder != null
-          ? () => setState(() => _selectedFolder = null)
-          : null,
+      title: l10n.myCVs,
       headerTrailing: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -146,122 +112,714 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
           ProfileAvatar(),
         ],
       ),
-      body: Column(
-        children: [
-          // --- TAB BAR SECTION ---
-          if (_selectedFolder == null) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
-              // The pill follows the controller so a swipe between the tabs
-              // keeps the toggle in sync.
-              child: AnimatedBuilder(
-                animation: _tabController,
-                builder: (context, _) {
-                  return CleverFormToggle(
-                    segments: [
-                      CleverToggleSegment(
-                        label: AppLocalizations.of(context)!.drafts,
-                      ),
-                      CleverToggleSegment(
-                        label: AppLocalizations.of(context)!.generated,
-                      ),
-                    ],
-                    activeIndex: _tabController.index,
-                    onChanged: (index) => _tabController.animateTo(index),
-                  );
-                },
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await Future.wait([
+            ref.read(draftsProvider.notifier).refresh(),
+            ref.read(applicationLibraryProvider.notifier).refresh(),
+          ]);
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            CleverScrollFade.bottomNavClearance(context),
+          ),
+          children: [
+            TextField(
+              onChanged: (value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+              decoration: InputDecoration(
+                hintText: l10n.workspaceSearch,
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: CleverColors.surfaceRaised,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(
+                    color: CleverColors.borderSubtle,
+                  ),
+                ),
               ),
             ),
-          ] else
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            Text(l10n.workspaceTitle, style: CleverTypography.h4),
+            const SizedBox(height: 12),
+            if (folders.isEmpty &&
+                (draftsState.isLoading ||
+                    pdfState.isLoading ||
+                    appState.isLoading))
+              const Center(child: CircularProgressIndicator())
+            else if (result.isEmpty)
+              _WorkspaceCard(child: Text(l10n.workspaceNoMatch)),
+            if (draftsState.hasError || pdfState.hasError || appState.hasError)
+              TextButton(
+                onPressed: () =>
+                    ref.read(applicationLibraryProvider.notifier).refresh(),
+                child: Text(l10n.workspaceStatusUnavailable),
+              ),
+            for (final folder in result) ...[
+              _WorkspaceCard(
+                onTap: () => context.push(AppRoutes.folderFor(folder.key)),
+                fill: CleverColors.surfaceSelected,
+                child: Row(
+                  children: [
+                    _IconBox(Icons.folder_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            folder.title.isEmpty ? l10n.untitled : folder.title,
+                            style: CleverTypography.bodyStrong,
+                          ),
+                          if (folder.company?.trim().isNotEmpty == true)
+                            Text(
+                              folder.company!,
+                              style: CleverTypography.label,
+                            ),
+                          Text(
+                            '${folder.pdfs.length} PDF · ${formatRelativeTime(folder.latest, l10n)}',
+                            style: CleverTypography.caption.copyWith(
+                              color: CleverColors.textSecondary,
+                            ),
+                          ),
+                          if (folder.applications.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            _StatusSummary(folder.applications, compact: true),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, size: 18),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (hasArchive)
+              _WorkspaceCard(
+                onTap: () => context.push(AppRoutes.draftArchive),
+                child: Row(
+                  children: [
+                    _IconBox(Icons.description_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.workspaceArchive,
+                        style: CleverTypography.bodyStrong,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              physics: _selectedFolder != null
-                  ? const NeverScrollableScrollPhysics()
-                  : null,
-              children: [
-                _buildDraftsTab(draftsAsync),
-                const CompletedCVsGrid(),
-              ],
-            ),
-          ),
+class DraftArchivePage extends ConsumerWidget {
+  const DraftArchivePage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final pdfs =
+        (ref.watch(completedCVProvider).value ?? const <CompletedCV>[])
+            .where((pdf) => pdf.sourceDraftId?.isNotEmpty != true)
+            .toList()
+          ..sort((a, b) => b.generatedAt.compareTo(a.generatedAt));
+    return CleverPageScaffold(
+      title: l10n.workspaceArchive,
+      onClose: () =>
+          context.canPop() ? context.pop() : context.go(AppRoutes.drafts),
+      scrollable: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.workspaceArchiveHelp),
+          const SizedBox(height: 16),
+          for (final pdf in pdfs) ...[
+            WorkspacePdfRow(pdf: pdf),
+            const SizedBox(height: 12),
+          ],
         ],
       ),
     );
   }
+}
 
-  Widget _buildDraftsTab(AsyncValue<List<CVData>> draftsAsync) {
-    return draftsAsync.when(
-      loading: () => DraftsContent(
-        folders: const {},
-        currentDrafts: const [],
-        selectedFolderName: _selectedFolder,
-        searchQuery: _searchQuery,
-        isLoading: true,
-        onSearchChanged: (val) => setState(() => _searchQuery = val),
-        onFolderSelected: (val) => setState(() => _selectedFolder = val),
-        onDraftSelected: _handleDraftSelection,
-        onDraftDeleted: (id) => _handleDelete(id, 0),
-        onFolderDeleted: _handleFolderDelete,
+class DraftFolderPage extends ConsumerStatefulWidget {
+  const DraftFolderPage({super.key, this.folderKey, this.applicationId});
+  final String? folderKey;
+  final String? applicationId;
+
+  @override
+  ConsumerState<DraftFolderPage> createState() => _DraftFolderPageState();
+}
+
+class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
+  bool _opened = false;
+  String? _recordedId;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  void _refresh() {
+    if (mounted) {
+      unawaited(ref.read(applicationLibraryProvider.notifier).refresh());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DraftFolderPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.applicationId != widget.applicationId) _opened = false;
+    if (oldWidget.folderKey != widget.folderKey) _recordedId = null;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _openDraft(
+    CVData draft,
+    String folderKey, {
+    bool chooseTemplate = false,
+  }) {
+    ref.read(cvCreationProvider.notifier)
+      ..startNewCV(
+        JobInput(
+          jobTitle: draft.jobTitle,
+          company: draft.company,
+          jobDescription: draft.jobDescription,
+        ),
+      )
+      ..setUserProfile(draft.userProfile)
+      ..setSummary(draft.summary)
+      ..setAnalysis(draft.analysis)
+      ..setStyle(draft.styleId)
+      ..setContentLocale(draft.contentLocale)
+      ..setCurrentDraftId(draft.id)
+      ..setExportReturnPath(AppRoutes.folderFor(folderKey));
+    if (chooseTemplate) {
+      context.push(AppRoutes.createStyleSelection);
+    } else {
+      context.push(
+        AppRoutes.createUserData,
+        extra: TailoredCVResult(
+          profile: draft.userProfile,
+          summary: draft.summary,
+          analysis: draft.analysis,
+          fromDraft: true,
+        ),
+      );
+    }
+  }
+
+  Future<void> _folderMenu(_Folder folder) async {
+    final context = this.context;
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showWorkspaceSheet<String>(
+      context,
+      folder.title,
+      Column(
+        children: [
+          if (folder.applications.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(l10n.workspaceHistory),
+              onTap: () => Navigator.pop(context, 'history'),
+            ),
+          if (folder.drafts.length > 1)
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.workspaceVersions),
+              onTap: () => Navigator.pop(context, 'versions'),
+            ),
+          if (folder.drafts.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.workspaceDeleteData),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
+        ],
       ),
-      error: (err, stack) => DraftsContent(
-        folders: const {},
-        currentDrafts: const [],
-        selectedFolderName: _selectedFolder,
-        searchQuery: _searchQuery,
-        isLoading: false,
-        errorMessage: err.toString(),
-        onSearchChanged: (val) => setState(() => _searchQuery = val),
-        onFolderSelected: (val) => setState(() => _selectedFolder = val),
-        onDraftSelected: _handleDraftSelection,
-        onDraftDeleted: (id) => _handleDelete(id, 0),
-        onFolderDeleted: _handleFolderDelete,
+    );
+    if (!context.mounted) return;
+    if (choice == 'history') return _history(folder);
+    if (choice == 'versions') {
+      final selected = await showWorkspaceSheet<CVData>(
+        context,
+        l10n.workspaceVersions,
+        Column(
+          children: [
+            for (final draft in folder.drafts)
+              ListTile(
+                title: Text(formatRelativeTime(draft.createdAt, l10n)),
+                subtitle: Text(draft.contentLocale ?? ''),
+                onTap: () => Navigator.pop(context, draft),
+              ),
+          ],
+        ),
+      );
+      if (selected != null && mounted) _openDraft(selected, folder.key);
+      return;
+    }
+    if (choice == 'delete') {
+      final confirmed = await CleverConfirmSheet.show(
+        context,
+        title: l10n.workspaceDeleteData,
+        message: l10n.workspaceDeleteDataHelp,
+        confirmLabel: l10n.delete,
+      );
+      if (confirmed == true && context.mounted) {
+        await runWorkspaceMutation(context, () async {
+          final ids = folder.drafts.map((draft) => draft.id).toList();
+          await ref.read(draftSyncProvider).deleteFolderNow(ids);
+          await ref.read(draftsProvider.notifier).deleteDraftsByIds(ids);
+        });
+      }
+    }
+  }
+
+  Future<void> _history(_Folder folder) async {
+    final l10n = AppLocalizations.of(context)!;
+    final app = await showWorkspaceSheet<JobApplication>(
+      context,
+      l10n.workspaceHistory,
+      Column(
+        children: [
+          for (final app in folder.applications)
+            ListTile(
+              leading: Icon(
+                applicationStatusIcon(app.status),
+                color: applicationStatusColor(app.status),
+              ),
+              title: Text(applicationTitle(app)),
+              subtitle: Text(
+                '${applicationStatusLabel(l10n, app.status)} · ${app.submittedOn}${app.reminderAt == null ? '' : '\n${reminderLabel(context, app.reminderAt!)}'}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.pop(context, app),
+            ),
+        ],
       ),
-      data: (drafts) {
-        final totalFolderCount = drafts
-            .map((d) => d.jobTitle.isNotEmpty ? d.jobTitle : 'Tanpa Judul')
-            .toSet()
-            .length;
-        final normalizedQuery = _searchQuery.trim().toLowerCase();
-        final filteredDrafts = normalizedQuery.isEmpty
-            ? drafts
-            : drafts
-                  .where(
-                    (d) => d.jobTitle.toLowerCase().contains(normalizedQuery),
-                  )
-                  .toList();
-        final Map<String, List<CVData>> folders = {};
-        for (var draft in filteredDrafts) {
-          final key = draft.jobTitle.isNotEmpty
-              ? draft.jobTitle
-              : 'Tanpa Judul';
-          if (!folders.containsKey(key)) {
-            folders[key] = [];
-          }
-          folders[key]!.add(draft);
-        }
+    );
+    if (app != null && mounted) await showApplicationActions(context, ref, app);
+  }
 
-        List<CVData> currentDrafts = [];
-        if (_selectedFolder != null) {
-          currentDrafts = folders[_selectedFolder] ?? [];
-        }
+  Future<void> _statusFor(
+    CompletedCV pdf,
+    _Folder folder,
+    List<JobApplication> linked,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (linked.isEmpty) {
+      await showRecordApplication(
+        context,
+        ref,
+        pdf,
+        folder.applications,
+        onRecorded: (id) => setState(() => _recordedId = id),
+      );
+      return;
+    }
+    final app = linked.length == 1
+        ? linked.single
+        : await showWorkspaceSheet<JobApplication>(
+            context,
+            l10n.workspaceChooseApplication,
+            Column(
+              children: [
+                for (final candidate in linked)
+                  ListTile(
+                    title: Text(applicationTitle(candidate)),
+                    subtitle: Text(
+                      '${applicationStatusLabel(l10n, candidate.status)} · ${candidate.submittedOn}',
+                    ),
+                    onTap: () => Navigator.pop(context, candidate),
+                  ),
+              ],
+            ),
+          );
+    if (app != null && mounted) await showApplicationStatus(context, ref, app);
+  }
 
-        return DraftsContent(
-          folders: folders,
-          currentDrafts: currentDrafts,
-          selectedFolderName: _selectedFolder,
-          searchQuery: _searchQuery,
-          totalFolderCount: totalFolderCount,
-          isLoading: false,
-          onSearchChanged: (val) => setState(() => _searchQuery = val),
-          onFolderSelected: (val) => setState(() => _selectedFolder = val),
-          onDraftSelected: _handleDraftSelection,
-          onDraftDeleted: (id) => _handleDelete(id, currentDrafts.length),
-          onFolderDeleted: _handleFolderDelete,
-        );
-      },
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final apps = ref.watch(applicationLibraryProvider);
+    final selected = apps.value?.applications
+        .where((app) => app.id == widget.applicationId)
+        .firstOrNull;
+    final key = widget.folderKey ?? selected?.folderKey;
+    final folder = ref
+        .watch(_foldersProvider)
+        .where((folder) => folder.key == key)
+        .firstOrNull;
+    if (selected != null && !_opened) {
+      _opened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showApplicationActions(context, ref, selected);
+      });
+    }
+    final draft = folder?.drafts.firstOrNull;
+    final recorded = folder?.applications
+        .where(
+          (app) =>
+              app.id == _recordedId &&
+              app.status == JobApplicationStatus.pending,
+        )
+        .firstOrNull;
+    return CleverPageScaffold(
+      title: l10n.workspaceTitle,
+      onClose: () =>
+          context.canPop() ? context.pop() : context.go(AppRoutes.drafts),
+      headerTrailing:
+          folder != null &&
+              (folder.drafts.isNotEmpty || folder.applications.isNotEmpty)
+          ? IconButton(
+              onPressed: () => _folderMenu(folder),
+              icon: const Icon(
+                Icons.more_horiz,
+                color: CleverColors.textOnDark,
+              ),
+            )
+          : null,
+      scrollable: true,
+      body: folder == null
+          ? (apps.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
+                    children: [
+                      Text(l10n.workspaceFolderUnavailable),
+                      TextButton(
+                        onPressed: () => context.go(AppRoutes.notifications),
+                        child: Text(l10n.notifications),
+                      ),
+                    ],
+                  ))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _WorkspaceCard(
+                  glow: true,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        folder.title.isEmpty ? l10n.untitled : folder.title,
+                        style: CleverTypography.h3,
+                      ),
+                      if (folder.company?.trim().isNotEmpty == true)
+                        Text(
+                          folder.company!,
+                          style: CleverTypography.body.copyWith(
+                            color: CleverColors.textSecondary,
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      Text(
+                        draft == null
+                            ? l10n.workspaceNoDraft
+                            : '${l10n.workspaceUpdated} ${formatRelativeTime(draft.createdAt, l10n)}',
+                        style: CleverTypography.label.copyWith(
+                          color: CleverColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${folder.pdfs.length}',
+                                  style: CleverTypography.display,
+                                ),
+                                Text(
+                                  l10n.workspacePdfTotal,
+                                  style: CleverTypography.label,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 60,
+                            child: VerticalDivider(
+                              width: 24,
+                              color: CleverColors.borderSubtle,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: apps.hasError || apps.isLoading
+                                ? TextButton(
+                                    onPressed: _refresh,
+                                    child: Text(
+                                      l10n.workspaceStatusUnavailable,
+                                    ),
+                                  )
+                                : folder.applications.isEmpty
+                                ? Text(
+                                    l10n.workspaceNoApplication,
+                                    style: CleverTypography.caption,
+                                  )
+                                : _StatusSummary(folder.applications),
+                          ),
+                        ],
+                      ),
+                      if (draft != null) ...[
+                        const SizedBox(height: 12),
+                        LayoutBuilder(
+                          builder: (context, dimensions) {
+                            final review = CleverButton(
+                              label: l10n.workspaceReview,
+                              height: 50,
+                              labelStyle: CleverTypography.bodyStrong,
+                              onTap: () => _openDraft(draft, folder.key),
+                            );
+                            final choose = CleverButton(
+                              label: l10n.workspaceTemplates,
+                              height: 50,
+                              labelStyle: CleverTypography.bodyStrong,
+                              style: CleverButtonStyle.canvas,
+                              onTap: () => _openDraft(
+                                draft,
+                                folder.key,
+                                chooseTemplate: true,
+                              ),
+                            );
+                            if (dimensions.maxWidth < 275 ||
+                                MediaQuery.textScalerOf(context).scale(16) > 19)
+                              return Column(
+                                children: [
+                                  review,
+                                  const SizedBox(height: 8),
+                                  choose,
+                                ],
+                              );
+                            return Row(
+                              children: [
+                                Expanded(child: review),
+                                const SizedBox(width: 8),
+                                Expanded(child: choose),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (recorded != null) ...[
+                  const SizedBox(height: 16),
+                  _WorkspaceCard(
+                    fill: CleverColors.surfaceSelected,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          l10n.workspaceApplicationSaved,
+                          style: CleverTypography.label,
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              showApplicationReminder(context, ref, recorded),
+                          child: Text(
+                            recorded.reminderAt == null
+                                ? l10n.workspaceReminderSet
+                                : l10n.workspaceReminderScheduled,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Text(l10n.workspacePdfHeading, style: CleverTypography.h4),
+                const SizedBox(height: 12),
+                if (folder.pdfs.isEmpty)
+                  _WorkspaceCard(
+                    fill: CleverColors.surfaceSelected,
+                    child: Column(
+                      children: [
+                        const Icon(Icons.description_outlined),
+                        Text(l10n.workspaceNoPdf, style: CleverTypography.h4),
+                        if (draft != null)
+                          Text(
+                            l10n.workspaceNoPdfHelp,
+                            textAlign: TextAlign.center,
+                          ),
+                        if (folder.applications.isNotEmpty)
+                          TextButton(
+                            onPressed: () => _history(folder),
+                            child: Text(l10n.workspaceHistory),
+                          ),
+                      ],
+                    ),
+                  ),
+                for (final pdf in folder.pdfs) ...[
+                  WorkspacePdfRow(
+                    pdf: pdf,
+                    applications: apps.hasError || apps.isLoading
+                        ? null
+                        : apps.value?.forPdf(pdf.id),
+                    onStatus: () => _statusFor(
+                      pdf,
+                      folder,
+                      apps.value?.forPdf(pdf.id) ?? [],
+                    ),
+                    onRecordAnother: apps.hasError || apps.isLoading
+                        ? null
+                        : () => showRecordApplication(
+                            context,
+                            ref,
+                            pdf,
+                            folder.applications,
+                            forceNew: true,
+                            onRecorded: (id) =>
+                                setState(() => _recordedId = id),
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
     );
   }
+}
+
+class _StatusSummary extends StatelessWidget {
+  const _StatusSummary(this.applications, {this.compact = false});
+  final List<JobApplication> applications;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final rows = <Widget>[];
+    for (final status in JobApplicationStatus.values) {
+      final count = applications.where((app) => app.status == status).length;
+      if (compact && count == 0) continue;
+      final color = applicationStatusColor(status);
+      final label = applicationStatusLabel(l10n, status);
+      final style =
+          (compact ? CleverTypography.micro : CleverTypography.caption)
+              .copyWith(color: color);
+      rows.add(
+        Row(
+          mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            Icon(applicationStatusIcon(status), size: 12),
+            const SizedBox(width: 4),
+            if (compact)
+              Text('$count $label', style: style)
+            else ...[
+              Expanded(child: Text(label, style: style)),
+              Text('$count', style: CleverTypography.caption),
+            ],
+          ],
+        ),
+      );
+    }
+    return compact
+        ? Wrap(spacing: 8, runSpacing: 4, children: rows)
+        : Column(children: rows);
+  }
+}
+
+class _IconBox extends StatelessWidget {
+  const _IconBox(this.icon);
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: CleverColors.surfaceRaised,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, size: 21),
+  );
+}
+
+class _WorkspaceCard extends StatelessWidget {
+  const _WorkspaceCard({
+    required this.child,
+    this.fill = CleverColors.surfaceRaised,
+    this.onTap,
+    this.glow = false,
+    this.padding = const EdgeInsets.all(12),
+  });
+  final Widget child;
+  final Color fill;
+  final VoidCallback? onTap;
+  final bool glow;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: fill,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: BorderSide(
+        color: CleverColors.borderSubtle.withValues(alpha: glow ? 1 : .45),
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Stack(
+        children: [
+          if (glow) ...[
+            const Positioned(
+              top: -52,
+              right: -38,
+              width: 220,
+              height: 150,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [Color(0x664F8BFF), Color(0x006FA3FF)],
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(
+              top: 15,
+              right: -127,
+              width: 200,
+              height: 120,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [Color(0x80FFB600), Color(0x00F7CF6B)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          Padding(padding: padding, child: child),
+        ],
+      ),
+    ),
+  );
 }

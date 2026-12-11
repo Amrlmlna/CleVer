@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 class PermissionService {
   static Future<void> requestAllPermissions() async {
     [
-      Permission.notification,
       Permission.camera,
       if (!kIsWeb && Platform.isAndroid) ...[
         Permission.storage,

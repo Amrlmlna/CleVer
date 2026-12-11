@@ -1390,5 +1390,75 @@
       "total": { "type": "int" }
     }
   },
-  "profileRowSoundEffects": "sound effects"
+  "profileRowSoundEffects": "sound effects",
+  "workspaceTitle": "Applications",
+  "workspaceSearch": "Search roles or companies",
+  "workspaceArchive": "PDFs without a folder",
+  "workspaceArchiveHelp": "Older PDFs are still available here.",
+  "workspaceNoMatch": "No matching folders",
+  "workspaceNoDraft": "CV data is no longer available.",
+  "workspacePdfTotal": "Total PDFs",
+  "workspacePdfHeading": "Generated PDFs",
+  "workspaceNoPdf": "No PDFs yet",
+  "workspaceNoPdfHelp": "Choose a template to create a PDF.",
+  "workspaceUpdated": "Updated",
+  "workspaceReview": "Review Data",
+  "workspaceTemplates": "Choose Template",
+  "workspacePending": "Pending",
+  "workspaceAccepted": "Accepted",
+  "workspaceRejected": "Rejected",
+  "workspaceUntracked": "Not tracked",
+  "workspaceNoApplication": "No applications yet",
+  "workspaceRecord": "Record application",
+  "workspaceRecordAnother": "Record another application",
+  "workspaceAttach": "Link to an existing application",
+  "workspacePosting": "Posting name or ID (optional)",
+  "workspaceSubmitted": "Date sent",
+  "workspaceSent": "Mark as sent",
+  "workspaceHistory": "Application history",
+  "workspaceVersions": "CV data history",
+  "workspaceDeleteData": "Delete CV data",
+  "workspaceDeleteDataHelp": "PDFs and application history will still be available.",
+  "workspaceDeleteApplication": "Delete application record",
+  "workspaceDeleteApplicationHelp": "Your PDFs and CV data will still be available.",
+  "workspaceStatus": "Application status",
+  "workspaceStatusUnavailable": "Status unavailable",
+  "workspaceUpdateFailed": "Couldn't save. Reload and try again.",
+  "workspaceFolderUnavailable": "This application folder is unavailable.",
+  "workspaceReminders": "Application reminders",
+  "workspaceReminderSet": "Set reminder",
+  "workspaceReminderScheduled": "Reminder scheduled",
+  "workspaceReminderEdit": "Change schedule",
+  "workspaceReminderCancel": "Cancel reminder",
+  "workspaceReminderSave": "Save reminder",
+  "workspaceInThreeDays": "3 days",
+  "workspaceInOneWeek": "1 week",
+  "workspaceChooseDate": "Choose date",
+  "workspaceChooseTime": "Choose time",
+  "workspaceFutureTime": "Choose a future date and time.",
+  "workspaceReminderDue": "Time to follow up",
+  "workspaceReminderPermission": "Enable device notifications",
+  "workspaceReminderPermissionHelp": "Your reminders are also available here.",
+  "workspaceActivity": "CV activity",
+  "workspaceViewApplication": "Open application",
+  "workspaceInCloud": "In cloud",
+  "workspaceApplicationSaved": "Application recorded",
+  "workspaceChooseApplication": "Choose application",
+  "workspaceReminderPrompt": "Enable device notifications for this reminder?",
+  "workspaceLinkedCount": "{count, plural, one {1 application} other {{count} applications}}",
+  "@workspaceLinkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workspaceSharedStatus": "This change applies to {count, plural, one {1 PDF} other {{count} PDFs}} linked to this application.",
+  "@workspaceSharedStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

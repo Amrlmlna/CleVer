@@ -137,11 +137,15 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
         hasChanges = true;
       } else {
         final local = updatedList[existsIndex];
-        if ((local.remotePdfUrl == null && remote.remotePdfUrl != null) ||
+        if ((local.sourceDraftId == null && remote.sourceDraftId != null) ||
+            (local.remotePdfUrl == null && remote.remotePdfUrl != null) ||
             (local.remotePath == null && remote.remotePath != null)) {
           updatedList[existsIndex] = local.copyWith(
             remotePdfUrl: remote.remotePdfUrl,
             remotePath: remote.remotePath,
+            sourceDraftId: remote.sourceDraftId,
+            company: remote.company,
+            jobTitle: remote.sourceDraftId != null ? remote.jobTitle : null,
           );
           hasChanges = true;
         }
@@ -174,27 +178,12 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
     if (index == -1) return;
     final cv = current[index];
 
-    // 1. Delete from GCS bucket (fire-and-forget — don't block UI)
-    if (cv.remotePath != null && cv.remotePath!.isNotEmpty) {
-      final storageService = StorageService();
-      unawaited(
-        storageService
-            .deleteCompletedCVFromStorage(cv.remotePath!)
-            .then((ok) {
-              if (!ok) {
-                debugPrint(
-                  '[Delete] GCS cleanup failed for ${cv.remotePath} — orphan may remain',
-                );
-              }
-            })
-            .catchError((Object e) {
-              debugPrint('[Delete] GCS cleanup error for ${cv.remotePath}: $e');
-            }),
-      );
-    }
+    // Remove the library entry first. Exports can share cached cloud bytes.
+    await ref.read(completedCVSyncProvider).deleteCV(id);
 
     // 2. Delete local PDF file
-    if (cv.pdfPath.isNotEmpty) {
+    if (cv.pdfPath.isNotEmpty &&
+        !current.any((item) => item.id != id && item.pdfPath == cv.pdfPath)) {
       final pdfFile = File(cv.pdfPath);
       if (await pdfFile.exists()) await pdfFile.delete();
     }
@@ -204,9 +193,6 @@ class CompletedCVNotifier extends AsyncNotifier<List<CompletedCV>> {
       final thumbFile = File(cv.thumbnailPath!);
       if (await thumbFile.exists()) await thumbFile.delete();
     }
-
-    // 4. Delete Firestore record
-    await ref.read(completedCVSyncProvider).deleteCV(id);
 
     // 5. Update local state
     final latest = state.value ?? current;

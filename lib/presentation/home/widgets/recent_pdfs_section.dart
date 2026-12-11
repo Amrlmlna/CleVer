@@ -11,7 +11,6 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../domain/entities/completed_cv.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
-import '../../drafts/providers/draft_provider.dart';
 import 'recent_pdf_card.dart';
 
 /// "pdf terbaru" — horizontal carousel of recently GENERATED documents
@@ -50,7 +49,6 @@ class RecentPdfsSection extends ConsumerWidget {
                 child: GestureDetector(
                   onTap: () {
                     AnalyticsService().trackRecentPdfViewAll();
-                    ref.read(draftsPendingTabProvider.notifier).state = 1;
                     context.go(AppRoutes.drafts);
                   },
                   child: Text(
@@ -82,7 +80,8 @@ class RecentPdfsSection extends ConsumerWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: shown.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 9),
-                itemBuilder: (context, index) => RecentPdfCard(cv: shown[index]),
+                itemBuilder: (context, index) =>
+                    RecentPdfCard(cv: shown[index]),
               ),
             );
           },

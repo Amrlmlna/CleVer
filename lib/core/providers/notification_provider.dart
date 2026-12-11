@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/notification_controller.dart';
+import '../../presentation/drafts/providers/application_library_provider.dart';
 import '../../../domain/entities/notification_entity.dart';
 import 'package:uuid/uuid.dart';
 
@@ -17,6 +18,9 @@ class NotificationNotifier extends StateNotifier<List<NotificationEntity>> {
     NotificationController.displayStreamController.stream.listen((
       receivedNotification,
     ) {
+      if (receivedNotification.payload?['type'] == 'application_reminder' ||
+          receivedNotification.payload?['type'] == 'cv_export')
+        return;
       final notification = NotificationEntity(
         id: const Uuid().v4(),
         title: receivedNotification.title,
@@ -80,5 +84,8 @@ final notificationProvider =
 
 final unreadNotificationCountProvider = Provider<int>((ref) {
   final notifications = ref.watch(notificationProvider);
-  return notifications.where((n) => !n.isRead).length;
+  final reminders =
+      ref.watch(applicationLibraryProvider).value?.notifications ?? [];
+  return notifications.where((n) => !n.isRead).length +
+      reminders.where((n) => !n.isRead).length;
 });

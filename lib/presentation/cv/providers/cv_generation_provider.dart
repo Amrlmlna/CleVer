@@ -27,6 +27,7 @@ class CVCreationState {
   final String? currentDraftId;
   final TailoringOptions tailoringOptions;
   final String? contentLocale;
+  final String? exportReturnPath;
 
   const CVCreationState({
     this.jobInput,
@@ -37,6 +38,7 @@ class CVCreationState {
     this.currentDraftId,
     this.tailoringOptions = const TailoringOptions(),
     this.contentLocale,
+    this.exportReturnPath,
   });
 
   CVCreationState copyWith({
@@ -48,6 +50,7 @@ class CVCreationState {
     Object? currentDraftId = _unset,
     TailoringOptions? tailoringOptions,
     Object? contentLocale = _unset,
+    Object? exportReturnPath = _unset,
   }) {
     return CVCreationState(
       jobInput: jobInput ?? this.jobInput,
@@ -66,6 +69,9 @@ class CVCreationState {
       contentLocale: identical(contentLocale, _unset)
           ? this.contentLocale
           : contentLocale as String?,
+      exportReturnPath: identical(exportReturnPath, _unset)
+          ? this.exportReturnPath
+          : exportReturnPath as String?,
     );
   }
 }
@@ -106,6 +112,10 @@ class CVCreationNotifier extends Notifier<CVCreationState> {
 
   void setCurrentDraftId(String? id) {
     state = state.copyWith(currentDraftId: id);
+  }
+
+  void setExportReturnPath(String path) {
+    state = state.copyWith(exportReturnPath: path);
   }
 
   void setTailoringOptions(TailoringOptions options) {

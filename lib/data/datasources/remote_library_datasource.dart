@@ -23,10 +23,11 @@ class RemoteLibraryDataSource {
   Future<void> updateFcmToken({
     required String token,
     required String platform,
-  }) => _sendJson('PUT', '/user/fcm-token', body: {
-    'fcmToken': token,
-    'platform': platform,
-  });
+  }) => _sendJson(
+    'PUT',
+    '/user/fcm-token',
+    body: {'fcmToken': token, 'platform': platform},
+  );
 
   Future<List<Map<String, dynamic>>> listDrafts() async {
     final json = await _getJson('/cv/drafts');
@@ -52,9 +53,40 @@ class RemoteLibraryDataSource {
   Future<void> deleteCompleted(String cvId) =>
       _sendJson('DELETE', '/cv/completed/$cvId');
 
+  Future<Map<String, dynamic>> listApplications() =>
+      _getJson('/cv/applications');
+
+  Future<void> saveApplication(
+    String id,
+    Map<String, dynamic> data, {
+    bool create = false,
+  }) => _sendJson(create ? 'PUT' : 'PATCH', '/cv/applications/$id', body: data);
+
+  Future<void> deleteApplication(String id, int revision) =>
+      _sendJson('DELETE', '/cv/applications/$id', body: {'revision': revision});
+
+  Future<void> readApplicationNotification(String id) =>
+      _sendJson('PATCH', '/cv/application-notifications/$id');
+
+  Future<void> readAllApplicationNotifications() =>
+      _sendJson('PATCH', '/cv/application-notifications');
+
+  Future<void> updateReminderDevice(
+    String token, {
+    required String locale,
+    bool remove = false,
+  }) => _sendJson(
+    remove ? 'DELETE' : 'PUT',
+    '/cv/application-reminder-device',
+    body: {'token': token, 'locale': locale},
+  );
+
   Future<Map<String, dynamic>> _getJson(String path) async {
     final response = await _httpClient
-        .get(Uri.parse('$_baseUrl$path'), headers: await ApiConfig.getAuthHeaders())
+        .get(
+          Uri.parse('$_baseUrl$path'),
+          headers: await ApiConfig.getAuthHeaders(),
+        )
         .timeout(const Duration(seconds: 30));
     if (response.statusCode != 200) {
       throw ApiException(response.statusCode, responseBody: response.body);
@@ -62,7 +94,11 @@ class RemoteLibraryDataSource {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  Future<void> _sendJson(String method, String path, {Map<String, dynamic>? body}) async {
+  Future<void> _sendJson(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
     final request = http.Request(method, Uri.parse('$_baseUrl$path'))
       ..headers.addAll(await ApiConfig.getAuthHeaders());
     if (body != null) request.body = jsonEncode(body);
@@ -77,6 +113,7 @@ class RemoteLibraryDataSource {
     await response.stream.drain<void>();
   }
 
-  List<Map<String, dynamic>> _asMaps(dynamic list) =>
-      (list as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  List<Map<String, dynamic>> _asMaps(dynamic list) => (list as List? ?? [])
+      .map((e) => Map<String, dynamic>.from(e as Map))
+      .toList();
 }

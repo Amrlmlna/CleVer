@@ -83,10 +83,13 @@ Widget buildGlobalErrorWidget(
   }
 
   final error = details.exception;
-  final isNetwork = error is DataError &&
-      const {'network_error', 'timeout', 'server_unreachable'}.contains(
-        error.code,
-      );
+  final isNetwork =
+      error is DataError &&
+      const {
+        'network_error',
+        'timeout',
+        'server_unreachable',
+      }.contains(error.code);
 
   final screen = CleverOfflineScreen(
     title: isNetwork ? l10n.offlineTitle : l10n.errorGeneric,
@@ -335,7 +338,6 @@ class _MyAppState extends ConsumerState<MyApp> {
       }
       await adService.init();
       await NotificationService.init();
-      await NotificationService.requestPermissions();
       PermissionService.requestAllPermissions();
       AppUpdateService().checkForUpdate();
     } catch (e) {
