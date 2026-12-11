@@ -234,6 +234,10 @@ void main() {
           .onRefresh();
       await tester.pumpAndSettle();
       expect(find.textContaining('2 PDF'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('PDF tanpa folder')).dy,
+        lessThan(tester.getTopLeft(find.text(draft.jobTitle)).dy),
+      );
       await tester.tap(find.text('PDF tanpa folder'));
       await tester.pumpAndSettle();
       expect(find.text('Designer'), findsOneWidget);

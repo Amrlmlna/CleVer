@@ -188,6 +188,25 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
             const SizedBox(height: 20),
             Text(l10n.workspaceTitle, style: CleverTypography.h4),
             const SizedBox(height: 12),
+            if (workspace.archive.isNotEmpty) ...[
+              _WorkspaceCard(
+                onTap: () => context.push(AppRoutes.draftArchive),
+                child: Row(
+                  children: [
+                    _IconBox(Icons.description_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.workspaceArchive,
+                        style: CleverTypography.bodyStrong,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (folders.isEmpty &&
                 (draftsState.isLoading ||
                     pdfState.isLoading ||
@@ -243,23 +262,6 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
               ),
               const SizedBox(height: 12),
             ],
-            if (workspace.archive.isNotEmpty)
-              _WorkspaceCard(
-                onTap: () => context.push(AppRoutes.draftArchive),
-                child: Row(
-                  children: [
-                    _IconBox(Icons.description_outlined),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.workspaceArchive,
-                        style: CleverTypography.bodyStrong,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
           ],
         ),
       ),
