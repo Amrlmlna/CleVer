@@ -226,9 +226,7 @@ void main() {
       expect(client.drained, isTrue);
     });
 
-    testWidgets('Workspace PDF row confirms before deleting', (
-      tester,
-    ) async {
+    testWidgets('Workspace PDF row confirms before deleting', (tester) async {
       final cv = CompletedCV(
         id: 'cv-1',
         jobTitle: 'Platform Engineer',
@@ -240,10 +238,7 @@ void main() {
       await tester.pumpWidget(
         _wrapApp(
           Center(
-            child: SizedBox(
-              width: 360,
-              child: WorkspacePdfRow(pdf: cv),
-            ),
+            child: SizedBox(width: 360, child: WorkspacePdfRow(pdf: cv)),
           ),
         ),
       );
@@ -253,6 +248,17 @@ void main() {
         tester.element(find.byType(WorkspacePdfRow)),
       )!;
 
+      await tester.longPress(find.byType(WorkspacePdfRow));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.delete), findsOneWidget);
+      await tester.tap(
+        find.byTooltip(
+          MaterialLocalizations.of(
+            tester.element(find.byType(WorkspacePdfRow)),
+          ).closeButtonTooltip,
+        ),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.more_horiz));
       await tester.pumpAndSettle();
 

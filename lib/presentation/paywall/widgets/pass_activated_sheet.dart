@@ -1,7 +1,6 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/feedback_service.dart';
@@ -170,11 +169,7 @@ class PassActivatedSheet extends StatelessWidget {
                                     Flexible(
                                       child: Text(
                                         planLabel,
-                                        style: GoogleFonts.inter(
-                                          fontSize: 16,
-                                          height: 22 / 16,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: -0.16,
+                                        style: CleverTypography.bodyStrong.copyWith(
                                           color: CleverColors.textPrimary,
                                         ),
                                       ),

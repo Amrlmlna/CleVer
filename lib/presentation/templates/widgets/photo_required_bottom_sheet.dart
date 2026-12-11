@@ -1,6 +1,5 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
@@ -88,9 +87,7 @@ class PhotoRequiredBottomSheet extends StatelessWidget {
                 ),
                 child: Text(
                   l10n.useStyleWithoutPhoto,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  style: CleverTypography.bodyStrong.copyWith(
                     color: CleverColors.textPrimary,
                   ),
                 ),

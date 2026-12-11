@@ -251,6 +251,19 @@ void main() {
       expect(tester.getCenter(emptyTitle).dx, closeTo(190, 1));
       router.pop();
       await tester.pumpAndSettle();
+      await tester.longPress(find.text(draft.jobTitle));
+      await tester.pumpAndSettle();
+      final pageContext = tester.element(find.byType(DraftsPage));
+      expect(
+        find.text(AppLocalizations.of(pageContext)!.workspaceDeleteData),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byTooltip(
+          MaterialLocalizations.of(pageContext).closeButtonTooltip,
+        ),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text(draft.jobTitle));
       await tester.pumpAndSettle();
       expect(find.text('2'), findsOneWidget);

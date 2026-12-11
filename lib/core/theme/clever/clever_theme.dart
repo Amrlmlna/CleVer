@@ -29,16 +29,49 @@ abstract final class CleverTheme {
     );
 
     final textTheme = TextTheme(
-      displayLarge: CleverTypography.h1.copyWith(color: CleverColors.textPrimary),
-      displayMedium: CleverTypography.h2.copyWith(color: CleverColors.textPrimary),
-      displaySmall: CleverTypography.h3.copyWith(color: CleverColors.textPrimary),
-      headlineMedium: CleverTypography.h4.copyWith(color: CleverColors.textPrimary),
-      bodyLarge: CleverTypography.body.copyWith(color: CleverColors.textPrimary),
-      bodyMedium: CleverTypography.bodySm.copyWith(color: CleverColors.textPrimary),
-      bodySmall: CleverTypography.caption.copyWith(color: CleverColors.textSecondary),
-      labelLarge: CleverTypography.label.copyWith(color: CleverColors.textPrimary),
-      labelMedium: CleverTypography.caption.copyWith(color: CleverColors.textPrimary),
-      labelSmall: CleverTypography.micro.copyWith(color: CleverColors.textSecondary),
+      displayLarge: CleverTypography.h1.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      displayMedium: CleverTypography.h2.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      displaySmall: CleverTypography.h3.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      headlineLarge: CleverTypography.h2.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      headlineMedium: CleverTypography.h4.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      headlineSmall: CleverTypography.h4.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      titleLarge: CleverTypography.h4.copyWith(color: CleverColors.textPrimary),
+      titleMedium: CleverTypography.bodyStrong.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      titleSmall: CleverTypography.label.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      bodyLarge: CleverTypography.body.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      bodyMedium: CleverTypography.bodySm.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      bodySmall: CleverTypography.caption.copyWith(
+        color: CleverColors.textSecondary,
+      ),
+      labelLarge: CleverTypography.label.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      labelMedium: CleverTypography.caption.copyWith(
+        color: CleverColors.textPrimary,
+      ),
+      labelSmall: CleverTypography.micro.copyWith(
+        color: CleverColors.textSecondary,
+      ),
     );
 
     final fieldBorder = OutlineInputBorder(
@@ -66,6 +99,17 @@ abstract final class CleverTheme {
       scaffoldBackgroundColor: CleverColors.bgCanvas,
       colorScheme: colorScheme,
       textTheme: textTheme,
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: CleverTypography.bodyStrong.copyWith(
+          color: colorScheme.onSurface,
+        ),
+        subtitleTextStyle: CleverTypography.bodySm.copyWith(
+          color: colorScheme.onSurfaceVariant,
+        ),
+        leadingAndTrailingTextStyle: CleverTypography.label.copyWith(
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: CleverColors.surfaceInverse,
         selectionColor: CleverColors.surfaceInverse.withValues(alpha: 0.15),

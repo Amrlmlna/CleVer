@@ -1,7 +1,6 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
@@ -384,10 +383,9 @@ class _SegmentItem extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            height: 20 / 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          style: CleverTypography.labelWeight(
+            selected ? FontWeight.w600 : FontWeight.w500,
+          ).copyWith(
             color: selected
                 ? CleverColors.textOnDark
                 : CleverColors.textSecondary,

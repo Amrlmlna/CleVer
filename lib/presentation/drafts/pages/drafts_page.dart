@@ -16,7 +16,6 @@ import '../../../domain/entities/job_input.dart';
 import '../../../domain/entities/tailored_cv_result.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
-import '../../common/widgets/clever/clever_scroll_fade.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
@@ -38,6 +37,7 @@ class _Folder {
   final drafts = <CVData>[];
   final pdfs = <CompletedCV>[];
   final applications = <JobApplication>[];
+  bool get hasActions => drafts.isNotEmpty || applications.isNotEmpty;
 
   DateTime get latest => [
     ...drafts.map((draft) => draft.createdAt),
@@ -166,7 +166,7 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
             24,
             24,
             24,
-            CleverScrollFade.bottomNavClearance(context),
+            MediaQuery.paddingOf(context).bottom + 12,
           ),
           children: [
             TextField(
@@ -203,6 +203,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
             for (final folder in result) ...[
               _WorkspaceCard(
                 onTap: () => context.push(AppRoutes.folderFor(folder.key)),
+                onLongPress: folder.hasActions
+                    ? () => _folderMenu(context, ref, folder)
+                    : null,
                 fill: CleverColors.surfaceSelected,
                 child: Row(
                   children: [
@@ -275,14 +278,15 @@ class DraftArchivePage extends ConsumerWidget {
       onClose: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.drafts),
       scrollable: true,
+      contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.workspaceArchiveHelp),
           const SizedBox(height: 16),
-          for (final pdf in pdfs) ...[
+          for (final (index, pdf) in pdfs.indexed) ...[
+            if (index > 0) const SizedBox(height: 12),
             WorkspacePdfRow(pdf: pdf),
-            const SizedBox(height: 12),
           ],
         ],
       ),
@@ -328,133 +332,6 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
-  }
-
-  void _openDraft(
-    CVData draft,
-    String folderKey, {
-    bool chooseTemplate = false,
-  }) {
-    ref.read(cvCreationProvider.notifier)
-      ..startNewCV(
-        JobInput(
-          jobTitle: draft.jobTitle,
-          company: draft.company,
-          jobDescription: draft.jobDescription,
-        ),
-      )
-      ..setUserProfile(draft.userProfile)
-      ..setSummary(draft.summary)
-      ..setAnalysis(draft.analysis)
-      ..setStyle(draft.styleId)
-      ..setContentLocale(draft.contentLocale)
-      ..setCurrentDraftId(draft.id)
-      ..setExportReturnPath(AppRoutes.folderFor(folderKey));
-    if (chooseTemplate) {
-      context.push(AppRoutes.createStyleSelection);
-    } else {
-      context.push(
-        AppRoutes.createUserData,
-        extra: TailoredCVResult(
-          profile: draft.userProfile,
-          summary: draft.summary,
-          analysis: draft.analysis,
-          fromDraft: true,
-        ),
-      );
-    }
-  }
-
-  Future<void> _folderMenu(_Folder folder) async {
-    final context = this.context;
-    final l10n = AppLocalizations.of(context)!;
-    final choice = await showWorkspaceSheet<String>(
-      context,
-      folder.title,
-      Column(
-        children: [
-          if (folder.applications.isNotEmpty)
-            ListTile(
-              leading: const Icon(Icons.history),
-              title: Text(l10n.workspaceHistory),
-              onTap: () => Navigator.pop(context, 'history'),
-            ),
-          if (folder.drafts.length > 1)
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(l10n.workspaceVersions),
-              onTap: () => Navigator.pop(context, 'versions'),
-            ),
-          if (folder.drafts.isNotEmpty)
-            ListTile(
-              leading: const Icon(Icons.delete_outline),
-              title: Text(l10n.workspaceDeleteData),
-              onTap: () => Navigator.pop(context, 'delete'),
-            ),
-        ],
-      ),
-    );
-    if (!context.mounted) return;
-    if (choice == 'history') return _history(folder);
-    if (choice == 'versions') {
-      final selected = await showWorkspaceSheet<CVData>(
-        context,
-        l10n.workspaceVersions,
-        Column(
-          children: [
-            for (final draft in folder.drafts)
-              ListTile(
-                title: Text(formatRelativeTime(draft.createdAt, l10n)),
-                subtitle: Text(draft.contentLocale ?? ''),
-                onTap: () => Navigator.pop(context, draft),
-              ),
-          ],
-        ),
-      );
-      if (selected != null && mounted) _openDraft(selected, folder.key);
-      return;
-    }
-    if (choice == 'delete') {
-      final confirmed = await CleverConfirmSheet.show(
-        context,
-        title: l10n.workspaceDeleteData,
-        message: l10n.workspaceDeleteDataHelp,
-        confirmLabel: l10n.delete,
-      );
-      if (confirmed == true && context.mounted) {
-        await runWorkspaceMutation(context, () async {
-          final ids = folder.drafts.map((draft) => draft.id).toList();
-          await ref.read(draftSyncProvider).deleteFolderNow(ids);
-          await ref.read(draftsProvider.notifier).deleteDraftsByIds(ids);
-        });
-      }
-    }
-  }
-
-  Future<void> _history(_Folder folder) async {
-    final l10n = AppLocalizations.of(context)!;
-    final app = await showWorkspaceSheet<JobApplication>(
-      context,
-      l10n.workspaceHistory,
-      Column(
-        children: [
-          for (final app in folder.applications)
-            ListTile(
-              leading: Icon(
-                applicationStatusIcon(app.status),
-                color: applicationStatusColor(app.status),
-              ),
-              title: Text(applicationTitle(app)),
-              subtitle: Text(
-                '${applicationStatusLabel(l10n, app.status)} · ${app.submittedOn}${app.reminderAt == null ? '' : '\n${reminderLabel(context, app.reminderAt!)}'}',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.pop(context, app),
-            ),
-        ],
-      ),
-    );
-    if (app != null && mounted) await showApplicationActions(context, ref, app);
   }
 
   Future<void> _statusFor(
@@ -525,11 +402,9 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
       title: l10n.workspaceTitle,
       onClose: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.drafts),
-      headerTrailing:
-          folder != null &&
-              (folder.drafts.isNotEmpty || folder.applications.isNotEmpty)
+      headerTrailing: folder != null && folder.hasActions
           ? IconButton(
-              onPressed: () => _folderMenu(folder),
+              onPressed: () => _folderMenu(context, ref, folder),
               icon: const Icon(
                 Icons.more_horiz,
                 color: CleverColors.textOnDark,
@@ -537,6 +412,7 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
             )
           : null,
       scrollable: true,
+      contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       body: folder == null
           ? (apps.isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -554,6 +430,9 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
               children: [
                 _WorkspaceCard(
                   glow: true,
+                  onLongPress: folder.hasActions
+                      ? () => _folderMenu(context, ref, folder)
+                      : null,
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -656,7 +535,8 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                               height: 50,
                               labelStyle: CleverTypography.bodyStrong,
                               horizontalPadding: buttonPadding,
-                              onTap: () => _openDraft(draft, folder.key),
+                              onTap: () =>
+                                  _openDraft(context, ref, draft, folder.key),
                             );
                             final choose = CleverButton(
                               label: l10n.workspaceTemplates,
@@ -665,6 +545,8 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                               horizontalPadding: buttonPadding,
                               style: CleverButtonStyle.canvas,
                               onTap: () => _openDraft(
+                                context,
+                                ref,
                                 draft,
                                 folder.key,
                                 chooseTemplate: true,
@@ -696,21 +578,26 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                   const SizedBox(height: 16),
                   _WorkspaceCard(
                     fill: CleverColors.surfaceSelected,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+                    child: Row(
                       children: [
-                        Text(
-                          l10n.workspaceApplicationSaved,
-                          style: CleverTypography.label,
+                        Expanded(
+                          child: Text(
+                            l10n.workspaceApplicationSaved,
+                            style: CleverTypography.label,
+                          ),
                         ),
-                        TextButton(
+                        const SizedBox(width: 8),
+                        IconButton.filledTonal(
                           onPressed: () =>
                               showApplicationReminder(context, ref, recorded),
-                          child: Text(
+                          tooltip: recorded.reminderAt == null
+                              ? l10n.workspaceReminderSet
+                              : l10n.workspaceReminderScheduled,
+                          icon: Icon(
                             recorded.reminderAt == null
-                                ? l10n.workspaceReminderSet
-                                : l10n.workspaceReminderScheduled,
+                                ? Icons.notifications_active_outlined
+                                : Icons.notifications_active_rounded,
                           ),
                         ),
                       ],
@@ -744,13 +631,14 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                           ),
                         if (folder.applications.isNotEmpty)
                           TextButton(
-                            onPressed: () => _history(folder),
+                            onPressed: () => _history(context, ref, folder),
                             child: Text(l10n.workspaceHistory),
                           ),
                       ],
                     ),
                   ),
-                for (final pdf in folder.pdfs) ...[
+                for (final (index, pdf) in folder.pdfs.indexed) ...[
+                  if (index > 0) const SizedBox(height: 12),
                   WorkspacePdfRow(
                     pdf: pdf,
                     applications: apps.hasError || apps.isLoading
@@ -773,12 +661,149 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                                 setState(() => _recordedId = id),
                           ),
                   ),
-                  const SizedBox(height: 12),
                 ],
               ],
             ),
     );
   }
+}
+
+void _openDraft(
+  BuildContext context,
+  WidgetRef ref,
+  CVData draft,
+  String folderKey, {
+  bool chooseTemplate = false,
+}) {
+  ref.read(cvCreationProvider.notifier)
+    ..startNewCV(
+      JobInput(
+        jobTitle: draft.jobTitle,
+        company: draft.company,
+        jobDescription: draft.jobDescription,
+      ),
+    )
+    ..setUserProfile(draft.userProfile)
+    ..setSummary(draft.summary)
+    ..setAnalysis(draft.analysis)
+    ..setStyle(draft.styleId)
+    ..setContentLocale(draft.contentLocale)
+    ..setCurrentDraftId(draft.id)
+    ..setExportReturnPath(AppRoutes.folderFor(folderKey));
+  if (chooseTemplate) {
+    context.push(AppRoutes.createStyleSelection);
+  } else {
+    context.push(
+      AppRoutes.createUserData,
+      extra: TailoredCVResult(
+        profile: draft.userProfile,
+        summary: draft.summary,
+        analysis: draft.analysis,
+        fromDraft: true,
+      ),
+    );
+  }
+}
+
+Future<void> _folderMenu(
+  BuildContext context,
+  WidgetRef ref,
+  _Folder folder,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final choice = await showWorkspaceSheet<String>(
+    context,
+    folder.title,
+    Column(
+      children: [
+        if (folder.applications.isNotEmpty)
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(l10n.workspaceHistory),
+            onTap: () => Navigator.pop(context, 'history'),
+          ),
+        if (folder.drafts.length > 1)
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l10n.workspaceVersions),
+            onTap: () => Navigator.pop(context, 'versions'),
+          ),
+        if (folder.drafts.isNotEmpty)
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.workspaceDeleteData),
+            onTap: () => Navigator.pop(context, 'delete'),
+          ),
+      ],
+    ),
+  );
+  if (!context.mounted) return;
+  if (choice == 'history') return _history(context, ref, folder);
+  if (choice == 'versions') {
+    final selected = await showWorkspaceSheet<CVData>(
+      context,
+      l10n.workspaceVersions,
+      Column(
+        children: [
+          for (final draft in folder.drafts)
+            ListTile(
+              title: Text(formatRelativeTime(draft.createdAt, l10n)),
+              subtitle: Text(draft.contentLocale ?? ''),
+              onTap: () => Navigator.pop(context, draft),
+            ),
+        ],
+      ),
+    );
+    if (selected != null && context.mounted)
+      _openDraft(context, ref, selected, folder.key);
+    return;
+  }
+  if (choice == 'delete') {
+    final confirmed = await CleverConfirmSheet.show(
+      context,
+      title: l10n.workspaceDeleteData,
+      message: l10n.workspaceDeleteDataHelp,
+      confirmLabel: l10n.delete,
+    );
+    if (confirmed == true && context.mounted) {
+      await runWorkspaceMutation(context, () async {
+        final ids = folder.drafts.map((draft) => draft.id).toList();
+        await ref.read(draftSyncProvider).deleteFolderNow(ids);
+        await ref.read(draftsProvider.notifier).deleteDraftsByIds(ids);
+      });
+    }
+  }
+}
+
+Future<void> _history(
+  BuildContext context,
+  WidgetRef ref,
+  _Folder folder,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final app = await showWorkspaceSheet<JobApplication>(
+    context,
+    l10n.workspaceHistory,
+    Column(
+      children: [
+        for (final app in folder.applications)
+          ListTile(
+            leading: Icon(
+              applicationStatusIcon(app.status),
+              color: applicationStatusColor(app.status),
+            ),
+            title: Text(applicationTitle(app)),
+            subtitle: Text(
+              '${applicationStatusLabel(l10n, app.status)} · ${app.submittedOn}${app.reminderAt == null ? '' : '\n${reminderLabel(context, app.reminderAt!)}'}',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pop(context, app),
+          ),
+      ],
+    ),
+  );
+  if (app != null && context.mounted)
+    await showApplicationActions(context, ref, app);
 }
 
 class _StatusSummary extends StatelessWidget {
@@ -840,6 +865,7 @@ class _WorkspaceCard extends StatelessWidget {
     required this.child,
     this.fill = CleverColors.surfaceRaised,
     this.onTap,
+    this.onLongPress,
     this.glow = false,
     this.padding = const EdgeInsets.all(12),
   });
@@ -847,7 +873,8 @@ class _WorkspaceCard extends StatelessWidget {
   final Color fill;
   final VoidCallback? onTap;
   final bool glow;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -861,6 +888,7 @@ class _WorkspaceCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Stack(
         children: [
           if (glow) ...[

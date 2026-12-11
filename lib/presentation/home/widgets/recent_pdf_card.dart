@@ -8,6 +8,7 @@ import '../../../domain/entities/completed_cv.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/relative_time_formatter.dart';
+import '../../common/widgets/clever_cv_card.dart';
 import '../../drafts/providers/application_library_provider.dart';
 import '../../drafts/widgets/workspace_pdf_row.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
@@ -52,22 +53,9 @@ class RecentPdfCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Flexible(
-                    flex: 2,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: WorkspacePdfThumbnail(
-                        pdf: cv,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
+                    child: Center(child: CleverCvPreview(cv: cv)),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    templateDisplayName(context, cv.templateId),
-                    style: CleverTypography.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                   Text(
                     cv.jobTitle.isEmpty ? l10n.untitled : cv.jobTitle,
                     style: CleverTypography.bodyStrong,

@@ -128,6 +128,52 @@ class WorkspacePdfRow extends ConsumerWidget {
     final label = local ? l10n.openPDF : l10n.download;
     final date = formatRelativeTime(pdf.generatedAt, l10n);
     Future<void> open() => handleCompletedCVTap(context, ref, pdf);
+    Future<void> showMenu() async {
+      final choice = await showWorkspaceSheet<String>(
+        context,
+        templateDisplayName(context, pdf.templateId),
+        Column(
+          children: [
+            ListTile(
+              title: Text(label),
+              leading: Icon(
+                local ? Icons.open_in_new_rounded : Icons.download_outlined,
+              ),
+              onTap: () => Navigator.pop(context, 'open'),
+            ),
+            if (onRecordAnother != null)
+              ListTile(
+                title: Text(l10n.workspaceRecordAnother),
+                leading: const Icon(Icons.add),
+                onTap: () => Navigator.pop(context, 'record'),
+              ),
+            ListTile(
+              title: Text(l10n.delete),
+              leading: const Icon(Icons.delete_outline),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
+          ],
+        ),
+      );
+      if (!context.mounted) return;
+      if (choice == 'open') return open();
+      if (choice == 'record') onRecordAnother?.call();
+      if (choice == 'delete') {
+        final yes = await CleverConfirmSheet.show(
+          context,
+          title: l10n.delete,
+          message: pdf.jobTitle,
+          confirmLabel: l10n.delete,
+        );
+        if (!context.mounted || yes != true) return;
+        await runWorkspaceMutation(
+          context,
+          () =>
+              ref.read(completedCVProvider.notifier).deleteCompletedCV(pdf.id),
+        );
+      }
+    }
+
     return Material(
       color: CleverColors.surfaceRaised,
       shape: RoundedRectangleBorder(
@@ -137,6 +183,7 @@ class WorkspacePdfRow extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: downloading ? null : open,
+        onLongPress: downloading ? null : showMenu,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           child: Row(
@@ -200,56 +247,7 @@ class WorkspacePdfRow extends ConsumerWidget {
               IconButton(
                 tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
                 icon: const Icon(Icons.more_horiz),
-                onPressed: downloading
-                    ? null
-                    : () async {
-                        final choice = await showWorkspaceSheet<String>(
-                          context,
-                          templateDisplayName(context, pdf.templateId),
-                          Column(
-                            children: [
-                              ListTile(
-                                title: Text(label),
-                                leading: Icon(
-                                  local
-                                      ? Icons.open_in_new_rounded
-                                      : Icons.download_outlined,
-                                ),
-                                onTap: () => Navigator.pop(context, 'open'),
-                              ),
-                              if (onRecordAnother != null)
-                                ListTile(
-                                  title: Text(l10n.workspaceRecordAnother),
-                                  leading: const Icon(Icons.add),
-                                  onTap: () => Navigator.pop(context, 'record'),
-                                ),
-                              ListTile(
-                                title: Text(l10n.delete),
-                                leading: const Icon(Icons.delete_outline),
-                                onTap: () => Navigator.pop(context, 'delete'),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (!context.mounted) return;
-                        if (choice == 'open') return open();
-                        if (choice == 'record') onRecordAnother?.call();
-                        if (choice == 'delete') {
-                          final yes = await CleverConfirmSheet.show(
-                            context,
-                            title: l10n.delete,
-                            message: pdf.jobTitle,
-                            confirmLabel: l10n.delete,
-                          );
-                          if (!context.mounted || yes != true) return;
-                          await runWorkspaceMutation(
-                            context,
-                            () => ref
-                                .read(completedCVProvider.notifier)
-                                .deleteCompletedCV(pdf.id),
-                          );
-                        }
-                      },
+                onPressed: downloading ? null : showMenu,
               ),
             ],
           ),

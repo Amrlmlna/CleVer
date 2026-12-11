@@ -40,7 +40,7 @@ class CleverCvCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Preview(cv: cv),
+          CleverCvPreview(cv: cv),
           const SizedBox(height: 8),
           Expanded(
             child: Text(
@@ -74,10 +74,10 @@ class CleverCvCard extends StatelessWidget {
   }
 }
 
-class _Preview extends StatelessWidget {
+class CleverCvPreview extends StatelessWidget {
   final CompletedCV cv;
 
-  const _Preview({required this.cv});
+  const CleverCvPreview({super.key, required this.cv});
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +110,8 @@ class _Preview extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        CleverColors.textOnInverse.withValues(alpha: 0),
-                        CleverColors.textOnInverse,
+                        CleverColors.surfaceSelected.withValues(alpha: 0),
+                        CleverColors.surfaceSelected,
                       ],
                     ),
                   ),
@@ -121,8 +121,10 @@ class _Preview extends StatelessWidget {
                 top: 10,
                 left: 8,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: CleverColors.borderSubtle,
                     borderRadius: BorderRadius.circular(20),
@@ -154,12 +156,9 @@ class _PreviewImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final thumbPath = cv.thumbnailPath;
-    if (thumbPath != null && File(thumbPath).existsSync()) {
-      return Image.file(File(thumbPath), fit: BoxFit.cover);
-    }
     // Cloud/other-device records have no local thumbnail (remotePdfUrl is a
     // 15-minute signed URL — re-rendering PDFs per card is not worth it).
-    return ColoredBox(
+    final placeholder = ColoredBox(
       color: CleverColors.surfaceSelected,
       child: Center(
         child: TintedAssetIcon(
@@ -168,6 +167,12 @@ class _PreviewImage extends StatelessWidget {
           size: 32,
         ),
       ),
+    );
+    if (thumbPath == null || thumbPath.isEmpty) return placeholder;
+    return Image.file(
+      File(thumbPath),
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
     );
   }
 }
