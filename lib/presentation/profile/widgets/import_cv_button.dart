@@ -42,15 +42,14 @@ class ImportCVButton extends ConsumerWidget {
             ),
             const SizedBox(width: CleverSpacing.space16),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(11),
               decoration: const BoxDecoration(
                 color: CleverColors.surfaceInverse,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.add_rounded,
-                size: 24,
-                weight: 800,
+                Icons.document_scanner_rounded,
+                size: 22,
                 color: CleverColors.textOnDark,
               ),
             ),

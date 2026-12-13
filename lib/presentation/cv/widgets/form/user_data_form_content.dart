@@ -618,6 +618,14 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
 
     return [
       _RowSpec(
+        icon: Icons.description_outlined,
+        title: l10n.professionalSummary,
+        preview: summaryFirstLine.isEmpty
+            ? l10n.summaryRowEmpty
+            : summaryFirstLine,
+        onTap: _openSummary,
+      ),
+      _RowSpec(
         icon: Icons.person_outline,
         title: l10n.personalInfo,
         preview: contactPreview.isEmpty ? l10n.sectionRowEmpty : contactPreview,
@@ -650,14 +658,6 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
         title: l10n.skills,
         preview: _listPreview(l10n, widget.skills.length, unusedSkills),
         onTap: _openSkills,
-      ),
-      _RowSpec(
-        icon: Icons.description_outlined,
-        title: l10n.professionalSummary,
-        preview: summaryFirstLine.isEmpty
-            ? l10n.summaryRowEmpty
-            : summaryFirstLine,
-        onTap: _openSummary,
       ),
     ];
   }

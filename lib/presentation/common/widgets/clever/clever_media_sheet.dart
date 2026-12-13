@@ -6,7 +6,6 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'clever_sheet.dart';
-import 'clever_source_row.dart';
 
 /// The single media-source chooser for every import / upload flow in the app:
 /// CV import, job-post scan, KHS scan and profile photo.
@@ -14,23 +13,120 @@ import 'clever_source_row.dart';
 /// Layout is the onboarding panel's sheet (the reference): handle, centred
 /// title + subtitle, then the outlined upload cards — photo, and file when
 /// [onPickFile] is given. The photo card fans out into a camera / gallery
-/// sub-sheet.
+/// sub-sheet using the same two-card format.
 Future<void> showCleverMediaSheet(
   BuildContext context, {
   required String title,
   required String subtitle,
   required ValueChanged<ImageSource> onPickImage,
   VoidCallback? onPickFile,
+  String? photoTitle,
+  String? photoSubtitle,
+  String? cameraHint,
+  String? galleryHint,
 }) {
   final l10n = AppLocalizations.of(context)!;
 
+  return _showTwoCardSheet(
+    context,
+    title: title,
+    subtitle: subtitle,
+    cardsBuilder: (sheetContext) => [
+      Expanded(
+        child: CleverUploadCard(
+          icon: Icons.add_photo_alternate_outlined,
+          label: l10n.cleverUploadPhoto,
+          hint: l10n.cleverUploadPhotoHint,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            _pickPhoto(
+              context,
+              onPickImage,
+              title: photoTitle,
+              subtitle: photoSubtitle,
+              cameraHint: cameraHint,
+              galleryHint: galleryHint,
+            );
+          },
+        ),
+      ),
+      if (onPickFile != null) ...[
+        const SizedBox(width: CleverSpacing.space16),
+        Expanded(
+          child: CleverUploadCard(
+            icon: Icons.upload_file_outlined,
+            label: l10n.cleverUploadFile,
+            hint: l10n.cleverUploadFileHint,
+            onTap: () {
+              Navigator.pop(sheetContext);
+              onPickFile();
+            },
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// "Unggah foto" covers both camera and gallery — renders the same two-card
+/// sheet layout with optional context-specific captions.
+Future<void> _pickPhoto(
+  BuildContext context,
+  ValueChanged<ImageSource> onPickImage, {
+  String? title,
+  String? subtitle,
+  String? cameraHint,
+  String? galleryHint,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+
+  return _showTwoCardSheet(
+    context,
+    title: title ?? l10n.cleverUploadPhoto,
+    subtitle: subtitle ?? l10n.cleverUploadPhotoHint,
+    cardsBuilder: (sheetContext) => [
+      Expanded(
+        child: CleverUploadCard(
+          icon: Icons.photo_camera_outlined,
+          label: l10n.camera,
+          hint: cameraHint ?? l10n.cleverCameraHint,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            onPickImage(ImageSource.camera);
+          },
+        ),
+      ),
+      const SizedBox(width: CleverSpacing.space16),
+      Expanded(
+        child: CleverUploadCard(
+          icon: Icons.photo_library_outlined,
+          label: l10n.gallery,
+          hint: galleryHint ?? l10n.cleverGalleryHint,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            onPickImage(ImageSource.gallery);
+          },
+        ),
+      ),
+    ],
+  );
+}
+
+Future<void> _showTwoCardSheet(
+  BuildContext context, {
+  required String title,
+  required String subtitle,
+  required List<Widget> Function(BuildContext sheetContext) cardsBuilder,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     backgroundColor: CleverColors.bgCanvas,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(CleverRadius.sheet)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(CleverRadius.sheet),
+      ),
     ),
     builder: (sheetContext) => CleverSheet(
       showHandle: true,
@@ -38,7 +134,12 @@ Future<void> showCleverMediaSheet(
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 0, 23, CleverSpacing.space32),
+          padding: const EdgeInsets.fromLTRB(
+            22,
+            0,
+            23,
+            CleverSpacing.space32,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,85 +163,8 @@ Future<void> showCleverMediaSheet(
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: CleverUploadCard(
-                        icon: Icons.add_photo_alternate_outlined,
-                        label: l10n.cleverUploadPhoto,
-                        hint: l10n.cleverUploadPhotoHint,
-                        onTap: () {
-                          Navigator.pop(sheetContext);
-                          _pickPhoto(context, onPickImage);
-                        },
-                      ),
-                    ),
-                    if (onPickFile != null) ...[
-                      const SizedBox(width: CleverSpacing.space16),
-                      Expanded(
-                        child: CleverUploadCard(
-                          icon: Icons.upload_file_outlined,
-                          label: l10n.cleverUploadFile,
-                          hint: l10n.cleverUploadFileHint,
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            onPickFile();
-                          },
-                        ),
-                      ),
-                    ],
-                  ],
+                  children: cardsBuilder(sheetContext),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// "Unggah foto" covers both camera and gallery — the copy names both sources
-/// under one card.
-Future<void> _pickPhoto(
-  BuildContext context,
-  ValueChanged<ImageSource> onPickImage,
-) {
-  final l10n = AppLocalizations.of(context)!;
-
-  return showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    backgroundColor: CleverColors.bgCanvas,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(CleverRadius.sheet)),
-    ),
-    builder: (sheetContext) => CleverSheet(
-      showHandle: true,
-      handleColor: CleverColors.surfaceInverse.withValues(alpha: 0.25),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 0, 23, CleverSpacing.space24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CleverSourceRow(
-                icon: Icons.photo_camera_outlined,
-                label: l10n.camera,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  onPickImage(ImageSource.camera);
-                },
-              ),
-              const SizedBox(height: CleverSpacing.space12),
-              CleverSourceRow(
-                icon: Icons.photo_library_outlined,
-                label: l10n.gallery,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  onPickImage(ImageSource.gallery);
-                },
               ),
             ],
           ),

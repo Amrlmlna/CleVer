@@ -39,8 +39,11 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
   final _descController = TextEditingController();
   final GlobalKey _scanButtonKey = GlobalKey();
 
-  late TutorialCoachMark _tutorialCoachMark;
+  TutorialCoachMark? _tutorialCoachMark;
   Timer? _debounceTimer;
+  Animation<double>? _routeAnimation;
+  AnimationStatusListener? _routeAnimationListener;
+  Completer<bool>? _routeTransitionCompleter;
 
   @override
   void initState() {
@@ -86,14 +89,56 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
     });
   }
 
-  void _checkTutorial() async {
+  Future<bool> _waitForRouteTransition() async {
+    final route = ModalRoute.of(context);
+    final animation = route?.animation;
+    if (animation == null || animation.status == AnimationStatus.completed) {
+      return mounted && (route?.isCurrent ?? true);
+    }
+    if (animation.status == AnimationStatus.dismissed ||
+        animation.status == AnimationStatus.reverse) {
+      return false;
+    }
+
+    final completer = Completer<bool>();
+    void onStatus(AnimationStatus status) {
+      if (status == AnimationStatus.completed) {
+        animation.removeStatusListener(onStatus);
+        _routeAnimation = null;
+        _routeAnimationListener = null;
+        _routeTransitionCompleter = null;
+        if (!completer.isCompleted) completer.complete(true);
+      } else if (status == AnimationStatus.dismissed ||
+          status == AnimationStatus.reverse) {
+        animation.removeStatusListener(onStatus);
+        _routeAnimation = null;
+        _routeAnimationListener = null;
+        _routeTransitionCompleter = null;
+        if (!completer.isCompleted) completer.complete(false);
+      }
+    }
+
+    _routeAnimation = animation;
+    _routeAnimationListener = onStatus;
+    _routeTransitionCompleter = completer;
+    animation.addStatusListener(onStatus);
+
+    final completed = await completer.future;
+    if (!completed || !mounted) return false;
+    await WidgetsBinding.instance.endOfFrame;
+    return mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+  }
+
+  Future<void> _checkTutorial() async {
     AnalyticsService().trackGrowth('cv_started');
     final hasShown = await TutorialService().hasShownJobOcr();
 
-    if (!hasShown && mounted) {
-      _initTutorial();
-      _tutorialCoachMark.show(context: context);
-    }
+    if (hasShown || !mounted) return;
+    final settled = await _waitForRouteTransition();
+    if (!settled || !mounted) return;
+
+    _initTutorial();
+    _tutorialCoachMark?.show(context: context);
   }
 
   void _initTutorial() {
@@ -145,6 +190,8 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
       context,
       title: l10n.scanJobPosting,
       subtitle: l10n.jobListScannerHint,
+      cameraHint: l10n.jobScanCameraHint,
+      galleryHint: l10n.jobScanGalleryHint,
       onPickImage: (source) => ref
           .read(jobInputControllerProvider.notifier)
           .scanJobPosting(
@@ -190,6 +237,19 @@ class _JobInputPageState extends ConsumerState<JobInputPage> {
 
   @override
   void dispose() {
+    if (_routeAnimation != null && _routeAnimationListener != null) {
+      _routeAnimation!.removeStatusListener(_routeAnimationListener!);
+    }
+    _routeAnimation = null;
+    _routeAnimationListener = null;
+    if (_routeTransitionCompleter != null &&
+        !_routeTransitionCompleter!.isCompleted) {
+      _routeTransitionCompleter!.complete(false);
+    }
+    _routeTransitionCompleter = null;
+    if (_tutorialCoachMark?.isShowing ?? false) {
+      _tutorialCoachMark!.removeOverlayEntry();
+    }
     _titleController.dispose();
     _companyController.dispose();
     _descController.dispose();

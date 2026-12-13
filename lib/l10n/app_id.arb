@@ -1258,5 +1258,9 @@
   "workspaceChooseApplication": "Pilih lamaran",
   "workspaceReminderPrompt": "Aktifkan notifikasi perangkat untuk pengingat ini?",
   "workspaceLinkedCount": "{count} lamaran",
-  "workspaceSharedStatus": "Perubahan berlaku untuk {count} PDF pada lamaran ini."
+  "workspaceSharedStatus": "Perubahan berlaku untuk {count} PDF pada lamaran ini.",
+  "cleverCameraHint": "ambil foto langsung dengan kamera.",
+  "cleverGalleryHint": "pilih foto yang sudah ada di galeri.",
+  "jobScanCameraHint": "pas lagi di job fair atau foto poster lowongan langsung.",
+  "jobScanGalleryHint": "pilih screenshot lowongan yang sudah kamu simpan."
 }

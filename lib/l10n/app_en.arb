@@ -1462,5 +1462,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cleverCameraHint": "take a photo directly with your camera.",
+  "cleverGalleryHint": "choose an existing photo from your gallery.",
+  "jobScanCameraHint": "snap a job fair booth or printed job poster on the spot.",
+  "jobScanGalleryHint": "pick a saved screenshot of a job posting."
 }
