@@ -219,26 +219,20 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
     if (Firebase.apps.isNotEmpty && !AuthGuard.check(context)) return;
     final l10n = AppLocalizations.of(context)!;
     final ocrService = OCRDataSource();
-    var loadingOpen = false;
+    CleverImportLoadingHandle? loading;
 
     try {
       void showLoading() {
-        if (loadingOpen || !mounted) return;
-        loadingOpen = true;
-        Navigator.of(context)
-            .push(
-              MaterialPageRoute(
-                builder: (_) => CleverImportLoadingScreen(
-                  messages: [
-                    l10n.importKhsScanning,
-                    l10n.importKhsReadingCourses,
-                    l10n.importKhsExtractingGrades,
-                    l10n.importKhsOrganizing,
-                  ],
-                ),
-              ),
-            )
-            .whenComplete(() => loadingOpen = false);
+        if (loading != null || !mounted) return;
+        loading = CleverImportLoadingScreen.push(
+          context,
+          messages: [
+            l10n.importKhsScanning,
+            l10n.importKhsReadingCourses,
+            l10n.importKhsExtractingGrades,
+            l10n.importKhsOrganizing,
+          ],
+        );
       }
 
       final String? text;
@@ -249,7 +243,6 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
       }
 
       if (!mounted) return;
-      final navigator = Navigator.of(context);
 
       if (text == null || text.isEmpty) {
         return;
@@ -260,11 +253,10 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
       final repository = ref.read(cvRepositoryProvider);
       final result = await repository.parseStudyCard(text);
 
+      loading?.dismiss();
+      loading = null;
+
       if (!mounted) return;
-      if (loadingOpen && navigator.canPop()) {
-        navigator.pop();
-        loadingOpen = false;
-      }
 
       final existingNames = _subjects
           .map((s) => s.name.trim().toLowerCase())
@@ -279,14 +271,13 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
       setState(() => _subjects = merged);
       widget.onScanResult(gpa: result.gpa, subjects: result.subjects);
     } catch (e) {
-      if (loadingOpen && mounted && Navigator.of(context).canPop()) {
-        Navigator.pop(context);
-        loadingOpen = false;
-      }
+      loading?.dismiss();
+      loading = null;
       if (mounted) {
         CustomSnackBar.showError(context, '${l10n.unknownError}: $e');
       }
     } finally {
+      loading?.dismiss();
       ocrService.dispose();
     }
   }

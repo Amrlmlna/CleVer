@@ -36,35 +36,25 @@ class CVImportHandler {
     BuildContext context,
     Future<CVImportState> Function(VoidCallback onProcessingStart) import,
   ) async {
-    var loadingOpen = false;
+    CleverImportLoadingHandle? loading;
 
-    final result = await import(() {
-      if (loadingOpen) return;
-      loadingOpen = true;
-      Navigator.of(context)
-          .push(
-            MaterialPageRoute(
-              builder: (ctx) {
-                final l10n = AppLocalizations.of(ctx)!;
-                return CleverImportLoadingScreen(
-                  messages: [
-                    l10n.importCvReading,
-                    l10n.importCvExtractingHistory,
-                    l10n.importCvDetectingSkills,
-                    l10n.importCvFillingBank,
-                  ],
-                );
-              },
-            ),
-          )
-          .whenComplete(() => loadingOpen = false);
-    });
-
-    // Pop only if the user has not already dismissed via "batal".
-    if (loadingOpen && context.mounted) {
-      Navigator.pop(context);
+    try {
+      return await import(() {
+        if (loading != null || !context.mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        loading = CleverImportLoadingScreen.push(
+          context,
+          messages: [
+            l10n.importCvReading,
+            l10n.importCvExtractingHistory,
+            l10n.importCvDetectingSkills,
+            l10n.importCvFillingBank,
+          ],
+        );
+      });
+    } finally {
+      loading?.dismiss();
     }
-    return result;
   }
 
   static Future<void> importFromImage(

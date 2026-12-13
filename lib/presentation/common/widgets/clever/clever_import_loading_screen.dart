@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -8,6 +10,27 @@ import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'clever_lottery_text.dart';
 
+/// Handle returned by [CleverImportLoadingScreen.push] to safely dismiss the
+/// loading route from the root navigator even if the user already dismissed it
+/// via "batal" / system back.
+class CleverImportLoadingHandle {
+  CleverImportLoadingHandle._(this._navigator, this._route);
+
+  final NavigatorState _navigator;
+  final Route<void> _route;
+  bool _dismissed = false;
+
+  void dismiss() {
+    if (_dismissed || !_navigator.mounted || !_route.isActive) return;
+    _dismissed = true;
+    if (_route.isCurrent) {
+      _navigator.pop();
+    } else {
+      _navigator.removeRoute(_route);
+    }
+  }
+}
+
 /// Import loading per staging (ImportCVLoading 546:7941 / ImportKHSLoading
 /// 546:7986): concise rotating status + Apple [CupertinoActivityIndicator] on
 /// cream, the scalloped mascot body bleeding off the bottom with the animated
@@ -17,6 +40,21 @@ class CleverImportLoadingScreen extends StatelessWidget {
   const CleverImportLoadingScreen({super.key, this.messages});
 
   final List<String>? messages;
+
+  /// Pushes [CleverImportLoadingScreen] onto the root navigator so shell
+  /// bottom navigation / floating action buttons are covered.
+  static CleverImportLoadingHandle push(
+    BuildContext context, {
+    List<String>? messages,
+  }) {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => CleverImportLoadingScreen(messages: messages),
+    );
+    final handle = CleverImportLoadingHandle._(navigator, route);
+    unawaited(navigator.push(route).whenComplete(() => handle._dismissed = true));
+    return handle;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +135,7 @@ class CleverImportLoadingScreen extends StatelessWidget {
             left: 36,
             bottom: 32 + padding.bottom,
             child: TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).maybePop(),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: const Size(64, 44),
