@@ -18,6 +18,25 @@ class CleverImportLoadingScreen extends StatelessWidget {
 
   final List<String>? messages;
 
+  /// Presents the loader above the tab shell. Completing or dismissing an
+  /// import only closes that import's route.
+  static VoidCallback show(BuildContext context, {List<String>? messages}) {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => CleverImportLoadingScreen(messages: messages),
+    );
+    navigator.push(route);
+
+    return () {
+      if (!navigator.mounted || !route.isActive) return;
+      if (route.isCurrent) {
+        navigator.pop();
+      } else {
+        navigator.removeRoute(route);
+      }
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

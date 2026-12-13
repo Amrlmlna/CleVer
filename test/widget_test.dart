@@ -4,6 +4,7 @@ import 'package:clever/data/datasources/remote_cv_datasource.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/l10n/generated/app_localizations_en.dart';
 import 'package:clever/l10n/generated/app_localizations_id.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_import_loading_screen.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_loading_screen.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_lottery_text.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_mascot.dart';
@@ -114,6 +115,92 @@ void main() {
     expect(find.text('batal'), findsNothing);
     expect(find.text('cancel'), findsNothing);
   });
+
+  testWidgets(
+    'import loading covers tab navigation and only dismisses its own route',
+    (tester) async {
+      final rootNavigator = GlobalKey<NavigatorState>();
+      late VoidCallback finishImport;
+      const tabs = Key('app tabs');
+      const startCv = Key('start CV import');
+      const startKhs = Key('start KHS import');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: rootNavigator,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+          bottomNavigationBar: TextButton(
+            key: tabs,
+            onPressed: () {},
+            child: const Text('Bottom navigation'),
+          ),
+            body: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (context) => Column(
+                  children: [
+                    TextButton(
+                      key: startCv,
+                      onPressed: () => finishImport =
+                          CleverImportLoadingScreen.show(context),
+                      child: const Text('CV import'),
+                    ),
+                    TextButton(
+                      key: startKhs,
+                      onPressed: () =>
+                          finishImport = CleverImportLoadingScreen.show(
+                            context,
+                            messages: [
+                              AppLocalizations.of(context)!.importKhsScanning,
+                            ],
+                          ),
+                      child: const Text('KHS import'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Future<void> finishTransition() async {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump();
+      }
+
+      await tester.tap(find.byKey(startCv));
+      await finishTransition();
+      expect(find.byType(CleverImportLoadingScreen), findsOneWidget);
+      expect(find.byKey(tabs).hitTestable(), findsNothing);
+
+      await tester.tap(find.text('cancel'));
+      await finishTransition();
+      expect(find.byKey(tabs).hitTestable(), findsOneWidget);
+
+      rootNavigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Next screen')),
+        ),
+      );
+      finishImport();
+      await finishTransition();
+      expect(find.text('Next screen'), findsOneWidget);
+      rootNavigator.currentState!.pop();
+      await finishTransition();
+
+      await tester.tap(find.byKey(startKhs));
+      await finishTransition();
+      expect(find.byKey(tabs).hitTestable(), findsNothing);
+      expect(find.text(AppLocalizationsEn().importKhsScanning), findsOneWidget);
+      finishImport();
+      await finishTransition();
+      expect(find.byKey(tabs).hitTestable(), findsOneWidget);
+    },
+  );
 
   test('every rotating loading string in EN and ID is at most 4 words', () {
     final l10nVariants = <AppLocalizations>[
