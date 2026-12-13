@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
+import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_button.dart';
 import '../../../common/widgets/clever/clever_sheet.dart';
@@ -28,8 +29,9 @@ class ReviewSheets {
     String? hint,
     required Widget Function() contentBuilder,
     Listenable? refresh,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
+    var saving = false;
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -99,12 +101,33 @@ class ReviewSheets {
                 padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
                 child: SizedBox(
                   width: double.infinity,
-                  child: CleverButton(
-                    label: AppLocalizations.of(sheetContext)!.save,
-                    onTap: () {
-                      onSave?.call();
-                      Navigator.of(sheetContext).pop();
-                    },
+                  child: StatefulBuilder(
+                    builder: (buttonContext, setButtonState) => CleverButton(
+                      label: AppLocalizations.of(sheetContext)!.save,
+                      busy: saving,
+                      onTap: () async {
+                        if (saving) return;
+                        if (onSave != null) {
+                          setButtonState(() => saving = true);
+                          try {
+                            await onSave();
+                          } catch (_) {
+                            if (buttonContext.mounted) {
+                              setButtonState(() => saving = false);
+                              CustomSnackBar.showError(
+                                sheetContext,
+                                AppLocalizations.of(
+                                  sheetContext,
+                                )!.careerBankSaveFailed,
+                              );
+                            }
+                            return;
+                          }
+                        }
+                        if (sheetContext.mounted)
+                          Navigator.of(sheetContext).pop();
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -123,7 +146,7 @@ class ReviewSheets {
     required TextEditingController location,
     required TextEditingController birthDate,
     required TextEditingController gender,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,
@@ -145,7 +168,7 @@ class ReviewSheets {
   static Future<void> summary(
     BuildContext context, {
     required TextEditingController controller,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,
@@ -159,7 +182,7 @@ class ReviewSheets {
     BuildContext context, {
     required Widget Function() contentBuilder,
     Listenable? refresh,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,
@@ -175,7 +198,7 @@ class ReviewSheets {
     BuildContext context, {
     required Widget Function() contentBuilder,
     Listenable? refresh,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,
@@ -191,7 +214,7 @@ class ReviewSheets {
     BuildContext context, {
     required Widget Function() contentBuilder,
     Listenable? refresh,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,
@@ -207,7 +230,7 @@ class ReviewSheets {
     BuildContext context, {
     required Widget Function() contentBuilder,
     Listenable? refresh,
-    VoidCallback? onSave,
+    Future<void> Function()? onSave,
   }) {
     return show(
       context,

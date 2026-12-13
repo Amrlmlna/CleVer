@@ -17,18 +17,18 @@ abstract final class CvBankMembership {
   /// Per-item matchers for the picker ("is this bank entry already in the
   /// CV draft?") — same identity rules as the counts below.
   static bool containsExperience(List<Experience> list, Experience item) {
-    return list.any((u) => _sameExperience(item, u));
+    return list.any((u) => sameExperience(item, u));
   }
 
   static bool containsEducation(List<Education> list, Education item) {
-    return list.any((u) => _sameEducation(item, u));
+    return list.any((u) => sameEducation(item, u));
   }
 
   static bool containsCertification(
     List<Certification> list,
     Certification item,
   ) {
-    return list.any((u) => _sameCertification(item, u));
+    return list.any((u) => sameCertification(item, u));
   }
 
   static bool containsSkill(List<Skill> list, Skill item) {
@@ -39,38 +39,52 @@ abstract final class CvBankMembership {
     List<Experience> bank,
     List<Experience> used,
   ) {
-    return bank.where((b) => !used.any((u) => _sameExperience(b, u))).length;
+    return bank.where((b) => !used.any((u) => sameExperience(b, u))).length;
   }
 
   static int unusedBankEducation(List<Education> bank, List<Education> used) {
-    return bank.where((b) => !used.any((u) => _sameEducation(b, u))).length;
+    return bank.where((b) => !used.any((u) => sameEducation(b, u))).length;
   }
 
   static int unusedBankCertifications(
     List<Certification> bank,
     List<Certification> used,
   ) {
-    return bank.where((b) => !used.any((u) => _sameCertification(b, u))).length;
+    return bank.where((b) => !used.any((u) => sameCertification(b, u))).length;
   }
 
   static int unusedBankSkills(List<Skill> bank, List<Skill> used) {
     return bank.where((b) => !used.any((u) => _sameSkill(b, u))).length;
   }
 
-  static bool _sameExperience(Experience a, Experience b) {
-    if (a.id == b.id) return true;
+  static bool sameExperience(Experience a, Experience b) {
+    if (a.id.isNotEmpty && a.id == b.id) return true;
+    if (a.fingerprint?.isNotEmpty == true && a.fingerprint == b.fingerprint)
+      return true;
     return _identity(a.companyName, a.jobTitle, a.startDate) ==
         _identity(b.companyName, b.jobTitle, b.startDate);
   }
 
-  static bool _sameEducation(Education a, Education b) {
-    if (a.id == b.id) return true;
+  static bool sameEducation(Education a, Education b) {
+    if (a.id.isNotEmpty && a.id == b.id) return true;
+    if (!DeduplicationUtils.compatibleEducationTypes(a.degree, b.degree) ||
+        !DeduplicationUtils.compatibleEducationDates(
+          a.startDate,
+          b.startDate,
+        ) ||
+        !DeduplicationUtils.compatibleEducationDates(a.endDate, b.endDate)) {
+      return false;
+    }
+    if (a.fingerprint?.isNotEmpty == true && a.fingerprint == b.fingerprint)
+      return true;
     return _identity(a.schoolName, a.degree, a.startDate) ==
         _identity(b.schoolName, b.degree, b.startDate);
   }
 
-  static bool _sameCertification(Certification a, Certification b) {
-    if (a.id == b.id) return true;
+  static bool sameCertification(Certification a, Certification b) {
+    if (a.id.isNotEmpty && a.id == b.id) return true;
+    if (a.fingerprint?.isNotEmpty == true && a.fingerprint == b.fingerprint)
+      return true;
     return _identity(a.issuer, a.name, a.date.year.toString()) ==
         _identity(b.issuer, b.name, b.date.year.toString());
   }

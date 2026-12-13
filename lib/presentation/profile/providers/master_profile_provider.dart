@@ -25,6 +25,23 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
     await prefs.setString(_key, jsonEncode(profile.toJson()));
   }
 
+  Future<void> updateProfile(UserProfile? Function(UserProfile?) edit) async {
+    await _initFuture;
+    final prefs = await SharedPreferences.getInstance();
+    final previous = state;
+    final profile = edit(previous);
+    if (profile == null || profile == previous) return;
+    state = profile;
+    try {
+      if (!await prefs.setString(_key, jsonEncode(profile.toJson()))) {
+        throw StateError('Career Bank did not save');
+      }
+    } catch (_) {
+      if (mounted && identical(state, profile)) state = previous;
+      rethrow;
+    }
+  }
+
   Future<void> loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_key);

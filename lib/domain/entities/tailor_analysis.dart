@@ -31,20 +31,42 @@ class RequirementCheck extends Equatable {
 class TailorAnalysis extends Equatable {
   final String naturalResponse;
   final List<RequirementCheck> requirementChecks;
+  final List<({String field, String message})>? unassessedRequirements;
 
   const TailorAnalysis({
     required this.naturalResponse,
     this.requirementChecks = const [],
+    this.unassessedRequirements,
   });
 
+  int get assessedCount => requirementChecks.length;
+  int get metCount => requirementChecks.where((check) => check.isMet).length;
+  bool get hasAssessmentScope => unassessedRequirements != null;
+
   factory TailorAnalysis.fromJson(Map<String, dynamic> json) {
+    final checks = json['requirementChecks'];
+    final unassessed = json['unassessedRequirements'];
     return TailorAnalysis(
       naturalResponse: FormatUtils.ensureString(json['naturalResponse']),
-      requirementChecks:
-          (json['requirementChecks'] as List<dynamic>?)
-              ?.map((e) => RequirementCheck.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
+      requirementChecks: checks is List
+          ? checks
+                .whereType<Map<String, dynamic>>()
+                .where((check) => check['isMet'] is bool)
+                .map(RequirementCheck.fromJson)
+                .toList()
+          : const [],
+      unassessedRequirements: unassessed is List
+          ? unassessed
+                .whereType<Map>()
+                .map(
+                  (entry) => (
+                    field: FormatUtils.ensureString(entry['field']),
+                    message: FormatUtils.ensureString(entry['message']),
+                  ),
+                )
+                .where((entry) => entry.message.isNotEmpty)
+                .toList()
+          : null,
     );
   }
 
@@ -52,9 +74,18 @@ class TailorAnalysis extends Equatable {
     return {
       'naturalResponse': naturalResponse,
       'requirementChecks': requirementChecks.map((e) => e.toJson()).toList(),
+      if (unassessedRequirements case final entries?)
+        'unassessedRequirements': [
+          for (final entry in entries)
+            {'field': entry.field, 'message': entry.message},
+        ],
     };
   }
 
   @override
-  List<Object?> get props => [naturalResponse, requirementChecks];
+  List<Object?> get props => [
+    naturalResponse,
+    requirementChecks,
+    unassessedRequirements,
+  ];
 }

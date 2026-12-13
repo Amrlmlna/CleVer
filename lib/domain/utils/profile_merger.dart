@@ -154,32 +154,41 @@ class ProfileMerger {
   ) {
     final List<Education> merged = List.from(current);
     for (final newEdu in incoming) {
-      int existsIndex = -1;
-      for (int i = 0; i < merged.length; i++) {
-        final oldEdu = merged[i];
-        if (newEdu.fingerprint != null &&
-            oldEdu.fingerprint != null &&
-            newEdu.fingerprint == oldEdu.fingerprint) {
-          existsIndex = i;
-          break;
-        }
-        if (DeduplicationUtils.normalizeText(oldEdu.schoolName) ==
-                DeduplicationUtils.normalizeText(newEdu.schoolName) &&
-            DeduplicationUtils.normalizeText(oldEdu.degree) ==
-                DeduplicationUtils.normalizeText(newEdu.degree) &&
-            DeduplicationUtils.normalizeDate(oldEdu.startDate) ==
-                DeduplicationUtils.normalizeDate(newEdu.startDate)) {
-          existsIndex = i;
-          break;
-        }
-        if (DeduplicationUtils.isFuzzyMatch(oldEdu.degree, newEdu.degree) &&
-            DeduplicationUtils.isFuzzyMatch(
-              oldEdu.schoolName,
-              newEdu.schoolName,
-            )) {
-          existsIndex = i;
-          break;
-        }
+      var existsIndex = merged.indexWhere(
+        (old) => newEdu.id.isNotEmpty && newEdu.id == old.id,
+      );
+      bool compatible(Education old) =>
+          DeduplicationUtils.compatibleEducationTypes(
+            old.degree,
+            newEdu.degree,
+          ) &&
+          DeduplicationUtils.compatibleEducationDates(
+            old.startDate,
+            newEdu.startDate,
+          ) &&
+          DeduplicationUtils.compatibleEducationDates(
+            old.endDate,
+            newEdu.endDate,
+          );
+      if (existsIndex < 0 && newEdu.fingerprint?.isNotEmpty == true) {
+        existsIndex = merged.indexWhere(
+          (old) => old.fingerprint == newEdu.fingerprint && compatible(old),
+        );
+      }
+      if (existsIndex < 0) {
+        final candidates = merged.asMap().entries.where(
+          (entry) =>
+              compatible(entry.value) &&
+              DeduplicationUtils.isFuzzyMatch(
+                entry.value.degree,
+                newEdu.degree,
+              ) &&
+              DeduplicationUtils.isFuzzyMatch(
+                entry.value.schoolName,
+                newEdu.schoolName,
+              ),
+        );
+        if (candidates.length == 1) existsIndex = candidates.single.key;
       }
 
       if (existsIndex != -1) {

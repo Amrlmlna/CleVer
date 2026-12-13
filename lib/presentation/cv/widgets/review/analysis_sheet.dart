@@ -52,10 +52,8 @@ class AnalysisSheet extends StatefulWidget {
           top: Radius.circular(CleverRadius.sheet),
         ),
       ),
-      builder: (_) => AnalysisSheet(
-        analysis: analysis,
-        stagedLoading: stagedLoading,
-      ),
+      builder: (_) =>
+          AnalysisSheet(analysis: analysis, stagedLoading: stagedLoading),
     );
   }
 
@@ -220,7 +218,11 @@ class _LoadingBody extends StatelessWidget {
 }
 
 class _ResultBody extends StatelessWidget {
-  const _ResultBody({super.key, required this.analysis, required this.onAcknowledge});
+  const _ResultBody({
+    super.key,
+    required this.analysis,
+    required this.onAcknowledge,
+  });
 
   final TailorAnalysis analysis;
   final VoidCallback onAcknowledge;
@@ -228,8 +230,7 @@ class _ResultBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final total = analysis.requirementChecks.length;
-    final met = analysis.requirementChecks.where((c) => c.isMet).length;
+    final unassessed = analysis.unassessedRequirements ?? const [];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
@@ -246,7 +247,7 @@ class _ResultBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.aiAnalysisScoreSentence(met, total),
+                    analysisScoreLabel(l10n, analysis),
                     style: CleverTypography.h2.copyWith(
                       color: CleverColors.textPrimary,
                     ),
@@ -264,19 +265,45 @@ class _ResultBody extends StatelessWidget {
                     if (check != analysis.requirementChecks.last)
                       const SizedBox(height: 16),
                   ],
+                  if (unassessed.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      l10n.analysisUnassessedRequirements,
+                      style: CleverTypography.bodyStrong,
+                    ),
+                    for (final item in unassessed)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          item.message,
+                          style: CleverTypography.bodySm,
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          CleverButton(
-            label: l10n.analysisAcknowledge,
-            onTap: onAcknowledge,
-          ),
+          CleverButton(label: l10n.analysisAcknowledge, onTap: onAcknowledge),
         ],
       ),
     );
   }
+}
+
+String analysisScoreLabel(AppLocalizations l10n, TailorAnalysis analysis) {
+  if (analysis.assessedCount == 0) return l10n.analysisNoAssessedRequirements;
+  if (analysis.hasAssessmentScope) {
+    return l10n.aiAnalysisAssessedScore(
+      analysis.metCount,
+      analysis.assessedCount,
+    );
+  }
+  return l10n.aiAnalysisScoreSentence(
+    analysis.metCount,
+    analysis.assessedCount,
+  );
 }
 
 class _CheckRow extends StatelessWidget {
@@ -324,9 +351,6 @@ class _CheckRow extends StatelessWidget {
     );
   }
 
-  /// Backend check fields per the tailor prompt are a fixed set
-  /// (YOE/Skills/Location/Relevance/Level); anything else falls back to
-  /// the raw field text.
   String _fieldLabel(AppLocalizations l10n, String field) {
     return switch (field) {
       'YOE' => l10n.analysisCheckYoe,
@@ -334,6 +358,7 @@ class _CheckRow extends StatelessWidget {
       'Location' => l10n.analysisCheckLocation,
       'Relevance' => l10n.analysisCheckRelevance,
       'Level' => l10n.analysisCheckLevel,
+      'Education' => l10n.analysisCheckEducation,
       _ => field.toLowerCase(),
     };
   }

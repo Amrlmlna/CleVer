@@ -372,6 +372,9 @@
   "aiTailoringPickingRelevantHistory": "memilih pengalaman relevan",
   "aiTailoringRewritingDescriptions": "menulis ulang deskripsi",
   "aiAnalysisScoreSentence": "cocok dengan {met} dari {total} syarat",
+  "aiAnalysisAssessedScore": "cocok dengan {met} dari {total} syarat yang dinilai",
+  "analysisNoAssessedRequirements": "belum ada syarat yang dinilai",
+  "analysisUnassessedRequirements": "syarat yang perlu ditinjau",
   "@aiAnalysisScoreSentence": {
     "placeholders": {
       "met": {
@@ -431,6 +434,7 @@
   "analysisCheckLocation": "lokasi",
   "analysisCheckRelevance": "relevansi",
   "analysisCheckLevel": "level",
+  "analysisCheckEducation": "pendidikan",
   "sectionSheetHintList": "ketuk untuk lihat & edit · tahan untuk keluarkan dari daftar",
   "contactSheetBankNote": "perubahan di sini langsung disimpan ke career bank.",
   "tambahTitle": "tambah",
@@ -615,6 +619,7 @@
   "profileSectionPreferences": "preferensi",
   "profileSettingsTitle": "pengaturan",
   "profileSavedSuccess": "profil disimpan! bakal dipake buat cv-mu selanjutnya.",
+  "careerBankSaveFailed": "gagal menyimpan ke career bank. coba lagi, ya.",
   "saveProfile": "simpan profil",
   "sendFeedback": "kirim masukan",
   "suggestionsBugs": "saran & bug",

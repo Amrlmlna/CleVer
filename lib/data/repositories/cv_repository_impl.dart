@@ -65,7 +65,10 @@ class CVRepositoryImpl implements CVRepository {
         masterProfileJson: masterProfile.toJson(),
         jobInputJson: jobInput.toJson(),
         locale: locale,
-        tailoringOptionsJson: options?.toJson(),
+        tailoringOptionsJson: {
+          ...?options?.toJson(),
+          'includeUnassessedRequirements': true,
+        },
         onStage: onStage,
       );
 

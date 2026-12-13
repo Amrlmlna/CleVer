@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +8,8 @@ import '../../drafts/providers/draft_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../widgets/form/user_data_form_content.dart';
 import '../widgets/review/analysis_sheet.dart';
+import '../utils/cv_review_bank_edit.dart';
+import '../../profile/models/profile_section_data.dart';
 import '../widgets/review/review_sheets.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -93,6 +95,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
         // The analysis sheet auto-opens only on fresh tailoring — a draft
         // resume carries fromDraft and the card covers reopening.
         final analysis = widget.tailoredResult?.analysis;
+        ref.read(cvCreationProvider.notifier).setAnalysis(analysis);
         if (analysis != null && !(widget.tailoredResult?.fromDraft ?? false)) {
           AnalyticsService().trackAnalysisSheetShown(staged: true);
           AnalysisSheet.show(context, analysis: analysis, stagedLoading: true);
@@ -113,7 +116,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     super.dispose();
   }
 
-  UserProfile _buildCurrentProfile({bool applyDefaultSkills = false}) {
+  UserProfile _buildCurrentProfile() {
     return UserProfile(
       fullName: _nameController.text,
       email: _emailController.text,
@@ -123,12 +126,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
       gender: _genderController.text,
       experience: _experience,
       education: _education,
-      skills: _skills.isNotEmpty || !applyDefaultSkills
-          ? _skills
-          : const [
-              Skill(name: 'Leadership', category: SkillCategory.soft),
-              Skill(name: 'Communication', category: SkillCategory.soft),
-            ],
+      skills: _skills,
       certifications: _certifications,
       photoUrl:
           ref.read(cvCreationProvider).userProfile?.photoUrl ??
@@ -136,16 +134,28 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     );
   }
 
-  void _persistEditsToBank() {
-    unawaited(
-      ref
-          .read(masterProfileProvider.notifier)
-          .mergeProfile(_buildCurrentProfile()),
-    );
+  Future<void> Function() _bankSaveFor(SectionType section) {
+    final before = _buildCurrentProfile();
+    final bankAtOpen = ref.read(masterProfileProvider) ?? _emptyBank;
+    return () {
+      final after = _buildCurrentProfile();
+      return ref.read(masterProfileProvider.notifier).updateProfile((latest) {
+        final edited = applyCvReviewBankEdit(
+          bank: latest ?? _emptyBank,
+          bankAtOpen: bankAtOpen,
+          before: before,
+          after: after,
+          section: section,
+        );
+        return latest == null && edited == _emptyBank ? null : edited;
+      });
+    };
   }
 
-  Future<void> _syncDraft({UserProfile? profileOverride}) async {
-    final profile = profileOverride ?? _buildCurrentProfile();
+  static const _emptyBank = UserProfile(fullName: '', email: '');
+
+  Future<void> _syncDraft() async {
+    final profile = _buildCurrentProfile();
     final summary = _summaryController.text;
     final current = ref.read(cvCreationProvider);
     if (current.userProfile == profile && current.summary == summary) {
@@ -153,6 +163,18 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     }
 
     final notifier = ref.read(cvCreationProvider.notifier);
+    final previous = current.userProfile ?? widget.tailoredResult?.profile;
+    if (current.analysis != null &&
+        previous != null &&
+        (!listEquals(previous.experience, profile.experience) ||
+            !listEquals(previous.education, profile.education) ||
+            !listEquals(previous.skills, profile.skills) ||
+            !listEquals(previous.certifications, profile.certifications) ||
+            (previous.location ?? '') != (profile.location ?? '') ||
+            (previous.birthDate ?? '') != (profile.birthDate ?? '') ||
+            (previous.gender ?? '') != (profile.gender ?? ''))) {
+      notifier.setAnalysis(null);
+    }
     notifier.setUserProfile(profile);
     notifier.setSummary(summary);
     await ref
@@ -177,7 +199,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
         location: _locationController,
         birthDate: _birthDateController,
         gender: _genderController,
-        onSave: _persistEditsToBank,
+        onSave: _bankSaveFor(SectionType.personalInfo),
       );
       if (mounted) {
         setState(() {});
@@ -187,11 +209,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     }
     if (_summaryController.text.trim().isEmpty) {
       CustomSnackBar.showWarning(context, l10n.summaryEmpty);
-      await ReviewSheets.summary(
-        context,
-        controller: _summaryController,
-        onSave: _persistEditsToBank,
-      );
+      await ReviewSheets.summary(context, controller: _summaryController);
       if (mounted) {
         setState(() {});
         await _syncDraft();
@@ -199,8 +217,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
       return;
     }
 
-    final profile = _buildCurrentProfile(applyDefaultSkills: true);
-    await _syncDraft(profileOverride: profile);
+    await _syncDraft();
 
     if (mounted) {
       if (!AuthGuard.check(
@@ -218,7 +235,8 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final jobInput = ref.watch(cvCreationProvider).jobInput;
+    final creationState = ref.watch(cvCreationProvider);
+    final jobInput = creationState.jobInput;
     final subtitle = (jobInput?.jobTitle.isNotEmpty ?? false)
         ? (jobInput?.company?.isNotEmpty ?? false)
               ? l10n.reviewForJob(jobInput!.jobTitle, jobInput.company!)
@@ -249,7 +267,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
           Expanded(
             child: SingleChildScrollView(
               child: UserDataFormContent(
-                tailoredResult: widget.tailoredResult,
+                analysis: creationState.analysis,
                 nameController: _nameController,
                 emailController: _emailController,
                 phoneController: _phoneController,
@@ -266,7 +284,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
                 onSkillsChanged: (val) => setState(() => _skills = val),
                 onCertificationsChanged: (val) =>
                     setState(() => _certifications = val),
-                onSaveToBank: _persistEditsToBank,
+                bankSaveFor: _bankSaveFor,
                 onDraftChanged: _syncDraft,
               ),
             ),

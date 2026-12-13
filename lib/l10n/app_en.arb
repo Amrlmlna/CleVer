@@ -386,6 +386,15 @@
   "aiTailoringPickingRelevantHistory": "picking relevant experience",
   "aiTailoringRewritingDescriptions": "rewriting impact bullets",
   "aiAnalysisScoreSentence": "matches {met} of {total} requirements",
+  "aiAnalysisAssessedScore": "matches {met} of {total} assessed requirements",
+  "@aiAnalysisAssessedScore": {
+    "placeholders": {
+      "met": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "analysisNoAssessedRequirements": "no requirements assessed",
+  "analysisUnassessedRequirements": "requirements to review",
   "@aiAnalysisScoreSentence": {
     "placeholders": {
       "met": {
@@ -445,6 +454,7 @@
   "analysisCheckLocation": "location",
   "analysisCheckRelevance": "relevance",
   "analysisCheckLevel": "level",
+  "analysisCheckEducation": "education",
   "sectionSheetHintList": "tap to view & edit · hold to remove from the list",
   "contactSheetBankNote": "changes here are saved straight to your career bank.",
   "tambahTitle": "add",
@@ -629,6 +639,7 @@
   "profileSectionPreferences": "preferences",
   "profileSettingsTitle": "settings",
   "profileSavedSuccess": "profile saved! will be used for your next cv.",
+  "careerBankSaveFailed": "couldn't save to your career bank. please try again.",
   "saveProfile": "save profile",
   "sendFeedback": "send feedback",
   "suggestionsBugs": "suggestions & bugs",

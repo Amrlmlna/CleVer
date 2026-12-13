@@ -10,8 +10,9 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/custom_snackbar.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../../domain/entities/tailored_cv_result.dart';
+import '../../../../domain/entities/tailor_analysis.dart';
 import '../../../profile/providers/profile_provider.dart';
+import '../../../profile/models/profile_section_data.dart';
 import '../../../profile/widgets/certification_bottom_sheet.dart';
 import '../../../profile/widgets/certification_list_form.dart';
 import '../../../profile/widgets/education_bottom_sheet.dart';
@@ -31,7 +32,7 @@ import '../../utils/cv_bank_membership.dart';
 /// what goes into this CV with usage counts. Tapping a row opens its
 /// editor sheet; no accordions, nothing inline.
 class UserDataFormContent extends ConsumerStatefulWidget {
-  final TailoredCVResult? tailoredResult;
+  final TailorAnalysis? analysis;
 
   final TextEditingController nameController;
   final TextEditingController emailController;
@@ -50,12 +51,12 @@ class UserDataFormContent extends ConsumerStatefulWidget {
   final ValueChanged<List<Education>> onEducationChanged;
   final ValueChanged<List<Skill>> onSkillsChanged;
   final ValueChanged<List<Certification>> onCertificationsChanged;
-  final VoidCallback? onSaveToBank;
+  final Future<void> Function() Function(SectionType) bankSaveFor;
   final Future<void> Function()? onDraftChanged;
 
   const UserDataFormContent({
     super.key,
-    required this.tailoredResult,
+    required this.analysis,
     required this.nameController,
     required this.emailController,
     required this.phoneController,
@@ -71,7 +72,7 @@ class UserDataFormContent extends ConsumerStatefulWidget {
     required this.onEducationChanged,
     required this.onSkillsChanged,
     required this.onCertificationsChanged,
-    this.onSaveToBank,
+    required this.bankSaveFor,
     this.onDraftChanged,
   });
 
@@ -104,14 +105,6 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
   }
 
-  /// Decision 1.4: "simpan" in a section sheet writes content edits back
-  /// to the Career Bank immediately (edits/additions merge in; removals
-  /// stay CV-only). The ✕ / back path skips this, so those edits live in
-  /// the CV draft only. Silent — no snackbar on every save.
-  void _persistEditsToBank() {
-    widget.onSaveToBank?.call();
-  }
-
   // ---------- row taps ----------
 
   Future<void> _openPersonal() {
@@ -125,7 +118,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
         location: widget.locationController,
         birthDate: widget.birthDateController,
         gender: widget.genderController,
-        onSave: _persistEditsToBank,
+        onSave: widget.bankSaveFor(SectionType.personalInfo),
       ),
     );
   }
@@ -133,19 +126,16 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _openSummary() {
     unawaited(AnalyticsService().trackSectionSheetOpened(section: 'summary'));
     return _open(
-      () => ReviewSheets.summary(
-        context,
-        controller: widget.summaryController,
-        onSave: _persistEditsToBank,
-      ),
+      () => ReviewSheets.summary(context, controller: widget.summaryController),
     );
   }
 
   Future<void> _openSectionSheet({
     required String section,
+    required SectionType bankSection,
     required Future<void> Function(
       Widget Function() contentBuilder,
-      VoidCallback onSave,
+      Future<void> Function() onSave,
     )
     openSheet,
     required Widget Function() formBuilder,
@@ -163,7 +153,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             if (bottomSpacing > 0) SizedBox(height: bottomSpacing),
           ],
         ),
-        _persistEditsToBank,
+        widget.bankSaveFor(bankSection),
       ),
     );
   }
@@ -172,6 +162,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
       section: 'experience',
+      bankSection: SectionType.experience,
       openSheet: (contentBuilder, onSave) => ReviewSheets.experience(
         context,
         refresh: _sheetRevision,
@@ -208,6 +199,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
       section: 'education',
+      bankSection: SectionType.education,
       openSheet: (contentBuilder, onSave) => ReviewSheets.education(
         context,
         refresh: _sheetRevision,
@@ -244,6 +236,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
       section: 'certifications',
+      bankSection: SectionType.certifications,
       openSheet: (contentBuilder, onSave) => ReviewSheets.certifications(
         context,
         refresh: _sheetRevision,
@@ -279,6 +272,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _openSkills() {
     return _openSectionSheet(
       section: 'skills',
+      bankSection: SectionType.skills,
       openSheet: (contentBuilder, onSave) => ReviewSheets.skills(
         context,
         refresh: _sheetRevision,
@@ -445,8 +439,10 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     current: widget.certifications,
     contains: CvBankMembership.containsCertification,
     titleOf: (b) => b.name,
-    metaOf: (b) =>
-        [if (b.issuer.trim().isNotEmpty) b.issuer, '${b.date.year}'].join(' · '),
+    metaOf: (b) => [
+      if (b.issuer.trim().isNotEmpty) b.issuer,
+      '${b.date.year}',
+    ].join(' · '),
     onCreateNew: _addNewCertification,
     onChanged: widget.onCertificationsChanged,
   );
@@ -535,7 +531,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final bank = ref.watch(masterProfileProvider);
-    final analysis = widget.tailoredResult?.analysis;
+    final analysis = widget.analysis;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
@@ -618,7 +614,11 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       _RowSpec(
         icon: Icons.work_outline,
         title: l10n.workExperience,
-        preview: _listPreview(l10n, widget.experience.length, unusedExperiences),
+        preview: _listPreview(
+          l10n,
+          widget.experience.length,
+          unusedExperiences,
+        ),
         onTap: _openExperience,
       ),
       _RowSpec(

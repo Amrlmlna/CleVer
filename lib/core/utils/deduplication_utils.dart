@@ -1,6 +1,49 @@
 import 'package:intl/intl.dart';
 
 class DeduplicationUtils {
+  static String? _educationType(String degree) {
+    final text = degree.trim().toLowerCase();
+    if (RegExp(r'^(?:d(?:iploma)?[\s.-]*3|diploma tiga)\b').hasMatch(text)) {
+      return 'd3';
+    }
+    if (RegExp(
+      r'^(?:d(?:iploma)?[\s.-]*4|diploma empat|sarjana terapan)\b',
+    ).hasMatch(text)) {
+      return 'd4';
+    }
+    if (RegExp(
+      r'^(?:s[\s.-]*1|sarjana|bachelor|b\.?s\.?c|b\.?a)\b',
+    ).hasMatch(text)) {
+      return 's1';
+    }
+    if (RegExp(r'^(?:profesi|professional degree)\b').hasMatch(text)) {
+      return 'profesi';
+    }
+    if (RegExp(
+      r'^(?:s[\s.-]*2|magister|master|m\.?s\.?c|m\.?a)\b',
+    ).hasMatch(text)) {
+      return 's2';
+    }
+    if (RegExp(r'^(?:s[\s.-]*3|doktor|doctorate|ph\.?d)\b').hasMatch(text)) {
+      return 's3';
+    }
+    return null;
+  }
+
+  static bool compatibleEducationTypes(String first, String second) {
+    return _educationType(first) == _educationType(second);
+  }
+
+  static bool compatibleEducationDates(String? first, String? second) {
+    final a = normalizeDate(first);
+    final b = normalizeDate(second);
+    if (a == b || a == 'unknown' || b == 'unknown') return true;
+    if (a == 'present' || b == 'present') return false;
+    // A year-only import can identify the same record as an exact month.
+    return (a.length == 4 && b.startsWith('$a-')) ||
+        (b.length == 4 && a.startsWith('$b-'));
+  }
+
   /// Normalizes text by removing special characters, multiple spaces, and lowercasing.
   static String normalizeText(String? text) {
     if (text == null || text.isEmpty) return '';
