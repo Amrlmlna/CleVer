@@ -7,6 +7,7 @@ class ProfileMerger {
     UserProfile current,
     UserProfile incoming, {
     bool overwriteExisting = true,
+    bool preferIncomingOnIdMatch = false,
   }) {
     final String newName;
     final String newEmail;
@@ -69,10 +70,12 @@ class ProfileMerger {
     final List<Experience> mergedExperience = _mergeExperience(
       current.experience,
       incoming.experience,
+      preferIncomingOnIdMatch: preferIncomingOnIdMatch,
     );
     final List<Education> mergedEducation = _mergeEducation(
       current.education,
       incoming.education,
+      preferIncomingOnIdMatch: preferIncomingOnIdMatch,
     );
     final List<Certification> mergedCertifications = _mergeCertifications(
       current.certifications,
@@ -96,13 +99,20 @@ class ProfileMerger {
 
   static List<Experience> _mergeExperience(
     List<Experience> current,
-    List<Experience> incoming,
-  ) {
+    List<Experience> incoming, {
+    bool preferIncomingOnIdMatch = false,
+  }) {
     final List<Experience> merged = List.from(current);
     for (final newExp in incoming) {
       int existsIndex = -1;
+      bool matchedById = false;
       for (int i = 0; i < merged.length; i++) {
         final oldExp = merged[i];
+        if (newExp.id.isNotEmpty && oldExp.id == newExp.id) {
+          existsIndex = i;
+          matchedById = true;
+          break;
+        }
         if (newExp.fingerprint != null &&
             oldExp.fingerprint != null &&
             newExp.fingerprint == oldExp.fingerprint) {
@@ -130,17 +140,21 @@ class ProfileMerger {
 
       if (existsIndex != -1) {
         final oldExp = merged[existsIndex];
-        merged[existsIndex] = oldExp.copyWith(
-          jobTitle: newExp.jobTitle.length > oldExp.jobTitle.length
-              ? newExp.jobTitle
-              : oldExp.jobTitle,
-          companyName: newExp.companyName.length > oldExp.companyName.length
-              ? newExp.companyName
-              : oldExp.companyName,
-          description: newExp.description.length > oldExp.description.length
-              ? newExp.description
-              : oldExp.description,
-        );
+        if (matchedById && preferIncomingOnIdMatch) {
+          merged[existsIndex] = newExp;
+        } else {
+          merged[existsIndex] = oldExp.copyWith(
+            jobTitle: newExp.jobTitle.length > oldExp.jobTitle.length
+                ? newExp.jobTitle
+                : oldExp.jobTitle,
+            companyName: newExp.companyName.length > oldExp.companyName.length
+                ? newExp.companyName
+                : oldExp.companyName,
+            description: newExp.description.length > oldExp.description.length
+                ? newExp.description
+                : oldExp.description,
+          );
+        }
       } else {
         merged.add(newExp);
       }
@@ -150,13 +164,21 @@ class ProfileMerger {
 
   static List<Education> _mergeEducation(
     List<Education> current,
-    List<Education> incoming,
-  ) {
+    List<Education> incoming, {
+    bool preferIncomingOnIdMatch = false,
+  }) {
     final List<Education> merged = List.from(current);
     for (final newEdu in incoming) {
       int existsIndex = -1;
+      bool matchedById = false;
+      final newTier = DeduplicationUtils.extractEducationTier(newEdu.degree);
       for (int i = 0; i < merged.length; i++) {
         final oldEdu = merged[i];
+        if (newEdu.id.isNotEmpty && oldEdu.id == newEdu.id) {
+          existsIndex = i;
+          matchedById = true;
+          break;
+        }
         if (newEdu.fingerprint != null &&
             oldEdu.fingerprint != null &&
             newEdu.fingerprint == oldEdu.fingerprint) {
@@ -172,7 +194,11 @@ class ProfileMerger {
           existsIndex = i;
           break;
         }
-        if (DeduplicationUtils.isFuzzyMatch(oldEdu.degree, newEdu.degree) &&
+        final oldTier = DeduplicationUtils.extractEducationTier(oldEdu.degree);
+        final tiersConflict =
+            oldTier != null && newTier != null && oldTier != newTier;
+        if (!tiersConflict &&
+            DeduplicationUtils.isFuzzyMatch(oldEdu.degree, newEdu.degree) &&
             DeduplicationUtils.isFuzzyMatch(
               oldEdu.schoolName,
               newEdu.schoolName,
@@ -184,19 +210,23 @@ class ProfileMerger {
 
       if (existsIndex != -1) {
         final oldEdu = merged[existsIndex];
-        merged[existsIndex] = oldEdu.copyWith(
-          degree: newEdu.degree.length > oldEdu.degree.length
-              ? newEdu.degree
-              : oldEdu.degree,
-          schoolName: newEdu.schoolName.length > oldEdu.schoolName.length
-              ? newEdu.schoolName
-              : oldEdu.schoolName,
-          gpa: newEdu.gpa ?? oldEdu.gpa,
-          subjects: _mergeSubjects(oldEdu.subjects, newEdu.subjects),
-          description: newEdu.description.length > oldEdu.description.length
-              ? newEdu.description
-              : oldEdu.description,
-        );
+        if (matchedById && preferIncomingOnIdMatch) {
+          merged[existsIndex] = newEdu;
+        } else {
+          merged[existsIndex] = oldEdu.copyWith(
+            degree: newEdu.degree.length > oldEdu.degree.length
+                ? newEdu.degree
+                : oldEdu.degree,
+            schoolName: newEdu.schoolName.length > oldEdu.schoolName.length
+                ? newEdu.schoolName
+                : oldEdu.schoolName,
+            gpa: newEdu.gpa ?? oldEdu.gpa,
+            subjects: _mergeSubjects(oldEdu.subjects, newEdu.subjects),
+            description: newEdu.description.length > oldEdu.description.length
+                ? newEdu.description
+                : oldEdu.description,
+          );
+        }
       } else {
         merged.add(newEdu);
       }
@@ -230,6 +260,10 @@ class ProfileMerger {
     for (final newCert in incoming) {
       bool exists = false;
       for (final oldCert in merged) {
+        if (newCert.id.isNotEmpty && oldCert.id == newCert.id) {
+          exists = true;
+          break;
+        }
         if (newCert.fingerprint != null &&
             oldCert.fingerprint != null &&
             newCert.fingerprint == oldCert.fingerprint) {

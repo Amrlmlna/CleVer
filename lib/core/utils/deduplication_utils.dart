@@ -1,6 +1,89 @@
 import 'package:intl/intl.dart';
 
 class DeduplicationUtils {
+  static final List<({String tier, RegExp pattern})> _educationTierRules = [
+    (
+      tier: 'S3',
+      pattern: RegExp(
+        r'\b(?:s-?3|strata\s*3|doktor|doctor(?:ate)?|ph\.?\s*d)\b\.?',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'Spesialis',
+      pattern: RegExp(
+        r'\b(?:sp\.?\s*[12]|spesialis|subspesialis)\b\.?',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'S2',
+      pattern: RegExp(
+        r"\b(?:s-?2|strata\s*2|magister|master(?:'s)?|mba)\b\.?|\bm\.?\s?(?:sc|kom|t|m|a|ba|ed|pd|h|si|kes|farm|psi|kn|ak|eng|tech)\b\.?",
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'Profesi',
+      pattern: RegExp(
+        r'\b(?:profesi|ners|apoteker|dokter|akuntan|psikolog|advokat|ppg|pendidikan\s+profesi|insinyur)\b\.?|(?<![a-z]\.)\b(?:ns|apt|drg|ak|dr)\b\.?',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'D4',
+      pattern: RegExp(
+        r'\b(?:d-?4|d-?iv|d\s+iv|diploma\s*(?:4|iv)|sarjana\s+terapan|applied\s+bachelor)\b\.?|\bs\.?\s?tr\.?(?:[a-z]+)?(?=$|[\s,.)])',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'S1',
+      pattern: RegExp(
+        r"\b(?:s-?1|strata\s*1|sarjana|bachelor(?:'s)?)\b\.?|\b(?:b\.?\s?(?:sc|a|eng|tech|ed|ba)|s\.?\s?(?:kom|t|e|h|pd|kep|ked|farm|psi|sos|si|ak|mn|gz|km|i\.?kom|pt|tp|p|hut|pi|stat|ds))(?=$|[\s,.)])",
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'D3',
+      pattern: RegExp(
+        r"\b(?:d-?3|d-?iii|d\s+iii|diploma\s*(?:3|iii)|ahli\s+madya|associate(?:'s)?(?:\s+degree)?)\b\.?|\ba\.?\s?md\.?(?:[a-z]+)?(?=$|[\s,.)])",
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'D2',
+      pattern: RegExp(
+        r'\b(?:d-?2|d-?ii|d\s+ii|diploma\s*(?:2|ii))\b\.?|\ba\.?\s?ma\.?(?=$|[\s,.)])',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'D1',
+      pattern: RegExp(
+        r'\b(?:d-?1|d-?i|d\s+i|diploma\s*(?:1|i))\b\.?|\ba\.?\s?p\.?(?=$|[\s,.)])',
+        caseSensitive: false,
+      ),
+    ),
+    (
+      tier: 'SMA/SMK',
+      pattern: RegExp(
+        r'\b(?:sma|smk|ma|slta|high\s+school|sekolah\s+menengah\s+atas|sekolah\s+menengah\s+kejuruan)\b',
+        caseSensitive: false,
+      ),
+    ),
+  ];
+
+  /// Extracts a canonical Indonesian/international education tier (e.g. D3, D4,
+  /// S1, Profesi, S2, S3, SMA/SMK), or null if unrecognized.
+  static String? extractEducationTier(String? degree) {
+    if (degree == null || degree.trim().isEmpty) return null;
+    for (final rule in _educationTierRules) {
+      if (rule.pattern.hasMatch(degree)) return rule.tier;
+    }
+    return null;
+  }
+
   /// Normalizes text by removing special characters, multiple spaces, and lowercasing.
   static String normalizeText(String? text) {
     if (text == null || text.isEmpty) return '';

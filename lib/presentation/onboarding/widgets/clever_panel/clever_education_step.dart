@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../../../core/utils/format_utils.dart';
 import '../../../../domain/entities/education.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_entry_list.dart';
@@ -33,10 +34,16 @@ class CleverEducationStep extends ConsumerWidget {
         itemCount: education.length,
         rowBuilder: (index) {
           final edu = education[index];
+          final period = FormatUtils.formatEntryPeriod(
+            edu.startDate,
+            edu.endDate,
+            presentLabel: l10n.present,
+          );
           return CleverEntryRow(
             title: edu.schoolName,
-            subtitle:
-                '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
+            subtitle: period.isEmpty
+                ? edu.degree
+                : '${edu.degree} · $period',
             onTap: () => _editEducation(context, ref, education, index, edu),
             onLongPress: () => _deleteEducation(
               context,

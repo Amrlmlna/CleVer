@@ -136,12 +136,75 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
     );
   }
 
-  void _persistEditsToBank() {
-    unawaited(
-      ref
-          .read(masterProfileProvider.notifier)
-          .mergeProfile(_buildCurrentProfile()),
-    );
+  List<T> _changedItems<T>(List<T> current, List<T>? baseline) {
+    if (baseline == null) return current;
+    return current.where((item) => !baseline.contains(item)).toList();
+  }
+
+  void _persistSectionToBank(ReviewProfileSection section) {
+    final notifier = ref.read(masterProfileProvider.notifier);
+    final current = ref.read(masterProfileProvider);
+    final draft = _buildCurrentProfile();
+    final baseline = widget.tailoredResult?.profile;
+
+    if (current == null) {
+      unawaited(notifier.saveProfile(draft));
+      return;
+    }
+
+    switch (section) {
+      case ReviewProfileSection.contact:
+        final updated = current.copyWith(
+          fullName: draft.fullName.trim().isNotEmpty
+              ? draft.fullName
+              : current.fullName,
+          email: draft.email.trim().isNotEmpty ? draft.email : current.email,
+          phoneNumber: draft.phoneNumber,
+          location: draft.location,
+          birthDate: draft.birthDate,
+          gender: draft.gender,
+        );
+        if (updated != current) unawaited(notifier.saveProfile(updated));
+      case ReviewProfileSection.experience:
+        final changed = _changedItems(_experience, baseline?.experience);
+        if (changed.isEmpty) return;
+        unawaited(
+          notifier.mergeProfile(
+            current.copyWith(experience: changed),
+            preferIncomingOnIdMatch: true,
+          ),
+        );
+      case ReviewProfileSection.education:
+        final changed = _changedItems(_education, baseline?.education);
+        if (changed.isEmpty) return;
+        unawaited(
+          notifier.mergeProfile(
+            current.copyWith(education: changed),
+            preferIncomingOnIdMatch: true,
+          ),
+        );
+      case ReviewProfileSection.certifications:
+        final changed = _changedItems(
+          _certifications,
+          baseline?.certifications,
+        );
+        if (changed.isEmpty) return;
+        unawaited(
+          notifier.mergeProfile(
+            current.copyWith(certifications: changed),
+            preferIncomingOnIdMatch: true,
+          ),
+        );
+      case ReviewProfileSection.skills:
+        final changed = _changedItems(_skills, baseline?.skills);
+        if (changed.isEmpty) return;
+        unawaited(
+          notifier.mergeProfile(
+            current.copyWith(skills: changed),
+            preferIncomingOnIdMatch: true,
+          ),
+        );
+    }
   }
 
   Future<void> _syncDraft({UserProfile? profileOverride}) async {
@@ -177,7 +240,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
         location: _locationController,
         birthDate: _birthDateController,
         gender: _genderController,
-        onSave: _persistEditsToBank,
+        onSave: () => _persistSectionToBank(ReviewProfileSection.contact),
       );
       if (mounted) {
         setState(() {});
@@ -190,7 +253,6 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
       await ReviewSheets.summary(
         context,
         controller: _summaryController,
-        onSave: _persistEditsToBank,
       );
       if (mounted) {
         setState(() {});
@@ -266,7 +328,7 @@ class _UserDataFormPageState extends ConsumerState<UserDataFormPage> {
                 onSkillsChanged: (val) => setState(() => _skills = val),
                 onCertificationsChanged: (val) =>
                     setState(() => _certifications = val),
-                onSaveToBank: _persistEditsToBank,
+                onSaveSectionToBank: _persistSectionToBank,
                 onDraftChanged: _syncDraft,
               ),
             ),

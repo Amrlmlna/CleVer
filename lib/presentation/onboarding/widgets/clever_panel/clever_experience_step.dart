@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../../../core/utils/format_utils.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../common/widgets/clever/clever_entry_list.dart';
@@ -42,10 +43,16 @@ class CleverExperienceStep extends ConsumerWidget {
         itemCount: experiences.length,
         rowBuilder: (index) {
           final exp = experiences[index];
+          final period = FormatUtils.formatEntryPeriod(
+            exp.startDate,
+            exp.endDate,
+            presentLabel: l10n.present,
+          );
           return CleverEntryRow(
             title: exp.jobTitle,
-            subtitle:
-                '${exp.companyName} · ${exp.startDate} – ${exp.endDate ?? l10n.present}',
+            subtitle: period.isEmpty
+                ? exp.companyName
+                : '${exp.companyName} · $period',
             onTap: () =>
                 _editExperience(context, ref, experiences, index, exp),
             onLongPress: () =>

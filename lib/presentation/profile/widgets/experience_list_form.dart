@@ -3,6 +3,7 @@ import '../../../../domain/entities/user_profile.dart';
 import 'experience_bottom_sheet.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../../../core/utils/format_utils.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
@@ -122,11 +123,17 @@ class ExperienceListForm extends StatelessWidget {
             surface: CleverEntrySurface.canvas,
             rowBuilder: (index) {
               final exp = experiences[index];
+              final period = FormatUtils.formatEntryPeriod(
+                exp.startDate,
+                exp.endDate,
+                presentLabel: l10n.present,
+              );
               return CleverEntryRow(
                 surface: CleverEntrySurface.canvas,
                 title: exp.jobTitle,
-                subtitle:
-                    '${exp.companyName} · ${exp.startDate} – ${exp.endDate ?? l10n.present}',
+                subtitle: period.isEmpty
+                    ? exp.companyName
+                    : '${exp.companyName} · $period',
                 onTap: () =>
                     _editExperience(context, existing: exp, index: index),
                 onLongPress: () => _removeExperience(context, index),

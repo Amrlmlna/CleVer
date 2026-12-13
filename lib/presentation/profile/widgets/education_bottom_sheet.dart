@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/utils/deduplication_utils.dart';
 import '../../../domain/entities/education.dart';
 import '../../../domain/entities/subject.dart';
 import '../../common/widgets/clever/clever_dictate_panel.dart';
+import '../../common/widgets/clever/clever_pill.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import '../../common/widgets/university_picker.dart';
 import '../../onboarding/widgets/clever_panel/clever_subjects_section.dart';
@@ -253,19 +255,72 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
     );
   }
 
+  static const List<String> _degreeTiers = [
+    'SMA/SMK',
+    'D3',
+    'D4',
+    'S1',
+    'Profesi',
+    'S2',
+    'S3',
+  ];
+
+  static final RegExp _leadingTierRegex = RegExp(
+    r'^(?:SMA\/SMK|SMA|SMK|D1|D2|D3|D4|S1|S2|S3|Profesi)\b[\s\-·]*',
+    caseSensitive: false,
+  );
+
+  void _applyDegreeTier(String tier) {
+    final current = _degreeCtrl.text.trim();
+    final currentTier = DeduplicationUtils.extractEducationTier(current);
+    final remainder = current.replaceFirst(_leadingTierRegex, '').trim();
+
+    final String nextText;
+    if (currentTier == tier && _leadingTierRegex.hasMatch(current)) {
+      nextText = remainder;
+    } else {
+      nextText = remainder.isEmpty ? '$tier ' : '$tier $remainder';
+    }
+
+    setState(() {
+      _degreeCtrl.value = TextEditingValue(
+        text: nextText,
+        selection: TextSelection.collapsed(offset: nextText.length),
+      );
+    });
+  }
+
   Widget _buildManualBody(AppLocalizations l10n) {
+    final activeTier = DeduplicationUtils.extractEducationTier(
+      _degreeCtrl.text,
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         UniversityPicker(controller: _schoolCtrl, focusNode: _schoolFocus),
         const SizedBox(height: CleverSpacing.space16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _degreeTiers.map((tier) {
+            return CleverPill(
+              label: tier,
+              selected: activeTier == tier,
+              dense: true,
+              onTap: () => _applyDegreeTier(tier),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: CleverSpacing.space8),
         CleverTextField(
           controller: _degreeCtrl,
           focusNode: _degreeFocus,
           hintText: l10n.degree,
           surface: CleverFieldSurface.inset,
           textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() {}),
           validator: (v) => v!.isEmpty ? l10n.requiredField : null,
         ),
         const SizedBox(height: CleverSpacing.space16),
@@ -274,7 +329,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
             Expanded(
               child: CleverTextField(
                 controller: _startCtrl,
-                hintText: l10n.year,
+                hintText: l10n.startDate,
                 surface: CleverFieldSurface.inset,
                 prefixIcon: Icons.calendar_today,
                 readOnly: true,
@@ -286,7 +341,7 @@ class _EducationBottomSheetState extends ConsumerState<EducationBottomSheet> {
             Expanded(
               child: CleverTextField(
                 controller: _endCtrl,
-                hintText: l10n.year,
+                hintText: l10n.untilNow,
                 surface: CleverFieldSurface.inset,
                 prefixIcon: Icons.event,
                 suffixIcon: _endCtrl.text.isNotEmpty

@@ -74,7 +74,7 @@ class Education extends Equatable {
         fallback: 'University',
       ),
       startDate:
-          (json['startDate'] ?? json['start_date'])?.toString() ?? '2000-01',
+          (json['startDate'] ?? json['start_date'])?.toString() ?? '',
       endDate: (json['endDate'] ?? json['end_date'])?.toString(),
       description: FormatUtils.ensureString(json['description']),
       gpa: json['gpa']?.toString(),

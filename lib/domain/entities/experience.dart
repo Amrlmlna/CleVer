@@ -66,7 +66,7 @@ class Experience extends Equatable {
         fallback: 'Company',
       ),
       startDate:
-          (json['startDate'] ?? json['start_date'])?.toString() ?? '2000-01',
+          (json['startDate'] ?? json['start_date'])?.toString() ?? '',
       endDate: (json['endDate'] ?? json['end_date'])?.toString(),
       description: FormatUtils.ensureString(json['description']),
       fingerprint: json['fingerprint']?.toString(),

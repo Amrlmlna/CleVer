@@ -35,7 +35,10 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
     }
   }
 
-  Future<bool> mergeProfile(UserProfile newProfile) async {
+  Future<bool> mergeProfile(
+    UserProfile newProfile, {
+    bool preferIncomingOnIdMatch = false,
+  }) async {
     await _initFuture;
     if (state == null) {
       await saveProfile(newProfile);
@@ -43,7 +46,11 @@ class MasterProfileNotifier extends StateNotifier<UserProfile?> {
     }
 
     final current = state!;
-    final mergedProfile = ProfileMerger.merge(current, newProfile);
+    final mergedProfile = ProfileMerger.merge(
+      current,
+      newProfile,
+      preferIncomingOnIdMatch: preferIncomingOnIdMatch,
+    );
 
     if (mergedProfile != current) {
       await saveProfile(mergedProfile);

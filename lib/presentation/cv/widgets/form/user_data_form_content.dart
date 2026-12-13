@@ -26,6 +26,10 @@ import '../review/analysis_sheet.dart';
 import '../review/review_sheets.dart';
 import '../../utils/cv_bank_membership.dart';
 
+/// Sections of the CV review screen that can write manual edits back to the
+/// Career Bank when the user taps "simpan".
+enum ReviewProfileSection { contact, experience, education, certifications, skills }
+
 /// The redesigned "tinjau data" body (staging 777:927): the plum analysis
 /// card up top, then one flat card of section rows — each row a preview of
 /// what goes into this CV with usage counts. Tapping a row opens its
@@ -50,7 +54,7 @@ class UserDataFormContent extends ConsumerStatefulWidget {
   final ValueChanged<List<Education>> onEducationChanged;
   final ValueChanged<List<Skill>> onSkillsChanged;
   final ValueChanged<List<Certification>> onCertificationsChanged;
-  final VoidCallback? onSaveToBank;
+  final ValueChanged<ReviewProfileSection>? onSaveSectionToBank;
   final Future<void> Function()? onDraftChanged;
 
   const UserDataFormContent({
@@ -71,7 +75,7 @@ class UserDataFormContent extends ConsumerStatefulWidget {
     required this.onEducationChanged,
     required this.onSkillsChanged,
     required this.onCertificationsChanged,
-    this.onSaveToBank,
+    this.onSaveSectionToBank,
     this.onDraftChanged,
   });
 
@@ -104,12 +108,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
     }
   }
 
-  /// Decision 1.4: "simpan" in a section sheet writes content edits back
-  /// to the Career Bank immediately (edits/additions merge in; removals
-  /// stay CV-only). The ✕ / back path skips this, so those edits live in
-  /// the CV draft only. Silent — no snackbar on every save.
-  void _persistEditsToBank() {
-    widget.onSaveToBank?.call();
+  /// Decision 1.4: "simpan" in a section sheet writes ONLY that section's
+  /// manual content edits back to the Career Bank (edits/additions merge in;
+  /// removals stay CV-only). Summary is CV-draft-only. The ✕ / back path
+  /// skips this so those edits live in the CV draft only.
+  void _persistSectionToBank(ReviewProfileSection section) {
+    widget.onSaveSectionToBank?.call(section);
   }
 
   // ---------- row taps ----------
@@ -125,7 +129,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
         location: widget.locationController,
         birthDate: widget.birthDateController,
         gender: widget.genderController,
-        onSave: _persistEditsToBank,
+        onSave: () => _persistSectionToBank(ReviewProfileSection.contact),
       ),
     );
   }
@@ -136,12 +140,12 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
       () => ReviewSheets.summary(
         context,
         controller: widget.summaryController,
-        onSave: _persistEditsToBank,
       ),
     );
   }
 
   Future<void> _openSectionSheet({
+    required ReviewProfileSection sectionKey,
     required String section,
     required Future<void> Function(
       Widget Function() contentBuilder,
@@ -163,7 +167,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
             if (bottomSpacing > 0) SizedBox(height: bottomSpacing),
           ],
         ),
-        _persistEditsToBank,
+        () => _persistSectionToBank(sectionKey),
       ),
     );
   }
@@ -171,6 +175,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _openExperience() {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
+      sectionKey: ReviewProfileSection.experience,
       section: 'experience',
       openSheet: (contentBuilder, onSave) => ReviewSheets.experience(
         context,
@@ -207,6 +212,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _openEducation() {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
+      sectionKey: ReviewProfileSection.education,
       section: 'education',
       openSheet: (contentBuilder, onSave) => ReviewSheets.education(
         context,
@@ -243,6 +249,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
   Future<void> _openCertifications() {
     final l10n = AppLocalizations.of(context)!;
     return _openSectionSheet(
+      sectionKey: ReviewProfileSection.certifications,
       section: 'certifications',
       openSheet: (contentBuilder, onSave) => ReviewSheets.certifications(
         context,
@@ -278,6 +285,7 @@ class _UserDataFormContentState extends ConsumerState<UserDataFormContent> {
 
   Future<void> _openSkills() {
     return _openSectionSheet(
+      sectionKey: ReviewProfileSection.skills,
       section: 'skills',
       openSheet: (contentBuilder, onSave) => ReviewSheets.skills(
         context,

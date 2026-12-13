@@ -49,4 +49,19 @@ class FormatUtils {
     }
     return value.toString();
   }
+
+  /// Formats a start/end period for list rows, omitting the date segment
+  /// when both dates are empty while preserving "start – present" for active entries.
+  static String formatEntryPeriod(
+    String startDate,
+    String? endDate, {
+    required String presentLabel,
+  }) {
+    final start = startDate.trim();
+    final end = endDate?.trim() ?? '';
+    if (start.isEmpty && end.isEmpty) return '';
+    if (start.isEmpty) return end;
+    final effectiveEnd = end.isEmpty ? presentLabel : end;
+    return '$start – $effectiveEnd';
+  }
 }

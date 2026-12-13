@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'education_bottom_sheet.dart';
 import '../../../../domain/entities/user_profile.dart';
 import '../../../../core/utils/custom_snackbar.dart';
+import '../../../../core/utils/format_utils.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
@@ -115,11 +116,17 @@ class EducationListForm extends StatelessWidget {
             surface: CleverEntrySurface.canvas,
             rowBuilder: (index) {
               final edu = education[index];
+              final period = FormatUtils.formatEntryPeriod(
+                edu.startDate,
+                edu.endDate,
+                presentLabel: l10n.present,
+              );
               return CleverEntryRow(
                 surface: CleverEntrySurface.canvas,
                 title: edu.schoolName,
-                subtitle:
-                    '${edu.degree} · ${edu.startDate} – ${edu.endDate ?? l10n.present}',
+                subtitle: period.isEmpty
+                    ? edu.degree
+                    : '${edu.degree} · $period',
                 details: _buildDetails(edu, l10n),
                 onTap: () =>
                     _editEducation(context, existing: edu, index: index),
