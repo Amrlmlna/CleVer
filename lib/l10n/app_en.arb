@@ -473,6 +473,8 @@
   "cvOutputLanguage": "cv output language",
   "cvOutputLanguageDesc": "ai will write your cv content in this language",
   "cvOutputLanguageAuto": "auto",
+  "cvOutputLanguageEnglish": "english",
+  "cvOutputLanguageIndonesian": "indonesian",
   "atsHarvard": "ATS Harvard",
   "autoFillFromMaster": "data auto-filled from your career bank",
   "createCV": "create cv",

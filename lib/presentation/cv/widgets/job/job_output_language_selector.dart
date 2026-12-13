@@ -7,7 +7,7 @@ import '../../../common/widgets/clever/clever_form_toggle.dart';
 import '../../providers/cv_generation_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 
-/// The CV output language: auto / English / Bahasa, as a segmented
+/// The CV output language: auto / English / Indonesian, as a segmented
 /// Clever toggle under the header row.
 class JobOutputLanguageSelector extends ConsumerWidget {
   const JobOutputLanguageSelector({super.key});
@@ -64,8 +64,8 @@ class JobOutputLanguageSelector extends ConsumerWidget {
         CleverFormToggle(
           segments: [
             CleverToggleSegment(label: l10n.cvOutputLanguageAuto),
-            const CleverToggleSegment(label: 'English'),
-            const CleverToggleSegment(label: 'Bahasa'),
+            CleverToggleSegment(label: l10n.cvOutputLanguageEnglish),
+            CleverToggleSegment(label: l10n.cvOutputLanguageIndonesian),
           ],
           activeIndex: activeIndex,
           onChanged: (index) => _updateLanguage(ref, switch (index) {

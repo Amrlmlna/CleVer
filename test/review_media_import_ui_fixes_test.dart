@@ -1,6 +1,8 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_media_sheet.dart';
+import 'package:clever/presentation/cv/providers/cv_generation_provider.dart';
 import 'package:clever/presentation/cv/widgets/form/user_data_form_content.dart';
+import 'package:clever/presentation/cv/widgets/job/job_output_language_selector.dart';
 import 'package:clever/presentation/profile/widgets/import_cv_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,10 +11,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Widget _wrapApp(Widget child) {
+Widget _wrapApp(Widget child, {Locale locale = const Locale('en')}) {
   return ProviderScope(
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: child),
@@ -167,6 +169,61 @@ void main() {
 
       expect(find.byIcon(Icons.document_scanner_rounded), findsOneWidget);
       expect(find.byIcon(Icons.add_rounded), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'JobOutputLanguageSelector displays localized language options in English and Indonesian',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrapApp(
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: JobOutputLanguageSelector(),
+          ),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('auto'), findsOneWidget);
+      expect(find.text('english'), findsOneWidget);
+      expect(find.text('indonesian'), findsOneWidget);
+      expect(find.text('Bahasa'), findsNothing);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(JobOutputLanguageSelector)),
+      );
+      await tester.tap(find.text('english'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(cvCreationProvider).tailoringOptions.outputLanguage,
+        'en',
+      );
+
+      await tester.tap(find.text('indonesian'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(cvCreationProvider).tailoringOptions.outputLanguage,
+        'id',
+      );
+
+      await tester.pumpWidget(
+        _wrapApp(
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: JobOutputLanguageSelector(),
+          ),
+          locale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('otomatis'), findsOneWidget);
+      expect(find.text('inggris'), findsOneWidget);
+      expect(find.text('indonesia'), findsOneWidget);
+      expect(find.text('Bahasa'), findsNothing);
+      expect(find.text('English'), findsNothing);
     },
   );
 }
