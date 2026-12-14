@@ -7,6 +7,7 @@ import '../config/api_config.dart';
 
 class StorageService {
   static const _requestTimeout = Duration(seconds: 30);
+  static String profilePhotoCacheKey(String uid) => 'profile_photo_$uid';
   static String get _uploadUrl => '${ApiConfig.baseUrl}/user/photo';
 
   Future<String?> uploadProfilePhoto(File file, String userId) async {

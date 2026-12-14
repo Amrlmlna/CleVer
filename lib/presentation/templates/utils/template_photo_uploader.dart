@@ -51,7 +51,7 @@ Future<bool> pickAndUploadProfilePhoto({
       try {
         await CachedNetworkImage.evictFromCache(
           downloadUrl,
-          cacheKey: 'profile_photo_$userId',
+          cacheKey: StorageService.profilePhotoCacheKey(userId),
         );
       } catch (_) {}
       await ref

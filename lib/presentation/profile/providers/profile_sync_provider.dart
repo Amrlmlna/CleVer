@@ -26,6 +26,7 @@ class ProfileSyncManager {
   Future<void>? _cacheLoadFuture;
   Future<bool>? _inFlightFetch;
   String? _inFlightFetchUid;
+  String? _lastFetchedUid;
   int _cacheVersion = 0;
   bool _isInitialized = false;
   static const String _syncKey = 'last_synced_profile_json';
@@ -37,12 +38,22 @@ class ProfileSyncManager {
   }
 
   String? _currentUid() {
-    final fromStream = _ref.read(authStateProvider).value?.uid;
+    final fromStream = _ref.read(authStateProvider).valueOrNull?.uid;
     if (fromStream != null) return fromStream;
     try {
       return FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
+    }
+  }
+
+  bool _isAuthActiveFor(String uid) {
+    final auth = _ref.read(authStateProvider);
+    if (auth.hasValue) return auth.valueOrNull?.uid == uid;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid == uid;
+    } catch (_) {
+      return true;
     }
   }
 
@@ -61,12 +72,21 @@ class ProfileSyncManager {
     unawaited(_ensureCacheLoaded());
     final initialUid = _currentUid();
     if (initialUid != null) {
+      _lastFetchedUid = initialUid;
       unawaited(initialCloudFetch(initialUid));
     }
 
     _ref.listen(authStateProvider, (prev, next) {
-      final user = next.value;
-      if (user != null && (prev == null || prev.value == null)) {
+      if (!next.hasValue) return;
+      final user = next.valueOrNull;
+      if (user == null) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+        _lastFetchedUid = null;
+        return;
+      }
+      if (user.uid != _lastFetchedUid) {
+        _lastFetchedUid = user.uid;
         unawaited(initialCloudFetch(user.uid));
       }
     });
@@ -118,18 +138,21 @@ class ProfileSyncManager {
   Future<bool> _runInitialCloudFetch(String uid) async {
     try {
       final cloudProfile = await _apiRepo.getProfile(uid);
+      if (!_isAuthActiveFor(uid)) return false;
       if (cloudProfile != null) {
         await _ref
             .read(masterProfileProvider.notifier)
             .mergeProfile(cloudProfile);
         await _updateLastSyncedCache(cloudProfile);
         final merged = _ref.read(masterProfileProvider);
-        if (merged != null && merged != cloudProfile) {
+        if (merged != null && merged != cloudProfile && _isAuthActiveFor(uid)) {
           await syncProfileNow();
         }
       }
+      _lastFetchedUid = uid;
       return true;
     } catch (e) {
+      if (_lastFetchedUid == uid) _lastFetchedUid = null;
       debugPrint("[SyncManager] Initial fetch error: $e");
       return false;
     }
@@ -165,6 +188,9 @@ class ProfileSyncManager {
     _cacheVersion++;
     _lastSyncedProfile = null;
     _cacheLoadFuture = null;
+    _inFlightFetch = null;
+    _inFlightFetchUid = null;
+    _lastFetchedUid = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_syncKey);
   }

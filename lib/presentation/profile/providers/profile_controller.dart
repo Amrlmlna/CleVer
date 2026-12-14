@@ -129,20 +129,7 @@ class ProfileController extends StateNotifier<ProfileState> {
   /// Applies a freshly signed URL returned by background photo refresh without
   /// falsely marking the form dirty, and persists it to masterProfileProvider.
   void syncRefreshedPhoto(String photoUrl) {
-    final nextInitial = state.initialProfile?.copyWith(photoUrl: photoUrl);
-    final nextCurrent = state.currentProfile.copyWith(photoUrl: photoUrl);
-    state = state.copyWith(
-      initialProfile: nextInitial,
-      currentProfile: nextCurrent,
-    );
-
-    final master = ref.read(masterProfileProvider);
-    final target = (master ?? state.currentProfile).copyWith(photoUrl: photoUrl);
-    if (master == null || master.photoUrl != photoUrl) {
-      unawaited(
-        ref.read(masterProfileProvider.notifier).saveProfile(target),
-      );
-    }
+    unawaited(persistPhotoUrl(photoUrl));
   }
 
   /// Persists an uploaded photo directly to masterProfileProvider without
@@ -157,8 +144,12 @@ class ProfileController extends StateNotifier<ProfileState> {
     );
 
     final master = ref.read(masterProfileProvider);
-    final target = (master ?? state.currentProfile).copyWith(photoUrl: photoUrl);
-    await ref.read(masterProfileProvider.notifier).saveProfile(target);
+    final target = (master ?? state.currentProfile).copyWith(
+      photoUrl: photoUrl,
+    );
+    if (master == null || master.photoUrl != photoUrl) {
+      await ref.read(masterProfileProvider.notifier).saveProfile(target);
+    }
   }
 
   Future<bool> saveProfile() async {

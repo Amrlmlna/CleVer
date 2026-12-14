@@ -80,7 +80,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
 
   Future<void> _evictPhotoCache(String userId, String newUrl) async {
     try {
-      final cacheKey = 'profile_photo_$userId';
+      final cacheKey = StorageService.profilePhotoCacheKey(userId);
       final oldUrl = widget.photoUrl;
       if (oldUrl != null && oldUrl.isNotEmpty) {
         await CachedNetworkImage.evictFromCache(oldUrl, cacheKey: cacheKey);
@@ -214,7 +214,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
                           child: CachedNetworkImage(
                             imageUrl: photoUrl,
                             cacheKey: userId != null
-                                ? 'profile_photo_$userId'
+                                ? StorageService.profilePhotoCacheKey(userId)
                                 : null,
                             fit: BoxFit.cover,
                             placeholder: (_, __) => _fallbackIcon(),

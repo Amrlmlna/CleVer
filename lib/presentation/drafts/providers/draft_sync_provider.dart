@@ -25,6 +25,9 @@ class DraftSyncManager {
   Timer? _heartbeatTimer;
   List<CVData>? _lastSyncedDrafts;
   Future<void>? _cacheLoadFuture;
+  Future<bool>? _inFlightFetch;
+  String? _inFlightFetchUid;
+  String? _lastFetchedUid;
   int _cacheVersion = 0;
   bool _isSyncing = false;
   static const String _syncKey = 'last_synced_drafts_json';
@@ -38,12 +41,22 @@ class DraftSyncManager {
   bool _isInitialized = false;
 
   String? _currentUid() {
-    final fromStream = _ref.read(authStateProvider).value?.uid;
+    final fromStream = _ref.read(authStateProvider).valueOrNull?.uid;
     if (fromStream != null) return fromStream;
     try {
       return FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
+    }
+  }
+
+  bool _isAuthActiveFor(String uid) {
+    final auth = _ref.read(authStateProvider);
+    if (auth.hasValue) return auth.valueOrNull?.uid == uid;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid == uid;
+    } catch (_) {
+      return true;
     }
   }
 
@@ -62,12 +75,21 @@ class DraftSyncManager {
     unawaited(_ensureCacheLoaded());
     final initialUid = _currentUid();
     if (initialUid != null) {
+      _lastFetchedUid = initialUid;
       unawaited(initialCloudFetch(initialUid));
     }
 
     _ref.listen(authStateProvider, (prev, next) {
-      final user = next.value;
-      if (user != null && (prev == null || prev.value == null)) {
+      if (!next.hasValue) return;
+      final user = next.valueOrNull;
+      if (user == null) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+        _lastFetchedUid = null;
+        return;
+      }
+      if (user.uid != _lastFetchedUid) {
+        _lastFetchedUid = user.uid;
         unawaited(initialCloudFetch(user.uid));
       }
     });
@@ -104,12 +126,31 @@ class DraftSyncManager {
     await prefs.setString(_syncKey, encodedData);
   }
 
-  Future<bool> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) {
+    if (_inFlightFetch != null && _inFlightFetchUid == uid) {
+      return _inFlightFetch!;
+    }
+    _inFlightFetchUid = uid;
+    late final Future<bool> run;
+    run = _runInitialCloudFetch(uid).whenComplete(() {
+      if (identical(_inFlightFetch, run)) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+      }
+    });
+    _inFlightFetch = run;
+    return run;
+  }
+
+  Future<bool> _runInitialCloudFetch(String uid) async {
     try {
       final cloudDrafts = await _apiRepo.getDrafts(uid);
+      if (!_isAuthActiveFor(uid)) return false;
       final localDrafts = await _ref.read(draftRepositoryProvider).getDrafts();
+      if (!_isAuthActiveFor(uid)) return false;
 
       if (cloudDrafts.isEmpty && localDrafts.isEmpty) {
+        _lastFetchedUid = uid;
         return true;
       }
 
@@ -141,11 +182,13 @@ class DraftSyncManager {
       // local drafts upload on the immediate heartbeat below.
       await _updateLastSyncedCache(sortedCloud);
 
+      _lastFetchedUid = uid;
       if (!const DeepCollectionEquality().equals(mergedList, sortedCloud)) {
         return await _heartbeat();
       }
       return true;
     } catch (e) {
+      if (_lastFetchedUid == uid) _lastFetchedUid = null;
       debugPrint("[DraftSyncManager] Initial fetch/merge error: $e");
       return false;
     }
@@ -255,6 +298,9 @@ class DraftSyncManager {
     _cacheVersion++;
     _lastSyncedDrafts = null;
     _cacheLoadFuture = null;
+    _inFlightFetch = null;
+    _inFlightFetchUid = null;
+    _lastFetchedUid = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_syncKey);
   }

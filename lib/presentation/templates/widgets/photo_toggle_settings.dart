@@ -153,7 +153,7 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
                         ? CachedNetworkImage(
                             imageUrl: widget.photoUrl!,
                             cacheKey: userId != null
-                                ? 'profile_photo_$userId'
+                                ? StorageService.profilePhotoCacheKey(userId)
                                 : null,
                             fit: BoxFit.cover,
                             errorWidget: (_, _, _) {

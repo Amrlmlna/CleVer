@@ -21,18 +21,31 @@ class CompletedCVSyncManager {
   final Ref _ref;
   late final ApiCompletedCVRepository _apiRepo;
   bool _isInitialized = false;
+  Future<bool>? _inFlightFetch;
+  String? _inFlightFetchUid;
+  String? _lastFetchedUid;
 
   CompletedCVSyncManager(this._ref) {
     _apiRepo = _ref.read(apiCompletedCVRepositoryProvider);
   }
 
   String? _currentUid() {
-    final fromStream = _ref.read(authStateProvider).value?.uid;
+    final fromStream = _ref.read(authStateProvider).valueOrNull?.uid;
     if (fromStream != null) return fromStream;
     try {
       return FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
+    }
+  }
+
+  bool _isAuthActiveFor(String uid) {
+    final auth = _ref.read(authStateProvider);
+    if (auth.hasValue) return auth.valueOrNull?.uid == uid;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid == uid;
+    } catch (_) {
+      return true;
     }
   }
 
@@ -42,30 +55,64 @@ class CompletedCVSyncManager {
 
     final initialUid = _currentUid();
     if (initialUid != null) {
+      _lastFetchedUid = initialUid;
       unawaited(initialCloudFetch(initialUid));
     }
 
     _ref.listen(authStateProvider, (prev, next) {
-      final user = next.value;
-      if (user != null && (prev == null || prev.value == null)) {
+      if (!next.hasValue) return;
+      final user = next.valueOrNull;
+      if (user == null) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+        _lastFetchedUid = null;
+        return;
+      }
+      if (user.uid != _lastFetchedUid) {
+        _lastFetchedUid = user.uid;
         unawaited(initialCloudFetch(user.uid));
       }
     });
   }
 
-  Future<bool> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) {
+    if (_inFlightFetch != null && _inFlightFetchUid == uid) {
+      return _inFlightFetch!;
+    }
+    _inFlightFetchUid = uid;
+    late final Future<bool> run;
+    run = _runInitialCloudFetch(uid).whenComplete(() {
+      if (identical(_inFlightFetch, run)) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+      }
+    });
+    _inFlightFetch = run;
+    return run;
+  }
+
+  Future<bool> _runInitialCloudFetch(String uid) async {
     try {
       final cloudCVs = await _apiRepo.getCompletedCVs(uid);
+      if (!_isAuthActiveFor(uid)) return false;
       if (cloudCVs.isNotEmpty) {
         await _ref.read(authStateProvider.future);
-        if (_currentUid() != uid) return false;
+        if (!_isAuthActiveFor(uid)) return false;
         await _ref.read(completedCVProvider.notifier).mergeRemoteCVs(cloudCVs);
       }
+      _lastFetchedUid = uid;
       return true;
     } catch (e) {
+      if (_lastFetchedUid == uid) _lastFetchedUid = null;
       debugPrint("[CompletedCVSync] Initial fetch error: $e");
       return false;
     }
+  }
+
+  void clearLocalCache() {
+    _inFlightFetch = null;
+    _inFlightFetchUid = null;
+    _lastFetchedUid = null;
   }
 
   Future<void> refresh() async {
