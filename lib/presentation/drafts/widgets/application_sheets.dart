@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../../domain/entities/completed_cv.dart';
 import '../../../domain/entities/job_application.dart';
 import '../../common/widgets/clever/clever_button.dart';
@@ -98,10 +99,9 @@ Future<bool> runWorkspaceMutation(
     return true;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.workspaceUpdateFailed),
-        ),
+      CustomSnackBar.showError(
+        context,
+        AppLocalizations.of(context)!.workspaceUpdateFailed,
       );
     }
     return false;

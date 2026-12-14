@@ -78,7 +78,11 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
       ref.invalidate(templatesProvider);
       if (!mounted) return;
       if (results.every((ok) => ok)) {
-        CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+        CustomSnackBar.showSuccess(
+          context,
+          l10n.profileSavedTitle,
+          description: l10n.profileSavedDesc,
+        );
       } else {
         CustomSnackBar.showError(context, l10n.errorGeneric);
       }

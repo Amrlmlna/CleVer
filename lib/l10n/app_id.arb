@@ -1265,5 +1265,13 @@
   "cleverGalleryHint": "pilih foto yang sudah ada di galeri.",
   "jobScanCameraHint": "pas lagi di job fair atau foto poster lowongan langsung.",
   "jobScanGalleryHint": "pilih screenshot lowongan yang sudah kamu simpan.",
-  "adDismissedExportCancelled": "Tonton iklan hingga selesai untuk mengunduh CV gratis."
+  "adDismissedExportCancelled": "Tonton iklan hingga selesai untuk mengunduh CV gratis.",
+  "profileSavedTitle": "profil disimpan",
+  "profileSavedDesc": "bakal dipakai buat cv-mu selanjutnya.",
+  "authErrorEmailInUse": "alamat email ini sudah dipakai akun lain.",
+  "authErrorInvalidCredential": "email atau kata sandi salah. coba lagi ya.",
+  "authErrorWeakPassword": "kata sandi terlalu lemah.",
+  "authErrorTooManyRequests": "terlalu banyak percobaan masuk. coba lagi nanti.",
+  "authErrorUserNotFound": "akun dengan email ini tidak ditemukan.",
+  "authErrorNetworkFailed": "gangguan jaringan. periksa koneksi internetmu."
 }

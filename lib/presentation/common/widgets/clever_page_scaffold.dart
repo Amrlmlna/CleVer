@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import 'clever_page_header.dart';
 
 /// Shared page shell enforcing Clever's canonical layout:
@@ -116,6 +117,10 @@ class CleverPageScaffold extends StatelessWidget {
       ],
     );
 
+    final Widget shellBody = bottomBar != null
+        ? CleverToastInset(bottomOffset: 88, child: column)
+        : column;
+
     return Scaffold(
       backgroundColor: backgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
@@ -124,10 +129,10 @@ class CleverPageScaffold extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 background!,
-                column,
+                shellBody,
               ],
             )
-          : column,
+          : shellBody,
     );
   }
 }

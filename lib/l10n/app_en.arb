@@ -1469,5 +1469,13 @@
   "cleverGalleryHint": "choose an existing photo from your gallery.",
   "jobScanCameraHint": "snap a job fair booth or printed job poster on the spot.",
   "jobScanGalleryHint": "pick a saved screenshot of a job posting.",
-  "adDismissedExportCancelled": "Watch the full ad to download your free CV."
+  "adDismissedExportCancelled": "Watch the full ad to download your free CV.",
+  "profileSavedTitle": "profile saved",
+  "profileSavedDesc": "will be used for your next cv.",
+  "authErrorEmailInUse": "this email address is already in use by another account.",
+  "authErrorInvalidCredential": "invalid email or password. please try again.",
+  "authErrorWeakPassword": "the password provided is too weak.",
+  "authErrorTooManyRequests": "too many login attempts. please try again later.",
+  "authErrorUserNotFound": "no user found with this email address.",
+  "authErrorNetworkFailed": "network error. please check your internet connection."
 }

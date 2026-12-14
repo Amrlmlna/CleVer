@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clever/core/utils/custom_snackbar.dart';
 import 'package:clever/data/repositories/api_completed_cv_repository.dart';
 import 'package:clever/data/repositories/api_draft_repository.dart';
 import 'package:clever/data/repositories/api_profile_repository.dart';
@@ -436,7 +437,7 @@ void main() {
       expect(find.text('ATS Harvard'), findsOneWidget);
       await tester.tap(find.byType(RecentPdfCard));
       await tester.pump();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(CustomSnackBar.toastKey), findsNothing);
     });
 
     testWidgets('handleCompletedCVTap shows error feedback when neither local nor remote exists', (

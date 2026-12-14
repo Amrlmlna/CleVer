@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/notification_controller.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/in_app_notification.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
@@ -107,7 +108,10 @@ class _MainWrapperPageState extends ConsumerState<MainWrapperPage> {
           appBar: null,
           extendBodyBehindAppBar: true,
           extendBody: true,
-          body: widget.navigationShell,
+          body: CleverToastInset(
+            bottomOffset: 84,
+            child: widget.navigationShell,
+          ),
           bottomNavigationBar: Theme(
             data: Theme.of(context).copyWith(
               canvasColor: Colors.transparent,

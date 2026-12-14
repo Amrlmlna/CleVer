@@ -217,7 +217,11 @@ class _SectionEditPageState extends ConsumerState<SectionEditPage> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       if (success) {
-        CustomSnackBar.showSuccess(context, l10n.profileSavedSuccess);
+        CustomSnackBar.showSuccess(
+          context,
+          l10n.profileSavedTitle,
+          description: l10n.profileSavedDesc,
+        );
       } else {
         CustomSnackBar.showWarning(context, l10n.requiredField);
       }

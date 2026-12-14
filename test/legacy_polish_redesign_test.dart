@@ -106,6 +106,185 @@ void main() {
     expect(find.text('sisa 1 ekspor gratis'), findsNothing);
   });
 
+  testWidgets('CustomSnackBar supports horizontal swipe, downward flick, close button, and guards action double-tap', (
+    tester,
+  ) async {
+    var actionCount = 0;
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () => CustomSnackBar.showInfo(
+                    context,
+                    'toast tanpa aksi',
+                    duration: const Duration(seconds: 5),
+                  ),
+                  child: const Text('no_action'),
+                ),
+                ElevatedButton(
+                  onPressed: () => CustomSnackBar.showSuccess(
+                    context,
+                    'toast dengan aksi',
+                    actionLabel: 'lihat',
+                    onAction: () => actionCount++,
+                    duration: const Duration(seconds: 5),
+                  ),
+                  child: const Text('with_action'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // 1. Close button appears when actionLabel is omitted & dismisses on tap
+    await tester.tap(find.text('no_action'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byKey(CustomSnackBar.toastKey), findsNothing);
+
+    // 2. Horizontal swipe dismisses
+    await tester.tap(find.text('no_action'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.drag(find.byKey(CustomSnackBar.toastKey), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(CustomSnackBar.toastKey), findsNothing);
+
+    // 3. Downward flick dismisses
+    await tester.tap(find.text('no_action'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.fling(
+      find.byKey(CustomSnackBar.toastKey),
+      const Offset(0, 120),
+      800,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(CustomSnackBar.toastKey), findsNothing);
+
+    // 4. Rapid double-tap on action pill only invokes onAction once
+    await tester.tap(find.text('with_action'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('lihat'));
+    await tester.tap(find.text('lihat'));
+    await tester.pumpAndSettle();
+    expect(actionCount, 1);
+  });
+
+  testWidgets('CustomSnackBar uses 16px default bottom inset and respects CleverToastInset', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: Column(
+            children: [
+              Builder(
+                builder: (context) => ElevatedButton(
+                  onPressed: () => CustomSnackBar.showInfo(
+                    context,
+                    'default bottom',
+                    duration: const Duration(seconds: 5),
+                  ),
+                  child: const Text('default_btn'),
+                ),
+              ),
+              CleverToastInset(
+                bottomOffset: 84,
+                child: Builder(
+                  builder: (context) => ElevatedButton(
+                    onPressed: () => CustomSnackBar.showInfo(
+                      context,
+                      'lifted bottom',
+                      duration: const Duration(seconds: 5),
+                    ),
+                    child: const Text('lifted_btn'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final viewportHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    await tester.tap(find.text('default_btn'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final defaultRect = tester.getRect(find.byKey(CustomSnackBar.toastKey));
+    expect(viewportHeight - defaultRect.bottom, closeTo(16.0, 0.5));
+
+    await tester.tap(find.text('lifted_btn'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final liftedRect = tester.getRect(find.byKey(CustomSnackBar.toastKey));
+    expect(viewportHeight - liftedRect.bottom, closeTo(84.0, 0.5));
+
+    CustomSnackBar.dismissCurrent();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('CustomSnackBar preserves bracketed text on non-errors and localizes Firebase errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                ElevatedButton(
+                  onPressed: () => CustomSnackBar.showSuccess(
+                    context,
+                    '[Pro] Feature unlocked',
+                    duration: const Duration(seconds: 5),
+                  ),
+                  child: const Text('non_error'),
+                ),
+                ElevatedButton(
+                  onPressed: () => CustomSnackBar.showError(
+                    context,
+                    '[firebase_auth/network-request-failed] A network error has occurred.',
+                    duration: const Duration(seconds: 5),
+                  ),
+                  child: const Text('auth_error'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('non_error'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('[Pro] Feature unlocked'), findsOneWidget);
+
+    await tester.tap(find.text('auth_error'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text('gangguan jaringan. periksa koneksi internetmu.'),
+      findsOneWidget,
+    );
+
+    CustomSnackBar.dismissCurrent();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('InAppNotificationOverlay renders top banner and dismisses', (
     tester,
   ) async {
