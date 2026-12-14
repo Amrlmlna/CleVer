@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
@@ -27,7 +26,7 @@ class CleverPanelListStep extends ConsumerWidget {
     required this.child,
   });
 
-  static const _emptyIllustration = 'assets/images/EmptyStateImage.svg';
+  static const _emptyIllustration = 'assets/images/EmptyStateImage.png';
 
   final String title;
   final String subtitle;
@@ -123,7 +122,13 @@ class CleverListEmptyState extends StatelessWidget {
         children: [
           // Flexible so a taller illustration (or a short viewport) scales the
           // picture down instead of overflowing the step.
-          Flexible(child: SvgPicture.asset(illustration, width: 229)),
+          Flexible(
+            child: Image.asset(
+              illustration,
+              width: 207,
+              fit: BoxFit.contain,
+            ),
+          ),
           const SizedBox(height: CleverSpacing.space24),
           Text(
             l10n.cleverEmptyTitle,

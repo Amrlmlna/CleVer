@@ -7,11 +7,13 @@ import 'package:clever/presentation/profile/widgets/experience_bottom_sheet.dart
 import 'package:clever/presentation/common/widgets/clever/clever_button.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_dictate_panel.dart';
 import 'package:clever/presentation/onboarding/widgets/clever_panel/clever_experience_step.dart';
+import 'package:clever/presentation/onboarding/widgets/clever_panel/clever_list_step_widgets.dart';
 import 'package:clever/presentation/onboarding/widgets/clever_panel/clever_method_choice_step.dart';
 import 'package:clever/presentation/onboarding/widgets/clever_panel/clever_complete_step.dart';
 import 'package:clever/presentation/onboarding/widgets/clever_panel/clever_skills_step.dart';
 import 'package:clever/domain/entities/user_profile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -260,6 +262,52 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(ExperienceBottomSheet), findsOneWidget);
     });
+
+    testWidgets(
+      'empty state uses PNG asset that loads cleanly on compact 360x640 viewport',
+      (tester) async {
+        tester.view.physicalSize = const Size(720, 1280);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(tester.view.reset);
+
+        final container = ProviderContainer();
+        container.listen(onboardingFormProvider, (_, __) {});
+        addTearDown(container.dispose);
+
+        final assetData = await rootBundle.load(
+          'assets/images/EmptyStateImage.png',
+        );
+        final bytes = assetData.buffer.asUint8List();
+        expect(bytes.length, greaterThan(4));
+        expect(bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              locale: const Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(body: CleverExperienceStep(onNext: () {})),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final emptyImageFinder = find.descendant(
+          of: find.byType(CleverListEmptyState),
+          matching: find.byType(Image),
+        );
+        expect(emptyImageFinder, findsOneWidget);
+        final imageWidget = tester.widget<Image>(emptyImageFinder);
+        expect(
+          imageWidget.image,
+          const AssetImage('assets/images/EmptyStateImage.png'),
+        );
+        expect(imageWidget.width, 207);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('non-empty state lists entries with lanjut label', (
       tester,
