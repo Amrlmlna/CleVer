@@ -6,6 +6,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_confirm_sheet.dart';
@@ -327,13 +328,18 @@ class _CleverCareerBankIntroPageState
                                 ),
                               ),
                             Expanded(
-                              child: currentPage == 0
-                                  ? CleverHeaderStep(
-                                      onNext: () => ref
-                                          .read(onboardingFormProvider.notifier)
-                                          .nextPage(),
-                                    )
-                                  : OnboardingPage(initialPage: currentPage),
+                              child: CleverToastInset(
+                                bottomOffset: 92,
+                                child: currentPage == 0
+                                    ? CleverHeaderStep(
+                                        onNext: () => ref
+                                            .read(
+                                              onboardingFormProvider.notifier,
+                                            )
+                                            .nextPage(),
+                                      )
+                                    : OnboardingPage(initialPage: currentPage),
+                              ),
                             ),
                           ],
                         );

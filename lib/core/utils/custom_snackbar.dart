@@ -232,11 +232,7 @@ class CustomSnackBar {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
 
-    final resolvedBottomOffset =
-        bottomOffset ??
-        (ModalRoute.of(context) is PopupRoute
-            ? CleverSpacing.space16
-            : CleverToastInset.of(context));
+    final resolvedBottomOffset = bottomOffset ?? CleverToastInset.of(context);
 
     dismissCurrent();
 

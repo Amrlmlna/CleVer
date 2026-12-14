@@ -76,6 +76,7 @@ class _CleverHeaderStepState extends ConsumerState<CleverHeaderStep> {
       CustomSnackBar.showError(
         context,
         AppLocalizations.of(context)!.fillNameError,
+        bottomOffset: 92,
       );
       return;
     }

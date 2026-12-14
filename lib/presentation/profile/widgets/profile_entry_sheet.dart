@@ -145,47 +145,50 @@ class ProfileEntrySheetScaffold extends StatelessWidget {
         if (didPop) return;
         onBack();
       },
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CleverFormToggle(
-                    activeIndex: isVoiceMode ? 1 : 0,
-                    onChanged: (i) => onVoiceModeChanged(i == 1),
-                    segments: [
-                      CleverToggleSegment(
-                        label: l10n.cleverToggleType,
-                        icon: Icons.edit_outlined,
-                      ),
-                      CleverToggleSegment(
-                        label: l10n.cleverToggleDictate,
-                        icon: Icons.graphic_eq,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  Text(
-                    title,
-                    style: CleverTypography.h1.copyWith(
-                      color: CleverColors.textPrimary,
+      child: CleverToastInset(
+        bottomOffset: 92,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CleverFormToggle(
+                      activeIndex: isVoiceMode ? 1 : 0,
+                      onChanged: (i) => onVoiceModeChanged(i == 1),
+                      segments: [
+                        CleverToggleSegment(
+                          label: l10n.cleverToggleType,
+                          icon: Icons.edit_outlined,
+                        ),
+                        CleverToggleSegment(
+                          label: l10n.cleverToggleDictate,
+                          icon: Icons.graphic_eq,
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: CleverSpacing.space24),
-                  body,
-                  const SizedBox(height: CleverSpacing.space24),
-                  CleverNavActionBar(
-                    tone: CleverNavTone.midnight,
-                    onBack: onBack,
-                    nextLabel: l10n.save,
-                    onNext: onSave,
-                  ),
-                ],
+                    const SizedBox(height: CleverSpacing.space24),
+                    Text(
+                      title,
+                      style: CleverTypography.h1.copyWith(
+                        color: CleverColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: CleverSpacing.space24),
+                    body,
+                    const SizedBox(height: CleverSpacing.space24),
+                    CleverNavActionBar(
+                      tone: CleverNavTone.midnight,
+                      onBack: onBack,
+                      nextLabel: l10n.save,
+                      onNext: onSave,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
