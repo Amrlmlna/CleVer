@@ -179,7 +179,7 @@ void main() {
 
     expect(find.text('7/9'), findsOneWidget);
     expect(find.byType(Checkbox), findsOneWidget);
-    expect(find.text('read more'), findsOneWidget);
+    expect(find.textContaining('read more', findRichText: true), findsOneWidget);
 
     // Final step's next control is the staging icon-only pill.
     final nextButton = find.ancestor(
@@ -247,4 +247,51 @@ void main() {
     expect(seeded.state.discoverySource, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'agreement step renders unified centered consent line with inline selengkapnya link',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      addTearDown(tester.view.reset);
+
+      final seeded = CleverWelcomeNotifier();
+      seedFinalStep(seeded);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [cleverWelcomeProvider.overrideWith((ref) => seeded)],
+          child: const MaterialApp(
+            locale: Locale('id'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CleverWelcomeQuestionnairePage(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(
+        find.textContaining(
+          'saya sudah memahami dan membaca selengkapnya',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(TextButton, 'baca selengkapnya'),
+        findsNothing,
+      );
+
+      final consentRowRect = tester.getRect(
+        find.ancestor(
+          of: find.byType(Checkbox),
+          matching: find.byType(Row),
+        ).first,
+      );
+      final leftMargin = consentRowRect.left;
+      final rightMargin = 402.0 - consentRowRect.right;
+      expect((leftMargin - rightMargin).abs(), lessThanOrEqualTo(2.0));
+    },
+  );
 }

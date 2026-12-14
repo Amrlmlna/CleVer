@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -460,9 +461,9 @@ class _ConsentStep extends StatelessWidget {
                 child: CleverMascot(variant: CleverMascotVariant.welcomeStep7),
               ),
               Positioned(
-                left: 40,
-                right: 40,
-                bottom: 12,
+                left: 16,
+                right: 16,
+                bottom: 20,
                 child: _ConsentRow(
                   checked: state.consented,
                   onChanged: notifier.setConsented,
@@ -477,8 +478,9 @@ class _ConsentStep extends StatelessWidget {
   }
 }
 
-/// Single consent line on the dark mascot; all foreground colors on-dark.
-class _ConsentRow extends StatelessWidget {
+/// Single centered consent line on the dark mascot with an inline hyperlink
+/// for the full legal document; all foreground colors on-dark.
+class _ConsentRow extends StatefulWidget {
   const _ConsentRow({
     required this.checked,
     required this.onChanged,
@@ -490,67 +492,88 @@ class _ConsentRow extends StatelessWidget {
   final CleverLegalDoc doc;
 
   @override
+  State<_ConsentRow> createState() => _ConsentRowState();
+}
+
+class _ConsentRowState extends State<_ConsentRow> {
+  late final TapGestureRecognizer _toggleRecognizer;
+  late final TapGestureRecognizer _linkRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _toggleRecognizer = TapGestureRecognizer()
+      ..onTap = () => widget.onChanged(!widget.checked);
+    _linkRecognizer = TapGestureRecognizer()
+      ..onTap = () => context.push(AppRoutes.onboardingLegal, extra: widget.doc);
+  }
+
+  @override
+  void dispose() {
+    _toggleRecognizer.dispose();
+    _linkRecognizer.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: Checkbox(
-                value: checked,
-                onChanged: (value) => onChanged(value ?? false),
-                activeColor: CleverColors.bgAction,
-                checkColor: CleverColors.textOnDark,
-                side: const BorderSide(
-                  color: CleverColors.textOnDark,
-                  width: CleverStrokes.hairline,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 24,
+            height: 24,
+            child: Checkbox(
+              value: widget.checked,
+              onChanged: (value) => widget.onChanged(value ?? false),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+              activeColor: CleverColors.bgAction,
+              checkColor: CleverColors.textOnDark,
+              side: const BorderSide(
+                color: CleverColors.textOnDark,
+                width: 1.5,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.cleverConsentLine,
-                  maxLines: 1,
-                  style: CleverTypography.bodySm.copyWith(
-                    color: CleverColors.textOnDark,
+          ),
+          const SizedBox(width: CleverSpacing.space8),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                style: CleverTypography.caption.copyWith(
+                  color: CleverColors.textOnDark,
+                ),
+                children: [
+                  TextSpan(
+                    text: l10n.cleverConsentPrefix,
+                    recognizer: _toggleRecognizer,
                   ),
-                ),
+                  TextSpan(
+                    text: l10n.cleverConsentLink,
+                    recognizer: _linkRecognizer,
+                    style: CleverTypography.labelWeight(FontWeight.w600)
+                        .copyWith(
+                          fontSize: 12,
+                          height: 16 / 12,
+                          color: CleverColors.textOnDark,
+                          decoration: TextDecoration.underline,
+                          decorationColor: CleverColors.textOnDark,
+                          decorationThickness: 1.5,
+                        ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        TextButton(
-          onPressed: () => context.push(AppRoutes.onboardingLegal, extra: doc),
-          style: TextButton.styleFrom(
-            foregroundColor: CleverColors.textOnDark,
-            padding: const EdgeInsets.only(left: 38, top: 4, bottom: 4),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.cleverReadMore,
-                style: CleverTypography.bodySm.copyWith(
-                  color: CleverColors.textOnDark,
-                ),
-              ),
-              const Icon(Icons.arrow_outward, size: 16),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

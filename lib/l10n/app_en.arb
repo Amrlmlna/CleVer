@@ -1477,5 +1477,7 @@
   "authErrorWeakPassword": "the password provided is too weak.",
   "authErrorTooManyRequests": "too many login attempts. please try again later.",
   "authErrorUserNotFound": "no user found with this email address.",
-  "authErrorNetworkFailed": "network error. please check your internet connection."
+  "authErrorNetworkFailed": "network error. please check your internet connection.",
+  "cleverConsentPrefix": "i have read and understood — ",
+  "cleverConsentLink": "read more"
 }

@@ -1273,5 +1273,7 @@
   "authErrorWeakPassword": "kata sandi terlalu lemah.",
   "authErrorTooManyRequests": "terlalu banyak percobaan masuk. coba lagi nanti.",
   "authErrorUserNotFound": "akun dengan email ini tidak ditemukan.",
-  "authErrorNetworkFailed": "gangguan jaringan. periksa koneksi internetmu."
+  "authErrorNetworkFailed": "gangguan jaringan. periksa koneksi internetmu.",
+  "cleverConsentPrefix": "saya sudah memahami dan membaca ",
+  "cleverConsentLink": "selengkapnya"
 }
