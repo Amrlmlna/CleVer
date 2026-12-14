@@ -234,9 +234,23 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         // Subscribers: Generate directly (No ads)
         await runExport('paid');
       } else {
-        // Free exports continue when an ad closes or is unavailable.
+        // Free exports require completing the ad when one is shown; ad load or
+        // show failures fail open inside AdService.showForExport.
         if (!context.mounted) return;
-        await adService.showForExport(context, attemptId: exportAttemptId);
+        final allowed = await adService.showForExport(
+          context,
+          attemptId: exportAttemptId,
+        );
+        if (!allowed) {
+          exportEvent('export_blocked', {'reason': 'ad_dismissed'});
+          if (context.mounted) {
+            CustomSnackBar.showWarning(
+              context,
+              AppLocalizations.of(context)!.adDismissedExportCancelled,
+            );
+          }
+          return;
+        }
         await Future.delayed(const Duration(milliseconds: 300));
         await runExport('free');
       }

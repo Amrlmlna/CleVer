@@ -81,7 +81,13 @@ class AdService {
     );
   }
 
-  Future<void> showForExport(
+  /// Shows a rewarded interstitial ad before a free PDF export.
+  ///
+  /// Returns `true` if the export should proceed (user earned the reward, or ads
+  /// are unavailable/failed to load or show — never punish users for ad failures)
+  /// and `false` only when the user dismissed the ad without earning the reward
+  /// or the export was abandoned/already showing an ad.
+  Future<bool> showForExport(
     BuildContext context, {
     required String attemptId,
   }) async {
@@ -114,11 +120,11 @@ class AdService {
 
     if (bypass != null) {
       resolve(bypass);
-      return;
+      return true;
     }
     if (!_initialized) {
       resolve('sdk_unavailable');
-      return;
+      return true;
     }
 
     while (_rewardedInterstitialAd == null &&
@@ -129,11 +135,11 @@ class AdService {
     }
     if (!context.mounted) {
       resolve('export_abandoned');
-      return;
+      return false;
     }
     if (_isShowing) {
       resolve('already_showing');
-      return;
+      return false;
     }
     final ad = _rewardedInterstitialAd;
     if (ad == null) {
@@ -147,25 +153,42 @@ class AdService {
         errorCode: code,
       );
       _loadRewardedInterstitialAd();
-      return;
+      return true;
     }
 
     _rewardedInterstitialAd = null;
     _isShowing = true;
-    final finished = Completer<void>();
+    final finished = Completer<bool>();
     var rewardRecorded = false;
-    void finish(String outcome, {int? errorCode}) {
-      if (finished.isCompleted) return;
-      resolve(outcome, errorCode: errorCode);
-      finished.complete();
-      _isShowing = false;
-      if (outcome == 'dismissed' && !rewardRecorded) {
-        // Some mediation adapters report the reward just after dismissal.
-        Timer(const Duration(seconds: 2), () => unawaited(ad.dispose()));
-      } else {
-        unawaited(ad.dispose());
+    var dismissed = false;
+    Timer? graceTimer;
+
+    void completeResult(bool allowed) {
+      graceTimer?.cancel();
+      graceTimer = null;
+      if (!finished.isCompleted) {
+        finished.complete(allowed);
       }
+    }
+
+    void finish(String outcome, {int? errorCode}) {
+      if (dismissed || finished.isCompleted) return;
+      dismissed = true;
+      resolve(outcome, errorCode: errorCode);
+      _isShowing = false;
       _loadRewardedInterstitialAd();
+
+      if (outcome == 'show_failed' || rewardRecorded) {
+        unawaited(ad.dispose());
+        completeResult(true);
+        return;
+      }
+
+      // Some mediation adapters report the reward just after dismissal.
+      graceTimer = Timer(const Duration(milliseconds: 500), () {
+        unawaited(ad.dispose());
+        completeResult(rewardRecorded);
+      });
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
@@ -185,12 +208,16 @@ class AdService {
             ...properties,
             'reward_amount': reward.amount,
           });
+          if (dismissed) {
+            unawaited(ad.dispose());
+            completeResult(true);
+          }
         },
       );
     } catch (_) {
       finish('show_failed');
     }
-    await finished.future;
+    return finished.future;
   }
 
   void dispose() {

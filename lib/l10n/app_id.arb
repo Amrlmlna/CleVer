@@ -1264,5 +1264,6 @@
   "cleverCameraHint": "ambil foto langsung dengan kamera.",
   "cleverGalleryHint": "pilih foto yang sudah ada di galeri.",
   "jobScanCameraHint": "pas lagi di job fair atau foto poster lowongan langsung.",
-  "jobScanGalleryHint": "pilih screenshot lowongan yang sudah kamu simpan."
+  "jobScanGalleryHint": "pilih screenshot lowongan yang sudah kamu simpan.",
+  "adDismissedExportCancelled": "Tonton iklan hingga selesai untuk mengunduh CV gratis."
 }

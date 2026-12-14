@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:clever/core/services/ad_service.dart';
 import 'package:clever/domain/entities/cv_data.dart';
 import 'package:clever/domain/entities/cv_template.dart';
 import 'package:clever/domain/entities/job_input.dart';
@@ -31,6 +32,7 @@ class _FakeCVRepository implements CVRepository {
   Completer<PDFGenerationResult>? pdfCompleter;
   final List<Completer<TailoredCVResult>> tailorCompleters = [];
   int _tailorCallIndex = 0;
+  int downloadCalls = 0;
 
   @override
   Future<PDFGenerationResult> downloadPDF({
@@ -40,6 +42,7 @@ class _FakeCVRepository implements CVRepository {
     bool usePhoto = false,
     String? photoUrl,
   }) {
+    downloadCalls++;
     return pdfCompleter!.future;
   }
 
@@ -496,4 +499,164 @@ void main() {
       },
     );
   });
+
+  group('Ad reward gating on free CV export', () {
+    const freeTemplate = CVTemplate(
+      id: 'ats',
+      name: 'ATS',
+      description: 'Clean ATS',
+      thumbnailUrl: 'https://example.com/ats.png',
+      isSubscribed: false,
+      currentUsage: 0,
+      maxFreeGenerations: 2,
+    );
+
+    testWidgets(
+      'cancels free export and shows localized warning snackbar when ad is dismissed without reward',
+      (tester) async {
+        final fakeRepo = _FakeCVRepository();
+        final draftRepo = _InMemoryDraftRepository();
+        final fakeAdService = _FakeAdService(allowExport: false);
+
+        final container = ProviderContainer(
+          overrides: [
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            adServiceProvider.overrideWithValue(fakeAdService),
+            cvRepositoryProvider.overrideWithValue(fakeRepo),
+            draftRepositoryProvider.overrideWithValue(draftRepo),
+            templatesProvider.overrideWith((ref) async => [freeTemplate]),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(templatesProvider.future);
+        await container.read(draftsProvider.future);
+        container
+            .read(cvCreationProvider.notifier)
+            .startNewCV(const JobInput(jobTitle: 'Backend Engineer'));
+        container.read(cvCreationProvider.notifier).setUserProfile(_testProfile);
+
+        late BuildContext pageContext;
+        await tester.pumpWidget(
+          _buildRouterApp(
+            container: container,
+            home: Scaffold(
+              body: Builder(
+                builder: (ctx) {
+                  pageContext = ctx;
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        );
+
+        await container
+            .read(cvDownloadProvider.notifier)
+            .attemptDownload(context: pageContext, styleId: 'ats');
+        await tester.pump();
+
+        expect(fakeAdService.calls, 1);
+        expect(fakeRepo.downloadCalls, 0);
+        expect(container.read(cvDownloadProvider).status, DownloadStatus.idle);
+        expect(
+          find.text('Watch the full ad to download your free CV.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'proceeds with free export when showForExport allows export (rewarded or fail-open)',
+      (tester) async {
+        final fakeRepo = _FakeCVRepository()
+          ..pdfCompleter = Completer<PDFGenerationResult>();
+        final draftRepo = _InMemoryDraftRepository();
+        final fakeAdService = _FakeAdService(allowExport: true);
+
+        final container = ProviderContainer(
+          overrides: [
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            adServiceProvider.overrideWithValue(fakeAdService),
+            cvRepositoryProvider.overrideWithValue(fakeRepo),
+            draftRepositoryProvider.overrideWithValue(draftRepo),
+            templatesProvider.overrideWith((ref) async => [freeTemplate]),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(templatesProvider.future);
+        await container.read(draftsProvider.future);
+        container
+            .read(cvCreationProvider.notifier)
+            .startNewCV(const JobInput(jobTitle: 'Backend Engineer'));
+        container.read(cvCreationProvider.notifier).setUserProfile(_testProfile);
+
+        late BuildContext rootContext;
+        late BuildContext childContext;
+        await tester.pumpWidget(
+          _buildRouterApp(
+            container: container,
+            home: Scaffold(
+              body: Builder(
+                builder: (rootCtx) {
+                  rootContext = rootCtx;
+                  return ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(rootCtx).push(
+                        MaterialPageRoute<void>(
+                          builder: (ctx) {
+                            childContext = ctx;
+                            return const Scaffold(body: Text('preview'));
+                          },
+                        ),
+                      );
+                    },
+                    child: const Text('open'),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        final future = container
+            .read(cvDownloadProvider.notifier)
+            .attemptDownload(context: childContext, styleId: 'ats');
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(fakeAdService.calls, 1);
+        expect(fakeRepo.downloadCalls, 1);
+        expect(
+          container.read(cvDownloadProvider).status,
+          DownloadStatus.generating,
+        );
+
+        // Unmount before completing so OpenFilex/method-channels aren't touched.
+        Navigator.of(rootContext).pop();
+        await tester.pumpAndSettle();
+        fakeRepo.pdfCompleter!.completeError(Exception('done'));
+        await future;
+      },
+    );
+  });
+}
+
+class _FakeAdService extends AdService {
+  final bool allowExport;
+  int calls = 0;
+
+  _FakeAdService({required this.allowExport});
+
+  @override
+  Future<bool> showForExport(
+    BuildContext context, {
+    required String attemptId,
+  }) async {
+    calls++;
+    return allowExport;
+  }
 }
