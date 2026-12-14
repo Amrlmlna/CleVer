@@ -24,6 +24,8 @@ class ProfileSyncManager {
   Timer? _heartbeatTimer;
   UserProfile? _lastSyncedProfile;
   Future<void>? _cacheLoadFuture;
+  Future<bool>? _inFlightFetch;
+  String? _inFlightFetchUid;
   int _cacheVersion = 0;
   bool _isInitialized = false;
   static const String _syncKey = 'last_synced_profile_json';
@@ -97,7 +99,23 @@ class ProfileSyncManager {
     await prefs.setString(_syncKey, jsonEncode(profile.toJson()));
   }
 
-  Future<bool> initialCloudFetch(String uid) async {
+  Future<bool> initialCloudFetch(String uid) {
+    if (_inFlightFetch != null && _inFlightFetchUid == uid) {
+      return _inFlightFetch!;
+    }
+    _inFlightFetchUid = uid;
+    late final Future<bool> run;
+    run = _runInitialCloudFetch(uid).whenComplete(() {
+      if (identical(_inFlightFetch, run)) {
+        _inFlightFetch = null;
+        _inFlightFetchUid = null;
+      }
+    });
+    _inFlightFetch = run;
+    return run;
+  }
+
+  Future<bool> _runInitialCloudFetch(String uid) async {
     try {
       final cloudProfile = await _apiRepo.getProfile(uid);
       if (cloudProfile != null) {

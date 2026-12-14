@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../auth/providers/auth_state_provider.dart';
 import '../../common/widgets/clever/clever_media_sheet.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../utils/template_photo_uploader.dart';
@@ -39,24 +40,32 @@ class PhotoToggleSettings extends ConsumerStatefulWidget {
 }
 
 class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
+  static const int _maxRefreshAttempts = 2;
+
   final _storageService = StorageService();
   bool _isUploading = false;
-  bool _didAttemptRefresh = false;
+  bool _isRefreshing = false;
+  int _refreshAttempts = 0;
 
   @override
   void didUpdateWidget(covariant PhotoToggleSettings oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.photoUrl != oldWidget.photoUrl) {
-      _didAttemptRefresh = false;
+      _refreshAttempts = 0;
     }
   }
 
   Future<void> _refreshExpiredPhotoUrl() async {
-    if (_didAttemptRefresh) return;
-    _didAttemptRefresh = true;
-    final freshUrl = await _storageService.getFreshProfilePhotoUrl();
-    if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
-      ref.read(profileControllerProvider.notifier).updatePhoto(freshUrl);
+    if (_isRefreshing || _refreshAttempts >= _maxRefreshAttempts) return;
+    _isRefreshing = true;
+    _refreshAttempts++;
+    try {
+      final freshUrl = await _storageService.getFreshProfilePhotoUrl();
+      if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
+        ref.read(profileControllerProvider.notifier).syncRefreshedPhoto(freshUrl);
+      }
+    } finally {
+      _isRefreshing = false;
     }
   }
 
@@ -95,6 +104,9 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
     final l10n = AppLocalizations.of(context)!;
     final hasPhoto = widget.photoUrl != null && widget.photoUrl!.isNotEmpty;
     final initials = (widget.userInitials ?? '').trim();
+    final userId = hasPhoto
+        ? ref.watch(authStateProvider).valueOrNull?.uid
+        : null;
 
     return Container(
       height: 50,
@@ -140,6 +152,9 @@ class _PhotoToggleSettingsState extends ConsumerState<PhotoToggleSettings> {
                         : hasPhoto
                         ? CachedNetworkImage(
                             imageUrl: widget.photoUrl!,
+                            cacheKey: userId != null
+                                ? 'profile_photo_$userId'
+                                : null,
                             fit: BoxFit.cover,
                             errorWidget: (_, _, _) {
                               WidgetsBinding.instance.addPostFrameCallback((_) {

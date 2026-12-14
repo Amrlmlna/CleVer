@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -47,8 +48,15 @@ Future<bool> pickAndUploadProfilePhoto({
     );
 
     if (downloadUrl != null) {
-      ref.read(profileControllerProvider.notifier).updatePhoto(downloadUrl);
-      await ref.read(profileControllerProvider.notifier).saveProfile();
+      try {
+        await CachedNetworkImage.evictFromCache(
+          downloadUrl,
+          cacheKey: 'profile_photo_$userId',
+        );
+      } catch (_) {}
+      await ref
+          .read(profileControllerProvider.notifier)
+          .persistPhotoUrl(downloadUrl);
       if (context.mounted) {
         CustomSnackBar.showSuccess(
           context,

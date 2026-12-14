@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -35,38 +36,57 @@ class ProfilePhotoUploader extends ConsumerStatefulWidget {
 }
 
 class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
+  static const int _maxRefreshAttempts = 2;
+
   final _picker = ImagePicker();
   final _storageService = StorageService();
   bool _isUploading = false;
-  bool _didAttemptRefresh = false;
+  bool _isRefreshing = false;
+  int _refreshAttempts = 0;
 
   @override
   void didUpdateWidget(covariant ProfilePhotoUploader oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.photoUrl != oldWidget.photoUrl) {
-      _didAttemptRefresh = false;
+      _refreshAttempts = 0;
     }
   }
 
   Future<void> _refreshExpiredPhotoUrl() async {
-    if (_didAttemptRefresh) return;
-    _didAttemptRefresh = true;
-    final freshUrl = await _storageService.getFreshProfilePhotoUrl();
-    if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
-      if (widget.onPhotoRefreshed != null) {
-        widget.onPhotoRefreshed!(freshUrl);
-      } else {
-        final master = ref.read(masterProfileProvider);
-        if (master != null && master.photoUrl != freshUrl) {
-          unawaited(
-            ref
-                .read(masterProfileProvider.notifier)
-                .saveProfile(master.copyWith(photoUrl: freshUrl)),
-          );
+    if (_isRefreshing || _refreshAttempts >= _maxRefreshAttempts) return;
+    _isRefreshing = true;
+    _refreshAttempts++;
+    try {
+      final freshUrl = await _storageService.getFreshProfilePhotoUrl();
+      if (freshUrl != null && freshUrl.isNotEmpty && mounted) {
+        if (widget.onPhotoRefreshed != null) {
+          widget.onPhotoRefreshed!(freshUrl);
+        } else {
+          final master = ref.read(masterProfileProvider);
+          if (master != null && master.photoUrl != freshUrl) {
+            unawaited(
+              ref
+                  .read(masterProfileProvider.notifier)
+                  .saveProfile(master.copyWith(photoUrl: freshUrl)),
+            );
+          }
+          widget.onPhotoChanged?.call(freshUrl);
         }
-        widget.onPhotoChanged?.call(freshUrl);
       }
+    } finally {
+      _isRefreshing = false;
     }
+  }
+
+  Future<void> _evictPhotoCache(String userId, String newUrl) async {
+    try {
+      final cacheKey = 'profile_photo_$userId';
+      final oldUrl = widget.photoUrl;
+      if (oldUrl != null && oldUrl.isNotEmpty) {
+        await CachedNetworkImage.evictFromCache(oldUrl, cacheKey: cacheKey);
+      }
+      await CachedNetworkImage.evictFromCache(newUrl, cacheKey: cacheKey);
+    } catch (_) {}
   }
 
   Future<void> _pickAndUploadImage(ImageSource source) async {
@@ -103,11 +123,24 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
       );
 
       if (downloadUrl != null && mounted) {
-        widget.onPhotoChanged?.call(downloadUrl);
-        CustomSnackBar.showSuccess(
-          context,
-          AppLocalizations.of(context)!.photoUpdateSuccess,
-        );
+        await _evictPhotoCache(userId, downloadUrl);
+        if (widget.onPhotoRefreshed != null) {
+          widget.onPhotoRefreshed!(downloadUrl);
+        } else {
+          final master = ref.read(masterProfileProvider);
+          if (master != null) {
+            await ref
+                .read(masterProfileProvider.notifier)
+                .saveProfile(master.copyWith(photoUrl: downloadUrl));
+          }
+          widget.onPhotoChanged?.call(downloadUrl);
+        }
+        if (mounted) {
+          CustomSnackBar.showSuccess(
+            context,
+            AppLocalizations.of(context)!.photoUpdateSuccess,
+          );
+        }
       } else if (mounted) {
         CustomSnackBar.showError(
           context,
@@ -146,10 +179,21 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
     );
   }
 
+  Widget _fallbackIcon() => !_isUploading
+      ? const Icon(
+          Icons.person,
+          size: 50,
+          color: CleverColors.textSecondary,
+        )
+      : const SizedBox.shrink();
+
   @override
   Widget build(BuildContext context) {
     final photoUrl = widget.photoUrl;
     final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final userId = hasPhoto
+        ? ref.watch(authStateProvider).valueOrNull?.uid
+        : null;
 
     return Center(
       child: Tooltip(
@@ -162,19 +206,30 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
               child: CircleAvatar(
                 radius: 50,
                 backgroundColor: CleverColors.surfaceSelected,
-                backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
-                onBackgroundImageError: hasPhoto
-                    ? (exception, stackTrace) {
-                        _refreshExpiredPhotoUrl();
-                      }
-                    : null,
-                child: !hasPhoto && !_isUploading
-                    ? const Icon(
-                        Icons.person,
-                        size: 50,
-                        color: CleverColors.textSecondary,
+                child: hasPhoto
+                    ? ClipOval(
+                        child: SizedBox(
+                          width: 100,
+                          height: 100,
+                          child: CachedNetworkImage(
+                            imageUrl: photoUrl,
+                            cacheKey: userId != null
+                                ? 'profile_photo_$userId'
+                                : null,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => _fallbackIcon(),
+                            errorWidget: (_, __, ___) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) {
+                                  unawaited(_refreshExpiredPhotoUrl());
+                                }
+                              });
+                              return _fallbackIcon();
+                            },
+                          ),
+                        ),
                       )
-                    : null,
+                    : _fallbackIcon(),
               ),
             ),
             if (_isUploading)

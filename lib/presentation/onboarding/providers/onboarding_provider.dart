@@ -269,9 +269,17 @@ class OnboardingFormNotifier extends StateNotifier<OnboardingState> {
     state = state.copyWith(isSaving: true);
 
     try {
+      final existingPhoto = ref.read(masterProfileProvider)?.photoUrl;
+      final profileToSave =
+          (state.formData.photoUrl == null ||
+                  state.formData.photoUrl!.isEmpty) &&
+              existingPhoto != null &&
+              existingPhoto.isNotEmpty
+          ? state.formData.copyWith(photoUrl: existingPhoto)
+          : state.formData;
       await ref
           .read(masterProfileProvider.notifier)
-          .saveProfile(state.formData);
+          .saveProfile(profileToSave);
       await _clearDraft();
       beforeComplete?.call();
       await ref.read(onboardingProvider.notifier).completeOnboarding();

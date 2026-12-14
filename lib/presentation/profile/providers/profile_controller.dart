@@ -137,13 +137,28 @@ class ProfileController extends StateNotifier<ProfileState> {
     );
 
     final master = ref.read(masterProfileProvider);
-    if (master != null && master.photoUrl != photoUrl) {
+    final target = (master ?? state.currentProfile).copyWith(photoUrl: photoUrl);
+    if (master == null || master.photoUrl != photoUrl) {
       unawaited(
-        ref
-            .read(masterProfileProvider.notifier)
-            .saveProfile(master.copyWith(photoUrl: photoUrl)),
+        ref.read(masterProfileProvider.notifier).saveProfile(target),
       );
     }
+  }
+
+  /// Persists an uploaded photo directly to masterProfileProvider without
+  /// blocking on unrelated profile field validation (e.g. empty fullName/email)
+  /// or marking the form dirty.
+  Future<void> persistPhotoUrl(String photoUrl) async {
+    final nextInitial = state.initialProfile?.copyWith(photoUrl: photoUrl);
+    final nextCurrent = state.currentProfile.copyWith(photoUrl: photoUrl);
+    state = state.copyWith(
+      initialProfile: nextInitial,
+      currentProfile: nextCurrent,
+    );
+
+    final master = ref.read(masterProfileProvider);
+    final target = (master ?? state.currentProfile).copyWith(photoUrl: photoUrl);
+    await ref.read(masterProfileProvider.notifier).saveProfile(target);
   }
 
   Future<bool> saveProfile() async {
