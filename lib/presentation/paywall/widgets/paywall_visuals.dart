@@ -23,17 +23,17 @@ abstract final class PaywallPalette {
   static const Color ctaShadow = Color(0x38282B4A);
 
   static const Color _upperLuminosity = Color(0xFFFFF8F0);
-  static const Color _skyCore = Color(0xFF4F8BFF);
-  static const Color _skyFade = Color(0xFF6FA3FF);
-  static const Color _warmGold = Color(0xFFF7CF6B);
+  static const Color skyCore = Color(0xFF4F8BFF);
+  static const Color skyFade = Color(0xFF6FA3FF);
+  static const Color warmGold = Color(0xFFF7CF6B);
   static const Color _limeCore = Color(0xFF44FF00);
   static const Color _coralFade = Color(0xFFEC6F52);
   static const Color _bluePeek = Color(0xFF0066FF);
 
   static const List<Color> confetti = [
     mintAccent,
-    _warmGold,
-    _skyFade,
+    warmGold,
+    skyFade,
     Color(0xFFA7DFD0),
     Color(0xFFF5B895),
     Color(0xFFC7BFF0),
@@ -98,9 +98,9 @@ class _FullScreenPrismaticPainter extends CustomPainter {
       rx: w * 0.55,
       ry: h * 0.126,
       colors: [
-        PaywallPalette._skyCore.withValues(alpha: 0.44),
-        PaywallPalette._skyFade.withValues(alpha: 0.22),
-        PaywallPalette._skyFade.withValues(alpha: 0),
+        PaywallPalette.skyCore.withValues(alpha: 0.44),
+        PaywallPalette.skyFade.withValues(alpha: 0.22),
+        PaywallPalette.skyFade.withValues(alpha: 0),
       ],
       stops: const [0.0, 0.45, 1.0],
     );
@@ -113,9 +113,9 @@ class _FullScreenPrismaticPainter extends CustomPainter {
         rx: w * 0.65,
         ry: h * 0.11,
         colors: [
-          PaywallPalette._warmGold.withValues(alpha: 0.75 * intensity),
-          PaywallPalette._warmGold.withValues(alpha: 0.42 * intensity),
-          PaywallPalette._warmGold.withValues(alpha: 0),
+          PaywallPalette.warmGold.withValues(alpha: 0.75 * intensity),
+          PaywallPalette.warmGold.withValues(alpha: 0.42 * intensity),
+          PaywallPalette.warmGold.withValues(alpha: 0),
         ],
         stops: const [0.0, 0.5, 1.0],
       );
@@ -125,9 +125,9 @@ class _FullScreenPrismaticPainter extends CustomPainter {
         rx: w * 0.65,
         ry: h * 0.11,
         colors: [
-          PaywallPalette._warmGold.withValues(alpha: 0.75 * intensity),
-          PaywallPalette._warmGold.withValues(alpha: 0.42 * intensity),
-          PaywallPalette._warmGold.withValues(alpha: 0),
+          PaywallPalette.warmGold.withValues(alpha: 0.75 * intensity),
+          PaywallPalette.warmGold.withValues(alpha: 0.42 * intensity),
+          PaywallPalette.warmGold.withValues(alpha: 0),
         ],
         stops: const [0.0, 0.5, 1.0],
       );
@@ -220,8 +220,8 @@ class _SheetPrismaticPainter extends CustomPainter {
       rx: w * 0.55,
       ry: 90,
       colors: [
-        PaywallPalette._skyCore.withValues(alpha: 0.28),
-        PaywallPalette._skyFade.withValues(alpha: 0),
+        PaywallPalette.skyCore.withValues(alpha: 0.28),
+        PaywallPalette.skyFade.withValues(alpha: 0),
       ],
       stops: const [0.0, 1.0],
     );
@@ -233,9 +233,9 @@ class _SheetPrismaticPainter extends CustomPainter {
       rx: w * 0.65,
       ry: 95,
       colors: [
-        PaywallPalette._warmGold.withValues(alpha: 0.65),
-        PaywallPalette._warmGold.withValues(alpha: 0.35),
-        PaywallPalette._warmGold.withValues(alpha: 0),
+        PaywallPalette.warmGold.withValues(alpha: 0.65),
+        PaywallPalette.warmGold.withValues(alpha: 0.35),
+        PaywallPalette.warmGold.withValues(alpha: 0),
       ],
       stops: const [0.0, 0.5, 1.0],
     );
@@ -245,9 +245,9 @@ class _SheetPrismaticPainter extends CustomPainter {
       rx: w * 0.65,
       ry: 95,
       colors: [
-        PaywallPalette._warmGold.withValues(alpha: 0.65),
-        PaywallPalette._warmGold.withValues(alpha: 0.35),
-        PaywallPalette._warmGold.withValues(alpha: 0),
+        PaywallPalette.warmGold.withValues(alpha: 0.65),
+        PaywallPalette.warmGold.withValues(alpha: 0.35),
+        PaywallPalette.warmGold.withValues(alpha: 0),
       ],
       stops: const [0.0, 0.5, 1.0],
     );
@@ -316,12 +316,50 @@ void _drawRadialEllipse(
   canvas.restore();
 }
 
-/// Primary `#332B2B` `r20` CTA with soft midnight elevation shadow.
+/// Gradient-masked `Pro` wordmark matching the Figma Pro pass header.
+class ProWordmark extends StatelessWidget {
+  final double fontSize;
+  final double lineHeight;
+
+  const ProWordmark({
+    super.key,
+    this.fontSize = 28,
+    this.lineHeight = 32,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          PaywallPalette.proGradientStart,
+          PaywallPalette.proGradientEnd,
+        ],
+      ).createShader(bounds),
+      child: Text(
+        'Pro',
+        style: GoogleFonts.inter(
+          fontSize: fontSize,
+          height: lineHeight / fontSize,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.03 * fontSize,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Primary `#332B2B` `r20` CTA with optional soft midnight elevation shadow.
 class PaywallPrimaryCta extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool isLoading;
   final int labelDirection;
+  final bool elevated;
 
   const PaywallPrimaryCta({
     super.key,
@@ -329,6 +367,7 @@ class PaywallPrimaryCta extends StatelessWidget {
     required this.onTap,
     this.isLoading = false,
     this.labelDirection = 1,
+    this.elevated = true,
   });
 
   @override
@@ -345,13 +384,15 @@ class PaywallPrimaryCta extends StatelessWidget {
           decoration: BoxDecoration(
             color: PaywallPalette.ctaEspresso,
             borderRadius: BorderRadius.circular(CleverRadius.field),
-            boxShadow: const [
-              BoxShadow(
-                color: PaywallPalette.ctaShadow,
-                blurRadius: 18,
-                offset: Offset(0, 8),
-              ),
-            ],
+            boxShadow: elevated
+                ? const [
+                    BoxShadow(
+                      color: PaywallPalette.ctaShadow,
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ]
+                : null,
           ),
           child: isLoading
               ? const SizedBox(

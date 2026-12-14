@@ -14,6 +14,7 @@ class CVTemplate extends Equatable {
   final DateTime? subscriptionExpiry;
   final String? subscriptionType;
   final bool supportsPhoto;
+  final bool deviceLimitReached;
 
   const CVTemplate({
     required this.id,
@@ -29,10 +30,12 @@ class CVTemplate extends Equatable {
     this.subscriptionExpiry,
     this.subscriptionType,
     this.supportsPhoto = false,
+    this.deviceLimitReached = false,
   });
 
   bool get hasFreeGeneration => currentUsage < maxFreeGenerations;
   bool get isLocked => !hasFreeGeneration && !isSubscribed;
+  bool get isDeviceBlocked => deviceLimitReached && !isSubscribed;
 
   factory CVTemplate.fromJson(Map<String, dynamic> json) {
     DateTime? parseDate(dynamic date) {
@@ -55,6 +58,7 @@ class CVTemplate extends Equatable {
       subscriptionExpiry: parseDate(json['subscriptionExpiry']),
       subscriptionType: json['subscriptionType'] as String?,
       supportsPhoto: json['supportsPhoto'] as bool? ?? false,
+      deviceLimitReached: json['deviceLimitReached'] as bool? ?? false,
     );
   }
 
@@ -72,6 +76,7 @@ class CVTemplate extends Equatable {
     DateTime? subscriptionExpiry,
     String? subscriptionType,
     bool? supportsPhoto,
+    bool? deviceLimitReached,
   }) {
     return CVTemplate(
       id: id ?? this.id,
@@ -87,6 +92,7 @@ class CVTemplate extends Equatable {
       subscriptionExpiry: subscriptionExpiry ?? this.subscriptionExpiry,
       subscriptionType: subscriptionType ?? this.subscriptionType,
       supportsPhoto: supportsPhoto ?? this.supportsPhoto,
+      deviceLimitReached: deviceLimitReached ?? this.deviceLimitReached,
     );
   }
 
@@ -105,5 +111,6 @@ class CVTemplate extends Equatable {
     subscriptionExpiry,
     subscriptionType,
     supportsPhoto,
+    deviceLimitReached,
   ];
 }

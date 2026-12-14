@@ -3,6 +3,43 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 enum PaywallSource { postExport, templateLocked, wallet, exportLimit402 }
 
+enum ExportPromptKind { remaining, exhausted, deviceLimit }
+
+enum ExportPromptAction { seeProPlans, dismissed }
+
+/// Presentation state for the export quota / Pro conversion prompt modal.
+class ExportPromptState {
+  final ExportPromptKind kind;
+  final int? remainingCount;
+
+  const ExportPromptState.remaining(int count)
+    : kind = ExportPromptKind.remaining,
+      remainingCount = count;
+
+  const ExportPromptState.exhausted()
+    : kind = ExportPromptKind.exhausted,
+      remainingCount = null;
+
+  const ExportPromptState.deviceLimit()
+    : kind = ExportPromptKind.deviceLimit,
+      remainingCount = null;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExportPromptState &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          remainingCount == other.remainingCount;
+
+  @override
+  int get hashCode => Object.hash(kind, remainingCount);
+
+  @override
+  String toString() =>
+      'ExportPromptState(kind: ${kind.name}, remainingCount: $remainingCount)';
+}
+
 enum PaywallPlanTier { annual, monthly, weekly, dayPass }
 
 enum PaywallResultAction { dismissed, purchasedDownload, purchasedOpenWallet }

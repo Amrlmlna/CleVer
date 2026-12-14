@@ -146,6 +146,51 @@ class AnalyticsService {
     );
   }
 
+  Future<void> trackExportProPromptShown({
+    required String state,
+    required String surface,
+    int? remainingCount,
+  }) async {
+    await trackEvent(
+      'export_pro_prompt_shown',
+      properties: {
+        'state': state,
+        'surface': surface,
+        if (remainingCount != null) 'remaining_count': remainingCount,
+      },
+    );
+  }
+
+  Future<void> trackExportProPromptCtaTapped({
+    required String state,
+    required String surface,
+    int? remainingCount,
+  }) async {
+    await trackEvent(
+      'export_pro_prompt_cta_tapped',
+      properties: {
+        'state': state,
+        'surface': surface,
+        if (remainingCount != null) 'remaining_count': remainingCount,
+      },
+    );
+  }
+
+  Future<void> trackExportProPromptDismissed({
+    required String state,
+    required String surface,
+    int? remainingCount,
+  }) async {
+    await trackEvent(
+      'export_pro_prompt_dismissed',
+      properties: {
+        'state': state,
+        'surface': surface,
+        if (remainingCount != null) 'remaining_count': remainingCount,
+      },
+    );
+  }
+
   Future<void> trackHomepageViewed({bool isNewUserFlow = false}) async {
     await trackEvent(
       'homepage_viewed',

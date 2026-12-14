@@ -249,6 +249,7 @@ class RemoteCVDataSource {
       final Map<String, dynamic> data = jsonDecode(response.body);
       final String? pdfUrl = data['pdfUrl'];
       String? remotePath = data['remotePath'];
+      final bool fromCache = data['fromCache'] == true;
 
       if (pdfUrl == null || pdfUrl.isEmpty) {
         throw http.ClientException('Generated PDF URL is empty');
@@ -277,6 +278,7 @@ class RemoteCVDataSource {
           bytes: bytes,
           pdfUrl: pdfUrl,
           remotePath: remotePath,
+          fromCache: fromCache,
         );
       } else {
         throw http.ClientException(

@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/services/analytics_service.dart';
-import '../../../../core/services/payment_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/providers/locale_provider.dart';
@@ -24,6 +23,7 @@ import '../../cv/providers/cv_generation_provider.dart';
 import '../../home/providers/paywall_provider.dart';
 import '../../home/providers/review_check_provider.dart';
 import '../../paywall/models/paywall_models.dart';
+import '../../paywall/widgets/export_pro_prompt_dialog.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../providers/template_provider.dart';
 import '../utils/template_photo_uploader.dart';
@@ -158,8 +158,25 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
       }
     }
 
-    if (template.isLocked) {
+    final isDeviceBlocked =
+        !template.isSubscribed &&
+        (template.deviceLimitReached || ref.read(deviceLimitReachedProvider));
+    if (isDeviceBlocked || template.isLocked) {
       if (!mounted) return;
+      final promptAction = await ExportProPromptDialog.show(
+        context,
+        state: isDeviceBlocked
+            ? const ExportPromptState.deviceLimit()
+            : const ExportPromptState.exhausted(),
+        surface: 'template_preview',
+      );
+      if (promptAction != ExportPromptAction.seeProPlans || !mounted) {
+        blocked(
+          isDeviceBlocked ? 'device_limit_reached' : 'template_locked',
+        );
+        return;
+      }
+
       if (!AuthGuard.check(
         context,
         featureTitle: AppLocalizations.of(context)!.authWallBuyCredits,
@@ -171,16 +188,23 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         return;
       }
 
-      final purchased = await PaymentService.presentPaywall(
+      final purchased = await ref.read(paywallPresenterProvider)(
         context,
-        source: PaywallSource.templateLocked,
+        source: isDeviceBlocked
+            ? PaywallSource.exportLimit402
+            : PaywallSource.templateLocked,
         templateId: template.id,
       );
       if (!purchased || !mounted) {
-        blocked(purchased ? 'navigation_ended' : 'template_locked');
+        blocked(
+          purchased
+              ? 'navigation_ended'
+              : (isDeviceBlocked ? 'device_limit_reached' : 'template_locked'),
+        );
         return;
       }
 
+      ref.read(deviceLimitReachedProvider.notifier).clear();
       final refreshedTemplates = await refreshTemplatesAfterPurchase(
         invalidate: () => ref.invalidate(templatesProvider),
         readFuture: () => ref.read(templatesProvider.future),
@@ -194,7 +218,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         (t) => t.id == selectedStyleId,
         orElse: () => refreshedTemplates.first,
       );
-      if (template.isLocked) {
+      if (template.isLocked || template.isDeviceBlocked) {
         blocked('template_still_locked');
         return;
       }
@@ -213,12 +237,25 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           styleId: template.id,
           locale: effectiveLocale,
           usePhoto: template.supportsPhoto && _usePhoto,
-          onSuccess: () async {
+          onSuccess: (fromCache) async {
             if (!mounted) return;
             final container = ProviderScope.containerOf(context, listen: false);
+            final latestIsSubscribed =
+                template.isSubscribed ||
+                (container
+                        .read(templatesProvider)
+                        .valueOrNull
+                        ?.any((t) => t.isSubscribed) ??
+                    false);
 
-            if (!template.isSubscribed) {
-              container.read(pendingPaywallProvider.notifier).state = true;
+            if (!latestIsSubscribed && !fromCache) {
+              final remainingAfter =
+                  (template.maxFreeGenerations - (template.currentUsage + 1))
+                      .clamp(0, template.maxFreeGenerations);
+              container.read(pendingExportPromptProvider.notifier).state =
+                  remainingAfter > 0
+                      ? ExportPromptState.remaining(remainingAfter)
+                      : const ExportPromptState.exhausted();
             }
 
             final prefs = await SharedPreferences.getInstance();
@@ -483,11 +520,14 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     final canSlide = !templatesAsync.isLoading && currentTemplate != null;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
+    final sessionDeviceLimited = ref.watch(deviceLimitReachedProvider);
     String? subLabel;
     if (currentTemplate != null) {
       if (currentTemplate.isSubscribed) {
         subLabel = l10n.jobHunterPass.toLowerCase();
-      } else if (currentTemplate.hasFreeGeneration) {
+      } else if (currentTemplate.deviceLimitReached || sessionDeviceLimited) {
+        subLabel = l10n.deviceQuotaExhaustedSubLabel;
+      } else {
         final maxFree = currentTemplate.maxFreeGenerations;
         final left = (maxFree - currentTemplate.currentUsage).clamp(0, maxFree);
         subLabel = l10n.freeExportsLeft(left);

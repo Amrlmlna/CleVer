@@ -107,27 +107,7 @@ class SubscriptionMembershipCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      ShaderMask(
-                        blendMode: BlendMode.srcIn,
-                        shaderCallback: (bounds) => const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            PaywallPalette.proGradientStart,
-                            PaywallPalette.proGradientEnd,
-                          ],
-                        ).createShader(bounds),
-                        child: Text(
-                          'Pro',
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            height: 24 / 20,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.03 * 20,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                      const ProWordmark(fontSize: 20, lineHeight: 24),
                       if (tierSuffix != null) ...[
                         const SizedBox(width: 6),
                         Text(

@@ -23,6 +23,8 @@ import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/notification_bell_button.dart';
 import '../../common/widgets/profile_avatar.dart';
 import '../../cv/providers/cv_generation_provider.dart';
+import '../../home/providers/paywall_provider.dart';
+import '../../paywall/widgets/export_pro_prompt_dialog.dart';
 import '../providers/application_library_provider.dart';
 import '../providers/completed_cv_provider.dart';
 import '../providers/completed_cv_sync_provider.dart';
@@ -456,6 +458,7 @@ class DraftFolderPage extends ConsumerStatefulWidget {
 
 class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
   bool _opened = false;
+  bool _isCheckingExportPrompt = false;
   String? _recordedId;
   late final AppLifecycleListener _lifecycle;
 
@@ -469,6 +472,24 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
   void _refresh() {
     if (mounted) {
       unawaited(ref.read(applicationLibraryProvider.notifier).refresh());
+      unawaited(_checkPendingExportPrompt());
+    }
+  }
+
+  Future<void> _checkPendingExportPrompt() async {
+    if (_isCheckingExportPrompt || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (ref.read(pendingExportPromptProvider) == null) return;
+    _isCheckingExportPrompt = true;
+    try {
+      await consumePendingExportPrompt(
+        context,
+        ref,
+        surface: 'draft_folder',
+        presentPaywall: ref.read(paywallPresenterProvider),
+      );
+    } finally {
+      _isCheckingExportPrompt = false;
     }
   }
 
@@ -525,6 +546,19 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
+    if (isCurrentRoute &&
+        ref.read(pendingExportPromptProvider) != null &&
+        !_isCheckingExportPrompt) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkPendingExportPrompt();
+      });
+    }
+    ref.listen(pendingExportPromptProvider, (_, next) {
+      if (next != null && mounted) {
+        _checkPendingExportPrompt();
+      }
+    });
     final apps = ref.watch(applicationLibraryProvider);
     final selected = apps.value?.applications
         .where((app) => app.id == widget.applicationId)

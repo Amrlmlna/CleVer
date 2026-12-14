@@ -8,8 +8,7 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../providers/paywall_provider.dart';
 import '../providers/review_check_provider.dart';
-import '../../../core/services/payment_service.dart';
-import '../../paywall/models/paywall_models.dart';
+import '../../paywall/widgets/export_pro_prompt_dialog.dart';
 import '../../dashboard/providers/dashboard_tutorial_provider.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
@@ -59,17 +58,17 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Future<void> _checkAndShowSequentialPrompts() async {
     if (_isCheckingPrompts || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _isCheckingPrompts = true;
 
     try {
-      final hasPendingPaywall = ref.read(pendingPaywallProvider);
-      if (hasPendingPaywall) {
-        ref.read(pendingPaywallProvider.notifier).state = false;
-        await PaymentService.presentPaywall(
-          context,
-          source: PaywallSource.postExport,
-        );
-      }
+      await consumePendingExportPrompt(
+        context,
+        ref,
+        surface: 'home',
+        presentPaywall: ref.read(paywallPresenterProvider),
+      );
+      if (!mounted) return;
 
       final reviewSignal = ref.read(reviewCheckProvider);
       if (reviewSignal > 0) {
@@ -108,6 +107,21 @@ class _HomePageState extends ConsumerState<HomePage>
         _showFirstPdfFeedback &&
         feedback != null &&
         feedback.accountId == ref.watch(authStateProvider).value?.uid;
+    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
+    if (isCurrentRoute &&
+        ref.read(pendingExportPromptProvider) != null &&
+        !_isCheckingPrompts) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkAndShowSequentialPrompts();
+      });
+    }
+    ref.listen(pendingExportPromptProvider, (previous, next) {
+      if (next != null && mounted) {
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          _checkAndShowSequentialPrompts();
+        }
+      }
+    });
     ref.listen(reviewCheckProvider, (previous, next) {
       if (next > 0 && mounted) {
         if (ModalRoute.of(context)?.isCurrent ?? false) {

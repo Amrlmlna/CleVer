@@ -685,7 +685,6 @@
   },
   "productLifetimeTitle": "Lifetime Access",
   "productLifetimeDesc": "One-time payment · Forever",
-  "deviceLimitReached": "Device limit reached. Free exports are limited to 2 per device.",
   "almostThere": "almost there...",
   "analyzeProfileError": "failed to analyze profile: {error}",
   "category": "category",
@@ -1478,6 +1477,23 @@
   "authErrorTooManyRequests": "too many login attempts. please try again later.",
   "authErrorUserNotFound": "no user found with this email address.",
   "authErrorNetworkFailed": "network error. please check your internet connection.",
+  "exportPromptBadgeQuota": "export quota",
+  "exportPromptBadgeDevice": "device quota",
+  "exportPromptRemainingTitle": "{count, plural, =1{you have 1 credit left} other{you have {count} credits left}}",
+  "@exportPromptRemainingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPromptRemainingBody": "use it for your next CV. with Pro, export unlimited PDFs.",
+  "exportPromptExhaustedTitle": "free exports used up",
+  "exportPromptExhaustedBody": "keep making PDFs for your next applications with unlimited exports on Pro.",
+  "exportPromptDeviceTitle": "device limit reached",
+  "exportPromptDeviceBody": "with Pro, you can keep exporting PDFs on this device.",
+  "exportPromptCta": "see Pro plans",
+  "deviceQuotaExhaustedSubLabel": "device quota reached",
   "cleverConsentPrefix": "i have read and understood — ",
   "cleverConsentLink": "read more"
 }

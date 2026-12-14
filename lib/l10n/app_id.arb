@@ -671,7 +671,6 @@
   },
   "productLifetimeTitle": "Akses Selamanya",
   "productLifetimeDesc": "Sekali bayar · Selamanya",
-  "deviceLimitReached": "Batas perangkat tercapai. Ekspor gratis dibatasi 2 per perangkat.",
   "almostThere": "sesaat lagi...",
   "analyzeProfileError": "gagal menganalisis profil: {error}",
   "category": "kategori",
@@ -1274,6 +1273,23 @@
   "authErrorTooManyRequests": "terlalu banyak percobaan masuk. coba lagi nanti.",
   "authErrorUserNotFound": "akun dengan email ini tidak ditemukan.",
   "authErrorNetworkFailed": "gangguan jaringan. periksa koneksi internetmu.",
+  "exportPromptBadgeQuota": "kuota ekspor",
+  "exportPromptBadgeDevice": "kuota perangkat",
+  "exportPromptRemainingTitle": "kredit kamu tinggal {count}",
+  "@exportPromptRemainingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPromptRemainingBody": "gunakan untuk CV berikutnya. dengan Pro, ekspor PDF tanpa batas.",
+  "exportPromptExhaustedTitle": "ekspor gratismu habis",
+  "exportPromptExhaustedBody": "lanjut bikin PDF untuk lamaran berikutnya dengan ekspor tanpa batas di Pro.",
+  "exportPromptDeviceTitle": "batas perangkat tercapai",
+  "exportPromptDeviceBody": "dengan Pro, kamu bisa lanjut ekspor PDF di perangkat ini.",
+  "exportPromptCta": "lihat paket Pro",
+  "deviceQuotaExhaustedSubLabel": "kuota perangkat habis",
   "cleverConsentPrefix": "saya sudah memahami dan membaca ",
   "cleverConsentLink": "selengkapnya"
 }

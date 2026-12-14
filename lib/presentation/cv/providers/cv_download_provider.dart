@@ -12,11 +12,12 @@ import '../../../core/providers/notification_provider.dart';
 import '../../../domain/entities/notification_entity.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/pdf_export_service.dart';
-import '../../../core/services/payment_service.dart';
 import '../../../core/services/review_service.dart';
 import '../../auth/providers/auth_state_provider.dart';
+import '../../home/providers/paywall_provider.dart';
 import '../../home/providers/review_check_provider.dart';
 import '../../paywall/models/paywall_models.dart';
+import '../../paywall/widgets/export_pro_prompt_dialog.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../data/utils/data_error_mapper.dart';
 import '../../../domain/entities/cv_data.dart';
@@ -90,7 +91,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     required String styleId,
     String? locale,
     bool usePhoto = false,
-    VoidCallback? onSuccess,
+    void Function(bool fromCache)? onSuccess,
   }) async {
     final analytics = AnalyticsService();
     final exportAttemptId = attemptId ?? const Uuid().v4();
@@ -116,7 +117,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         exportEvent('ad_bypassed', {'outcome': 'cached_pdf'});
         await OpenFilex.open(path);
         exportEvent('pdf_reopened', {'path': 'cache'});
-        if (onSuccess != null) onSuccess();
+        onSuccess?.call(true);
         return;
       }
     }
@@ -220,7 +221,14 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           'reason': reason,
         });
         if (!context.mounted) return;
-        _handleError(context, e, styleId);
+        await _handleError(
+          context,
+          e,
+          styleId,
+          onPurchased: accessPath == 'paid_after_paywall'
+              ? null
+              : () => runExport('paid_after_paywall'),
+        );
       } finally {
         if (state.status == DownloadStatus.generating) {
           state = state.copyWith(status: DownloadStatus.idle);
@@ -229,7 +237,11 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     }
 
     if (!context.mounted) return;
-    if (template.isSubscribed || template.hasFreeGeneration) {
+    final isDeviceBlocked =
+        !template.isSubscribed &&
+        (template.deviceLimitReached || ref.read(deviceLimitReachedProvider));
+    if (template.isSubscribed ||
+        (template.hasFreeGeneration && !isDeviceBlocked)) {
       if (template.isSubscribed) {
         // Subscribers: Generate directly (No ads)
         await runExport('paid');
@@ -255,12 +267,31 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         await runExport('free');
       }
     } else {
-      final purchased = await PaymentService.presentPaywall(
+      final action = await ExportProPromptDialog.show(
         context,
-        source: PaywallSource.templateLocked,
+        state: isDeviceBlocked
+            ? const ExportPromptState.deviceLimit()
+            : const ExportPromptState.exhausted(),
+        surface: 'template_preview',
+      );
+      if (action != ExportPromptAction.seeProPlans || !context.mounted) {
+        exportEvent('export_blocked', {
+          'reason': isDeviceBlocked
+              ? 'device_limit_reached'
+              : 'template_locked',
+        });
+        return;
+      }
+
+      final purchased = await ref.read(paywallPresenterProvider)(
+        context,
+        source: isDeviceBlocked
+            ? PaywallSource.exportLimit402
+            : PaywallSource.templateLocked,
         templateId: styleId,
       );
       if (purchased) {
+        ref.read(deviceLimitReachedProvider.notifier).clear();
         final refreshedTemplates = await refreshTemplatesAfterPurchase(
           invalidate: () => ref.invalidate(templatesProvider),
           readFuture: () => ref.read(templatesProvider.future),
@@ -277,7 +308,11 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           exportEvent('export_blocked', {'reason': 'template_still_locked'});
         }
       } else {
-        exportEvent('export_blocked', {'reason': 'template_locked'});
+        exportEvent('export_blocked', {
+          'reason': isDeviceBlocked
+              ? 'device_limit_reached'
+              : 'template_locked',
+        });
       }
     }
   }
@@ -290,7 +325,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     String locale,
     String attemptId,
     String accessPath,
-    VoidCallback? onSuccess,
+    void Function(bool fromCache)? onSuccess,
     String? sourceDraftId,
   ) async {
     final completedCV = await PDFExportService.finalizeExport(
@@ -346,7 +381,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     }
 
     await OpenFilex.open(completedCV.pdfPath);
-    if (onSuccess != null) onSuccess();
+    onSuccess?.call(result.fromCache);
 
     Future.delayed(const Duration(seconds: 1), () {
       if (state.status == DownloadStatus.success) {
@@ -357,7 +392,12 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     return completedCV.pdfPath;
   }
 
-  void _handleError(BuildContext context, dynamic e, String styleId) {
+  Future<void> _handleError(
+    BuildContext context,
+    dynamic e,
+    String styleId, {
+    Future<void> Function()? onPurchased,
+  }) async {
     // Detect paywall-triggering errors from the backend (402 responses)
     if (e is DataError && e.statusCode == 402) {
       final code = e.code;
@@ -370,31 +410,45 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           errorMessage: e.message,
         );
 
-        if (context.mounted) {
-          // Show a contextual warning snackbar first
-          CustomSnackBar.showWarning(
-            context,
-            isDeviceAbuse
-                ? AppLocalizations.of(context)!.deviceLimitReached
-                : AppLocalizations.of(context)!.freeExportsLeft(0),
-          );
+        if (isDeviceAbuse) {
+          ref.read(deviceLimitReachedProvider.notifier).markReached();
+        }
 
-          // Then present the paywall so they can upgrade
-          Future.delayed(const Duration(milliseconds: 500), () async {
-            if (context.mounted) {
-              final purchased = await PaymentService.presentPaywall(
-                context,
-                source: PaywallSource.exportLimit402,
-                templateId: styleId,
-              );
-              if (purchased) {
-                await refreshTemplatesAfterPurchase(
-                  invalidate: () => ref.invalidate(templatesProvider),
-                  readFuture: () => ref.read(templatesProvider.future),
+        if (!context.mounted) return;
+        final action = await ExportProPromptDialog.show(
+          context,
+          state: isDeviceAbuse
+              ? const ExportPromptState.deviceLimit()
+              : const ExportPromptState.exhausted(),
+          surface: 'template_preview',
+        );
+        if (action != ExportPromptAction.seeProPlans || !context.mounted) {
+          return;
+        }
+
+        final purchased = await ref.read(paywallPresenterProvider)(
+          context,
+          source: PaywallSource.exportLimit402,
+          templateId: styleId,
+        );
+        if (purchased) {
+          ref.read(deviceLimitReachedProvider.notifier).clear();
+          final refreshedTemplates = await refreshTemplatesAfterPurchase(
+            invalidate: () => ref.invalidate(templatesProvider),
+            readFuture: () => ref.read(templatesProvider.future),
+          );
+          final refreshed = refreshedTemplates.isEmpty
+              ? null
+              : refreshedTemplates.firstWhere(
+                  (t) => t.id == styleId,
+                  orElse: () => refreshedTemplates.first,
                 );
-              }
-            }
-          });
+          if (refreshed != null &&
+              refreshed.isSubscribed &&
+              context.mounted &&
+              onPurchased != null) {
+            await onPurchased();
+          }
         }
         return;
       }
