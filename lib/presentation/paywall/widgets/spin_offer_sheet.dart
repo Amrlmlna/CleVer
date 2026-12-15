@@ -212,25 +212,18 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
 
     return PopScope(
       canPop: !_isSpinning,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          if (_wonState != null)
-            const Positioned.fill(child: PaywallConfettiOverlay(show: true)),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: screenHeight * 0.95),
-            child: AnimatedSwitcher(
-              duration: reduceMotion
-                  ? const Duration(milliseconds: 200)
-                  : const Duration(milliseconds: 360),
-              switchInCurve: CleverMotion.easeOut,
-              switchOutCurve: CleverMotion.exitCurve,
-              child: _wonState == null
-                  ? _buildReadySheet(context, l10n)
-                  : _buildWonSheet(context, l10n, _wonState!),
-            ),
-          ),
-        ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: screenHeight * 0.95),
+        child: AnimatedSwitcher(
+          duration: reduceMotion
+              ? const Duration(milliseconds: 200)
+              : const Duration(milliseconds: 360),
+          switchInCurve: CleverMotion.easeOut,
+          switchOutCurve: CleverMotion.exitCurve,
+          child: _wonState == null
+              ? _buildReadySheet(context, l10n)
+              : _buildWonSheet(context, l10n, _wonState!),
+        ),
       ),
     );
   }
@@ -335,6 +328,7 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
   ) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final reduceMotion = CleverMotion.reduceMotion(context);
     final pct = won.displayDiscountPercent;
     final burstHeight = (screenHeight - 490.0).clamp(200.0, 340.0);
 
@@ -384,71 +378,91 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
                     ),
                   ),
                   const SizedBox(height: CleverSpacing.space16),
-                  SizedBox(
-                    height: burstHeight,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        const Positioned.fill(
-                          child: CustomPaint(
-                            painter: _MidnightRadialBurstPainter(),
-                          ),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(
+                      begin: reduceMotion ? 1.0 : 0.0,
+                      end: 1.0,
+                    ),
+                    duration: const Duration(milliseconds: 750),
+                    curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+                    builder: (context, progress, heroChild) {
+                      final heroT = (progress / 0.55).clamp(0.0, 1.0);
+                      return SizedBox(
+                        height: burstHeight,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _MidnightRadialBurstPainter(
+                                  progress: progress,
+                                ),
+                              ),
+                            ),
+                            Opacity(
+                              opacity: heroT,
+                              child: Transform.scale(
+                                scale: 0.86 + 0.14 * heroT,
+                                child: heroChild,
+                              ),
+                            ),
+                          ],
                         ),
-                        Semantics(
-                          label: '- $pct %',
-                          excludeSemantics: true,
-                          child: Container(
-                            key: const Key('spin_won_percent'),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '-',
+                      );
+                    },
+                    child: Semantics(
+                      label: '- $pct %',
+                      excludeSemantics: true,
+                      child: Container(
+                        key: const Key('spin_won_percent'),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '-',
+                              style: GoogleFonts.inter(
+                                fontSize: 84,
+                                height: 98 / 84,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.02 * 84,
+                                color: CleverColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                '$pct',
+                                style: GoogleFonts.inter(
+                                  fontSize: 73,
+                                  height: 85 / 73,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.02 * 73,
+                                  color: CleverColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Transform.rotate(
+                                angle: 22 * math.pi / 180,
+                                child: Text(
+                                  '%',
                                   style: GoogleFonts.inter(
-                                    fontSize: 84,
-                                    height: 98 / 84,
+                                    fontSize: 34,
+                                    height: 40 / 34,
                                     fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.02 * 84,
+                                    letterSpacing: -0.02 * 34,
                                     color: CleverColors.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    '$pct',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 73,
-                                      height: 85 / 73,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.02 * 73,
-                                      color: CleverColors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Transform.rotate(
-                                    angle: 22 * math.pi / 180,
-                                    child: Text(
-                                      '%',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 34,
-                                        height: 40 / 34,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -0.02 * 34,
-                                        color: CleverColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: CleverSpacing.space16),
@@ -538,6 +552,8 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
                 ],
               ),
             ),
+            if (!reduceMotion)
+              const Positioned.fill(child: PaywallConfettiOverlay(show: true)),
           ],
         ),
       ),
@@ -591,51 +607,68 @@ class _WonSheetGlowPainter extends CustomPainter {
 /// Figma `890:2280` + `890:2288..2296`: 12 midnight radial rays fading cleanly
 /// into Vanilla + 4 rotated Midnight 4-point star sparkles.
 class _MidnightRadialBurstPainter extends CustomPainter {
-  const _MidnightRadialBurstPainter();
+  final double progress;
+
+  const _MidnightRadialBurstPainter({this.progress = 1.0});
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final rayRadius = math.max(size.width, size.height) * 0.72;
+    final rayT = (progress / 0.78).clamp(0.0, 1.0);
+    final rayRadius =
+        math.max(size.width, size.height) * 0.72 * (0.35 + 0.65 * rayT);
+    final settleRotation = -16.0 * (1.0 - rayT) * (math.pi / 180);
     const rayCount = 12;
     const halfBeamRad = math.pi / 24;
 
-    final rayPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          CleverColors.textPrimary.withValues(alpha: 0.16),
-          CleverColors.textPrimary.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: rayRadius));
+    if (rayT > 0.01) {
+      final rayPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            CleverColors.textPrimary.withValues(alpha: 0.16 * rayT),
+            CleverColors.textPrimary.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: rayRadius));
 
-    for (var i = 0; i < rayCount; i++) {
-      final angle = (2 * math.pi / rayCount) * i - math.pi / 2;
-      final p1 = Offset(
-        center.dx + rayRadius * math.cos(angle - halfBeamRad),
-        center.dy + rayRadius * math.sin(angle - halfBeamRad),
-      );
-      final p2 = Offset(
-        center.dx + rayRadius * math.cos(angle + halfBeamRad),
-        center.dy + rayRadius * math.sin(angle + halfBeamRad),
-      );
-      final path = Path()
-        ..moveTo(center.dx, center.dy)
-        ..lineTo(p1.dx, p1.dy)
-        ..lineTo(p2.dx, p2.dy)
-        ..close();
-      canvas.drawPath(path, rayPaint);
+      for (var i = 0; i < rayCount; i++) {
+        final angle =
+            (2 * math.pi / rayCount) * i - math.pi / 2 + settleRotation;
+        final p1 = Offset(
+          center.dx + rayRadius * math.cos(angle - halfBeamRad),
+          center.dy + rayRadius * math.sin(angle - halfBeamRad),
+        );
+        final p2 = Offset(
+          center.dx + rayRadius * math.cos(angle + halfBeamRad),
+          center.dy + rayRadius * math.sin(angle + halfBeamRad),
+        );
+        final path = Path()
+          ..moveTo(center.dx, center.dy)
+          ..lineTo(p1.dx, p1.dy)
+          ..lineTo(p2.dx, p2.dy)
+          ..close();
+        canvas.drawPath(path, rayPaint);
+      }
     }
 
     // 4 exact Figma 4-point sparkles in Midnight (#282B4A) framing hero text.
-    final sparklePaint = Paint()..color = CleverColors.textPrimary;
     final sparkles = [
-      (Offset(center.dx - 75, center.dy - 88), 36.0, 21.0), // Star 5
-      (Offset(center.dx - 102, center.dy - 14), 21.0, -4.0), // Star 6
-      (Offset(center.dx + 106, center.dy + 42), 21.0, 10.0), // Star 3
-      (Offset(center.dx + 68, center.dy + 86), 36.0, -13.0), // Star 4
+      (Offset(center.dx - 75, center.dy - 88), 36.0, 21.0, 0.20, 0.90),
+      (Offset(center.dx - 102, center.dy - 14), 21.0, -4.0, 0.32, 1.00),
+      (Offset(center.dx + 106, center.dy + 42), 21.0, 10.0, 0.28, 0.95),
+      (Offset(center.dx + 68, center.dy + 86), 36.0, -13.0, 0.24, 0.92),
     ];
-    for (final (pos, starSize, deg) in sparkles) {
-      _drawFigmaSparkle(canvas, pos, starSize, deg * math.pi / 180, sparklePaint);
+    for (final (pos, starSize, deg, start, end) in sparkles) {
+      final starT = ((progress - start) / (end - start)).clamp(0.0, 1.0);
+      if (starT <= 0.01) continue;
+      final sparklePaint = Paint()
+        ..color = CleverColors.textPrimary.withValues(alpha: starT);
+      _drawFigmaSparkle(
+        canvas,
+        pos,
+        starSize * starT,
+        deg * math.pi / 180,
+        sparklePaint,
+      );
     }
   }
 
@@ -665,5 +698,6 @@ class _MidnightRadialBurstPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MidnightRadialBurstPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MidnightRadialBurstPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
