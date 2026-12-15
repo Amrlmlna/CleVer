@@ -64,7 +64,8 @@ class _FakePaywallGateway implements PaywallGateway {
   _FakePaywallGateway({required this.catalog, required this.nextOutcome});
 
   @override
-  Future<PaywallCatalog> fetchCatalog() async => catalog;
+  Future<PaywallCatalog> fetchCatalog({String? promoOfferingId}) async =>
+      catalog;
 
   @override
   Future<PurchaseOutcome> purchase(

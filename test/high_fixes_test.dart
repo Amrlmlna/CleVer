@@ -46,7 +46,8 @@ class _DelayedSuccessGateway implements PaywallGateway {
   final Completer<PurchaseOutcome> completer = Completer<PurchaseOutcome>();
 
   @override
-  Future<PaywallCatalog> fetchCatalog() async => const PaywallCatalog();
+  Future<PaywallCatalog> fetchCatalog({String? promoOfferingId}) async =>
+      const PaywallCatalog();
 
   @override
   Future<PurchaseOutcome> purchase(

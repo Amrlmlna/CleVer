@@ -498,6 +498,7 @@ void main() {
               context, {
               required source,
               templateId,
+              openSpinImmediately = false,
             }) async {
               paywallCalls++;
               capturedSource = source;
@@ -604,6 +605,7 @@ void main() {
               context, {
               required source,
               templateId,
+              openSpinImmediately = false,
             }) async {
               paywallCalls++;
               return false;
@@ -862,6 +864,7 @@ void main() {
               context, {
               required source,
               templateId,
+              openSpinImmediately = false,
             }) async {
               paywallCalls++;
               capturedSource = source;
@@ -916,6 +919,7 @@ void main() {
               context, {
               required source,
               templateId,
+              openSpinImmediately = false,
             }) async {
               paywallCalls++;
               capturedSource = source;
@@ -947,6 +951,105 @@ void main() {
 
         expect(paywallCalls, 1);
         expect(capturedSource, PaywallSource.postExport);
+      },
+    );
+
+    testWidgets(
+      'HomePage does NOT steal pendingExportPromptProvider while a root route is pushed above it',
+      (tester) async {
+        final rootNavKey = GlobalKey<NavigatorState>();
+        final container = ProviderContainer(
+          overrides: [
+            authStateProvider.overrideWith((_) => Stream.value(null)),
+            completedCVProvider.overrideWith(_FakeCompletedCVNotifier.new),
+            draftRepositoryProvider.overrideWithValue(
+              _InMemoryDraftRepository(),
+            ),
+            paywallPresenterProvider.overrideWithValue((
+              context, {
+              required source,
+              templateId,
+              openSpinImmediately = false,
+            }) async => false),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final router = GoRouter(
+          navigatorKey: rootNavKey,
+          initialLocation: '/home',
+          routes: [
+            StatefulShellRoute.indexedStack(
+              builder: (context, state, shell) => Scaffold(body: shell),
+              branches: [
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/home',
+                      builder: (context, state) => const HomePage(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            GoRoute(
+              path: '/preview',
+              parentNavigatorKey: rootNavKey,
+              builder: (context, state) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.go('/home');
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        container
+                            .read(pendingExportPromptProvider.notifier)
+                            .state = const ExportPromptState.remaining(1);
+                      });
+                    },
+                    child: const Text('finish_export'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              locale: const Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Push root-navigator route above the shell (like TemplatePreviewPage).
+        router.push('/preview');
+        await tester.pumpAndSettle();
+
+        // Even if pendingExportPromptProvider changes while /preview is on top,
+        // HomePage underneath must NOT consume/steal it prematurely.
+        container.read(pendingExportPromptProvider.notifier).state =
+            const ExportPromptState.remaining(1);
+        await tester.pump();
+        expect(find.text('kredit kamu tinggal 1'), findsNothing);
+        expect(
+          container.read(pendingExportPromptProvider),
+          const ExportPromptState.remaining(1),
+        );
+
+        // Returning to /home consumes and displays the dialog visibly.
+        container.read(pendingExportPromptProvider.notifier).state = null;
+        await tester.tap(find.text('finish_export'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.text('kredit kamu tinggal 1'), findsOneWidget);
+        expect(container.read(pendingExportPromptProvider), isNull);
       },
     );
   });
