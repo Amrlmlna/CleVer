@@ -10,6 +10,7 @@ typedef PaywallPresenter =
       BuildContext context, {
       required PaywallSource source,
       String? templateId,
+      bool openSpinImmediately,
     });
 
 /// Injectable paywall presenter so export/prompt flow tests can intercept

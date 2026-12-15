@@ -5,7 +5,7 @@ enum PaywallSource { postExport, templateLocked, wallet, exportLimit402 }
 
 enum ExportPromptKind { remaining, exhausted, deviceLimit }
 
-enum ExportPromptAction { seeProPlans, dismissed }
+enum ExportPromptAction { seeProPlans, openSpin, dismissed }
 
 /// Presentation state for the export quota / Pro conversion prompt modal.
 class ExportPromptState {
@@ -52,21 +52,68 @@ class PaywallCatalog {
   final Package? monthly;
   final Package? weekly;
   final Package? dayPass;
+  final Package? anchorAnnual;
+  final Package? anchorMonthly;
+  final Package? anchorWeekly;
+  final Package? anchorDayPass;
   final String? mainOfferingId;
   final String? downsellOfferingId;
+  final String? activePromoOfferingId;
 
   const PaywallCatalog({
     this.annual,
     this.monthly,
     this.weekly,
     this.dayPass,
+    this.anchorAnnual,
+    this.anchorMonthly,
+    this.anchorWeekly,
+    this.anchorDayPass,
     this.mainOfferingId,
     this.downsellOfferingId,
+    this.activePromoOfferingId,
   });
 
   bool get hasMainPlans => annual != null || monthly != null;
   bool get hasDownsellPlans => weekly != null || dayPass != null;
   bool get isEmpty => !hasMainPlans && !hasDownsellPlans;
+  bool get hasPromo => activePromoOfferingId != null;
+
+  factory PaywallCatalog.withPromo({
+    required PaywallCatalog anchor,
+    required Offering promo,
+  }) {
+    final promoAnnual = _findPackage(promo, _isAnnual);
+    final promoMonthly = _findPackage(promo, _isMonthly);
+    final promoWeekly = _findPackage(promo, _isWeekly);
+    final promoDayPass = _findPackage(promo, _isDayPass);
+
+    return PaywallCatalog(
+      annual: promoAnnual ?? anchor.annual,
+      monthly: promoMonthly ?? anchor.monthly,
+      weekly: promoWeekly ?? anchor.weekly,
+      dayPass: promoDayPass ?? anchor.dayPass,
+      anchorAnnual: anchor.anchorAnnual ?? anchor.annual,
+      anchorMonthly: anchor.anchorMonthly ?? anchor.monthly,
+      anchorWeekly: anchor.anchorWeekly ?? anchor.weekly,
+      anchorDayPass: anchor.anchorDayPass ?? anchor.dayPass,
+      mainOfferingId: promo.identifier,
+      downsellOfferingId: promo.identifier,
+      activePromoOfferingId: promo.identifier,
+    );
+  }
+
+  PaywallCatalog revertToAnchor() {
+    if (!hasPromo) return this;
+    return PaywallCatalog(
+      annual: anchorAnnual ?? annual,
+      monthly: anchorMonthly ?? monthly,
+      weekly: anchorWeekly ?? weekly,
+      dayPass: anchorDayPass ?? dayPass,
+      mainOfferingId: mainOfferingId,
+      downsellOfferingId: downsellOfferingId,
+    );
+  }
 
   factory PaywallCatalog.fromOfferings({
     Offering? mainOffering,
@@ -263,6 +310,22 @@ abstract final class PaywallPriceFormatter {
     final safeAppsPerDay = applicationsPerDay.clamp(10, 100);
     return annual.storeProduct.price / (safeAppsPerDay * 365);
   }
+
+  /// Returns an integer discount percentage only when [anchor] is strictly more
+  /// expensive than [active] (guards Stage-1 IDR parity against showing 0%).
+  static int? discountPercentFor(Package? anchor, Package? active) {
+    if (anchor == null || active == null) return null;
+    final anchorPrice = anchor.storeProduct.price;
+    final activePrice = active.storeProduct.price;
+    if (anchorPrice <= 0 || anchorPrice <= activePrice) return null;
+    return (((anchorPrice - activePrice) / anchorPrice) * 100).round().clamp(
+      1,
+      99,
+    );
+  }
+
+  static bool hasMeaningfulDiscount(Package? anchor, Package? active) =>
+      discountPercentFor(anchor, active) != null;
 
   static bool isPrepaid(Package package) {
     final option = package.storeProduct.defaultOption;

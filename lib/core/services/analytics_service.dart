@@ -146,6 +146,37 @@ class AnalyticsService {
     );
   }
 
+  Future<void> trackSpinOffered({required String surface}) async {
+    await trackEvent('promo_spin_offered', properties: {'surface': surface});
+  }
+
+  Future<void> trackSpinStarted({required String source}) async {
+    await trackEvent('promo_spin_started', properties: {'source': source});
+  }
+
+  Future<void> trackSpinWon({
+    required String offeringId,
+    required int discountPercent,
+    required String source,
+  }) async {
+    await trackEvent(
+      'promo_spin_won',
+      properties: {
+        'offering_id': offeringId,
+        'discount_percent': discountPercent,
+        'source': source,
+      },
+    );
+  }
+
+  Future<void> trackSpinDismissed({required String source}) async {
+    await trackEvent('promo_spin_dismissed', properties: {'source': source});
+  }
+
+  Future<void> trackPromoExpired({required String surface}) async {
+    await trackEvent('promo_expired', properties: {'surface': surface});
+  }
+
   Future<void> trackExportProPromptShown({
     required String state,
     required String surface,

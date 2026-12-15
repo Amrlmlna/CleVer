@@ -10,7 +10,7 @@ import '../models/paywall_models.dart';
 const String kJobHunterEntitlementId = 'job_hunter_pass';
 
 abstract interface class PaywallGateway {
-  Future<PaywallCatalog> fetchCatalog();
+  Future<PaywallCatalog> fetchCatalog({String? promoOfferingId});
 
   Future<PurchaseOutcome> purchase(
     Package package, {
@@ -35,18 +35,31 @@ class RevenueCatPaywallGateway implements PaywallGateway {
        _executePurchase = executePurchase ?? Purchases.purchase;
 
   @override
-  Future<PaywallCatalog> fetchCatalog() async {
+  Future<PaywallCatalog> fetchCatalog({String? promoOfferingId}) async {
     final results = await Future.wait([
       _safePlacement(_mainPlacementId),
       _safePlacement(_downsellPlacementId),
-      _safeCurrentOffering(),
+      _safeOfferings(),
     ]);
 
-    return PaywallCatalog.fromOfferings(
-      mainOffering: results[0],
-      downsellOffering: results[1],
-      fallbackOffering: results[2],
+    final offerings = results[2] as Offerings?;
+    final anchorCatalog = PaywallCatalog.fromOfferings(
+      mainOffering: results[0] as Offering?,
+      downsellOffering: results[1] as Offering?,
+      fallbackOffering: offerings?.current,
     );
+
+    if (promoOfferingId != null && offerings != null) {
+      final promoOffering = offerings.all[promoOfferingId];
+      if (promoOffering != null) {
+        return PaywallCatalog.withPromo(
+          anchor: anchorCatalog,
+          promo: promoOffering,
+        );
+      }
+    }
+
+    return anchorCatalog;
   }
 
   Future<Offering?> _safePlacement(String placementId) async {
@@ -58,10 +71,9 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     }
   }
 
-  Future<Offering?> _safeCurrentOffering() async {
+  Future<Offerings?> _safeOfferings() async {
     try {
-      final offerings = await Purchases.getOfferings();
-      return offerings.current;
+      return await Purchases.getOfferings();
     } catch (e) {
       debugPrint('Offerings fetch failed: $e');
       return null;
@@ -236,6 +248,7 @@ class PaywallUiState {
   final PaywallPlanTier selectedDownsellTier;
   final bool isBusy;
   final bool hasShownDownsell;
+  final bool hasShownSpin;
   final bool isAlreadySubscribed;
   final PaywallSuccessData? successData;
 
@@ -245,6 +258,7 @@ class PaywallUiState {
     required this.selectedDownsellTier,
     this.isBusy = false,
     this.hasShownDownsell = false,
+    this.hasShownSpin = false,
     this.isAlreadySubscribed = false,
     this.successData,
   });
@@ -267,19 +281,22 @@ class PaywallUiState {
       !hasShownDownsell && !isAlreadySubscribed && catalog.hasDownsellPlans;
 
   PaywallUiState copyWith({
+    PaywallCatalog? catalog,
     PaywallPlanTier? selectedMainTier,
     PaywallPlanTier? selectedDownsellTier,
     bool? isBusy,
     bool? hasShownDownsell,
+    bool? hasShownSpin,
     bool? isAlreadySubscribed,
     PaywallSuccessData? successData,
   }) {
     return PaywallUiState(
-      catalog: catalog,
+      catalog: catalog ?? this.catalog,
       selectedMainTier: selectedMainTier ?? this.selectedMainTier,
       selectedDownsellTier: selectedDownsellTier ?? this.selectedDownsellTier,
       isBusy: isBusy ?? this.isBusy,
       hasShownDownsell: hasShownDownsell ?? this.hasShownDownsell,
+      hasShownSpin: hasShownSpin ?? this.hasShownSpin,
       isAlreadySubscribed: isAlreadySubscribed ?? this.isAlreadySubscribed,
       successData: successData ?? this.successData,
     );
@@ -377,6 +394,33 @@ class PaywallController extends ChangeNotifier {
     );
   }
 
+  void markSpinShown() {
+    if (_state.hasShownSpin) return;
+    _state = _state.copyWith(hasShownSpin: true);
+    _safeNotify();
+  }
+
+  Future<bool> applyPromoOffering(String offeringId) async {
+    try {
+      final promoCatalog = await _gateway.fetchCatalog(
+        promoOfferingId: offeringId,
+      );
+      if (_disposed || promoCatalog.isEmpty) return false;
+      _state = _state.copyWith(catalog: promoCatalog);
+      _safeNotify();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void revertToAnchorCatalog() {
+    if (!_state.catalog.hasPromo) return;
+    _state = _state.copyWith(catalog: _state.catalog.revertToAnchor());
+    _safeNotify();
+    _analytics.trackPromoExpired(surface: 'paywall');
+  }
+
   void markDownsellShown() {
     if (_state.hasShownDownsell) return;
     _state = _state.copyWith(hasShownDownsell: true);
@@ -432,6 +476,8 @@ class PaywallController extends ChangeNotifier {
             'tier': tier.name,
             'from_downsell': fromDownsell,
             'source': source.name,
+            if (_state.catalog.activePromoOfferingId != null)
+              'promo_offering_id': _state.catalog.activePromoOfferingId!,
           },
         );
         _state = _state.copyWith(isBusy: false, successData: data);

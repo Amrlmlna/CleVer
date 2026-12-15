@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../router/app_routes.dart';
 import '../services/analytics_service.dart';
@@ -14,6 +15,7 @@ import '../utils/custom_snackbar.dart';
 import '../../presentation/paywall/models/paywall_models.dart';
 import '../../presentation/paywall/pages/paywall_page.dart';
 import '../../presentation/paywall/providers/paywall_controller.dart';
+import '../../presentation/paywall/providers/promo_spin_provider.dart';
 
 class PaymentService {
   static String get _androidApiKey => dotenv.get('REVENUECAT_GOOGLE_KEY');
@@ -63,10 +65,34 @@ class PaymentService {
     BuildContext context, {
     PaywallSource source = PaywallSource.postExport,
     String? templateId,
+    bool openSpinImmediately = false,
   }) async {
     try {
+      ProviderContainer? container;
+      try {
+        container = ProviderScope.containerOf(context, listen: false);
+      } catch (_) {}
+
       await ensureInitialized();
-      final catalog = await RevenueCatPaywallGateway().fetchCatalog();
+
+      String? promoOfferingId;
+      if (container != null) {
+        final existingSpin = container.read(promoSpinProvider).valueOrNull;
+        if (existingSpin != null) {
+          promoOfferingId = existingSpin.isActive ? existingSpin.offeringId : null;
+        } else {
+          try {
+            final fetched = await container
+                .read(promoSpinProvider.future)
+                .timeout(const Duration(seconds: 2));
+            promoOfferingId = fetched.isActive ? fetched.offeringId : null;
+          } catch (_) {}
+        }
+      }
+
+      final catalog = await RevenueCatPaywallGateway().fetchCatalog(
+        promoOfferingId: promoOfferingId,
+      );
 
       if (catalog.isEmpty) {
         _analytics.trackEvent(
@@ -91,7 +117,13 @@ class PaymentService {
         catalog: catalog,
         source: source,
         templateId: templateId,
+        openSpinImmediately: openSpinImmediately,
       );
+
+      final purchased = action != PaywallResultAction.dismissed;
+      if (purchased && container != null) {
+        container.read(promoSpinProvider.notifier).markRedeemedLocally();
+      }
 
       if (action == PaywallResultAction.purchasedOpenWallet &&
           context.mounted &&
@@ -99,7 +131,7 @@ class PaymentService {
         context.push(AppRoutes.transactionHistory);
       }
 
-      return action != PaywallResultAction.dismissed;
+      return purchased;
     } catch (e) {
       _trackFailure('paywall_error', e, source: source);
       if (context.mounted) {

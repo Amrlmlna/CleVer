@@ -12,14 +12,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract final class CleverFeedback {
   static const String prefsKey = 'sound_effects_enabled';
   static const Duration _cooldown = Duration(milliseconds: 80);
+  static const Duration _wheelTickCooldown = Duration(milliseconds: 45);
 
   static const String _pingAsset = 'audio/notification_ping.wav';
   static const String _chimeAsset = 'audio/success_chime.wav';
+  static const String _wheelTickAsset = 'audio/wheel_tick.wav';
 
   static bool _soundEnabled = true;
   static bool get soundEnabled => _soundEnabled;
 
   static DateTime? _lastSoundAt;
+  static DateTime? _lastWheelTickAt;
   static bool _contextConfigured = false;
 
   // ponytail: single app-lifetime AudioPlayer; _cooldown serializes cues.
@@ -74,6 +77,30 @@ abstract final class CleverFeedback {
     _playCue('success_chime', _chimeAsset);
   }
 
+  /// Rapid spin-wheel peg tick with dedicated shorter cooldown so ticks remain
+  /// crisp during fast spin deceleration without blocking other cues.
+  static void wheelTick({bool heavy = false}) {
+    _safeHaptic(
+      heavy ? HapticFeedback.lightImpact : HapticFeedback.selectionClick,
+    );
+    if (!_soundEnabled) return;
+
+    final now = clock();
+    if (_lastWheelTickAt != null &&
+        now.difference(_lastWheelTickAt!) < _wheelTickCooldown) {
+      return;
+    }
+    _lastWheelTickAt = now;
+
+    final override = debugPlaySoundOverride;
+    if (override != null) {
+      override('wheel_tick');
+      return;
+    }
+
+    unawaited(_playNative(_wheelTickAsset, volume: heavy ? 0.55 : 0.35));
+  }
+
   static void _safeHaptic(Future<void> Function() fn) {
     try {
       unawaited(fn().catchError((_) {}));
@@ -98,7 +125,10 @@ abstract final class CleverFeedback {
     unawaited(_playNative(assetPath));
   }
 
-  static Future<void> _playNative(String assetPath) async {
+  static Future<void> _playNative(
+    String assetPath, {
+    double volume = 0.75,
+  }) async {
     try {
       if (!_contextConfigured) {
         final ctx = AudioContextConfig(
@@ -113,7 +143,7 @@ abstract final class CleverFeedback {
         ..setPlayerMode(PlayerMode.lowLatency);
 
       await player.stop();
-      await player.play(AssetSource(assetPath), volume: 0.75);
+      await player.play(AssetSource(assetPath), volume: volume);
     } catch (_) {
       // Widget tests or headless environments without native audio plugins
       // fail silently.
@@ -124,6 +154,7 @@ abstract final class CleverFeedback {
   static void resetForTesting() {
     _soundEnabled = true;
     _lastSoundAt = null;
+    _lastWheelTickAt = null;
     debugPlaySoundOverride = null;
     clock = DateTime.now;
   }
