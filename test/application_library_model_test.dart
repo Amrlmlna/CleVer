@@ -108,6 +108,38 @@ void main() {
     expect(library.forPdf('legacy'), isEmpty);
   });
 
+  testWidgets('empty workspace shows the folder illustration and guidance', (
+    tester,
+  ) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          draftsProvider.overrideWith(() => _Drafts([])),
+          completedCVProvider.overrideWith(() => _Pdfs([])),
+          applicationLibraryProvider.overrideWith(
+            () => _Applications(ApplicationLibrary([], [])),
+          ),
+          authStateProvider.overrideWith((_) => Stream.value(null)),
+        ],
+        child: const MaterialApp(
+          locale: Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DraftsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada folder lamaran'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/empty_drafts_folder.png')),
+      findsOneWidget,
+    );
+    expect(find.text('Tidak ada folder yang cocok'), findsNothing);
+  });
+
   testWidgets(
     'workspace matches legacy exports and keeps ambiguous PDFs in the archive',
     (tester) async {
@@ -276,6 +308,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('12 folder'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'no-such-company');
+      await tester.pumpAndSettle();
+      expect(find.text('Tidak ada folder yang cocok'), findsOneWidget);
+      expect(find.text('Belum ada folder lamaran'), findsNothing);
+      await tester.enterText(find.byType(TextField), '');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       expect(find.text('12 folder'), findsOneWidget);
       expect(find.byKey(fade), findsOneWidget);
       expect(find.textContaining('1 PDF'), findsOneWidget);

@@ -26,7 +26,8 @@ class DraftsEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              'assets/images/home/empty_recent_pdfs.png',
+              'assets/images/empty_drafts_folder.png',
+              excludeFromSemantics: true,
               width: 190,
               fit: BoxFit.contain,
             ),

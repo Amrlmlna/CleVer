@@ -32,6 +32,7 @@ import '../providers/draft_provider.dart';
 import '../providers/draft_sync_provider.dart';
 import '../widgets/application_sheets.dart';
 import '../widgets/draft_folder_pocket.dart';
+import '../widgets/drafts_empty_state.dart';
 import '../widgets/workspace_pdf_row.dart';
 
 class _Folder {
@@ -181,6 +182,11 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
     final draftsState = ref.watch(draftsProvider);
     final pdfState = ref.watch(completedCVProvider);
     final appState = ref.watch(applicationLibraryProvider);
+    final isLoading =
+        folders.isEmpty &&
+        (draftsState.isLoading || pdfState.isLoading || appState.isLoading);
+    final hasError =
+        draftsState.hasError || pdfState.hasError || appState.hasError;
     final result = folders
         .where(
           (folder) => '${folder.title} ${folder.company ?? ''}'
@@ -317,20 +323,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
                                 ],
                               ],
                             ),
-                            if (folders.isEmpty &&
-                                (draftsState.isLoading ||
-                                    pdfState.isLoading ||
-                                    appState.isLoading))
-                              const Center(child: CircularProgressIndicator())
-                            else if (result.isEmpty) ...[
-                              const SizedBox(height: 12),
-                              _WorkspaceCard(
-                                child: Text(l10n.workspaceNoMatch),
-                              ),
-                            ],
-                            if (draftsState.hasError ||
-                                pdfState.hasError ||
-                                appState.hasError)
+                            if (isLoading)
+                              const Center(child: CircularProgressIndicator()),
+                            if (hasError)
                               TextButton(
                                 onPressed: _refresh,
                                 child: Text(l10n.workspaceStatusUnavailable),
@@ -339,20 +334,34 @@ class _DraftsPageState extends ConsumerState<DraftsPage>
                         ),
                       ),
                     ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                      sliver: SliverGrid.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          mainAxisExtent: tileHeight,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
+                    if (result.isEmpty && !isLoading && !hasError)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: DraftsEmptyState(
+                          title: folders.isEmpty
+                              ? l10n.workspaceEmptyTitle
+                              : l10n.workspaceNoMatch,
+                          subtitle: folders.isEmpty
+                              ? l10n.workspaceEmptySubtitle
+                              : l10n.workspaceNoMatchHint,
                         ),
-                        itemCount: result.length,
-                        itemBuilder: (context, index) =>
-                            _folderTile(context, result[index]),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                        sliver: SliverGrid.builder(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                mainAxisExtent: tileHeight,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                              ),
+                          itemCount: result.length,
+                          itemBuilder: (context, index) =>
+                              _folderTile(context, result[index]),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
