@@ -1,6 +1,6 @@
 // Run directly with Dart. No Firebase, Flutter engine or network required.
-import '../lib/core/services/auth_analytics.dart';
-import '../lib/presentation/profile/providers/cv_import_status.dart';
+import 'package:clever/core/services/auth_analytics.dart';
+import 'package:clever/presentation/profile/providers/cv_import_status.dart';
 
 void check(bool condition, String message) {
   if (!condition) throw StateError(message);

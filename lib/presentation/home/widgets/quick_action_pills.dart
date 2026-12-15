@@ -63,6 +63,7 @@ class QuickActionPills extends ConsumerWidget {
                     CVImportHandler.showImportDialog(
                       context: context,
                       ref: ref,
+                      surface: 'home',
                       onImportSuccess: (UserProfile importedProfile) async {
                         await ref
                             .read(masterProfileProvider.notifier)

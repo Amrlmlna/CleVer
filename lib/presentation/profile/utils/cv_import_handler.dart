@@ -17,6 +17,7 @@ class CVImportHandler {
     required BuildContext context,
     required WidgetRef ref,
     required Function(UserProfile) onImportSuccess,
+    String surface = 'career_bank',
   }) {
     final l10n = AppLocalizations.of(context)!;
     if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
@@ -25,9 +26,15 @@ class CVImportHandler {
       context,
       title: l10n.importCVTitle,
       subtitle: l10n.importCVMessage,
-      onPickImage: (source) =>
-          importFromImage(context, ref, source, onImportSuccess),
-      onPickFile: () => importFromPDF(context, ref, onImportSuccess),
+      onPickImage: (source) => importFromImage(
+        context,
+        ref,
+        source,
+        onImportSuccess,
+        surface: surface,
+      ),
+      onPickFile: () =>
+          importFromPDF(context, ref, onImportSuccess, surface: surface),
     );
   }
 

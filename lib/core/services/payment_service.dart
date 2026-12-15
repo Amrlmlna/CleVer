@@ -141,7 +141,12 @@ class PaymentService {
 
       return purchased;
     } catch (e) {
-      _trackFailure('paywall_error', e, source: source);
+      _trackFailure(
+        'paywall_error',
+        e,
+        source: source,
+        attribution: attribution,
+      );
       if (context.mounted) {
         CustomSnackBar.showError(
           context,
@@ -197,10 +202,12 @@ class PaymentService {
     String event,
     Object error, {
     PaywallSource? source,
+    Map<String, Object>? attribution,
   }) {
     _analytics.trackEvent(
       event,
       properties: {
+        ...?attribution,
         'reason': error is PlatformException
             ? PurchasesErrorHelper.getErrorCode(error).name
             : 'unexpected',
