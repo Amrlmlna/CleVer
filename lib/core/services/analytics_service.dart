@@ -10,31 +10,45 @@ class AnalyticsService {
     return _instance;
   }
 
-  AnalyticsService._internal();
+  AnalyticsService._internal() : _capture = _sendToPostHog;
+
+  static Future<void> _sendToPostHog(
+    String name,
+    Map<String, Object> fields,
+  ) async {
+    await Posthog().capture(eventName: name, properties: fields);
+  }
+
+  /// Isolated capture sink for tests. Leaves the app singleton untouched.
+  AnalyticsService.forTesting(this._capture);
+
+  /// Bind immutable journey IDs to a route, without global mutable state.
+  AnalyticsService.scoped(AnalyticsService parent, Map<String, Object> fields)
+    : _capture = ((event, properties) =>
+          parent.trackEvent(event, properties: {...fields, ...properties}));
+
+  final Future<void> Function(String, Map<String, Object>) _capture;
 
   Future<void> trackEvent(
     String eventName, {
     Map<String, Object>? properties,
   }) async {
     try {
-      await Posthog().capture(eventName: eventName, properties: properties);
+      // Dashboard filters depend on these keys and their types. Caller
+      // properties must never override the runtime reporting context.
+      await _capture(eventName, {
+        ...?properties,
+        'analytics_schema': 2,
+        'analytics_environment': kReleaseMode ? 'production' : 'development',
+        'app_platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+      });
     } catch (_) {
       debugPrint('Analytics capture failed for $eventName');
     }
   }
 
   void trackGrowth(String eventName, [Map<String, Object>? properties]) {
-    unawaited(
-      trackEvent(
-        'growth_$eventName',
-        properties: {
-          ...?properties,
-          'analytics_schema': 2,
-          'analytics_environment': kReleaseMode ? 'production' : 'development',
-          'app_platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
-        },
-      ),
-    );
+    unawaited(trackEvent('growth_$eventName', properties: properties));
   }
 
   Future<void> identifyUser(
@@ -246,14 +260,6 @@ class AnalyticsService {
       'homepage_tutorial_viewed',
       properties: {'tip_target': target},
     );
-  }
-
-  Future<void> trackDraftDeleted() async {
-    await trackEvent('draft_deleted');
-  }
-
-  Future<void> trackFolderDeleted(int count) async {
-    await trackEvent('folder_deleted', properties: {'draft_count': count});
   }
 
   // MARK: - Create CV Flow
