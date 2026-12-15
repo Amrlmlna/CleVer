@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -30,6 +31,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   bool _saving = false;
+  String _entryMethod = 'unknown';
   late final PageController _pageController = PageController(
     initialPage: widget.initialPage,
   );
@@ -66,6 +68,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final notifier = ref.read(onboardingFormProvider.notifier);
 
     notifier.populateFromImport(profile);
+    _entryMethod = 'import';
     AnalyticsService().trackGrowth('onboarding_method_used', {
       'method': 'import',
     });
@@ -80,6 +83,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _handleManualEntry() {
+    _entryMethod = 'manual';
+    AnalyticsService().trackGrowth('onboarding_method_selected', {
+      'method': 'manual',
+    });
     AnalyticsService().trackGrowth('onboarding_method_used', {
       'method': 'manual',
     });
@@ -89,6 +96,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Future<void> _finishOnboarding() async {
     if (_saving) return;
     _saving = true;
+    final fields = <String, Object>{
+      'save_attempt_id': const Uuid().v4(),
+      'method': _entryMethod,
+    };
+    AnalyticsService().trackGrowth('onboarding_save_started', fields);
     final authCaptureNotifier = ref.read(
       onboardingAuthCaptureProvider.notifier,
     );
@@ -100,14 +112,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               authCaptureNotifier.state = true;
             },
           );
-      AnalyticsService().trackGrowth('onboarding_completed');
+      AnalyticsService().trackGrowth('onboarding_completed', fields);
 
       if (mounted) {
         context.go(AppRoutes.home);
       }
     } catch (e) {
       _saving = false;
-      AnalyticsService().trackGrowth('onboarding_save_failed');
+      AnalyticsService().trackGrowth('onboarding_save_failed', fields);
       authCaptureNotifier.state = false;
       if (mounted) {
         CustomSnackBar.showError(context, e.toString());

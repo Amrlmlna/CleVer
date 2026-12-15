@@ -3,6 +3,7 @@ import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -102,6 +103,9 @@ class CleverMethodChoiceStep extends ConsumerWidget {
   }
 
   void _openScanSheet(BuildContext context, WidgetRef ref) {
+    AnalyticsService().trackGrowth('onboarding_method_selected', {
+      'method': 'import',
+    });
     final l10n = AppLocalizations.of(context)!;
 
     showCleverMediaSheet(
@@ -113,9 +117,14 @@ class CleverMethodChoiceStep extends ConsumerWidget {
         ref,
         source,
         onImportSuccess,
+        surface: 'onboarding',
       ),
-      onPickFile: () =>
-          CVImportHandler.importFromPDF(context, ref, onImportSuccess),
+      onPickFile: () => CVImportHandler.importFromPDF(
+        context,
+        ref,
+        onImportSuccess,
+        surface: 'onboarding',
+      ),
     );
   }
 }
