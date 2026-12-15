@@ -65,6 +65,7 @@ class PaymentService {
     BuildContext context, {
     PaywallSource source = PaywallSource.postExport,
     String? templateId,
+    Map<String, Object>? attribution,
     bool openSpinImmediately = false,
   }) async {
     try {
@@ -79,7 +80,9 @@ class PaymentService {
       if (container != null) {
         final existingSpin = container.read(promoSpinProvider).valueOrNull;
         if (existingSpin != null) {
-          promoOfferingId = existingSpin.isActive ? existingSpin.offeringId : null;
+          promoOfferingId = existingSpin.isActive
+              ? existingSpin.offeringId
+              : null;
         } else {
           try {
             final fetched = await container
@@ -98,6 +101,7 @@ class PaymentService {
         _analytics.trackEvent(
           'paywall_error',
           properties: {
+            ...?attribution,
             'reason': 'no_packages_available',
             'source': source.name,
           },
@@ -114,6 +118,10 @@ class PaymentService {
       if (!context.mounted) return false;
       final action = await PaywallPage.show(
         context,
+        analytics: AnalyticsService.scoped(_analytics, {
+          ...?attribution,
+          'open_spin_immediately': openSpinImmediately,
+        }),
         catalog: catalog,
         source: source,
         templateId: templateId,

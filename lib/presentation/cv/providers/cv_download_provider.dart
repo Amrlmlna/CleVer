@@ -199,6 +199,17 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           exportEvent('export_blocked', {'reason': 'navigation_ended'});
           return;
         }
+        final remaining = result.remainingFreeExports;
+        if (remaining != null && !result.fromCache) {
+          final quota = {
+            'attempt_id': exportAttemptId,
+            'remaining_count': remaining,
+            'monetization_version': 2,
+          };
+          analytics.trackEvent('free_quota_consumed', properties: quota);
+          if (remaining == 0)
+            analytics.trackEvent('free_quota_exhausted', properties: quota);
+        }
         final path = await _processResult(
           context,
           result,
@@ -225,6 +236,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           context,
           e,
           styleId,
+          attemptId: exportAttemptId,
           onPurchased: accessPath == 'paid_after_paywall'
               ? null
               : () => runExport('paid_after_paywall'),
@@ -267,8 +279,10 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         await runExport('free');
       }
     } else {
+      final attribution = ExportProPromptDialog.attribution(exportAttemptId);
       final action = await ExportProPromptDialog.show(
         context,
+        attribution: attribution,
         state: isDeviceBlocked
             ? const ExportPromptState.deviceLimit()
             : const ExportPromptState.exhausted(),
@@ -291,6 +305,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
             ? PaywallSource.exportLimit402
             : PaywallSource.templateLocked,
         templateId: styleId,
+        attribution: attribution,
         openSpinImmediately: action == ExportPromptAction.openSpin,
       );
       if (purchased) {
@@ -399,6 +414,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
     BuildContext context,
     dynamic e,
     String styleId, {
+    required String attemptId,
     Future<void> Function()? onPurchased,
   }) async {
     // Detect paywall-triggering errors from the backend (402 responses)
@@ -418,8 +434,10 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         }
 
         if (!context.mounted) return;
+        final attribution = ExportProPromptDialog.attribution(attemptId);
         final action = await ExportProPromptDialog.show(
           context,
+          attribution: attribution,
           state: isDeviceAbuse
               ? const ExportPromptState.deviceLimit()
               : const ExportPromptState.exhausted(),
@@ -435,6 +453,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           context,
           source: PaywallSource.exportLimit402,
           templateId: styleId,
+          attribution: attribution,
           openSpinImmediately: action == ExportPromptAction.openSpin,
         );
         if (purchased) {

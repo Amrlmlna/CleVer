@@ -11,16 +11,17 @@ enum ExportPromptAction { seeProPlans, openSpin, dismissed }
 class ExportPromptState {
   final ExportPromptKind kind;
   final int? remainingCount;
+  final String? attemptId;
 
-  const ExportPromptState.remaining(int count)
+  const ExportPromptState.remaining(int count, {this.attemptId})
     : kind = ExportPromptKind.remaining,
       remainingCount = count;
 
-  const ExportPromptState.exhausted()
+  const ExportPromptState.exhausted({this.attemptId})
     : kind = ExportPromptKind.exhausted,
       remainingCount = null;
 
-  const ExportPromptState.deviceLimit()
+  const ExportPromptState.deviceLimit({this.attemptId})
     : kind = ExportPromptKind.deviceLimit,
       remainingCount = null;
 

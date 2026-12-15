@@ -10,6 +10,7 @@ typedef PaywallPresenter =
       BuildContext context, {
       required PaywallSource source,
       String? templateId,
+      Map<String, Object>? attribution,
       bool openSpinImmediately,
     });
 

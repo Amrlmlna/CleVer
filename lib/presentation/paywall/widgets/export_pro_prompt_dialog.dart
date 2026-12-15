@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
@@ -51,22 +52,60 @@ class ExportProPromptDialog extends StatelessWidget {
         ExportPromptKind.deviceLimit => 'device_limit',
       };
 
+  static Map<String, Object> attribution(String? attemptId) => {
+    'prompt_id': const Uuid().v4(),
+    'monetization_version': 2,
+    if (attemptId != null) 'attempt_id': attemptId,
+  };
+
   static Future<ExportPromptAction> show(
     BuildContext context, {
     required ExportPromptState state,
     required String surface,
+    Map<String, Object>? attribution,
     Widget? passSlot,
     AnalyticsService? analytics,
   }) async {
-    final tracker = analytics ?? AnalyticsService();
     final stateName = analyticsStateName(state);
-    unawaited(
-      tracker.trackExportProPromptShown(
-        state: stateName,
-        surface: surface,
-        remainingCount: state.remainingCount,
-      ),
+    final fields =
+        attribution ?? ExportProPromptDialog.attribution(state.attemptId);
+    fields['prompt_state'] = stateName;
+    fields['prompt_surface'] = surface;
+    final tracker = AnalyticsService.scoped(
+      analytics ?? AnalyticsService(),
+      fields,
     );
+    var shown = false;
+    Widget render(PromoSpinState? spin) {
+      final cta = spin?.canSpin == true
+          ? 'open_spin'
+          : spin?.isActive == true
+          ? 'claim_promo'
+          : 'see_plans';
+      fields['cta_type'] = cta;
+      fields['spin_state'] = spin?.eligibility.name ?? 'unknown';
+      if (!shown) {
+        shown = true;
+        unawaited(
+          tracker.trackExportProPromptShown(
+            state: stateName,
+            surface: surface,
+            remainingCount: state.remainingCount,
+          ),
+        );
+        if (state.kind == ExportPromptKind.deviceLimit) {
+          tracker.trackEvent(
+            'device_limit_reached',
+            properties: {'surface': surface},
+          );
+        }
+      }
+      return ExportProPromptDialog(
+        state: state,
+        passSlot: passSlot,
+        promoSpin: spin,
+      );
+    }
 
     final hasProviderScope =
         context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
@@ -81,12 +120,10 @@ class ExportProPromptDialog extends StatelessWidget {
       transitionDuration: CleverMotion.sheet,
       pageBuilder: (_, _, _) => (passSlot == null && hasProviderScope)
           ? Consumer(
-              builder: (_, ref, _) => ExportProPromptDialog(
-                state: state,
-                promoSpin: ref.watch(promoSpinProvider).valueOrNull,
-              ),
+              builder: (_, ref, _) =>
+                  render(ref.watch(promoSpinProvider).valueOrNull),
             )
-          : ExportProPromptDialog(state: state, passSlot: passSlot),
+          : render(null),
       transitionBuilder: (dialogContext, animation, _, child) {
         final isReverse = animation.status == AnimationStatus.reverse;
         final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.easeOut;
@@ -149,9 +186,12 @@ class ExportProPromptDialog extends StatelessWidget {
     };
 
     final effectivePromo = promoSpin;
-    final bool isPromoActive = passSlot == null && (effectivePromo?.isActive ?? false);
+    final bool isPromoActive =
+        passSlot == null && (effectivePromo?.isActive ?? false);
     final bool isSpinReady =
-        passSlot == null && !isPromoActive && (effectivePromo?.canSpin ?? false);
+        passSlot == null &&
+        !isPromoActive &&
+        (effectivePromo?.canSpin ?? false);
 
     final Widget? resolvedPassSlot =
         passSlot ??
@@ -409,8 +449,10 @@ Future<bool> consumePendingExportPrompt(
       presentPaywall ?? ref.read<PaywallPresenter>(paywallPresenterProvider);
   ref.read(pendingExportPromptProvider.notifier).state = null;
 
+  final attribution = ExportProPromptDialog.attribution(prompt.attemptId);
   final action = await ExportProPromptDialog.show(
     context,
+    attribution: attribution,
     state: prompt,
     surface: surface,
     analytics: analytics,
@@ -422,6 +464,7 @@ Future<bool> consumePendingExportPrompt(
     final purchased = await presenter(
       context,
       source: PaywallSource.postExport,
+      attribution: attribution,
       openSpinImmediately: action == ExportPromptAction.openSpin,
     );
     if (purchased && context.mounted) {
@@ -474,7 +517,9 @@ class _ActivePromoPassSlot extends StatelessWidget {
                 expiresAt: spin.expiresAt!,
                 clockOffset: spin.clockOffset,
                 spaced: true,
-                separatorColor: CleverColors.textPrimary.withValues(alpha: 0.60),
+                separatorColor: CleverColors.textPrimary.withValues(
+                  alpha: 0.60,
+                ),
                 style: GoogleFonts.inter(
                   fontSize: 48,
                   fontWeight: FontWeight.w600,

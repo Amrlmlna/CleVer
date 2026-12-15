@@ -163,8 +163,10 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         (template.deviceLimitReached || ref.read(deviceLimitReachedProvider));
     if (isDeviceBlocked || template.isLocked) {
       if (!mounted) return;
+      final attribution = ExportProPromptDialog.attribution(attemptId);
       final promptAction = await ExportProPromptDialog.show(
         context,
+        attribution: attribution,
         state: isDeviceBlocked
             ? const ExportPromptState.deviceLimit()
             : const ExportPromptState.exhausted(),
@@ -173,9 +175,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
       if ((promptAction != ExportPromptAction.seeProPlans &&
               promptAction != ExportPromptAction.openSpin) ||
           !mounted) {
-        blocked(
-          isDeviceBlocked ? 'device_limit_reached' : 'template_locked',
-        );
+        blocked(isDeviceBlocked ? 'device_limit_reached' : 'template_locked');
         return;
       }
 
@@ -196,6 +196,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             ? PaywallSource.exportLimit402
             : PaywallSource.templateLocked,
         templateId: template.id,
+        attribution: attribution,
         openSpinImmediately: promptAction == ExportPromptAction.openSpin,
       );
       if (!purchased || !mounted) {
@@ -257,8 +258,11 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                   (template.maxFreeGenerations - (template.currentUsage + 1))
                       .clamp(0, template.maxFreeGenerations);
               nextPrompt = remainingAfter > 0
-                  ? ExportPromptState.remaining(remainingAfter)
-                  : const ExportPromptState.exhausted();
+                  ? ExportPromptState.remaining(
+                      remainingAfter,
+                      attemptId: attemptId,
+                    )
+                  : ExportPromptState.exhausted(attemptId: attemptId);
             }
 
             final prefs = await SharedPreferences.getInstance();

@@ -45,39 +45,20 @@ class _FakeAnalyticsService implements AnalyticsService {
   final List<(String event, Map<String, Object?> props)> recorded = [];
 
   @override
-  Future<void> trackExportProPromptShown({
-    required String state,
-    required String surface,
-    int? remainingCount,
+  Future<void> trackEvent(
+    String eventName, {
+    Map<String, Object>? properties,
   }) async {
-    recorded.add((
-      'export_pro_prompt_shown',
-      {'state': state, 'surface': surface, 'remaining_count': remainingCount},
-    ));
-  }
-
-  @override
-  Future<void> trackExportProPromptCtaTapped({
-    required String state,
-    required String surface,
-    int? remainingCount,
-  }) async {
-    recorded.add((
-      'export_pro_prompt_cta_tapped',
-      {'state': state, 'surface': surface, 'remaining_count': remainingCount},
-    ));
-  }
-
-  @override
-  Future<void> trackExportProPromptDismissed({
-    required String state,
-    required String surface,
-    int? remainingCount,
-  }) async {
-    recorded.add((
-      'export_pro_prompt_dismissed',
-      {'state': state, 'surface': surface, 'remaining_count': remainingCount},
-    ));
+    if (eventName.startsWith('export_pro_prompt_')) {
+      recorded.add((
+        eventName,
+        {
+          'state': properties?['state'],
+          'surface': properties?['surface'],
+          'remaining_count': properties?['remaining_count'],
+        },
+      ));
+    }
   }
 
   @override
@@ -250,29 +231,35 @@ void main() {
       expect(cached.fromCache, isTrue);
     });
 
-    test('RemoteCVDataSource.downloadPDF parses fromCache flag from backend response', () async {
-      dotenv.testLoad(fileInput: 'BASE_URL=https://api.test/api');
-      final client = MockClient((request) async {
-        if (request.url.path.endsWith('/generate')) {
-          return http.Response(
-            '{"pdfUrl":"https://cdn.test/cv.pdf","remotePath":"pdfs/u/cv.pdf","fromCache":true}',
+    test(
+      'RemoteCVDataSource.downloadPDF parses fromCache flag from backend response',
+      () async {
+        dotenv.testLoad(fileInput: 'BASE_URL=https://api.test/api');
+        final client = MockClient((request) async {
+          if (request.url.path.endsWith('/generate')) {
+            return http.Response(
+              '{"pdfUrl":"https://cdn.test/cv.pdf","remotePath":"pdfs/u/cv.pdf","fromCache":true}',
+              200,
+            );
+          }
+          return http.Response.bytes(
+            Uint8List.fromList('%PDF-1.4\n'.codeUnits),
             200,
           );
-        }
-        return http.Response.bytes(Uint8List.fromList('%PDF-1.4\n'.codeUnits), 200);
-      });
+        });
 
-      final result = await http.runWithClient(
-        () => RemoteCVDataSource(httpClient: client).downloadPDF(
-          cvDataJson: const {'summary': 'test'},
-          templateId: 'ats',
-        ),
-        () => client,
-      );
+        final result = await http.runWithClient(
+          () => RemoteCVDataSource(httpClient: client).downloadPDF(
+            cvDataJson: const {'summary': 'test'},
+            templateId: 'ats',
+          ),
+          () => client,
+        );
 
-      expect(result.fromCache, isTrue);
-      expect(result.remotePath, 'pdfs/u/cv.pdf');
-    });
+        expect(result.fromCache, isTrue);
+        expect(result.remotePath, 'pdfs/u/cv.pdf');
+      },
+    );
   });
 
   group('ExportProPromptDialog UI & interactions', () {
@@ -286,9 +273,9 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, widget) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            disableAnimations: disableAnimations,
-          ),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
           child: widget!,
         ),
         home: Scaffold(body: child),
@@ -414,10 +401,10 @@ void main() {
         await tester.tap(find.byKey(const Key('export_pro_prompt_cta')));
         await tester.pumpAndSettle();
         expect(lastAction, ExportPromptAction.seeProPlans);
-        expect(
-          analytics.recorded.map((e) => e.$1),
-          ['export_pro_prompt_shown', 'export_pro_prompt_cta_tapped'],
-        );
+        expect(analytics.recorded.map((e) => e.$1), [
+          'export_pro_prompt_shown',
+          'export_pro_prompt_cta_tapped',
+        ]);
 
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
@@ -432,7 +419,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(lastAction, ExportPromptAction.dismissed);
         expect(
-          analytics.recorded.where((e) => e.$1 == 'export_pro_prompt_dismissed'),
+          analytics.recorded.where(
+            (e) => e.$1 == 'export_pro_prompt_dismissed',
+          ),
           hasLength(2),
         );
       },
@@ -498,6 +487,7 @@ void main() {
               context, {
               required source,
               templateId,
+              attribution,
               openSpinImmediately = false,
             }) async {
               paywallCalls++;
@@ -514,7 +504,9 @@ void main() {
         container
             .read(cvCreationProvider.notifier)
             .startNewCV(const JobInput(jobTitle: 'Backend Engineer'));
-        container.read(cvCreationProvider.notifier).setUserProfile(_testProfile);
+        container
+            .read(cvCreationProvider.notifier)
+            .setUserProfile(_testProfile);
 
         late BuildContext rootContext;
         late BuildContext childContext;
@@ -605,6 +597,7 @@ void main() {
               context, {
               required source,
               templateId,
+              attribution,
               openSpinImmediately = false,
             }) async {
               paywallCalls++;
@@ -619,7 +612,9 @@ void main() {
         container
             .read(cvCreationProvider.notifier)
             .startNewCV(const JobInput(jobTitle: 'Backend Engineer'));
-        container.read(cvCreationProvider.notifier).setUserProfile(_testProfile);
+        container
+            .read(cvCreationProvider.notifier)
+            .setUserProfile(_testProfile);
 
         late BuildContext pageContext;
         await tester.pumpWidget(
@@ -688,7 +683,9 @@ void main() {
         container
             .read(cvCreationProvider.notifier)
             .startNewCV(const JobInput(jobTitle: 'Backend Engineer'));
-        container.read(cvCreationProvider.notifier).setUserProfile(_testProfile);
+        container
+            .read(cvCreationProvider.notifier)
+            .setUserProfile(_testProfile);
 
         late BuildContext pageContext;
         await tester.pumpWidget(
@@ -864,6 +861,7 @@ void main() {
               context, {
               required source,
               templateId,
+              attribution,
               openSpinImmediately = false,
             }) async {
               paywallCalls++;
@@ -878,10 +876,7 @@ void main() {
             const ExportPromptState.remaining(1);
 
         await tester.pumpWidget(
-          _buildRouterApp(
-            container: container,
-            home: const HomePage(),
-          ),
+          _buildRouterApp(container: container, home: const HomePage()),
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
@@ -919,6 +914,7 @@ void main() {
               context, {
               required source,
               templateId,
+              attribution,
               openSpinImmediately = false,
             }) async {
               paywallCalls++;
@@ -965,12 +961,15 @@ void main() {
             draftRepositoryProvider.overrideWithValue(
               _InMemoryDraftRepository(),
             ),
-            paywallPresenterProvider.overrideWithValue((
-              context, {
-              required source,
-              templateId,
-              openSpinImmediately = false,
-            }) async => false),
+            paywallPresenterProvider.overrideWithValue(
+              (
+                context, {
+                required source,
+                templateId,
+                attribution,
+                openSpinImmediately = false,
+              }) async => false,
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -1003,7 +1002,9 @@ void main() {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         container
                             .read(pendingExportPromptProvider.notifier)
-                            .state = const ExportPromptState.remaining(1);
+                            .state = const ExportPromptState.remaining(
+                          1,
+                        );
                       });
                     },
                     child: const Text('finish_export'),
