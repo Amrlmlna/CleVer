@@ -109,7 +109,21 @@ class AdService {
       'eligible': bypass == null,
     });
 
+    var rewardRecorded = false;
+    String? resolution;
+    bool decide(bool allowed) {
+      analytics.trackGrowth('ad_decision', {
+        ...properties,
+        'allowed': allowed,
+        'reward_seen': rewardRecorded,
+        'reason': resolution ?? 'unknown',
+        'elapsed_ms': watch.elapsedMilliseconds,
+      });
+      return allowed;
+    }
+
     void resolve(String outcome, {int? errorCode}) {
+      resolution = outcome;
       analytics.trackGrowth('ad_opportunity_resolved', {
         ...properties,
         'outcome': outcome,
@@ -120,11 +134,11 @@ class AdService {
 
     if (bypass != null) {
       resolve(bypass);
-      return true;
+      return decide(true);
     }
     if (!_initialized) {
       resolve('sdk_unavailable');
-      return true;
+      return decide(true);
     }
 
     while (_rewardedInterstitialAd == null &&
@@ -135,11 +149,11 @@ class AdService {
     }
     if (!context.mounted) {
       resolve('export_abandoned');
-      return false;
+      return decide(false);
     }
     if (_isShowing) {
       resolve('already_showing');
-      return false;
+      return decide(false);
     }
     final ad = _rewardedInterstitialAd;
     if (ad == null) {
@@ -153,13 +167,12 @@ class AdService {
         errorCode: code,
       );
       _loadRewardedInterstitialAd();
-      return true;
+      return decide(true);
     }
 
     _rewardedInterstitialAd = null;
     _isShowing = true;
     final finished = Completer<bool>();
-    var rewardRecorded = false;
     var dismissed = false;
     Timer? graceTimer;
 
@@ -167,7 +180,7 @@ class AdService {
       graceTimer?.cancel();
       graceTimer = null;
       if (!finished.isCompleted) {
-        finished.complete(allowed);
+        finished.complete(decide(allowed));
       }
     }
 
