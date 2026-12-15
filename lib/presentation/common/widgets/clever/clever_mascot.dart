@@ -40,7 +40,7 @@ class CleverMascot extends StatelessWidget {
 
   Size get _boxSize => switch (variant) {
     CleverMascotVariant.getStarted => const Size(518, 632),
-    CleverMascotVariant.signUp => const Size(458, 685),
+    CleverMascotVariant.signUp => const Size(485, 685),
     CleverMascotVariant.signIn => const Size(485, 685),
     CleverMascotVariant.authLoading => const Size(485, 767),
     CleverMascotVariant.welcomeStep7 => const Size(485, 736),
@@ -50,19 +50,19 @@ class CleverMascot extends StatelessWidget {
   /// SVG was exported in screen space, so body layers shift by this amount.
   double get _bodyShift => switch (variant) {
     CleverMascotVariant.signUp => -(-56.0),
-    CleverMascotVariant.signIn => -(-58.0),
+    CleverMascotVariant.signIn => -(-56.0),
     CleverMascotVariant.authLoading => -(-56.0),
     CleverMascotVariant.welcomeStep7 => -(-67.0),
     CleverMascotVariant.getStarted => 0,
   };
 
   // Face offsets measured from the Figma staging nodes (MascotBody-local):
-  // signUp 628:914, signIn 568:2819; authLoading anchored on the eyes of
-  // group 568:3108 scaled to the shared 160×108 face Lottie.
+  // signUp & signIn are horizontally centered inside the 485px scallop box
+  // ((485 - _faceWidth) / 2) so auth screens stay dead-center on any phone.
   Offset get _faceOffset => switch (variant) {
     CleverMascotVariant.getStarted => const Offset(224.9, 90.9),
-    CleverMascotVariant.signUp => const Offset(154.4, 85.0),
-    CleverMascotVariant.signIn => const Offset(188, 97),
+    CleverMascotVariant.signUp => const Offset(138.8, 85.0),
+    CleverMascotVariant.signIn => const Offset(162.5, 97),
     CleverMascotVariant.authLoading => const Offset(168.7, 278.9),
     CleverMascotVariant.welcomeStep7 => const Offset(146, 134),
   };
@@ -168,9 +168,9 @@ class CleverMascot extends StatelessWidget {
 
     return [
       layer(
-        0,
+        -56,
         157,
-        419,
+        485,
         629,
         const BoxDecoration(color: CleverColors.surfaceInverse),
       ),
@@ -187,9 +187,9 @@ class CleverMascot extends StatelessWidget {
         ),
       ),
       layer(
-        -19,
+        -56,
         25,
-        431,
+        485,
         751,
         BoxDecoration(
           gradient: LinearGradient(

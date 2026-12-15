@@ -135,10 +135,10 @@ class _CleverLoginPageState extends ConsumerState<CleverLoginPage> {
           return Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              const Positioned(
-                left: -58,
+              Positioned(
+                left: (constraints.maxWidth - 485) / 2,
                 top: 111,
-                child: CleverMascot(variant: CleverMascotVariant.signIn),
+                child: const CleverMascot(variant: CleverMascotVariant.signIn),
               ),
               Positioned(
                 left: 0,

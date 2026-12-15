@@ -27,6 +27,14 @@ class CleverApplicationSlider extends StatelessWidget {
     'assets/images/jaguar.png',
   ];
 
+  // Visual height & baseline compensation per PNG artwork (jaguar.png is
+  // tightly cropped landscape with zero transparent padding, unlike the emojis).
+  static const _stopLayout = [
+    (height: 36.0, bottomPadding: 0.0),
+    (height: 36.0, bottomPadding: 3.0),
+    (height: 24.0, bottomPadding: 5.5),
+  ];
+
   List<int> get _stops => [min, mid, max];
 
   @override
@@ -100,15 +108,38 @@ class SliderTrack extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  for (var i = 0; i < icons.length; i++)
-                    Align(
-                      alignment: Alignment(i * 0.8 - 0.8, -0.72),
-                      child: Image.asset(
-                        icons[i],
-                        height: 40,
-                        fit: BoxFit.contain,
-                      ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 2,
+                    height: 40,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (var i = 0; i < icons.length; i++)
+                          Align(
+                            alignment: Alignment(
+                              i - 1.0,
+                              1.0,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: CleverApplicationSlider
+                                    ._stopLayout[i]
+                                    .bottomPadding,
+                              ),
+                              child: Image.asset(
+                                icons[i],
+                                height: CleverApplicationSlider
+                                    ._stopLayout[i]
+                                    .height,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),

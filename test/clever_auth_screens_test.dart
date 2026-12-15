@@ -3,12 +3,14 @@ import 'package:clever/domain/entities/app_user.dart';
 import 'package:clever/domain/entities/user_profile.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/auth/pages/clever_auth_loading_page.dart';
+import 'package:clever/presentation/auth/pages/clever_login_page.dart';
 import 'package:clever/presentation/profile/providers/master_profile_provider.dart';
 import 'package:clever/presentation/auth/pages/clever_signup_page.dart';
 import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_mascot.dart';
 import 'package:clever/presentation/onboarding/pages/clever_get_started_page.dart';
 import 'package:clever/presentation/onboarding/pages/clever_welcome_questionnaire_page.dart';
+import 'package:clever/presentation/onboarding/widgets/clever_welcome/clever_application_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,4 +157,61 @@ void main() {
     // onboarding routes away).
     expect(find.byType(CleverWelcomeQuestionnairePage), findsNothing);
   });
+
+  testWidgets('login and signup center mascot Lottie face on 360px viewport', (
+    tester,
+  ) async {
+    const viewport = Size(360, 800);
+    tester.view.physicalSize = viewport;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final page in const <Widget>[CleverLoginPage(), CleverSignupPage()]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: page,
+          ),
+        ),
+      );
+      await tester.pump();
+      final faceRect = tester.getRect(find.byType(LottieBuilder));
+      expect(faceRect.center.dx, closeTo(viewport.width / 2, 1.0));
+    }
+  });
+
+  testWidgets(
+    'CleverApplicationSlider balances jaguar height and aligns 3 stop icons',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 320,
+              child: CleverApplicationSlider(value: 50, onChanged: (_) {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final imageFinder = find.descendant(
+        of: find.byType(CleverApplicationSlider),
+        matching: find.byType(Image),
+      );
+      expect(imageFinder, findsNWidgets(3));
+
+      final rects = [
+        for (var i = 0; i < 3; i++) tester.getRect(imageFinder.at(i)),
+      ];
+      final sliderRect = tester.getRect(find.byType(SliderTrack));
+      expect(rects[0].left, lessThan(rects[1].left));
+      expect(rects[1].right, lessThan(rects[2].left));
+      expect(rects[1].center.dx, closeTo(sliderRect.center.dx, 1.0));
+      expect(rects[2].height, lessThanOrEqualTo(25.0));
+    },
+  );
 }

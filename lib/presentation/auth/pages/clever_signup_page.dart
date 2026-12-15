@@ -130,10 +130,10 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
           return Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              const Positioned(
-                left: -56,
+              Positioned(
+                left: (constraints.maxWidth - 485) / 2,
                 top: 108,
-                child: CleverMascot(variant: CleverMascotVariant.signUp),
+                child: const CleverMascot(variant: CleverMascotVariant.signUp),
               ),
               Positioned(
                 left: 0,
