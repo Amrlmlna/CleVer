@@ -101,7 +101,7 @@ void main() {
   });
 
   group('High #1: CleverApplicationSlider icon alignment', () {
-    testWidgets('all 3 stop icons align cleanly at -0.8, 0.0, +0.8', (
+    testWidgets('stop icons align at the left edge, center, and right edge', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -124,10 +124,7 @@ void main() {
           .map((a) => (a.alignment as Alignment).x)
           .toList();
 
-      expect(aligns, hasLength(3));
-      expect(aligns[0], closeTo(-0.8, 0.001));
-      expect(aligns[1], closeTo(0.0, 0.001));
-      expect(aligns[2], closeTo(0.8, 0.001));
+      expect(aligns, [-1.0, 0.0, 1.0]);
     });
   });
 
