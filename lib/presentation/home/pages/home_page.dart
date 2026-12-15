@@ -56,9 +56,22 @@ class _HomePageState extends ConsumerState<HomePage>
   bool _isCheckingPrompts = false;
   bool _showFirstPdfFeedback = false;
 
+  bool _canShowPromptsOnHome() {
+    if (!mounted) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return false;
+    // HomePage lives inside a StatefulShellBranch whose ModalRoute stays
+    // current even when full-screen routes are pushed onto _rootNavigatorKey.
+    final rootNav = Navigator.maybeOf(context, rootNavigator: true);
+    if (rootNav != null && rootNav.canPop()) return false;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _checkAndShowSequentialPrompts() async {
-    if (_isCheckingPrompts || !mounted) return;
-    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (_isCheckingPrompts || !_canShowPromptsOnHome()) return;
     _isCheckingPrompts = true;
 
     try {
@@ -107,8 +120,8 @@ class _HomePageState extends ConsumerState<HomePage>
         _showFirstPdfFeedback &&
         feedback != null &&
         feedback.accountId == ref.watch(authStateProvider).value?.uid;
-    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
-    if (isCurrentRoute &&
+    final canShowPrompts = _canShowPromptsOnHome();
+    if (canShowPrompts &&
         ref.read(pendingExportPromptProvider) != null &&
         !_isCheckingPrompts) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -116,17 +129,13 @@ class _HomePageState extends ConsumerState<HomePage>
       });
     }
     ref.listen(pendingExportPromptProvider, (previous, next) {
-      if (next != null && mounted) {
-        if (ModalRoute.of(context)?.isCurrent ?? false) {
-          _checkAndShowSequentialPrompts();
-        }
+      if (next != null && _canShowPromptsOnHome()) {
+        _checkAndShowSequentialPrompts();
       }
     });
     ref.listen(reviewCheckProvider, (previous, next) {
-      if (next > 0 && mounted) {
-        if (ModalRoute.of(context)?.isCurrent ?? false) {
-          _checkAndShowSequentialPrompts();
-        }
+      if (next > 0 && _canShowPromptsOnHome()) {
+        _checkAndShowSequentialPrompts();
       }
     });
 

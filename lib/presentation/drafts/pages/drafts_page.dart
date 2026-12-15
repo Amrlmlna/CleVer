@@ -479,6 +479,8 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
   Future<void> _checkPendingExportPrompt() async {
     if (_isCheckingExportPrompt || !mounted) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     if (ref.read(pendingExportPromptProvider) == null) return;
     _isCheckingExportPrompt = true;
     try {

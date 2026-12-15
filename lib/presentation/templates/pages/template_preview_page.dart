@@ -170,7 +170,9 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             : const ExportPromptState.exhausted(),
         surface: 'template_preview',
       );
-      if (promptAction != ExportPromptAction.seeProPlans || !mounted) {
+      if ((promptAction != ExportPromptAction.seeProPlans &&
+              promptAction != ExportPromptAction.openSpin) ||
+          !mounted) {
         blocked(
           isDeviceBlocked ? 'device_limit_reached' : 'template_locked',
         );
@@ -194,6 +196,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             ? PaywallSource.exportLimit402
             : PaywallSource.templateLocked,
         templateId: template.id,
+        openSpinImmediately: promptAction == ExportPromptAction.openSpin,
       );
       if (!purchased || !mounted) {
         blocked(
@@ -248,27 +251,34 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                         ?.any((t) => t.isSubscribed) ??
                     false);
 
+            ExportPromptState? nextPrompt;
             if (!latestIsSubscribed && !fromCache) {
               final remainingAfter =
                   (template.maxFreeGenerations - (template.currentUsage + 1))
                       .clamp(0, template.maxFreeGenerations);
-              container.read(pendingExportPromptProvider.notifier).state =
-                  remainingAfter > 0
-                      ? ExportPromptState.remaining(remainingAfter)
-                      : const ExportPromptState.exhausted();
+              nextPrompt = remainingAfter > 0
+                  ? ExportPromptState.remaining(remainingAfter)
+                  : const ExportPromptState.exhausted();
             }
 
             final prefs = await SharedPreferences.getInstance();
             await prefs.setBool('has_generated_at_least_one_cv', true);
 
-            if (mounted) {
-              context.go(
+            final returnPath =
                 container.read(cvCreationProvider).exportReturnPath ??
-                    AppRoutes.home,
-              );
+                AppRoutes.home;
+            if (mounted) {
+              context.go(returnPath);
             }
 
+            // Defer queuing until after context.go(returnPath) settles so
+            // HomePage inside StatefulShellRoute cannot present & get torn down
+            // by GoRouter clearing root-navigator routes.
             WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (nextPrompt != null) {
+                container.read(pendingExportPromptProvider.notifier).state =
+                    nextPrompt;
+              }
               container.read(reviewCheckProvider.notifier).state++;
             });
           },
