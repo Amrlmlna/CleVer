@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../models/promo_spin_models.dart';
 
@@ -20,6 +21,11 @@ class PromoSpinRepository {
        _headersProvider = headersProvider ?? ApiConfig.getAuthHeaders;
 
   Future<PromoSpinState> fetchStatus() async {
+    final analytics = AnalyticsService();
+    void resolved(String status) => analytics.trackEvent(
+      'monetization_eligibility_resolved',
+      properties: {'spin_state': status, 'monetization_version': 2},
+    );
     try {
       final headers = await _headersProvider();
       final response = await _client
@@ -29,11 +35,15 @@ class PromoSpinRepository {
           )
           .timeout(const Duration(seconds: 8));
       if (response.statusCode != 200) {
+        resolved('unavailable');
         return const PromoSpinState.ineligible();
       }
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-      return PromoSpinState.fromJson(body);
+      final spin = PromoSpinState.fromJson(body);
+      resolved(spin.eligibility.name);
+      return spin;
     } catch (e) {
+      resolved('unavailable');
       debugPrint('[PromoSpin] fetchStatus failed open: $e');
       return const PromoSpinState.ineligible();
     }
@@ -42,10 +52,7 @@ class PromoSpinRepository {
   Future<PromoSpinState> executeSpin() async {
     final headers = await _headersProvider();
     final response = await _client
-        .post(
-          Uri.parse('${ApiConfig.baseUrl}/promo/spin'),
-          headers: headers,
-        )
+        .post(Uri.parse('${ApiConfig.baseUrl}/promo/spin'), headers: headers)
         .timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
@@ -90,7 +97,9 @@ class PromoSpinNotifier extends AsyncNotifier<PromoSpinState> {
       state = const AsyncData(PromoSpinState.ineligible());
       return;
     }
-    state = AsyncData(await ref.read(promoSpinRepositoryProvider).fetchStatus());
+    state = AsyncData(
+      await ref.read(promoSpinRepositoryProvider).fetchStatus(),
+    );
   }
 
   Future<PromoSpinState> spin() async {
@@ -101,7 +110,8 @@ class PromoSpinNotifier extends AsyncNotifier<PromoSpinState> {
 
   void markRedeemedLocally() {
     final current = state.valueOrNull;
-    if (current == null || current.eligibility == PromoSpinEligibility.ineligible) {
+    if (current == null ||
+        current.eligibility == PromoSpinEligibility.ineligible) {
       return;
     }
     state = AsyncData(current.markRedeemed());

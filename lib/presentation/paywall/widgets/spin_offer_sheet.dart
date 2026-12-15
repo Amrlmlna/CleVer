@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
@@ -36,7 +37,11 @@ class SpinOfferSheet extends ConsumerStatefulWidget {
     required String source,
     AnalyticsService? analytics,
   }) {
-    final tracker = analytics ?? AnalyticsService();
+    final tracker = AnalyticsService.scoped(analytics ?? AnalyticsService(), {
+      'spin_session_id': const Uuid().v4(),
+      'source': source,
+      'monetization_version': 2,
+    });
     unawaited(tracker.trackSpinOffered(surface: source));
     return showModalBottomSheet<PromoSpinState>(
       context: context,
@@ -65,6 +70,8 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
   double _animStartAngle = 0;
   double _animEndAngle = 0;
 
+  bool _closedExplicitly = false;
+  String? _attemptId;
   bool _isSpinning = false;
   PromoSpinState? _wonState;
 
@@ -91,6 +98,16 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
 
   @override
   void dispose() {
+    if (!_closedExplicitly && _wonState == null) {
+      _analytics.trackEvent(
+        'promo_spin_dismissed',
+        properties: {
+          'source': widget.source,
+          'reason': _isSpinning ? 'during_spin' : 'route_closed',
+          if (_attemptId != null) 'spin_attempt_id': _attemptId!,
+        },
+      );
+    }
     _wheelController.dispose();
     _pointerKickController.dispose();
     super.dispose();
@@ -118,7 +135,11 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
     final reduceMotion = CleverMotion.reduceMotion(context);
 
     setState(() => _isSpinning = true);
-    unawaited(_analytics.trackSpinStarted(source: widget.source));
+    final id = _attemptId = const Uuid().v4();
+    final attempt = AnalyticsService.scoped(_analytics, {
+      'spin_attempt_id': id,
+    });
+    unawaited(attempt.trackSpinStarted(source: widget.source));
     CleverFeedback.tap();
 
     final spinFuture = ref.read(promoSpinProvider.notifier).spin();
@@ -145,7 +166,10 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
     PromoSpinState serverState;
     try {
       serverState = await spinFuture;
-    } catch (_) {
+    } catch (error) {
+      attempt.trackEvent('promo_spin_failed', properties: {
+        'reason': error is TimeoutException ? 'timeout' : 'request_failed',
+      });
       if (!mounted) return;
       setState(() => _isSpinning = false);
       CustomSnackBar.showError(context, l10n.paywallErrorGeneric);
@@ -153,7 +177,12 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
     }
 
     if (!mounted) return;
+    attempt.trackEvent('promo_spin_resolved', properties: serverState.analyticsFields);
     if (!serverState.isActive || serverState.offeringId == null) {
+      attempt.trackEvent('promo_spin_failed', properties: {
+        'reason': serverState.eligibility.name,
+      });
+      _closedExplicitly = true;
       Navigator.of(context).pop(null);
       return;
     }
@@ -180,7 +209,10 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
     if (!mounted) return;
     CleverFeedback.celebrate();
     unawaited(
-      _analytics.trackSpinWon(
+      AnalyticsService.scoped(
+        attempt,
+        serverState.analyticsFields,
+      ).trackSpinWon(
         offeringId: serverState.offeringId!,
         discountPercent: serverState.displayDiscountPercent,
         source: widget.source,
@@ -195,7 +227,11 @@ class _SpinOfferSheetState extends ConsumerState<SpinOfferSheet>
   void _dismissBeforeSpin() {
     if (_isSpinning) return;
     CleverFeedback.selection();
-    unawaited(_analytics.trackSpinDismissed(source: widget.source));
+    _closedExplicitly = true;
+    _analytics.trackEvent(
+      'promo_spin_dismissed',
+      properties: {'source': widget.source, 'reason': 'close_button'},
+    );
     Navigator.of(context).pop(null);
   }
 
