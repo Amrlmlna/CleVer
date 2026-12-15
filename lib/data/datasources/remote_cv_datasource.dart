@@ -57,7 +57,8 @@ class RemoteCVDataSource {
       'masterProfile': masterProfileJson,
       'jobInput': jobInputJson,
       if (locale != null) 'locale': locale,
-      if (tailoringOptionsJson != null) 'tailoringOptions': tailoringOptionsJson,
+      if (tailoringOptionsJson != null)
+        'tailoringOptions': tailoringOptionsJson,
     });
 
     if (onStage == null) {
@@ -279,6 +280,10 @@ class RemoteCVDataSource {
           pdfUrl: pdfUrl,
           remotePath: remotePath,
           fromCache: fromCache,
+          remainingFreeExports: switch (data['remainingFreeExports']) {
+            int count => count,
+            _ => null,
+          },
         );
       } else {
         throw http.ClientException(
