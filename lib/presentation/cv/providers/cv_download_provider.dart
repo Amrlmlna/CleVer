@@ -274,7 +274,9 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
             : const ExportPromptState.exhausted(),
         surface: 'template_preview',
       );
-      if (action != ExportPromptAction.seeProPlans || !context.mounted) {
+      if ((action != ExportPromptAction.seeProPlans &&
+              action != ExportPromptAction.openSpin) ||
+          !context.mounted) {
         exportEvent('export_blocked', {
           'reason': isDeviceBlocked
               ? 'device_limit_reached'
@@ -289,6 +291,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
             ? PaywallSource.exportLimit402
             : PaywallSource.templateLocked,
         templateId: styleId,
+        openSpinImmediately: action == ExportPromptAction.openSpin,
       );
       if (purchased) {
         ref.read(deviceLimitReachedProvider.notifier).clear();
@@ -422,7 +425,9 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
               : const ExportPromptState.exhausted(),
           surface: 'template_preview',
         );
-        if (action != ExportPromptAction.seeProPlans || !context.mounted) {
+        if ((action != ExportPromptAction.seeProPlans &&
+                action != ExportPromptAction.openSpin) ||
+            !context.mounted) {
           return;
         }
 
@@ -430,6 +435,7 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
           context,
           source: PaywallSource.exportLimit402,
           templateId: styleId,
+          openSpinImmediately: action == ExportPromptAction.openSpin,
         );
         if (purchased) {
           ref.read(deviceLimitReachedProvider.notifier).clear();

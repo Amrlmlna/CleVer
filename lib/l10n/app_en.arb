@@ -1495,5 +1495,48 @@
   "exportPromptCta": "see Pro plans",
   "deviceQuotaExhaustedSubLabel": "device quota reached",
   "cleverConsentPrefix": "i have read and understood — ",
-  "cleverConsentLink": "read more"
+  "cleverConsentLink": "read more",
+  "paywallPreSpinBannerTitle": "spin to unlock a special discount",
+  "paywallPreSpinBannerCta": "try now",
+  "paywallDiscountPill": "save {percent}%",
+  "@paywallDiscountPill": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallNormalPriceSuffix": "regularly {price}",
+  "@paywallNormalPriceSuffix": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "spinReadyHeadline": "spin now to unlock your discount.",
+  "spinReadySubtitle": "valid for 24 hours across all available Pro plans.",
+  "spinReadyCta": "spin now",
+  "spinWonTitle": "congrats! your discount is active.",
+  "spinWonHeadline": "enjoy every Pro plan at your special price!",
+  "spinWonExpiresIn": "expires in",
+  "spinWonClaimCta": "claim discount",
+  "spinWonSeeLater": "see later (expires in 24h)",
+  "exportPromptPromoPrefix": "Discount ",
+  "exportPromptPromoSlotActive": "{percent}% off",
+  "@exportPromptPromoSlotActive": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPromptSpinPrefix": "up to ",
+  "exportPromptPromoSlotSpinReady": "up to 62% off",
+  "exportPromptCtaClaimPromo": "claim Pro discount",
+  "exportPromptCtaSpin": "spin to unlock discount",
+  "profilePromoCountdownPill": "offer · ",
+  "profilePromoSpinReadyPill": "1× discount spin",
+  "profilePromoCtaClaim": "claim Pro discount",
+  "profilePromoCtaSpin": "spin & unlock Pro discount"
 }

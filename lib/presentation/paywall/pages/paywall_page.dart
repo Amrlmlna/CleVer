@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
@@ -18,10 +21,13 @@ import '../../templates/providers/template_provider.dart';
 import '../../wallet/providers/transaction_provider.dart';
 import '../models/paywall_models.dart';
 import '../providers/paywall_controller.dart';
+import '../providers/promo_spin_provider.dart';
 import '../widgets/downsell_sheet.dart';
 import '../widgets/pass_activated_sheet.dart';
 import '../widgets/paywall_pending_sheet.dart';
 import '../widgets/paywall_visuals.dart';
+import '../widgets/spin_offer_sheet.dart';
+import '../widgets/spin_wheel_painter.dart';
 
 /// Main v2.0 Paywall screen matching Figma `01 · Main Paywall (Tahunan)` (`814:1639`)
 /// and `02 · Main Paywall (Bulanan)` (`818:1818`).
@@ -31,6 +37,7 @@ class PaywallPage extends ConsumerStatefulWidget {
   final String? templateId;
   final PaywallGateway? gateway;
   final AnalyticsService? analytics;
+  final bool openSpinImmediately;
 
   const PaywallPage({
     super.key,
@@ -39,6 +46,7 @@ class PaywallPage extends ConsumerStatefulWidget {
     this.templateId,
     this.gateway,
     this.analytics,
+    this.openSpinImmediately = false,
   });
 
   static Future<PaywallResultAction> show(
@@ -48,6 +56,7 @@ class PaywallPage extends ConsumerStatefulWidget {
     String? templateId,
     PaywallGateway? gateway,
     AnalyticsService? analytics,
+    bool openSpinImmediately = false,
   }) async {
     final result = await Navigator.of(context, rootNavigator: true).push<
       PaywallResultAction
@@ -62,6 +71,7 @@ class PaywallPage extends ConsumerStatefulWidget {
           templateId: templateId,
           gateway: gateway,
           analytics: analytics,
+          openSpinImmediately: openSpinImmediately,
         ),
         transitionsBuilder: (context, animation, _, child) {
           final isReverse = animation.status == AnimationStatus.reverse;
@@ -98,6 +108,7 @@ class PaywallPage extends ConsumerStatefulWidget {
 class _PaywallPageState extends ConsumerState<PaywallPage> {
   late final PaywallController _controller;
   bool _allowImmediatePop = false;
+  Timer? _promoExpiryTimer;
 
   @override
   void initState() {
@@ -118,15 +129,37 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       isAlreadySubscribed: isSubscribed,
     );
 
-    if (!widget.catalog.hasMainPlans && widget.catalog.hasDownsellPlans) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openDownsellSheet();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _schedulePromoExpiryTimer();
+      if (!widget.catalog.hasMainPlans && widget.catalog.hasDownsellPlans) {
+        _openDownsellSheet();
+        return;
+      }
+      if (widget.openSpinImmediately) {
+        final promoSpin = ref.read(promoSpinProvider).valueOrNull;
+        if (promoSpin?.canSpin == true && !_controller.state.catalog.hasPromo) {
+          _controller.markSpinShown();
+          _openSpinSheet(closeOnDismiss: false);
+        }
+      }
+    });
+  }
+
+  void _schedulePromoExpiryTimer() {
+    _promoExpiryTimer?.cancel();
+    final spin = ref.read(promoSpinProvider).valueOrNull;
+    if (spin == null || !spin.isActive) return;
+    _promoExpiryTimer = Timer(spin.remainingDuration, () {
+      if (!mounted) return;
+      ref.read(promoSpinProvider.notifier).markExpiredLocally();
+      _controller.revertToAnchorCatalog();
+    });
   }
 
   @override
   void dispose() {
+    _promoExpiryTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -137,8 +170,35 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     Navigator.of(context).pop(action);
   }
 
+  Future<void> _openSpinSheet({required bool closeOnDismiss}) async {
+    final won = await SpinOfferSheet.show(
+      context,
+      source: widget.source.name,
+      analytics: widget.analytics,
+    );
+    if (!mounted) return;
+    if (won != null && won.isActive && won.offeringId != null) {
+      await _controller.applyPromoOffering(won.offeringId!);
+      _schedulePromoExpiryTimer();
+      return;
+    }
+    if (closeOnDismiss) {
+      _controller.recordDismissed(afterDownsell: false);
+      _finish(PaywallResultAction.dismissed);
+    }
+  }
+
   Future<void> _handleExitAttempt() async {
     if (_controller.state.isBusy) return;
+
+    final promoSpin = ref.read(promoSpinProvider).valueOrNull;
+    if (promoSpin?.canSpin == true &&
+        !_controller.state.hasShownSpin &&
+        !_controller.state.catalog.hasPromo) {
+      _controller.markSpinShown();
+      await _openSpinSheet(closeOnDismiss: true);
+      return;
+    }
 
     if (!_controller.state.canShowDownsell) {
       _controller.recordDismissed(
@@ -238,6 +298,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     final appsPerDay = ref.watch(
       cleverWelcomeProvider.select((s) => s.applicationsPerDay),
     );
+    final promoSpin = ref.watch(promoSpinProvider).valueOrNull;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return PopScope(
@@ -323,6 +384,22 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
           final displayPrice = PaywallPriceFormatter.normalizeDisplayPrice(
             activePkg.storeProduct.priceString,
           );
+          final anchorPkg = isAnnual
+              ? state.catalog.anchorAnnual
+              : state.catalog.anchorMonthly;
+          final discountPercent = PaywallPriceFormatter.discountPercentFor(
+            anchorPkg,
+            activePkg,
+          );
+          final annualDiscountPercent = PaywallPriceFormatter.discountPercentFor(
+            state.catalog.anchorAnnual,
+            annualPkg,
+          );
+          final anchorDisplayPrice = discountPercent != null && anchorPkg != null
+              ? PaywallPriceFormatter.normalizeDisplayPrice(
+                  anchorPkg.storeProduct.priceString,
+                )
+              : null;
 
           final String metaBottomLine;
           final Color metaBottomColor;
@@ -436,14 +513,36 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                                   label: l10n.paywallFeatureAdFree,
                                 ),
                                 const Spacer(),
-                                const SizedBox(height: CleverSpacing.space24),
+                                if (promoSpin?.canSpin == true &&
+                                    !state.catalog.hasPromo) ...[
+                                  const SizedBox(height: CleverSpacing.space16),
+                                  _PreSpinBannerCard(
+                                    title: l10n.paywallPreSpinBannerTitle,
+                                    ctaLabel: l10n.paywallPreSpinBannerCta,
+                                    onTap: state.isBusy
+                                        ? null
+                                        : () {
+                                            _controller.markSpinShown();
+                                            _openSpinSheet(
+                                              closeOnDismiss: false,
+                                            );
+                                          },
+                                  ),
+                                ],
+                                const SizedBox(height: 20),
                                 if (hasToggle) ...[
                                   _BillingTogglePill(
                                     label: l10n.paywallAnnualToggleLabel,
-                                    savingsLabel: savingsPercent != null &&
-                                            savingsPercent > 0
-                                        ? l10n.paywallSavePercent(savingsPercent)
-                                        : null,
+                                    savingsLabel: annualDiscountPercent != null
+                                        ? l10n.paywallDiscountPill(
+                                            annualDiscountPercent,
+                                          )
+                                        : (savingsPercent != null &&
+                                                  savingsPercent > 0
+                                              ? l10n.paywallSavePercent(
+                                                  savingsPercent,
+                                                )
+                                              : null),
                                     value: isAnnual,
                                     onChanged: _controller.setAnnual,
                                   ),
@@ -455,6 +554,22 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      if (anchorDisplayPrice != null) ...[
+                                        Text(
+                                          anchorDisplayPrice,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 14,
+                                            height: 18 / 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: CleverColors.textSecondary,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                            decorationColor:
+                                                CleverColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                      ],
                                       CleverLotterySwitcher(
                                         direction: spinDirection,
                                         travel: 34,
@@ -811,6 +926,174 @@ class _FooterLink extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PreSpinBannerCard extends StatelessWidget {
+  final String title;
+  final String ctaLabel;
+  final VoidCallback? onTap;
+
+  const _PreSpinBannerCard({
+    required this.title,
+    required this.ctaLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TapFeedback.scale(
+      child: GestureDetector(
+        key: const Key('paywall_prespin_banner'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 154,
+          decoration: BoxDecoration(
+            color: CleverColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(CleverRadius.card),
+            border: Border.all(
+              color: CleverColors.surfaceField,
+              width: 1,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(CleverRadius.card - 1),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: CustomPaint(painter: _SpinInviteGlowPainter()),
+                ),
+                Positioned(
+                  left: 17,
+                  top: 17,
+                  right: 17,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: 320,
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        style: GoogleFonts.inter(
+                          fontSize: 36,
+                          height: 0.84,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.05 * 36,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: -55,
+                  top: 33,
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: 1.2,
+                      sigmaY: 1.2,
+                      tileMode: ui.TileMode.decal,
+                    ),
+                    child: const SpinWheelWidget(
+                      size: 212,
+                      showPointer: true,
+                      showCenterHub: true,
+                      hubText: 'Pro',
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 17,
+                  bottom: 12,
+                  child: Container(
+                    height: 47,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: PaywallPalette.ctaEspresso,
+                      borderRadius: BorderRadius.circular(17),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          ctaLabel,
+                          maxLines: 1,
+                          style: GoogleFonts.inter(
+                            fontSize: 13.5,
+                            height: 20 / 13.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.01 * 13.5,
+                            color: CleverColors.surfaceOnDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpinInviteGlowPainter extends CustomPainter {
+  const _SpinInviteGlowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    _drawEllipse(
+      canvas,
+      center: Offset(w * (266 / 354), -22),
+      rx: 175,
+      ry: 126.5,
+      colors: [
+        PaywallPalette.skyCore.withValues(alpha: 0.78),
+        PaywallPalette.skyFade.withValues(alpha: 0),
+      ],
+    );
+    _drawEllipse(
+      canvas,
+      center: Offset(w * (23 / 354), h + 24),
+      rx: 176.5,
+      ry: 101,
+      colors: [
+        PaywallPalette.warmGold.withValues(alpha: 0.68),
+        PaywallPalette.warmGold.withValues(alpha: 0),
+      ],
+    );
+  }
+
+  void _drawEllipse(
+    Canvas canvas, {
+    required Offset center,
+    required double rx,
+    required double ry,
+    required List<Color> colors,
+  }) {
+    if (rx <= 0 || ry <= 0) return;
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(rx, ry);
+    canvas.drawCircle(
+      Offset.zero,
+      1,
+      Paint()
+        ..shader = RadialGradient(
+          colors: colors,
+          stops: const [0.0, 1.0],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpinInviteGlowPainter oldDelegate) => false;
 }
 
 class _FooterDot extends StatelessWidget {

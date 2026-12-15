@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,11 @@ import '../../../core/theme/clever/clever_typography.dart';
 import '../../home/providers/paywall_provider.dart';
 import '../../templates/providers/template_provider.dart';
 import '../models/paywall_models.dart';
+import '../models/promo_spin_models.dart';
+import '../providers/promo_spin_provider.dart';
 import 'paywall_visuals.dart';
+import 'promo_countdown_text.dart';
+import 'spin_wheel_painter.dart';
 
 /// Layered Pro pass conversion modal (`Export / Pro Prompt`, Figma `876:1692`).
 ///
@@ -28,10 +33,15 @@ class ExportProPromptDialog extends StatelessWidget {
   /// (e.g. countdowns, discount chips, or timely promo details).
   final Widget? passSlot;
 
+  /// Optional promo spin state injected by [show] or tests without requiring a
+  /// [ProviderScope] around standalone dialog widget tests.
+  final PromoSpinState? promoSpin;
+
   const ExportProPromptDialog({
     super.key,
     required this.state,
     this.passSlot,
+    this.promoSpin,
   });
 
   static String analyticsStateName(ExportPromptState state) =>
@@ -58,6 +68,10 @@ class ExportProPromptDialog extends StatelessWidget {
       ),
     );
 
+    final hasProviderScope =
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+        null;
+
     final result = await showGeneralDialog<ExportPromptAction>(
       context: context,
       useRootNavigator: true,
@@ -65,10 +79,14 @@ class ExportProPromptDialog extends StatelessWidget {
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: CleverColors.scrim,
       transitionDuration: CleverMotion.sheet,
-      pageBuilder: (_, _, _) => ExportProPromptDialog(
-        state: state,
-        passSlot: passSlot,
-      ),
+      pageBuilder: (_, _, _) => (passSlot == null && hasProviderScope)
+          ? Consumer(
+              builder: (_, ref, _) => ExportProPromptDialog(
+                state: state,
+                promoSpin: ref.watch(promoSpinProvider).valueOrNull,
+              ),
+            )
+          : ExportProPromptDialog(state: state, passSlot: passSlot),
       transitionBuilder: (dialogContext, animation, _, child) {
         final isReverse = animation.status == AnimationStatus.reverse;
         final curve = isReverse ? CleverMotion.exitCurve : CleverMotion.easeOut;
@@ -87,7 +105,8 @@ class ExportProPromptDialog extends StatelessWidget {
     );
 
     final action = result ?? ExportPromptAction.dismissed;
-    if (action == ExportPromptAction.seeProPlans) {
+    if (action == ExportPromptAction.seeProPlans ||
+        action == ExportPromptAction.openSpin) {
       unawaited(
         tracker.trackExportProPromptCtaTapped(
           state: stateName,
@@ -128,6 +147,29 @@ class ExportProPromptDialog extends StatelessWidget {
         l10n.exportPromptDeviceBody,
       ),
     };
+
+    final effectivePromo = promoSpin;
+    final bool isPromoActive = passSlot == null && (effectivePromo?.isActive ?? false);
+    final bool isSpinReady =
+        passSlot == null && !isPromoActive && (effectivePromo?.canSpin ?? false);
+
+    final Widget? resolvedPassSlot =
+        passSlot ??
+        (isPromoActive
+            ? _ActivePromoPassSlot(spin: effectivePromo!, l10n: l10n)
+            : isSpinReady
+            ? _SpinReadyPassSlot(l10n: l10n)
+            : null);
+
+    final String ctaLabel = isPromoActive
+        ? l10n.exportPromptCtaClaimPromo
+        : isSpinReady
+        ? l10n.exportPromptCtaSpin
+        : l10n.exportPromptCta;
+
+    final ExportPromptAction ctaAction = isSpinReady
+        ? ExportPromptAction.openSpin
+        : ExportPromptAction.seeProPlans;
 
     return SafeArea(
       child: Center(
@@ -191,11 +233,11 @@ class ExportProPromptDialog extends StatelessWidget {
                                   painter: _ProPassGlowPainter(),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.fromLTRB(
+                                  padding: EdgeInsets.fromLTRB(
                                     CleverSpacing.space24,
                                     20,
                                     CleverSpacing.space24,
-                                    36,
+                                    isSpinReady ? 0 : 36,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -242,11 +284,13 @@ class ExportProPromptDialog extends StatelessWidget {
                                           ),
                                         ],
                                       ),
-                                      if (passSlot != null) ...[
-                                        const SizedBox(
-                                          height: CleverSpacing.space16,
+                                      if (resolvedPassSlot != null) ...[
+                                        SizedBox(
+                                          height: isSpinReady
+                                              ? 7
+                                              : CleverSpacing.space16,
                                         ),
-                                        Expanded(child: passSlot!),
+                                        Expanded(child: resolvedPassSlot),
                                       ],
                                     ],
                                   ),
@@ -289,13 +333,11 @@ class ExportProPromptDialog extends StatelessWidget {
                                 const SizedBox(height: 20),
                                 PaywallPrimaryCta(
                                   key: const Key('export_pro_prompt_cta'),
-                                  label: l10n.exportPromptCta,
+                                  label: ctaLabel,
                                   elevated: false,
                                   onTap: () {
                                     CleverFeedback.tap();
-                                    Navigator.of(
-                                      context,
-                                    ).pop(ExportPromptAction.seeProPlans);
+                                    Navigator.of(context).pop(ctaAction);
                                   },
                                 ),
                               ],
@@ -374,10 +416,13 @@ Future<bool> consumePendingExportPrompt(
     analytics: analytics,
   );
 
-  if (action == ExportPromptAction.seeProPlans && context.mounted) {
+  if ((action == ExportPromptAction.seeProPlans ||
+          action == ExportPromptAction.openSpin) &&
+      context.mounted) {
     final purchased = await presenter(
       context,
       source: PaywallSource.postExport,
+      openSpinImmediately: action == ExportPromptAction.openSpin,
     );
     if (purchased && context.mounted) {
       ref.read(deviceLimitReachedProvider.notifier).clear();
@@ -386,6 +431,117 @@ Future<bool> consumePendingExportPrompt(
   }
 
   return true;
+}
+
+class _ActivePromoPassSlot extends StatelessWidget {
+  final PromoSpinState spin;
+  final AppLocalizations l10n;
+
+  const _ActivePromoPassSlot({required this.spin, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = spin.displayDiscountPercent;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text.rich(
+          TextSpan(
+            style: GoogleFonts.inter(
+              fontSize: 18.85,
+              height: 24 / 18.85,
+              fontWeight: FontWeight.w600,
+              color: CleverColors.textPrimary,
+            ),
+            children: [
+              TextSpan(text: l10n.exportPromptPromoPrefix),
+              TextSpan(
+                text: '$pct%',
+                style: const TextStyle(color: CleverColors.bgAction),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+        ),
+        if (spin.expiresAt != null) ...[
+          const SizedBox(height: 2),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: PromoCountdownText(
+                expiresAt: spin.expiresAt!,
+                clockOffset: spin.clockOffset,
+                spaced: true,
+                separatorColor: CleverColors.textPrimary.withValues(alpha: 0.60),
+                style: GoogleFonts.inter(
+                  fontSize: 48,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.05 * 48,
+                  color: CleverColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SpinReadyPassSlot extends StatelessWidget {
+  final AppLocalizations l10n;
+
+  const _SpinReadyPassSlot({required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text.rich(
+          TextSpan(
+            style: GoogleFonts.inter(
+              fontSize: 18.85,
+              height: 24 / 18.85,
+              fontWeight: FontWeight.w600,
+              color: CleverColors.textPrimary,
+            ),
+            children: [
+              TextSpan(text: l10n.exportPromptSpinPrefix),
+              const TextSpan(
+                text: '62%',
+                style: TextStyle(color: CleverColors.bgAction),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+        ),
+        const SizedBox(height: 7),
+        Expanded(
+          child: OverflowBox(
+            maxHeight: 240,
+            alignment: Alignment.topCenter,
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(
+                sigmaX: 1.2,
+                sigmaY: 1.2,
+                tileMode: ui.TileMode.decal,
+              ),
+              child: const SpinWheelWidget(
+                size: 212,
+                showPointer: true,
+                showCenterHub: true,
+                hubText: 'Pro',
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _ProPassGlowPainter extends CustomPainter {

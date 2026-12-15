@@ -9,7 +9,9 @@ import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/subscription_formatter.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
+import '../../paywall/models/promo_spin_models.dart';
 import '../../paywall/widgets/paywall_visuals.dart';
+import '../../paywall/widgets/promo_countdown_text.dart';
 import '../../wallet/utils/product_name_resolver.dart';
 import '../../wallet/utils/transaction_presenter.dart';
 
@@ -26,7 +28,9 @@ class SubscriptionMembershipCard extends StatelessWidget {
   final String? subscriptionType;
   final int usedFreeExports;
   final int maxFreeExports;
+  final PromoSpinState? promoSpin;
   final VoidCallback onUpgrade;
+  final VoidCallback? onSpin;
   final VoidCallback onManagePlan;
   final VoidCallback onOpenHistory;
 
@@ -40,7 +44,9 @@ class SubscriptionMembershipCard extends StatelessWidget {
     required this.subscriptionType,
     required this.usedFreeExports,
     required this.maxFreeExports,
+    this.promoSpin,
     required this.onUpgrade,
+    this.onSpin,
     required this.onManagePlan,
     required this.onOpenHistory,
   });
@@ -224,6 +230,15 @@ class SubscriptionMembershipCard extends StatelessWidget {
     final clampedUsed = usedFreeExports.clamp(0, safeMax);
     final progress = (clampedUsed / safeMax).clamp(0.0, 1.0);
     final isExhausted = clampedUsed >= safeMax;
+    final isPromoActive = promoSpin?.isActive ?? false;
+    final isSpinReady = !isPromoActive && (promoSpin?.canSpin ?? false);
+
+    final String ctaLabel = isPromoActive
+        ? l10n.profilePromoCtaClaim
+        : isSpinReady
+        ? l10n.profilePromoCtaSpin
+        : l10n.subscriptionUpgradeCta;
+    final VoidCallback ctaTap = isSpinReady ? (onSpin ?? onUpgrade) : onUpgrade;
 
     return CustomPaint(
       painter: const _MembershipGlowPainter.free(),
@@ -235,11 +250,68 @@ class SubscriptionMembershipCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.subscriptionPlanFree,
-                  style: CleverTypography.body.copyWith(
-                    color: CleverColors.textPrimary,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.subscriptionPlanFree,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: CleverTypography.h3.copyWith(
+                          fontSize: 18,
+                          height: 24 / 18,
+                          color: CleverColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (isPromoActive && promoSpin?.expiresAt != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: CleverColors.surfaceField,
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.chip,
+                          ),
+                        ),
+                        child: PromoCountdownText(
+                          expiresAt: promoSpin!.expiresAt!,
+                          clockOffset: promoSpin!.clockOffset,
+                          spaced: false,
+                          prefix: l10n.profilePromoCountdownPill,
+                          style: CleverTypography.microWeight(
+                            FontWeight.w600,
+                          ).copyWith(color: CleverColors.textAccent),
+                        ),
+                      ),
+                    ] else if (isSpinReady) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: CleverColors.surfaceField,
+                          borderRadius: BorderRadius.circular(
+                            CleverRadius.chip,
+                          ),
+                        ),
+                        child: Text(
+                          l10n.profilePromoSpinReadyPill,
+                          maxLines: 1,
+                          style: CleverTypography.microWeight(
+                            FontWeight.w600,
+                          ).copyWith(color: CleverColors.textAccent),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(
@@ -283,7 +355,7 @@ class SubscriptionMembershipCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 TapFeedback.scale(
                   child: GestureDetector(
-                    onTap: onUpgrade,
+                    onTap: ctaTap,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       height: 46,
@@ -294,7 +366,7 @@ class SubscriptionMembershipCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(CleverRadius.field),
                       ),
                       child: Text(
-                        l10n.subscriptionUpgradeCta,
+                        ctaLabel,
                         style: CleverTypography.bodyStrong.copyWith(
                           fontSize: 15,
                           height: 20 / 15,

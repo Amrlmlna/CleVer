@@ -1,6 +1,7 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
@@ -58,6 +59,16 @@ class DownsellSheet extends StatelessWidget {
         final priceString = PaywallPriceFormatter.normalizeDisplayPrice(
           pkg.storeProduct.priceString,
         );
+        final anchorPkg = isWeekly ? catalog.anchorWeekly : catalog.anchorDayPass;
+        final discountPercent = PaywallPriceFormatter.discountPercentFor(
+          anchorPkg,
+          pkg,
+        );
+        final anchorPriceString = discountPercent != null && anchorPkg != null
+            ? PaywallPriceFormatter.normalizeDisplayPrice(
+                anchorPkg.storeProduct.priceString,
+              )
+            : null;
         final perDayString = PaywallPriceFormatter.formatCurrency(
           pkg.storeProduct.price / 7,
           samplePriceString: priceString,
@@ -76,17 +87,23 @@ class DownsellSheet extends StatelessWidget {
 
         String? crossHint;
         if (hasBoth) {
-          crossHint = isWeekly
-              ? l10n.paywallHintTry24h(
-                  PaywallPriceFormatter.normalizeDisplayPrice(
-                    catalog.dayPass!.storeProduct.priceString,
-                  ),
-                )
-              : l10n.paywallHintTryWeekly(
-                  PaywallPriceFormatter.normalizeDisplayPrice(
-                    catalog.weekly!.storeProduct.priceString,
-                  ),
-                );
+          final otherPkg = isWeekly ? catalog.dayPass! : catalog.weekly!;
+          final otherAnchor = isWeekly
+              ? catalog.anchorDayPass
+              : catalog.anchorWeekly;
+          final otherDiscount = PaywallPriceFormatter.discountPercentFor(
+            otherAnchor,
+            otherPkg,
+          );
+          final otherPrice = PaywallPriceFormatter.normalizeDisplayPrice(
+            otherPkg.storeProduct.priceString,
+          );
+          final baseHint = isWeekly
+              ? l10n.paywallHintTry24h(otherPrice)
+              : l10n.paywallHintTryWeekly(otherPrice);
+          crossHint = otherDiscount != null && otherAnchor != null
+              ? '$baseHint (${l10n.paywallNormalPriceSuffix(PaywallPriceFormatter.normalizeDisplayPrice(otherAnchor.storeProduct.priceString))})'
+              : baseHint;
         }
 
         return PopScope(
@@ -118,8 +135,10 @@ class DownsellSheet extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: 2),
                         child: PaywallSheetHandle(),
                       ),
-                      const SizedBox(height: CleverSpacing.space16),
-                      PaywallContextPill(label: l10n.paywallDownsellPill),
+                      if (discountPercent == null) ...[
+                        const SizedBox(height: CleverSpacing.space16),
+                        PaywallContextPill(label: l10n.paywallDownsellPill),
+                      ],
                       const SizedBox(height: CleverSpacing.space16),
                       Text(
                         l10n.paywallDownsellHeadline,
@@ -155,6 +174,20 @@ class DownsellSheet extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (anchorPriceString != null) ...[
+                              Text(
+                                anchorPriceString,
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  height: 16 / 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: CleverColors.textSecondary,
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: CleverColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                            ],
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -171,9 +204,11 @@ class DownsellSheet extends StatelessWidget {
                                 ),
                                 const SizedBox(width: CleverSpacing.space8),
                                 PaywallMintPill(
-                                  label: isWeekly
-                                      ? l10n.paywallPerDayPill(perDayString)
-                                      : l10n.paywallOneTimePill,
+                                  label: discountPercent != null
+                                      ? l10n.paywallDiscountPill(discountPercent)
+                                      : (isWeekly
+                                            ? l10n.paywallPerDayPill(perDayString)
+                                            : l10n.paywallOneTimePill),
                                 ),
                               ],
                             ),

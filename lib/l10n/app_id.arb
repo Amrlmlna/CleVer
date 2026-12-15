@@ -1291,5 +1291,48 @@
   "exportPromptCta": "lihat paket Pro",
   "deviceQuotaExhaustedSubLabel": "kuota perangkat habis",
   "cleverConsentPrefix": "saya sudah memahami dan membaca ",
-  "cleverConsentLink": "selengkapnya"
+  "cleverConsentLink": "selengkapnya",
+  "paywallPreSpinBannerTitle": "putar untuk dapat diskon spesial",
+  "paywallPreSpinBannerCta": "coba sekarang",
+  "paywallDiscountPill": "diskon {percent}%",
+  "@paywallDiscountPill": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallNormalPriceSuffix": "normal {price}",
+  "@paywallNormalPriceSuffix": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "spinReadyHeadline": "putar sekarang buat dapetin diskonmu.",
+  "spinReadySubtitle": "berlaku 24 jam buat semua harga paket Pro yang tersedia.",
+  "spinReadyCta": "putar sekarang",
+  "spinWonTitle": "selamat! diskon kamu sudah aktif.",
+  "spinWonHeadline": "nikmati semua pilihan paket Pro dengan harga spesialmu!",
+  "spinWonExpiresIn": "berakhir dalam",
+  "spinWonClaimCta": "klaim diskon",
+  "spinWonSeeLater": "lihat nanti (berakhir 24 jam)",
+  "exportPromptPromoPrefix": "Diskon ",
+  "exportPromptPromoSlotActive": "diskon {percent}%",
+  "@exportPromptPromoSlotActive": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPromptSpinPrefix": "diskon up to ",
+  "exportPromptPromoSlotSpinReady": "diskon up to 62%",
+  "exportPromptCtaClaimPromo": "klaim diskon Pro",
+  "exportPromptCtaSpin": "putar buat buka diskon",
+  "profilePromoCountdownPill": "diskon · ",
+  "profilePromoSpinReadyPill": "spin diskon 1×",
+  "profilePromoCtaClaim": "klaim diskon Pro",
+  "profilePromoCtaSpin": "putar & buka diskon Pro"
 }

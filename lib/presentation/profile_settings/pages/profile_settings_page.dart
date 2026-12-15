@@ -27,6 +27,7 @@ import '../../common/widgets/tinted_asset_icon.dart';
 import '../../drafts/providers/completed_cv_sync_provider.dart';
 import '../../drafts/providers/draft_sync_provider.dart';
 import '../../paywall/models/paywall_models.dart';
+import '../../paywall/providers/promo_spin_provider.dart';
 import '../../profile/providers/profile_sync_provider.dart';
 import '../../templates/providers/template_provider.dart';
 import '../../wallet/providers/transaction_provider.dart';
@@ -174,13 +175,14 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     final isSubscribed = templates.any((t) => t.isSubscribed);
     final firstTemplate = templates.isNotEmpty ? templates.first : null;
 
-    void openUpgradePaywall() {
+    void openUpgradePaywall({bool openSpinImmediately = false}) {
       AuthGuard.protected(
         context,
         () async {
           final purchased = await PaymentService.presentPaywall(
             context,
             source: PaywallSource.wallet,
+            openSpinImmediately: openSpinImmediately,
           );
           if (purchased) {
             ref.invalidate(templatesProvider);
@@ -191,6 +193,8 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
         featureDescription: l10n.authWallBuyCreditsDesc,
       )();
     }
+
+    final promoSpin = ref.watch(promoSpinProvider).valueOrNull;
 
     Future<void> managePlan() async {
       final changed = await PaymentService.openSubscriptionManagement(context);
@@ -242,7 +246,9 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
             subscriptionType: firstTemplate?.subscriptionType,
             usedFreeExports: firstTemplate?.currentUsage ?? 0,
             maxFreeExports: firstTemplate?.maxFreeGenerations ?? 2,
-            onUpgrade: openUpgradePaywall,
+            promoSpin: promoSpin,
+            onUpgrade: () => openUpgradePaywall(),
+            onSpin: () => openUpgradePaywall(openSpinImmediately: true),
             onManagePlan: managePlan,
             onOpenHistory: () =>
                 context.push(AppRoutes.transactionHistory),
