@@ -78,10 +78,7 @@ class _CleverSignupPageState extends ConsumerState<CleverSignupPage> {
     if (userId != null) {
       await EmailVerificationBottomSheet.show(
         context,
-        onVerified: () {
-          AnalyticsService().trackGrowth('signup_email_verified');
-          _completeAuth();
-        },
+        onVerified: _completeAuth,
       );
     }
   }
