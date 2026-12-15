@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,33 @@ import '../config/api_config.dart';
 class StorageService {
   static const _requestTimeout = Duration(seconds: 30);
   static String profilePhotoCacheKey(String uid) => 'profile_photo_$uid';
+
+  /// Clears both disk and in-memory ImageCache for the user's profile photo.
+  /// Works around `CachedNetworkImage.evictFromCache` omitting `cacheKey`
+  /// when evicting Flutter's in-memory `ImageCache`.
+  static Future<void> evictProfilePhotoCache(
+    String uid, {
+    String? oldUrl,
+    String? newUrl,
+  }) async {
+    final cacheKey = profilePhotoCacheKey(uid);
+    try {
+      await CachedNetworkImageProvider.defaultCacheManager.removeFile(cacheKey);
+    } catch (_) {}
+    try {
+      final keyedUrl = (newUrl != null && newUrl.isNotEmpty)
+          ? newUrl
+          : (oldUrl ?? '');
+      await CachedNetworkImageProvider(keyedUrl, cacheKey: cacheKey).evict();
+    } catch (_) {}
+    for (final url in [oldUrl, newUrl]) {
+      if (url == null || url.isEmpty) continue;
+      try {
+        await CachedNetworkImageProvider(url).evict();
+      } catch (_) {}
+    }
+  }
+
   static String get _uploadUrl => '${ApiConfig.baseUrl}/user/photo';
 
   Future<String?> uploadProfilePhoto(File file, String userId) async {

@@ -78,17 +78,6 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
     }
   }
 
-  Future<void> _evictPhotoCache(String userId, String newUrl) async {
-    try {
-      final cacheKey = StorageService.profilePhotoCacheKey(userId);
-      final oldUrl = widget.photoUrl;
-      if (oldUrl != null && oldUrl.isNotEmpty) {
-        await CachedNetworkImage.evictFromCache(oldUrl, cacheKey: cacheKey);
-      }
-      await CachedNetworkImage.evictFromCache(newUrl, cacheKey: cacheKey);
-    } catch (_) {}
-  }
-
   Future<void> _pickAndUploadImage(ImageSource source) async {
     File? normalizedFile;
     try {
@@ -123,7 +112,11 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
       );
 
       if (downloadUrl != null && mounted) {
-        await _evictPhotoCache(userId, downloadUrl);
+        await StorageService.evictProfilePhotoCache(
+          userId,
+          oldUrl: widget.photoUrl,
+          newUrl: downloadUrl,
+        );
         if (widget.onPhotoRefreshed != null) {
           widget.onPhotoRefreshed!(downloadUrl);
         } else {
@@ -212,6 +205,7 @@ class _ProfilePhotoUploaderState extends ConsumerState<ProfilePhotoUploader> {
                           width: 100,
                           height: 100,
                           child: CachedNetworkImage(
+                            key: ValueKey(photoUrl),
                             imageUrl: photoUrl,
                             cacheKey: userId != null
                                 ? StorageService.profilePhotoCacheKey(userId)

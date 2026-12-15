@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -48,12 +47,12 @@ Future<bool> pickAndUploadProfilePhoto({
     );
 
     if (downloadUrl != null) {
-      try {
-        await CachedNetworkImage.evictFromCache(
-          downloadUrl,
-          cacheKey: StorageService.profilePhotoCacheKey(userId),
-        );
-      } catch (_) {}
+      final oldUrl = ref.read(profileControllerProvider).currentProfile.photoUrl;
+      await StorageService.evictProfilePhotoCache(
+        userId,
+        oldUrl: oldUrl,
+        newUrl: downloadUrl,
+      );
       await ref
           .read(profileControllerProvider.notifier)
           .persistPhotoUrl(downloadUrl);
