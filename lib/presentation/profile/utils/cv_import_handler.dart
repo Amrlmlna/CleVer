@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../providers/cv_import_provider.dart';
 import '../../common/widgets/clever/clever_import_loading_screen.dart';
@@ -30,16 +32,32 @@ class CVImportHandler {
   }
 
   /// Shows the staging import loading screen and runs [import]. Returns the
-  /// import result; "batal" on the loading screen only dismisses it — the
+  /// import result; "batal" on the loading screen only dismisses it - the
   /// import keeps running and its result is still reported.
   static Future<CVImportState> _runImport(
     BuildContext context,
-    Future<CVImportState> Function(VoidCallback onProcessingStart) import,
+    String surface,
+    String source,
+    Future<CVImportState> Function(
+      VoidCallback onProcessingStart,
+      VoidCallback onReadError,
+    )
+    import,
   ) async {
     CleverImportLoadingHandle? loading;
 
+    final analytics = AnalyticsService();
+    final fields = <String, Object>{
+      'import_attempt_id': const Uuid().v4(),
+      'surface': surface,
+      'source': source,
+    };
+    final timer = Stopwatch()..start();
+    var outcome = 'error';
+    var readError = false;
+    analytics.trackGrowth('cv_import_started', fields);
     try {
-      return await import(() {
+      final result = await import(() {
         if (loading != null || !context.mounted) return;
         final l10n = AppLocalizations.of(context)!;
         loading = CleverImportLoadingScreen.push(
@@ -51,8 +69,19 @@ class CVImportHandler {
             l10n.importCvFillingBank,
           ],
         );
-      });
+      }, () => readError = true);
+      outcome = result.status.analyticsOutcome(
+        readError: readError,
+        hasProfile: result.extractedProfile != null,
+      );
+      return result;
     } finally {
+      analytics.trackGrowth('cv_import_resolved', {
+        ...fields,
+        'outcome': outcome,
+        'elapsed_ms': timer.elapsedMilliseconds,
+        'had_read_error': readError,
+      });
       loading?.dismiss();
     }
   }
@@ -61,16 +90,23 @@ class CVImportHandler {
     BuildContext context,
     WidgetRef ref,
     ImageSource source,
-    Function(UserProfile) onImportSuccess,
-  ) async {
+    Function(UserProfile) onImportSuccess, {
+    String surface = 'career_bank',
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
 
     final result = await _runImport(
       context,
-      (onProcessingStart) => ref
+      surface,
+      source.name,
+      (onProcessingStart, onReadError) => ref
           .read(cvImportProvider.notifier)
-          .importFromImage(source, onProcessingStart: onProcessingStart),
+          .importFromImage(
+            source,
+            onProcessingStart: onProcessingStart,
+            onReadError: onReadError,
+          ),
     );
 
     if (!context.mounted) return;
@@ -80,16 +116,22 @@ class CVImportHandler {
   static Future<void> importFromPDF(
     BuildContext context,
     WidgetRef ref,
-    Function(UserProfile) onImportSuccess,
-  ) async {
+    Function(UserProfile) onImportSuccess, {
+    String surface = 'career_bank',
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     if (!AuthGuard.check(context, featureTitle: l10n.importFromCV)) return;
 
     final result = await _runImport(
       context,
-      (onProcessingStart) => ref
+      surface,
+      'pdf',
+      (onProcessingStart, onReadError) => ref
           .read(cvImportProvider.notifier)
-          .importFromPDF(onProcessingStart: onProcessingStart),
+          .importFromPDF(
+            onProcessingStart: onProcessingStart,
+            onReadError: onReadError,
+          ),
     );
 
     if (!context.mounted) return;

@@ -9,7 +9,10 @@ class OCRDataSource {
   final _textRecognizer = TextRecognizer();
   final _imagePicker = ImagePicker();
 
-  Future<String?> extractTextFromImage(ImageSource source) async {
+  Future<String?> extractTextFromImage(
+    ImageSource source, {
+    VoidCallback? onReadError,
+  }) async {
     try {
       if (source == ImageSource.gallery) {
         final List<XFile> images = await _imagePicker.pickMultiImage(
@@ -17,9 +20,14 @@ class OCRDataSource {
         );
         if (images.isEmpty) return null;
         final texts = await Future.wait(
-          images.map((img) => extractTextFromFilePath(img.path)),
+          images.map(
+            (img) =>
+                extractTextFromFilePath(img.path, onReadError: onReadError),
+          ),
         );
-        final combined = texts.where((t) => t != null && t.isNotEmpty).join('\n\n');
+        final combined = texts
+            .where((t) => t != null && t.isNotEmpty)
+            .join('\n\n');
         return combined.isNotEmpty ? combined : '';
       }
 
@@ -28,25 +36,30 @@ class OCRDataSource {
         imageQuality: 85,
       );
       if (image == null) return null;
-      return extractTextFromFilePath(image.path);
+      return extractTextFromFilePath(image.path, onReadError: onReadError);
     } catch (e) {
+      onReadError?.call();
       debugPrint('[OCRDataSource] Error extracting text: $e');
       return null;
     }
   }
 
-  Future<String?> extractTextFromFilePath(String path) async {
+  Future<String?> extractTextFromFilePath(
+    String path, {
+    VoidCallback? onReadError,
+  }) async {
     try {
       final inputImage = InputImage.fromFilePath(path);
       final recognizedText = await _textRecognizer.processImage(inputImage);
       return recognizedText.text.trim();
     } catch (e) {
+      onReadError?.call();
       debugPrint('[OCRDataSource] Error processing image path: $e');
       return null;
     }
   }
 
-  Future<List<File>?> pickPDFFiles() async {
+  Future<List<File>?> pickPDFFiles({VoidCallback? onReadError}) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -57,12 +70,16 @@ class OCRDataSource {
       if (result == null || result.paths.isEmpty) return null;
       return result.paths.whereType<String>().map((p) => File(p)).toList();
     } catch (e) {
+      onReadError?.call();
       debugPrint('[OCRDataSource] PDF picking error: $e');
       return null;
     }
   }
 
-  Future<String?> extractTextFromPDFFile(File file) async {
+  Future<String?> extractTextFromPDFFile(
+    File file, {
+    VoidCallback? onReadError,
+  }) async {
     try {
       final PdfDocument document = PdfDocument(
         inputBytes: file.readAsBytesSync(),
@@ -73,16 +90,21 @@ class OCRDataSource {
 
       return extractedText.trim().isNotEmpty ? extractedText.trim() : null;
     } catch (e) {
+      onReadError?.call();
       debugPrint('[OCRDataSource] PDF extraction error: $e');
       return null;
     }
   }
 
-  Future<String?> extractTextFromPDF() async {
-    final files = await pickPDFFiles();
+  Future<String?> extractTextFromPDF({VoidCallback? onReadError}) async {
+    final files = await pickPDFFiles(onReadError: onReadError);
     if (files == null || files.isEmpty) return null;
-    final results = await Future.wait(files.map((f) => extractTextFromPDFFile(f)));
-    final combined = results.where((t) => t != null && t.isNotEmpty).join('\n\n');
+    final results = await Future.wait(
+      files.map((f) => extractTextFromPDFFile(f, onReadError: onReadError)),
+    );
+    final combined = results
+        .where((t) => t != null && t.isNotEmpty)
+        .join('\n\n');
     return combined.isNotEmpty ? combined : '';
   }
 

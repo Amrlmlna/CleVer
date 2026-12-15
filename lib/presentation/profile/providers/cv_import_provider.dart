@@ -5,7 +5,9 @@ import '../../../data/datasources/ocr_datasource.dart';
 import '../../../data/repositories/cv_import_repository.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 
-enum CVImportStatus { idle, processing, success, cancelled, noText, error }
+import 'cv_import_status.dart';
+
+export 'cv_import_status.dart';
 
 class CVImportState {
   final CVImportStatus status;
@@ -52,9 +54,13 @@ class CVImportNotifier extends Notifier<CVImportState> {
 
   Future<CVImportState> importFromImage(
     ImageSource source, {
+    Function()? onReadError,
     Function()? onProcessingStart,
   }) async {
-    final cvText = await _ocrService.extractTextFromImage(source);
+    final cvText = await _ocrService.extractTextFromImage(
+      source,
+      onReadError: onReadError,
+    );
 
     if (cvText == null) {
       state = state.copyWith(status: CVImportStatus.cancelled);
@@ -89,8 +95,13 @@ class CVImportNotifier extends Notifier<CVImportState> {
     }
   }
 
-  Future<CVImportState> importFromPDF({Function()? onProcessingStart}) async {
-    final cvText = await _ocrService.extractTextFromPDF();
+  Future<CVImportState> importFromPDF({
+    Function()? onReadError,
+    Function()? onProcessingStart,
+  }) async {
+    final cvText = await _ocrService.extractTextFromPDF(
+      onReadError: onReadError,
+    );
 
     if (cvText == null) {
       state = state.copyWith(status: CVImportStatus.cancelled);
