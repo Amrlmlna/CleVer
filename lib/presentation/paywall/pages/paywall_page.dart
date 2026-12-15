@@ -58,46 +58,47 @@ class PaywallPage extends ConsumerStatefulWidget {
     AnalyticsService? analytics,
     bool openSpinImmediately = false,
   }) async {
-    final result = await Navigator.of(context, rootNavigator: true).push<
-      PaywallResultAction
-    >(
-      PageRouteBuilder<PaywallResultAction>(
-        fullscreenDialog: true,
-        transitionDuration: CleverMotion.sheet,
-        reverseTransitionDuration: const Duration(milliseconds: 220),
-        pageBuilder: (_, _, _) => PaywallPage(
-          catalog: catalog,
-          source: source,
-          templateId: templateId,
-          gateway: gateway,
-          analytics: analytics,
-          openSpinImmediately: openSpinImmediately,
-        ),
-        transitionsBuilder: (context, animation, _, child) {
-          final isReverse = animation.status == AnimationStatus.reverse;
-          if (CleverMotion.reduceMotion(context)) {
-            return FadeTransition(
-              opacity: animation.drive(
-                CurveTween(curve: isReverse ? Curves.easeIn : Curves.easeOut),
-              ),
-              child: child,
-            );
-          }
-          final curve = isReverse
-              ? CleverMotion.exitCurve
-              : CleverMotion.drawer;
-          return SlideTransition(
-            position: animation.drive(
-              Tween<Offset>(
-                begin: const Offset(0, 1.0),
-                end: Offset.zero,
-              ).chain(CurveTween(curve: curve)),
+    final result = await Navigator.of(context, rootNavigator: true)
+        .push<PaywallResultAction>(
+          PageRouteBuilder<PaywallResultAction>(
+            fullscreenDialog: true,
+            transitionDuration: CleverMotion.sheet,
+            reverseTransitionDuration: const Duration(milliseconds: 220),
+            pageBuilder: (_, _, _) => PaywallPage(
+              catalog: catalog,
+              source: source,
+              templateId: templateId,
+              gateway: gateway,
+              analytics: analytics,
+              openSpinImmediately: openSpinImmediately,
             ),
-            child: child,
-          );
-        },
-      ),
-    );
+            transitionsBuilder: (context, animation, _, child) {
+              final isReverse = animation.status == AnimationStatus.reverse;
+              if (CleverMotion.reduceMotion(context)) {
+                return FadeTransition(
+                  opacity: animation.drive(
+                    CurveTween(
+                      curve: isReverse ? Curves.easeIn : Curves.easeOut,
+                    ),
+                  ),
+                  child: child,
+                );
+              }
+              final curve = isReverse
+                  ? CleverMotion.exitCurve
+                  : CleverMotion.drawer;
+              return SlideTransition(
+                position: animation.drive(
+                  Tween<Offset>(
+                    begin: const Offset(0, 1.0),
+                    end: Offset.zero,
+                  ).chain(CurveTween(curve: curve)),
+                ),
+                child: child,
+              );
+            },
+          ),
+        );
     return result ?? PaywallResultAction.dismissed;
   }
 
@@ -127,10 +128,20 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       source: widget.source,
       templateId: widget.templateId,
       isAlreadySubscribed: isSubscribed,
+      spin: ref.read(promoSpinProvider).valueOrNull,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final initialSpin = _controller.spin;
+      if (initialSpin != null && initialSpin.isActive) {
+        _controller.analytics.trackEvent(
+          'promo_returned',
+          properties: initialSpin.analyticsFields,
+        );
+        _controller.notePromoCatalog(initialSpin.offeringId!);
+      }
+      _controller.priceViewed();
       _schedulePromoExpiryTimer();
       if (!widget.catalog.hasMainPlans && widget.catalog.hasDownsellPlans) {
         _openDownsellSheet();
@@ -140,7 +151,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         final promoSpin = ref.read(promoSpinProvider).valueOrNull;
         if (promoSpin?.canSpin == true && !_controller.state.catalog.hasPromo) {
           _controller.markSpinShown();
-          _openSpinSheet(closeOnDismiss: false);
+          _openSpinSheet(closeOnDismiss: false, trigger: 'direct');
         }
       }
     });
@@ -170,15 +181,23 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     Navigator.of(context).pop(action);
   }
 
-  Future<void> _openSpinSheet({required bool closeOnDismiss}) async {
+  Future<void> _openSpinSheet({
+    required bool closeOnDismiss,
+    String trigger = 'banner',
+  }) async {
     final won = await SpinOfferSheet.show(
       context,
       source: widget.source.name,
-      analytics: widget.analytics,
+      analytics: AnalyticsService.scoped(_controller.analytics, {
+        'spin_trigger': trigger,
+      }),
     );
     if (!mounted) return;
     if (won != null && won.isActive && won.offeringId != null) {
+      _controller.spin = won;
       await _controller.applyPromoOffering(won.offeringId!);
+      if (!mounted) return;
+      _controller.priceViewed();
       _schedulePromoExpiryTimer();
       return;
     }
@@ -190,13 +209,17 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
 
   Future<void> _handleExitAttempt() async {
     if (_controller.state.isBusy) return;
+    _controller.analytics.trackEvent(
+      'paywall_exit_attempted',
+      properties: _controller.priceFields(false),
+    );
 
     final promoSpin = ref.read(promoSpinProvider).valueOrNull;
     if (promoSpin?.canSpin == true &&
         !_controller.state.hasShownSpin &&
         !_controller.state.catalog.hasPromo) {
       _controller.markSpinShown();
-      await _openSpinSheet(closeOnDismiss: true);
+      await _openSpinSheet(closeOnDismiss: true, trigger: 'exit');
       return;
     }
 
@@ -212,6 +235,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   }
 
   Future<void> _openDownsellSheet() async {
+    _controller.downsellVisible = true;
     final downsellResult = await DownsellSheet.show(
       context,
       controller: _controller,
@@ -221,6 +245,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     );
 
     if (!mounted) return;
+    _controller.downsellVisible = false;
+    _controller.analytics.trackEvent(
+      'downsell_resolved',
+      properties: {
+        ..._controller.priceFields(true),
+        'outcome': downsellResult.name,
+      },
+    );
     switch (downsellResult) {
       case DownsellAction.backToAnnual:
         _controller.setAnnual(true);
@@ -282,9 +314,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   }
 
   void _openLegal(CleverLegalDoc doc) {
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => CleverLegalPage(doc: doc)),
-    );
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute(builder: (_) => CleverLegalPage(doc: doc)));
   }
 
   @override

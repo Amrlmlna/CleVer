@@ -161,6 +161,24 @@ void main() {
     analytics = _FakeAnalyticsService();
   });
 
+  test('promo tracking preserves the fallback catalog', () async {
+    final controller = PaywallController(
+      catalog: catalog,
+      gateway: _FakePaywallGateway(
+        catalog: catalog,
+        nextOutcome: const PurchaseCancelled(),
+      ),
+      analytics: analytics,
+      onEntitlementUnlocked: () {},
+      source: PaywallSource.wallet,
+    );
+    addTearDown(controller.dispose);
+
+    expect(await controller.applyPromoOffering('promo_max'), isTrue);
+    expect(controller.state.catalog, same(catalog));
+    expect(analytics.events, contains('promo_offer_apply_failed'));
+  });
+
   test('an existing active entitlement does not emit a purchase', () async {
     final gateway = _FakePaywallGateway(
       catalog: catalog,
@@ -184,6 +202,32 @@ void main() {
     expect(analytics.events, isNot(contains('subscription_purchased')));
   });
 
+  test(
+    'checkout retries share one paywall and have distinct checkout IDs',
+    () async {
+      final controller = PaywallController(
+        catalog: catalog,
+        gateway: _FakePaywallGateway(
+          catalog: catalog,
+          nextOutcome: const PurchasePendingPayment(),
+        ),
+        analytics: analytics,
+        onEntitlementUnlocked: () {},
+        source: PaywallSource.wallet,
+      );
+      addTearDown(controller.dispose);
+      await controller.purchase(fromDownsell: true);
+      final first = analytics.propertiesByEvent['checkout_resolved']!;
+      expect(first['outcome'], 'pending');
+      expect(first['from_downsell'], true);
+      await controller.purchase(fromDownsell: true);
+      final second = analytics.propertiesByEvent['checkout_resolved']!;
+      expect(second['paywall_id'], first['paywall_id']);
+      expect(second['checkout_id'], isNot(first['checkout_id']));
+      expect(analytics.events, isNot(contains('subscription_purchased')));
+    },
+  );
+
   test('purchase error analytics only includes the stable reason', () async {
     final gateway = _FakePaywallGateway(
       catalog: catalog,
@@ -203,10 +247,20 @@ void main() {
 
     await controller.purchase(fromDownsell: false);
 
-    expect(analytics.propertiesByEvent['purchase_failed'], {
-      'package': annualPkg.identifier,
-      'reason': 'networkError',
-    });
+    final failure = analytics.propertiesByEvent['purchase_failed']!;
+    expect(failure['package'], annualPkg.identifier);
+    expect(failure['reason'], 'networkError');
+    expect(failure.toString(), isNot(contains('Store SDK error')));
+    expect(failure['checkout_id'], isNotEmpty);
+    expect(failure['paywall_id'], isNotEmpty);
+    expect(
+      failure['checkout_id'],
+      analytics.propertiesByEvent['paywall_purchase_tapped']!['checkout_id'],
+    );
+    expect(
+      analytics.propertiesByEvent['checkout_resolved']!['outcome'],
+      'failed',
+    );
   });
 
   Widget buildApp(

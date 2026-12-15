@@ -30,6 +30,10 @@ class DownsellSheet extends StatelessWidget {
     required void Function(String message) onError,
   }) async {
     controller.markDownsellShown();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (controller.downsellVisible && context.mounted)
+        controller.priceViewed(downsell: true);
+    });
     final result = await showModalBottomSheet<DownsellAction>(
       context: context,
       useRootNavigator: true,

@@ -1,11 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+import 'package:uuid/uuid.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../models/paywall_models.dart';
+import '../models/promo_spin_models.dart';
 
 const String kJobHunterEntitlementId = 'job_hunter_pass';
 
@@ -135,6 +139,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
           tier: tier,
           catalog: catalog,
           expirationDate: expiry,
+          transactionRef: _transactionRef(result),
         );
       }
 
@@ -156,11 +161,23 @@ class RevenueCatPaywallGateway implements PaywallGateway {
     }
   }
 
+  String? _transactionRef(PurchaseResult result) {
+    try {
+      final id = result.storeTransaction.transactionIdentifier;
+      if (id.isEmpty) return null;
+      return sha256.convert(utf8.encode(id)).toString();
+    } catch (_) {
+      // Missing attribution must never turn a valid entitlement into a failure.
+      return null;
+    }
+  }
+
   PurchaseSuccess _buildSuccessOutcome({
     required Package package,
     required PaywallPlanTier tier,
     required PaywallCatalog catalog,
     required DateTime expirationDate,
+    String? transactionRef,
     bool alreadyActive = false,
   }) {
     String? compactSavings;
@@ -184,6 +201,7 @@ class RevenueCatPaywallGateway implements PaywallGateway {
         expirationDate: expirationDate,
         savingsCompactAmount: compactSavings,
       ),
+      transactionRef: transactionRef,
       alreadyActive: alreadyActive,
     );
   }
@@ -334,8 +352,14 @@ class PaywallController extends ChangeNotifier {
     required this.source,
     this.templateId,
     bool isAlreadySubscribed = false,
+    this.spin,
   }) : _gateway = gateway,
-       _analytics = analytics,
+       _analytics = AnalyticsService.scoped(analytics, {
+         'paywall_id': const Uuid().v4(),
+         'source': source.name,
+         'monetization_version': 2,
+         if (templateId != null) 'template_id': templateId,
+       }),
        _onEntitlementUnlocked = onEntitlementUnlocked,
        _state = PaywallUiState(
          catalog: catalog,
@@ -355,6 +379,87 @@ class PaywallController extends ChangeNotifier {
     );
   }
 
+  AnalyticsService get analytics => _analytics;
+  PromoSpinState? spin;
+  bool downsellVisible = false;
+
+  Map<String, Object> priceFields(bool downsell) {
+    final catalog = _state.catalog;
+    final package = downsell
+        ? _state.activeDownsellPackage
+        : _state.activeMainPackage;
+    final tier = downsell
+        ? _state.selectedDownsellTier
+        : _state.selectedMainTier;
+    final anchor = switch (tier) {
+      PaywallPlanTier.annual => catalog.anchorAnnual,
+      PaywallPlanTier.monthly => catalog.anchorMonthly,
+      PaywallPlanTier.weekly => catalog.anchorWeekly,
+      PaywallPlanTier.dayPass => catalog.anchorDayPass,
+    };
+    final price = package?.storeProduct;
+    final comparable =
+        anchor != null &&
+        price != null &&
+        price.price.isFinite &&
+        anchor.storeProduct.price.isFinite &&
+        anchor.storeProduct.currencyCode == price.currencyCode;
+    final discount = comparable
+        ? PaywallPriceFormatter.discountPercentFor(anchor, package)
+        : null;
+    final promo = catalog.activePromoOfferingId;
+    final kind = promo == null
+        ? (spin?.isActive == true ? 'fallback' : 'standard')
+        : discount == null
+        ? 'fallback'
+        : 'discounted';
+    return {
+      ...?spin?.analyticsFields,
+      'source': source.name,
+      'tier': tier.name,
+      'from_downsell': downsell,
+      'price_kind': kind,
+      'actual_discount_percent': discount ?? 0,
+      if (promo != null) 'promo_offering_id': promo,
+      if (package != null) 'package_id': package.identifier,
+      if (price != null) ...{
+        'product_id': price.identifier,
+        'offered_price': price.price,
+        'currency': price.currencyCode,
+        if (comparable || promo == null)
+          'anchor_price': comparable ? anchor.storeProduct.price : price.price,
+      },
+    };
+  }
+
+  void priceViewed({bool downsell = false}) {
+    if (_disposed) return;
+    final fields = priceFields(downsell);
+    if (!fields.containsKey('product_id')) return;
+    _analytics.trackEvent('paywall_price_viewed', properties: fields);
+    if (fields['price_kind'] == 'discounted') {
+      _analytics.trackEvent('promo_price_viewed', properties: fields);
+    } else if (fields['price_kind'] == 'fallback') {
+      _analytics.trackEvent(
+        'promo_offer_apply_failed',
+        properties: {...fields, 'reason': 'missing_or_undiscounted_plan'},
+      );
+    }
+  }
+
+  void notePromoCatalog(String requested, {String? failure}) {
+    final applied =
+        failure == null && _state.catalog.activePromoOfferingId == requested;
+    _analytics.trackEvent(
+      applied ? 'promo_offer_applied' : 'promo_offer_apply_failed',
+      properties: {
+        ...?spin?.analyticsFields,
+        'requested_offering': requested,
+        if (!applied) 'reason': failure ?? 'offering_unavailable',
+      },
+    );
+  }
+
   void setAlreadySubscribed(bool value) {
     if (_state.isAlreadySubscribed == value) return;
     _state = _state.copyWith(isAlreadySubscribed: value);
@@ -371,6 +476,7 @@ class PaywallController extends ChangeNotifier {
     _state = _state.copyWith(selectedMainTier: nextTier);
     _safeNotify();
 
+    priceViewed();
     _analytics.trackPaywallPlanToggled(
       tier: nextTier.name,
       source: source.name,
@@ -388,6 +494,7 @@ class PaywallController extends ChangeNotifier {
     _state = _state.copyWith(selectedDownsellTier: tier);
     _safeNotify();
 
+    priceViewed(downsell: true);
     _analytics.trackPaywallPlanToggled(
       tier: tier.name,
       source: '${source.name}_downsell',
@@ -405,11 +512,19 @@ class PaywallController extends ChangeNotifier {
       final promoCatalog = await _gateway.fetchCatalog(
         promoOfferingId: offeringId,
       );
-      if (_disposed || promoCatalog.isEmpty) return false;
+      if (_disposed || promoCatalog.isEmpty) {
+        notePromoCatalog(
+          offeringId,
+          failure: _disposed ? 'route_closed' : 'offering_unavailable',
+        );
+        return false;
+      }
       _state = _state.copyWith(catalog: promoCatalog);
+      notePromoCatalog(offeringId);
       _safeNotify();
       return true;
     } catch (_) {
+      notePromoCatalog(offeringId, failure: 'catalog_error');
       return false;
     }
   }
@@ -418,7 +533,12 @@ class PaywallController extends ChangeNotifier {
     if (!_state.catalog.hasPromo) return;
     _state = _state.copyWith(catalog: _state.catalog.revertToAnchor());
     _safeNotify();
-    _analytics.trackPromoExpired(surface: 'paywall');
+    spin = spin?.markExpired();
+    _analytics.trackEvent(
+      'promo_expired',
+      properties: {...?spin?.analyticsFields, 'surface': 'paywall'},
+    );
+    priceViewed(downsell: downsellVisible);
   }
 
   void markDownsellShown() {
@@ -452,61 +572,49 @@ class PaywallController extends ChangeNotifier {
     _state = _state.copyWith(isBusy: true);
     _safeNotify();
 
-    _analytics.trackPaywallPurchaseTapped(
-      packageId: package.identifier,
-      productId: package.storeProduct.identifier,
-      fromDownsell: fromDownsell,
-    );
-
+    final fields = {
+      ...priceFields(fromDownsell),
+      'package': package.identifier,
+      'checkout_id': const Uuid().v4(),
+    };
+    _analytics.trackEvent('paywall_purchase_tapped', properties: fields);
+    final watch = Stopwatch()..start();
     final outcome = await _gateway.purchase(
       package,
       tier: tier,
       catalog: _state.catalog,
     );
     if (_disposed) return outcome;
+    if (outcome is PurchaseSuccess) _onEntitlementUnlocked();
 
-    switch (outcome) {
-      case PurchaseSuccess(:final data, :final alreadyActive):
-        _onEntitlementUnlocked();
-        _analytics.trackEvent(
-          alreadyActive ? 'paywall_already_active' : 'subscription_purchased',
-          properties: {
-            'package': package.identifier,
-            'product_id': package.storeProduct.identifier,
-            'tier': tier.name,
-            'from_downsell': fromDownsell,
-            'source': source.name,
-            if (_state.catalog.activePromoOfferingId != null)
-              'promo_offering_id': _state.catalog.activePromoOfferingId!,
-          },
-        );
-        _state = _state.copyWith(isBusy: false, successData: data);
-      case PurchaseCancelled():
-        _analytics.trackEvent(
-          'purchase_cancelled',
-          properties: {
-            'package': package.identifier,
-            'from_downsell': fromDownsell,
-          },
-        );
-        _state = _state.copyWith(isBusy: false);
-      case PurchasePendingPayment():
-        _analytics.trackEvent(
-          'purchase_pending_payment',
-          properties: {
-            'package': package.identifier,
-            'from_downsell': fromDownsell,
-          },
-        );
-        _state = _state.copyWith(isBusy: false);
-      case PurchaseFailure(:final reason):
-        _analytics.trackEvent(
-          'purchase_failed',
-          properties: {'package': package.identifier, 'reason': reason},
-        );
-        _state = _state.copyWith(isBusy: false);
+    final (event, result) = switch (outcome) {
+      PurchaseSuccess(alreadyActive: true) => (
+        'paywall_already_active',
+        'already_active',
+      ),
+      PurchaseSuccess() => ('subscription_purchased', 'purchased'),
+      PurchaseCancelled() => ('purchase_cancelled', 'cancelled'),
+      PurchasePendingPayment() => ('purchase_pending_payment', 'pending'),
+      PurchaseFailure() => ('purchase_failed', 'failed'),
+    };
+    final resolved = <String, Object>{
+      ...fields,
+      'outcome': result,
+      'elapsed_ms': watch.elapsedMilliseconds,
+      if (outcome is PurchaseFailure) 'reason': outcome.reason,
+      if (outcome is PurchaseSuccess && outcome.transactionRef != null)
+        'transaction_ref': outcome.transactionRef!,
+    };
+    _analytics.trackEvent(event, properties: resolved);
+    _analytics.trackEvent('checkout_resolved', properties: resolved);
+    if (result == 'purchased') {
+      _analytics.trackEvent('entitlement_activated', properties: resolved);
     }
-
+    if (outcome is PurchaseSuccess) {
+      _state = _state.copyWith(isBusy: false, successData: outcome.data);
+    } else {
+      _state = _state.copyWith(isBusy: false);
+    }
     _safeNotify();
     return outcome;
   }
@@ -524,10 +632,19 @@ class PaywallController extends ChangeNotifier {
       if (restored) {
         _onEntitlementUnlocked();
       }
-      _analytics.trackPaywallRestoreResult(restored: restored);
+      _analytics.trackEvent(
+        'paywall_restore_result',
+        properties: {
+          'restored': restored,
+          'outcome': restored ? 'restored' : 'empty',
+        },
+      );
       return restored ? RestoreOutcome.restored : RestoreOutcome.empty;
     } catch (_) {
-      _analytics.trackPaywallRestoreResult(restored: false);
+      _analytics.trackEvent(
+        'paywall_restore_result',
+        properties: {'restored': false, 'outcome': 'error'},
+      );
       return RestoreOutcome.error;
     } finally {
       _state = _state.copyWith(isBusy: false);

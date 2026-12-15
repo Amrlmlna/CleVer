@@ -203,9 +203,14 @@ sealed class PurchaseOutcome {
 
 final class PurchaseSuccess extends PurchaseOutcome {
   final PaywallSuccessData data;
+  final String? transactionRef;
   final bool alreadyActive;
 
-  const PurchaseSuccess(this.data, {this.alreadyActive = false});
+  const PurchaseSuccess(
+    this.data, {
+    this.alreadyActive = false,
+    this.transactionRef,
+  });
 }
 
 final class PurchaseCancelled extends PurchaseOutcome {
