@@ -185,6 +185,42 @@ void main() {
 
       await dirtyContainer.read(draftSyncProvider).initialCloudFetch('u1');
       expect(apiWithLocal.store.keys, containsAll(['cloud-1', 'local-1']));
+      expect(apiWithLocal.savedCalls, [localDraft]);
+    },
+  );
+
+  test(
+    'retry uploads only the edited draft, even with a tied timestamp',
+    () async {
+      final edited = _sampleDraft(
+        'edited',
+      ).copyWith(analysis: const TailorAnalysis(naturalResponse: 'Updated'));
+      final api = _FakeApiDraftRepository(
+        initial: [
+          _sampleDraft('edited'),
+          _sampleDraft('newer-cloud', createdAt: DateTime(2026, 12, 3)),
+          ...List.generate(100, (i) => _sampleDraft('unchanged-$i')),
+        ],
+      )..throwOnSave = true;
+      SharedPreferences.setMockInitialValues({
+        'cv_drafts': jsonEncode([edited, _sampleDraft('newer-cloud')]),
+      });
+      final container = _makeContainer(fakeApi: api);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.future);
+      await container.read(draftsProvider.future);
+      final sync = container.read(draftSyncProvider);
+
+      expect(await sync.initialCloudFetch('u1'), isFalse);
+      expect(api.savedCalls, [edited]);
+      api.throwOnSave = false;
+      expect(await sync.initialCloudFetch('u1'), isTrue);
+      expect(api.savedCalls, [edited, edited]);
+      expect(api.store['edited'], edited);
+      expect(
+        container.read(draftsProvider).value!.first,
+        api.store['newer-cloud'],
+      );
     },
   );
 

@@ -268,23 +268,25 @@ class DraftSyncManager {
       final currentDrafts = draftsAsync.value;
       if (currentDrafts == null) return true;
 
-      final Function eq = const DeepCollectionEquality().equals;
-      if (!eq(currentDrafts, _lastSyncedDrafts)) {
-        if (_lastSyncedDrafts != null) {
-          final currentIds = currentDrafts.map((d) => d.id).toSet();
-          for (final oldDraft in _lastSyncedDrafts!) {
-            if (!currentIds.contains(oldDraft.id)) {
-              await _apiRepo.deleteDraft(uid, oldDraft.id);
-            }
-          }
-        }
-
-        for (final draft in currentDrafts) {
-          await _apiRepo.saveDraft(uid, draft);
-        }
-
-        await _updateLastSyncedCache(currentDrafts);
+      final previous = _lastSyncedDrafts;
+      if (const DeepCollectionEquality().equals(currentDrafts, previous)) {
+        return true;
       }
+
+      final syncedById = {
+        for (final draft in previous ?? const <CVData>[]) draft.id: draft,
+      };
+      final currentIds = currentDrafts.map((d) => d.id).toSet();
+      for (final id in syncedById.keys) {
+        if (!currentIds.contains(id)) await _apiRepo.deleteDraft(uid, id);
+      }
+
+      // Each PUT replaces a whole record, including edits from other devices.
+      for (final draft in currentDrafts) {
+        if (syncedById[draft.id] == draft) continue;
+        await _apiRepo.saveDraft(uid, draft);
+      }
+      await _updateLastSyncedCache(currentDrafts);
       return true;
     } catch (e) {
       debugPrint("[DraftSyncManager] Heartbeat sync error: $e");
