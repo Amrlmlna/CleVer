@@ -60,10 +60,10 @@ class DraftsNotifier extends AsyncNotifier<List<CVData>> {
     if (targetIds.isEmpty) return;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      for (final id in targetIds) {
-        await _repository.deleteDraft(id);
-      }
-      return _repository.getDrafts();
+      final drafts = await _repository.getDrafts();
+      final remaining = drafts.where((d) => !targetIds.contains(d.id)).toList();
+      await _repository.saveAllDrafts(remaining);
+      return remaining;
     });
   }
 

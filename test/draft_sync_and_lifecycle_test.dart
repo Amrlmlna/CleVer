@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clever/data/datasources/local_draft_datasource.dart';
 import 'package:clever/data/datasources/remote_library_datasource.dart';
 import 'package:clever/data/repositories/api_draft_repository.dart';
 import 'package:clever/domain/entities/app_user.dart';
@@ -17,6 +18,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _CountingDraftStorage extends LocalDraftDataSource {
+  int writes = 0;
+
+  @override
+  Future<void> saveDrafts(List<dynamic> drafts) {
+    writes++;
+    return super.saveDrafts(drafts);
+  }
+}
 
 class _FakeApiDraftRepository extends ApiDraftRepository {
   final Map<String, CVData> store = {};
@@ -223,6 +234,31 @@ void main() {
       );
     },
   );
+
+  test('folder deletion persists the remaining drafts once in order', () async {
+    final storage = _CountingDraftStorage();
+    final drafts = List.generate(100, (i) => _sampleDraft('d-$i'));
+    SharedPreferences.setMockInitialValues({'cv_drafts': jsonEncode(drafts)});
+    final container = ProviderContainer(
+      overrides: [localDraftDataSourceProvider.overrideWithValue(storage)],
+    );
+    addTearDown(container.dispose);
+    await container.read(draftsProvider.future);
+    final notifier = container.read(draftsProvider.notifier);
+    await notifier.deleteDraftsByIds([]);
+    expect(storage.writes, 0);
+    await notifier.deleteDraftsByIds([
+      ...drafts.take(50).map((d) => d.id),
+      'd-0',
+      'missing',
+    ]);
+    expect(storage.writes, 1);
+    expect(container.read(draftsProvider).value, drafts.skip(50).toList());
+    expect(
+      await container.read(draftRepositoryProvider).getDrafts(),
+      drafts.skip(50).toList(),
+    );
+  });
 
   test(
     'startNewCV clears currentDraftId/analysis and setAnalysis(null) clears analysis',
