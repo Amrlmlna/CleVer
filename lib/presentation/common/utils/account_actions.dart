@@ -12,6 +12,7 @@ import '../../../core/router/app_routes.dart';
 import '../../auth/providers/auth_state_provider.dart';
 import '../../auth/widgets/email_verification_bottom_sheet.dart';
 import '../../auth/widgets/delete_account_verification_content.dart';
+import '../../cover_letter/providers/cover_letter_provider.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
 import '../../drafts/providers/completed_cv_sync_provider.dart';
@@ -44,6 +45,7 @@ abstract final class AccountActions {
     await container.read(profileSyncProvider).clearLocalCache();
     await container.read(draftSyncProvider).clearLocalCache();
     container.read(completedCVSyncProvider).clearLocalCache();
+    await container.read(coverLetterSyncProvider).clearLocalCache();
 
     final prefs = await SharedPreferences.getInstance();
     for (final key in _transientPrefsKeys) {
@@ -61,6 +63,7 @@ abstract final class AccountActions {
       await container.read(masterProfileProvider.notifier).clearProfile();
       await container.read(draftsProvider.notifier).clearAll();
       await container.read(completedCVProvider.notifier).clearAllLocal();
+      await container.read(coverLettersProvider.notifier).clearAllLocal();
       container.invalidate(profileControllerProvider);
     }
   }

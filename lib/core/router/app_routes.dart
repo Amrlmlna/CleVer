@@ -33,6 +33,11 @@ class AppRoutes {
   static const String createStyleSelection = '/create/style-selection';
   static const String createTemplatePreview = '/create/template-preview';
 
+  // Cover Letter Flow
+  static const String coverLetterSetup = '/cover-letter/setup';
+  static const String coverLetterEditor = '/cover-letter/editor';
+  static const String coverLetterPreview = '/cover-letter/preview';
+
   // System
   static const String notifications = '/notifications';
   static const String error = '/error';

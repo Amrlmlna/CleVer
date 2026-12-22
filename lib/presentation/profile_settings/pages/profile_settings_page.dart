@@ -26,6 +26,7 @@ import '../../common/widgets/clever_page_scaffold.dart';
 import '../../common/widgets/tinted_asset_icon.dart';
 import '../../drafts/providers/completed_cv_sync_provider.dart';
 import '../../drafts/providers/draft_sync_provider.dart';
+import '../../cover_letter/providers/cover_letter_provider.dart';
 import '../../paywall/models/paywall_models.dart';
 import '../../paywall/providers/promo_spin_provider.dart';
 import '../../profile/providers/profile_sync_provider.dart';
@@ -75,6 +76,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
         ref.read(profileSyncProvider).initialCloudFetch(user.uid),
         ref.read(draftSyncProvider).initialCloudFetch(user.uid),
         ref.read(completedCVSyncProvider).initialCloudFetch(user.uid),
+        ref.read(coverLetterSyncProvider).initialCloudFetch(user.uid),
       ]);
       ref.invalidate(templatesProvider);
       if (!mounted) return;

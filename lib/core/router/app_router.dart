@@ -30,8 +30,12 @@ import '../../presentation/auth/pages/clever_login_page.dart';
 import '../../presentation/auth/pages/clever_signup_page.dart';
 import '../../presentation/auth/pages/clever_auth_loading_page.dart';
 import '../../presentation/onboarding/pages/clever_welcome_questionnaire_page.dart';
+import '../../domain/entities/cover_letter.dart';
 import '../../domain/entities/tailored_cv_result.dart';
 import '../../domain/entities/job_input.dart';
+import '../../presentation/cover_letter/pages/cover_letter_editor_page.dart';
+import '../../presentation/cover_letter/pages/cover_letter_preview_page.dart';
+import '../../presentation/cover_letter/pages/cover_letter_setup_page.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'app_routes.dart';
 import 'clever_route_transitions.dart';
@@ -416,6 +420,41 @@ final routerProvider = Provider<GoRouter>((ref) {
           state: state,
           kind: CleverTransitionKind.push,
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.coverLetterSetup,
+        pageBuilder: (context, state) {
+          final args = state.extra is CoverLetterSetupArgs
+              ? state.extra! as CoverLetterSetupArgs
+              : null;
+          return buildCleverPage(
+            child: CoverLetterSetupPage(args: args),
+            state: state,
+            kind: CleverTransitionKind.push,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.coverLetterEditor,
+        pageBuilder: (context, state) {
+          final letter = state.extra as CoverLetter;
+          return buildCleverPage(
+            child: CoverLetterEditorPage(letter: letter),
+            state: state,
+            kind: CleverTransitionKind.push,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.coverLetterPreview,
+        pageBuilder: (context, state) {
+          final letter = state.extra as CoverLetter;
+          return buildCleverPage(
+            child: CoverLetterPreviewPage(letter: letter),
+            state: state,
+            kind: CleverTransitionKind.push,
+          );
+        },
       ),
     ],
   );
