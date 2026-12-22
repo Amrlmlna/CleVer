@@ -176,7 +176,6 @@ class _HomePageState extends ConsumerState<HomePage>
           SafeArea(
             bottom: false,
             child: SingleChildScrollView(
-              clipBehavior: Clip.none,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -238,7 +237,13 @@ class _HomePageState extends ConsumerState<HomePage>
                   ],
                   const SizedBox(height: 24),
                   const RecentPdfsSection(),
-                  const SizedBox(height: 120 + CleverSpacing.space24),
+                  // MainWrapperPage's Scaffold(extendBody: true) already puts
+                  // the floating navbar + system inset in padding.bottom.
+                  SizedBox(
+                    height:
+                        MediaQuery.paddingOf(context).bottom +
+                        CleverSpacing.space16,
+                  ),
                 ],
               ),
             ),
