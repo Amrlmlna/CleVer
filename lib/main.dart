@@ -15,6 +15,7 @@ import 'domain/entities/user_profile.dart';
 import 'presentation/profile/providers/profile_sync_provider.dart';
 import 'presentation/drafts/providers/draft_sync_provider.dart';
 import 'presentation/drafts/providers/completed_cv_sync_provider.dart';
+import 'presentation/cover_letter/providers/cover_letter_provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'presentation/wallet/providers/payment_sync_provider.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
@@ -300,6 +301,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(profileSyncProvider).init();
       ref.read(draftSyncProvider).init();
       ref.read(completedCVSyncProvider).init();
+      ref.read(coverLetterSyncProvider).init();
       ref.read(localeNotifierProvider.notifier).init();
       precacheImage(
         ResizeImage(
@@ -312,6 +314,34 @@ class _MyAppState extends ConsumerState<MyApp> {
         ResizeImage(
           const AssetImage('assets/images/home/header_doodle_sketch.png'),
           width: 672,
+        ),
+        context,
+      );
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/cv-paper.png'),
+          width: 320,
+        ),
+        context,
+      );
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/sticker-paperclip.png'),
+          width: 180,
+        ),
+        context,
+      );
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/send.png'),
+          width: 320,
+        ),
+        context,
+      );
+      precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/home/sticker-pencil.png'),
+          width: 180,
         ),
         context,
       );

@@ -1,24 +1,33 @@
-import 'dart:math' as math;
-
+import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/review_service.dart';
 import '../../../core/services/tutorial_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
+import '../../../core/theme/clever/clever_typography.dart';
+import '../../../domain/entities/job_application.dart';
+import '../../auth/providers/auth_state_provider.dart';
+import '../../common/widgets/notification_bell_button.dart';
+import '../../common/widgets/profile_avatar.dart';
+import '../../dashboard/providers/dashboard_tutorial_provider.dart';
+import '../../drafts/providers/workspace_provider.dart';
+import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
+import '../../paywall/widgets/export_pro_prompt_dialog.dart';
+import '../../paywall/widgets/paywall_visuals.dart';
 import '../providers/paywall_provider.dart';
 import '../providers/review_check_provider.dart';
-import '../../paywall/widgets/export_pro_prompt_dialog.dart';
-import '../../dashboard/providers/dashboard_tutorial_provider.dart';
-import '../../../core/services/analytics_service.dart';
-import '../../onboarding/providers/onboarding_auth_capture_provider.dart';
-
-import '../widgets/home_hero.dart';
 import '../widgets/first_pdf_feedback_card.dart';
-import '../widgets/quick_action_pills.dart';
+import '../widgets/home_pulse_card.dart';
+import '../widgets/home_studio_cards.dart';
 import '../widgets/recent_pdfs_section.dart';
-import '../../auth/providers/auth_state_provider.dart';
 
+/// Home Screen v3: open luminous Vanilla canvas with subtle Paywall prismatic
+/// sky+gold glow, 4th-wall-breaking Studio Cards ("buat cv" + "surat lamaran"),
+/// adaptive Job-Hunt Pulse / Import strip, and mixed CV + Cover Letter carousel.
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -59,8 +68,6 @@ class _HomePageState extends ConsumerState<HomePage>
   bool _canShowPromptsOnHome() {
     if (!mounted) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return false;
-    // HomePage lives inside a StatefulShellBranch whose ModalRoute stays
-    // current even when full-screen routes are pushed onto _rootNavigatorKey.
     final rootNav = Navigator.maybeOf(context, rootNavigator: true);
     if (rootNav != null && rootNav.canPop()) return false;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
@@ -106,7 +113,6 @@ class _HomePageState extends ConsumerState<HomePage>
     final hasGenerated = await ReviewService().hasGeneratedAtLeastOneCv();
     final hasShown = await TutorialService().hasShownNavTutorial();
     if (hasGenerated && !hasShown && mounted) {
-      debugPrint('[HomePage] Triggering NavTutorial for the FIRST TIME');
       AnalyticsService().trackTutorialViewed('draft_master');
       await TutorialService().markNavTutorialAsShown();
       ref.read(navigationTutorialPendingProvider.notifier).state = true;
@@ -115,11 +121,24 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final displayName = ref.watch(userDisplayNameProvider);
+    final workspace = ref.watch(workspaceProvider);
+    final pendingCount = workspace.folders.fold<int>(
+      0,
+      (sum, f) =>
+          sum +
+          f.applications
+              .where((a) => a.status == JobApplicationStatus.pending)
+              .length,
+    );
+
     final feedback = ref.watch(firstPdfFeedbackProvider);
     final showFeedback =
         _showFirstPdfFeedback &&
         feedback != null &&
         feedback.accountId == ref.watch(authStateProvider).value?.uid;
+
     final canShowPrompts = _canShowPromptsOnHome();
     if (canShowPrompts &&
         ref.read(pendingExportPromptProvider) != null &&
@@ -139,65 +158,94 @@ class _HomePageState extends ConsumerState<HomePage>
       }
     });
 
-    // Vertical composition, fixed-fraction anchoring: the navy hero ends
-    // where the cream sheet begins; the quick-action pills straddle the
-    // boundary (27 px of a 53 px pill sits in the hero), per the Figma frame
-    // (hero 380 of 874 ≈ 0.435).
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final heroHeight = math.max(340.0, constraints.maxHeight * 0.435);
+    final statusSubtitle = workspace.folders.isEmpty
+        ? l10n.homeStatusReady
+        : l10n.homeStatusActive(pendingCount, workspace.folders.length);
 
-        return Scaffold(
-          backgroundColor: CleverColors.surfaceInverse,
-          body: SingleChildScrollView(
-            child: Stack(
-              children: [
-                HomeHero(height: heroHeight, bottomBleed: CleverRadius.card),
-                Padding(
-                  padding: EdgeInsets.only(top: heroHeight),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: CleverColors.textOnInverse,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(CleverRadius.card),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: Scaffold(
+        backgroundColor: CleverColors.bgCanvas,
+        body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Reused luminous top sky-dome atmosphere (intensity 0 hides bottom paywall wings)
+          const PaywallPrismaticBackdrop(intensity: 0),
+          SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              clipBehavior: Clip.none,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 26 px clears the lower half of the straddling pills
-                        // (53 - 27) plus 13 px gap before RecentPdfsSection.
-                        const SizedBox(height: 39),
-                        if (showFeedback)
-                          FirstPdfFeedbackCard(
-                            key: ValueKey(feedback.attemptId),
-                            attemptId: feedback.attemptId,
-                            onResolved: () {
-                              ref
-                                      .read(firstPdfFeedbackProvider.notifier)
-                                      .state =
-                                  null;
-                            },
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                displayName == null || displayName.isEmpty
+                                    ? l10n.homeGreetingFallback
+                                    : l10n.homeGreeting(displayName),
+                                style: CleverTypography.h2.copyWith(
+                                  color: CleverColors.textPrimary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                statusSubtitle,
+                                style: CleverTypography.label.copyWith(
+                                  color: CleverColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
-                        const RecentPdfsSection(),
-                        // Floating nav + FAB clearance.
-                        const SizedBox(height: 120 + CleverSpacing.space24),
+                        ),
+                        const SizedBox(width: 12),
+                        const NotificationBellButton(
+                          color: CleverColors.textPrimary,
+                        ),
+                        const SizedBox(width: 6),
+                        const ProfileAvatar(),
                       ],
                     ),
                   ),
-                ),
-                Positioned(
-                  top: heroHeight - 27,
-                  left: 0,
-                  right: 0,
-                  child: const QuickActionPills(),
-                ),
-              ],
+                  const SizedBox(height: 26),
+                  const HomeStudioCardsRow(),
+                  const SizedBox(height: 16),
+                  const HomePulseOrImportCard(),
+                  if (showFeedback) ...[
+                    const SizedBox(height: 16),
+                    FirstPdfFeedbackCard(
+                      key: ValueKey(feedback.attemptId),
+                      attemptId: feedback.attemptId,
+                      onResolved: () {
+                        ref.read(firstPdfFeedbackProvider.notifier).state =
+                            null;
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  const RecentPdfsSection(),
+                  const SizedBox(height: 120 + CleverSpacing.space24),
+                ],
+              ),
             ),
           ),
-        );
-      },
+        ],
+      ),
+    ),
     );
   }
 }
