@@ -72,6 +72,7 @@ class CoverLetter extends Equatable {
     this.pdfPath,
     this.pdfUrl,
     this.remotePath,
+    this.thumbnailPath,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -96,6 +97,7 @@ class CoverLetter extends Equatable {
   final String? pdfPath;
   final String? pdfUrl;
   final String? remotePath;
+  final String? thumbnailPath;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -168,6 +170,7 @@ class CoverLetter extends Equatable {
     String? pdfPath,
     String? pdfUrl,
     String? remotePath,
+    String? thumbnailPath,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -194,6 +197,7 @@ class CoverLetter extends Equatable {
       pdfPath: pdfPath ?? this.pdfPath,
       pdfUrl: pdfUrl ?? this.pdfUrl,
       remotePath: remotePath ?? this.remotePath,
+      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -218,6 +222,8 @@ class CoverLetter extends Equatable {
     'signOff': signOff,
     'highlightsUsed': highlightsUsed,
     if (includeLocalPath && pdfPath != null) 'pdfPath': pdfPath,
+    if (includeLocalPath && thumbnailPath != null)
+      'thumbnailPath': thumbnailPath,
     if (pdfUrl != null) 'pdfUrl': pdfUrl,
     if (remotePath != null) 'remotePath': remotePath,
     'createdAt': createdAt.toIso8601String(),
@@ -269,6 +275,7 @@ class CoverLetter extends Equatable {
       pdfPath: json['pdfPath']?.toString(),
       pdfUrl: json['pdfUrl']?.toString(),
       remotePath: json['remotePath']?.toString(),
+      thumbnailPath: json['thumbnailPath']?.toString(),
       createdAt: created,
       updatedAt: updated,
     );
@@ -296,6 +303,7 @@ class CoverLetter extends Equatable {
     pdfPath,
     pdfUrl,
     remotePath,
+    thumbnailPath,
     createdAt,
     updatedAt,
   ];

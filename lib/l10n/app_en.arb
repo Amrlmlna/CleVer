@@ -1620,7 +1620,7 @@
   "coverLetterCopyText": "copy text",
   "coverLetterCopied": "cover letter copied to clipboard",
   "coverLetterSendEmail": "open in email",
-  "coverLetterExportPdf": "export matching A4 PDF",
+  "coverLetterExportPdf": "export",
   "coverLetterExportingPdf": "generating A4 PDF...",
   "coverLetterPdfSaved": "PDF saved and ready to open",
   "coverLetterOpenPdf": "open PDF",

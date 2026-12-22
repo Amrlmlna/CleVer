@@ -15,6 +15,7 @@ import '../../../core/services/ad_service.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../data/datasources/remote_cv_datasource.dart';
@@ -165,13 +166,18 @@ class _CoverLetterPreviewPageState
             },
           );
 
-      final localPath = await ref
+      final saved = await ref
           .read(coverLetterSyncProvider)
-          .saveLocalPdfBytes(result.filename, result.pdfBytes);
+          .saveLocalPdfWithThumbnail(
+            _letter.id,
+            result.filename,
+            result.pdfBytes,
+          );
 
       final updated = _letter.copyWith(
         templateId: result.templateId,
-        pdfPath: localPath,
+        pdfPath: saved.pdfPath,
+        thumbnailPath: saved.thumbnailPath,
         pdfUrl: result.pdfUrl,
         remotePath: result.remotePath,
         updatedAt: DateTime.now(),
@@ -201,7 +207,7 @@ class _CoverLetterPreviewPageState
       if (mounted) {
         CustomSnackBar.showSuccess(context, l10n.coverLetterPdfSaved);
       }
-      await OpenFilex.open(localPath);
+      await OpenFilex.open(saved.pdfPath);
     } on ApiException catch (e) {
       if (e.statusCode == 402 && mounted) {
         final isDeviceLimit = e.errorCode == 'DEVICE_LIMIT_REACHED';
@@ -258,17 +264,22 @@ class _CoverLetterPreviewPageState
               .timeout(const Duration(seconds: 60));
           if (pdfResp.statusCode == 200) {
             final safeFilename = remotePath.split('/').last;
-            final localPath = await ref
+            final saved = await ref
                 .read(coverLetterSyncProvider)
-                .saveLocalPdfBytes(safeFilename, pdfResp.bodyBytes);
+                .saveLocalPdfWithThumbnail(
+                  _letter.id,
+                  safeFilename,
+                  pdfResp.bodyBytes,
+                );
             final updated = _letter.copyWith(
-              pdfPath: localPath,
+              pdfPath: saved.pdfPath,
+              thumbnailPath: saved.thumbnailPath,
               pdfUrl: freshUrl,
               updatedAt: DateTime.now(),
             );
             _letter = updated;
             await ref.read(coverLettersProvider.notifier).save(updated);
-            await OpenFilex.open(localPath);
+            await OpenFilex.open(saved.pdfPath);
             return;
           }
         }
@@ -293,39 +304,28 @@ class _CoverLetterPreviewPageState
       title: l10n.coverLetterPreviewTitle,
       showBack: true,
       scrollable: true,
-      bottomBar: Column(
-        mainAxisSize: MainAxisSize.min,
+      bottomBar: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: CleverButton(
-                  label: l10n.coverLetterCopyText,
-                  style: CleverButtonStyle.canvas,
-                  height: 48,
-                  labelStyle: CleverTypography.bodyStrong,
-                  onTap: _copyText,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: CleverButton(
-                  label: l10n.coverLetterSendEmail,
-                  style: CleverButtonStyle.canvas,
-                  height: 48,
-                  labelStyle: CleverTypography.bodyStrong,
-                  onTap: _openEmail,
-                ),
-              ),
-            ],
+          _ActionIconButton(
+            icon: Icons.copy_rounded,
+            tooltip: l10n.coverLetterCopyText,
+            onTap: _copyText,
           ),
-          const SizedBox(height: 10),
-          CleverButton(
-            label: _isExporting
-                ? l10n.coverLetterExportingPdf
-                : l10n.coverLetterExportPdf,
-            busy: _isExporting,
-            onTap: _exportPdf,
+          const SizedBox(width: 8),
+          _ActionIconButton(
+            icon: Icons.mail_outline_rounded,
+            tooltip: l10n.coverLetterSendEmail,
+            onTap: _openEmail,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: CleverButton(
+              label: _isExporting
+                  ? l10n.coverLetterExportingPdf
+                  : l10n.coverLetterExportPdf,
+              busy: _isExporting,
+              onTap: _exportPdf,
+            ),
           ),
         ],
       ),
@@ -406,6 +406,47 @@ class _CoverLetterPreviewPageState
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ActionIconButton extends StatelessWidget {
+  const _ActionIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: TapFeedback.scale(
+        child: GestureDetector(
+          onTap: () {
+            CleverFeedback.tap();
+            onTap();
+          },
+          child: Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: CleverColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(CleverRadius.button),
+              border: Border.all(color: CleverColors.borderSubtle),
+            ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: CleverColors.textPrimary,
+            ),
+          ),
+        ),
       ),
     );
   }

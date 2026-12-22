@@ -1,12 +1,15 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/analytics_service.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../domain/entities/cover_letter.dart';
@@ -16,6 +19,7 @@ import '../../common/widgets/clever/clever_rewrite_trigger.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../profile/widgets/profile_entry_sheet.dart';
 import '../providers/cover_letter_provider.dart';
 import '../widgets/cover_letter_rewrite_sheet.dart';
 
@@ -37,6 +41,7 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
   late final TextEditingController _bodyController;
   late final TextEditingController _closingController;
   late final TextEditingController _signOffController;
+  CoverLetterRewriteSection? _rewritingSection;
 
   @override
   void initState() {
@@ -99,46 +104,82 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
     CoverLetterRewriteSection section,
     TextEditingController? controller,
   ) async {
-    final current = _collectCurrentLetter();
-    final result = await CoverLetterRewriteSheet.show(
-      context,
-      section: section,
-      locale: current.locale,
-      currentText: controller?.text.trim(),
-      currentLetter: section == CoverLetterRewriteSection.full ? current : null,
-      jobTitle: current.jobTitle,
-      company: current.company,
-    );
-    if (result == null || !mounted) return;
+    final request = await CoverLetterRewriteSheet.show(context);
+    if (request == null || !mounted) return;
 
-    if (section == CoverLetterRewriteSection.full &&
-        result.rewrittenLetter != null) {
-      final m = result.rewrittenLetter!;
-      setState(() {
-        _subjectController.text = (m['subject'] ?? _subjectController.text)
-            .toString();
-        _salutationController.text =
-            (m['salutation'] ?? _salutationController.text).toString();
-        _openingController.text = (m['opening'] ?? _openingController.text)
-            .toString();
-        final bodyList = (m['bodyParagraphs'] as List? ?? const [])
-            .map((e) => e.toString())
-            .where((e) => e.trim().isNotEmpty)
-            .toList();
-        if (bodyList.isNotEmpty) {
-          _bodyController.text = bodyList.join('\n\n');
-        }
-        _closingController.text = (m['closing'] ?? _closingController.text)
-            .toString();
-        _signOffController.text = (m['signOff'] ?? _signOffController.text)
-            .toString();
-      });
-    } else if (controller != null &&
-        result.rewrittenText != null &&
-        result.rewrittenText!.trim().isNotEmpty) {
-      setState(() => controller.text = result.rewrittenText!.trim());
+    final l10n = AppLocalizations.of(context)!;
+    final current = _collectCurrentLetter();
+    setState(() => _rewritingSection = section);
+    try {
+      final remote = ref.read(remoteCoverLetterDataSourceProvider);
+      final res = await remote.rewriteCoverLetter(
+        section: section,
+        currentText: controller?.text.trim(),
+        currentLetterJson: section == CoverLetterRewriteSection.full
+            ? {
+                'subject': current.subject,
+                'salutation': current.salutation,
+                'opening': current.opening,
+                'bodyParagraphs': current.bodyParagraphs,
+                'closing': current.closing,
+                'signOff': current.signOff,
+                'highlightsUsed': current.highlightsUsed,
+              }
+            : null,
+        mode: request.mode,
+        customInstruction: request.customInstruction,
+        locale: current.locale,
+        jobTitle: current.jobTitle,
+        company: current.company,
+      );
+
+      AnalyticsService().trackEvent(
+        'cover_letter_rewritten',
+        properties: {
+          'section': section.apiValue,
+          'mode': request.mode.apiValue,
+        },
+      );
+
+      if (!mounted) return;
+      if (section == CoverLetterRewriteSection.full &&
+          res['letter'] is Map<String, dynamic>) {
+        final m = res['letter'] as Map<String, dynamic>;
+        setState(() {
+          _subjectController.text = (m['subject'] ?? _subjectController.text)
+              .toString();
+          _salutationController.text =
+              (m['salutation'] ?? _salutationController.text).toString();
+          _openingController.text = (m['opening'] ?? _openingController.text)
+              .toString();
+          final bodyList = (m['bodyParagraphs'] as List? ?? const [])
+              .map((e) => e.toString())
+              .where((e) => e.trim().isNotEmpty)
+              .toList();
+          if (bodyList.isNotEmpty) {
+            _bodyController.text = bodyList.join('\n\n');
+          }
+          _closingController.text = (m['closing'] ?? _closingController.text)
+              .toString();
+          _signOffController.text = (m['signOff'] ?? _signOffController.text)
+              .toString();
+        });
+      } else if (controller != null &&
+          res['rewrittenText'] is String &&
+          (res['rewrittenText'] as String).trim().isNotEmpty) {
+        setState(
+          () => controller.text = (res['rewrittenText'] as String).trim(),
+        );
+      }
+      await _persist();
+      CleverFeedback.success();
+    } catch (_) {
+      if (mounted) {
+        CustomSnackBar.showError(context, l10n.errorGeneric);
+      }
+    } finally {
+      if (mounted) setState(() => _rewritingSection = null);
     }
-    await _persist();
   }
 
   Future<void> _copyText() async {
@@ -188,16 +229,33 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
       ),
       bottomBar: Row(
         children: [
-          Expanded(
-            child: CleverButton(
-              label: l10n.coverLetterCopyText,
-              style: CleverButtonStyle.canvas,
-              onTap: _copyText,
+          Tooltip(
+            message: l10n.coverLetterCopyText,
+            child: TapFeedback.scale(
+              child: GestureDetector(
+                onTap: () {
+                  CleverFeedback.tap();
+                  _copyText();
+                },
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: CleverColors.surfaceRaised,
+                    borderRadius: BorderRadius.circular(CleverRadius.button),
+                    border: Border.all(color: CleverColors.borderSubtle),
+                  ),
+                  child: const Icon(
+                    Icons.copy_rounded,
+                    size: 20,
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            flex: 2,
             child: CleverButton(
               label: l10n.coverLetterPreviewCta,
               onTap: () async {
@@ -247,11 +305,16 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                CleverRewriteTrigger(
-                  label: l10n.coverLetterRewrite,
-                  onTap: () =>
-                      _rewriteSection(CoverLetterRewriteSection.full, null),
-                ),
+                if (_rewritingSection == CoverLetterRewriteSection.full)
+                  CleverRewriteLoading(
+                    phrases: [l10n.improving, l10n.rephrasing, l10n.polishing],
+                  )
+                else
+                  CleverRewriteTrigger(
+                    label: l10n.rewriteAI,
+                    onTap: () =>
+                        _rewriteSection(CoverLetterRewriteSection.full, null),
+                  ),
               ],
             ),
           ),
@@ -262,6 +325,7 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             controller: _subjectController,
             hintText: l10n.coverLetterSubjectLabel,
             surface: CleverFieldSurface.raised,
+            enabled: _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
@@ -271,12 +335,13 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             controller: _salutationController,
             hintText: l10n.coverLetterSalutationLabel,
             surface: CleverFieldSurface.raised,
+            enabled: _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          _SectionLabelRow(
+          ProfileDescriptionHeader(
             label: l10n.coverLetterOpeningLabel,
-            rewriteLabel: l10n.coverLetterRewrite,
+            isRewriting: _rewritingSection == CoverLetterRewriteSection.opening,
             onRewrite: () => _rewriteSection(
               CoverLetterRewriteSection.opening,
               _openingController,
@@ -288,12 +353,15 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             hintText: l10n.coverLetterOpeningLabel,
             surface: CleverFieldSurface.raised,
             maxLines: 4,
+            enabled:
+                _rewritingSection != CoverLetterRewriteSection.opening &&
+                _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          _SectionLabelRow(
+          ProfileDescriptionHeader(
             label: l10n.coverLetterBodyLabel,
-            rewriteLabel: l10n.coverLetterRewrite,
+            isRewriting: _rewritingSection == CoverLetterRewriteSection.body,
             onRewrite: () => _rewriteSection(
               CoverLetterRewriteSection.body,
               _bodyController,
@@ -305,12 +373,15 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             hintText: l10n.coverLetterBodyLabel,
             surface: CleverFieldSurface.raised,
             maxLines: 8,
+            enabled:
+                _rewritingSection != CoverLetterRewriteSection.body &&
+                _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          _SectionLabelRow(
+          ProfileDescriptionHeader(
             label: l10n.coverLetterClosingLabel,
-            rewriteLabel: l10n.coverLetterRewrite,
+            isRewriting: _rewritingSection == CoverLetterRewriteSection.closing,
             onRewrite: () => _rewriteSection(
               CoverLetterRewriteSection.closing,
               _closingController,
@@ -322,6 +393,9 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             hintText: l10n.coverLetterClosingLabel,
             surface: CleverFieldSurface.raised,
             maxLines: 3,
+            enabled:
+                _rewritingSection != CoverLetterRewriteSection.closing &&
+                _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
@@ -331,32 +405,11 @@ class _CoverLetterEditorPageState extends ConsumerState<CoverLetterEditorPage> {
             controller: _signOffController,
             hintText: l10n.coverLetterSignOffLabel,
             surface: CleverFieldSurface.raised,
+            enabled: _rewritingSection != CoverLetterRewriteSection.full,
             onChanged: (_) => setState(() {}),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SectionLabelRow extends StatelessWidget {
-  const _SectionLabelRow({
-    required this.label,
-    required this.rewriteLabel,
-    required this.onRewrite,
-  });
-
-  final String label;
-  final String rewriteLabel;
-  final VoidCallback onRewrite;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: CleverTypography.label)),
-        CleverRewriteTrigger(label: rewriteLabel, onTap: onRewrite),
-      ],
     );
   }
 }

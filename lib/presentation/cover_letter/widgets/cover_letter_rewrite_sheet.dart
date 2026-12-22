@@ -1,53 +1,31 @@
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
-import '../../../core/utils/custom_snackbar.dart';
 import '../../../domain/entities/cover_letter.dart';
 import '../../common/widgets/clever/clever_button.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
-import '../providers/cover_letter_provider.dart';
 
-class CoverLetterRewriteResult {
-  const CoverLetterRewriteResult({this.rewrittenText, this.rewrittenLetter});
-  final String? rewrittenText;
-  final Map<String, dynamic>? rewrittenLetter;
-}
-
-class CoverLetterRewriteSheet extends ConsumerStatefulWidget {
-  const CoverLetterRewriteSheet({
-    super.key,
-    required this.section,
-    required this.locale,
-    this.currentText,
-    this.currentLetter,
-    this.jobTitle,
-    this.company,
+class CoverLetterRewriteRequest {
+  const CoverLetterRewriteRequest({
+    required this.mode,
+    this.customInstruction,
   });
 
-  final CoverLetterRewriteSection section;
-  final String locale;
-  final String? currentText;
-  final CoverLetter? currentLetter;
-  final String? jobTitle;
-  final String? company;
+  final CoverLetterRewriteMode mode;
+  final String? customInstruction;
+}
 
-  static Future<CoverLetterRewriteResult?> show(
-    BuildContext context, {
-    required CoverLetterRewriteSection section,
-    required String locale,
-    String? currentText,
-    CoverLetter? currentLetter,
-    String? jobTitle,
-    String? company,
-  }) {
-    return showModalBottomSheet<CoverLetterRewriteResult>(
+class CoverLetterRewriteSheet extends StatefulWidget {
+  const CoverLetterRewriteSheet({super.key});
+
+  static Future<CoverLetterRewriteRequest?> show(BuildContext context) {
+    return showModalBottomSheet<CoverLetterRewriteRequest>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -57,27 +35,18 @@ class CoverLetterRewriteSheet extends ConsumerStatefulWidget {
           top: Radius.circular(CleverRadius.sheet),
         ),
       ),
-      builder: (_) => CoverLetterRewriteSheet(
-        section: section,
-        locale: locale,
-        currentText: currentText,
-        currentLetter: currentLetter,
-        jobTitle: jobTitle,
-        company: company,
-      ),
+      builder: (_) => const CoverLetterRewriteSheet(),
     );
   }
 
   @override
-  ConsumerState<CoverLetterRewriteSheet> createState() =>
+  State<CoverLetterRewriteSheet> createState() =>
       _CoverLetterRewriteSheetState();
 }
 
-class _CoverLetterRewriteSheetState
-    extends ConsumerState<CoverLetterRewriteSheet> {
+class _CoverLetterRewriteSheetState extends State<CoverLetterRewriteSheet> {
   CoverLetterRewriteMode _mode = CoverLetterRewriteMode.moreConcise;
   final _customController = TextEditingController();
-  bool _busy = false;
 
   @override
   void dispose() {
@@ -85,62 +54,17 @@ class _CoverLetterRewriteSheetState
     super.dispose();
   }
 
-  Future<void> _apply() async {
-    if (_busy) return;
-    final l10n = AppLocalizations.of(context)!;
+  void _apply() {
     final customText = _customController.text.trim();
     final effectiveMode = customText.isNotEmpty
         ? CoverLetterRewriteMode.custom
         : _mode;
-
-    setState(() => _busy = true);
-    try {
-      final remote = ref.read(remoteCoverLetterDataSourceProvider);
-      final res = await remote.rewriteCoverLetter(
-        section: widget.section,
-        currentText: widget.currentText,
-        currentLetterJson: widget.currentLetter == null
-            ? null
-            : {
-                'subject': widget.currentLetter!.subject,
-                'salutation': widget.currentLetter!.salutation,
-                'opening': widget.currentLetter!.opening,
-                'bodyParagraphs': widget.currentLetter!.bodyParagraphs,
-                'closing': widget.currentLetter!.closing,
-                'signOff': widget.currentLetter!.signOff,
-                'highlightsUsed': widget.currentLetter!.highlightsUsed,
-              },
+    Navigator.of(context).pop(
+      CoverLetterRewriteRequest(
         mode: effectiveMode,
         customInstruction: customText.isNotEmpty ? customText : null,
-        locale: widget.locale,
-        jobTitle: widget.jobTitle,
-        company: widget.company,
-      );
-
-      AnalyticsService().trackEvent(
-        'cover_letter_rewritten',
-        properties: {
-          'section': widget.section.apiValue,
-          'mode': effectiveMode.apiValue,
-        },
-      );
-
-      if (!mounted) return;
-      Navigator.of(context).pop(
-        CoverLetterRewriteResult(
-          rewrittenText: res['rewrittenText'] as String?,
-          rewrittenLetter: res['letter'] is Map<String, dynamic>
-              ? res['letter'] as Map<String, dynamic>
-              : null,
-        ),
-      );
-    } catch (_) {
-      if (mounted) {
-        CustomSnackBar.showError(context, l10n.errorGeneric);
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      ),
+    );
   }
 
   @override
@@ -154,17 +78,11 @@ class _CoverLetterRewriteSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 44,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CleverColors.borderSubtle,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+          CleverSheetHeader(
+            handleColor: CleverColors.surfaceInverse,
+            onClose: () => Navigator.of(context).pop(),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           Text(l10n.coverLetterRewriteTitle, style: CleverTypography.h4),
           const SizedBox(height: 16),
           Wrap(
@@ -208,7 +126,6 @@ class _CoverLetterRewriteSheetState
           const SizedBox(height: 18),
           CleverButton(
             label: l10n.coverLetterRewriteApply,
-            busy: _busy,
             onTap: _apply,
           ),
         ],

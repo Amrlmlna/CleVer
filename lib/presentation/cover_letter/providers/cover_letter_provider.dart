@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/datasources/local_cover_letter_datasource.dart';
@@ -46,6 +47,18 @@ class CoverLettersNotifier extends AsyncNotifier<List<CoverLetter>> {
   }
 
   Future<void> delete(String id) async {
+    final current = await _local.getCoverLetters();
+    final target = current.where((e) => e.id == id).firstOrNull;
+    if (target != null) {
+      for (final filePath in [target.pdfPath, target.thumbnailPath]) {
+        if (filePath != null && filePath.isNotEmpty) {
+          try {
+            final file = File(filePath);
+            if (await file.exists()) await file.delete();
+          } catch (_) {}
+        }
+      }
+    }
     await _local.deleteCoverLetter(id);
     state = AsyncData(await _local.getCoverLetters());
     unawaited(ref.read(coverLetterSyncProvider).deleteNow(id));
@@ -163,9 +176,10 @@ class CoverLetterSyncManager {
       for (final item in cloud) {
         final existing = merged[item.id];
         if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
-          // Preserve device-local PDF path if it still exists on disk.
+          // Preserve device-local PDF path and thumbnail if they still exist on disk.
           merged[item.id] = item.copyWith(
             pdfPath: existing?.pdfPath ?? item.pdfPath,
+            thumbnailPath: existing?.thumbnailPath ?? item.thumbnailPath,
           );
         }
       }
@@ -218,6 +232,48 @@ class CoverLetterSyncManager {
     final file = File('${dir.path}/$safeName');
     await file.writeAsBytes(bytes, flush: true);
     return file.path;
+  }
+
+  Future<({String pdfPath, String? thumbnailPath})> saveLocalPdfWithThumbnail(
+    String letterId,
+    String filename,
+    Uint8List bytes,
+  ) async {
+    final pdfPath = await saveLocalPdfBytes(filename, bytes);
+    String? thumbnailPath;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final thumbDir = Directory('${dir.path}/cl_thumbs');
+      if (!await thumbDir.exists()) {
+        await thumbDir.create(recursive: true);
+      }
+      final safeId = letterId.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final thumbFile = File('${thumbDir.path}/${safeId}_thumb.png');
+
+      final document = await PdfDocument.openData(bytes);
+      try {
+        final page = await document.getPage(1);
+        try {
+          final pageImage = await page.render(
+            width: page.width * 0.5,
+            height: page.height * 0.5,
+            format: PdfPageImageFormat.png,
+            backgroundColor: '#FFFFFF',
+          );
+          if (pageImage != null) {
+            await thumbFile.writeAsBytes(pageImage.bytes, flush: true);
+            thumbnailPath = thumbFile.path;
+          }
+        } finally {
+          await page.close();
+        }
+      } finally {
+        await document.close();
+      }
+    } catch (e) {
+      debugPrint('[CoverLetterSyncManager] Thumbnail generation failed: $e');
+    }
+    return (pdfPath: pdfPath, thumbnailPath: thumbnailPath);
   }
 
   Future<void> clearLocalCache() async {
