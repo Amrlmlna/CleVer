@@ -1337,5 +1337,106 @@
   "profilePromoCountdownPill": "diskon · ",
   "profilePromoSpinReadyPill": "spin diskon 1×",
   "profilePromoCtaClaim": "klaim diskon Pro",
-  "profilePromoCtaSpin": "putar & buka diskon Pro"
+  "profilePromoCtaSpin": "putar & buka diskon Pro",
+  "homeStatusReady": "siap buat lamaran pertamamu",
+  "homeStatusActive": "{pending} lamaran menunggu · {folders} folder",
+  "@homeStatusActive": {
+    "placeholders": {
+      "pending": { "type": "int" },
+      "folders": { "type": "int" }
+    }
+  },
+  "homeStudioCreateCvSub": "sesuaikan loker",
+  "homeStudioCoverLetterTitle": "surat lamaran",
+  "homeStudioCoverLetterSub": "dari cv-mu",
+  "homeBadgeNew": "baru",
+  "homePulseLabel": "progres lamaran",
+  "homePulseOpen": "buka",
+  "homePulseFollowUp": "follow up {role}",
+  "@homePulseFollowUp": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "homePulseReminderActive": "pengingat aktif · ketuk untuk cek",
+  "homePulseLatestFolder": "lanjutkan {role}",
+  "@homePulseLatestFolder": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "homeImportStripTitle": "sudah punya cv?",
+  "homeImportStripSub": "impor pdf biar profilmu terisi otomatis",
+  "homeRecentMixedTitle": "terbaru",
+  "coverLetterTitle": "surat lamaran",
+  "coverLetterSetupSubtitle": "pilih folder lamaran atau isi posisi baru",
+  "coverLetterPickFolder": "hubungkan ke folder lamaran",
+  "coverLetterNoFolders": "belum ada folder — isi detail posisi di bawah",
+  "coverLetterManualOption": "posisi baru (manual)",
+  "coverLetterJobTitleLabel": "posisi tujuan",
+  "coverLetterJobTitleHint": "cth. Product Designer",
+  "coverLetterCompanyLabel": "perusahaan",
+  "coverLetterCompanyHint": "cth. Gojek",
+  "coverLetterRecipientLabel": "nama penerima (opsional)",
+  "coverLetterRecipientHint": "cth. Tim Rekrutmen / Ibu Rina",
+  "coverLetterToneLabel": "gaya bahasa",
+  "coverLetterToneProfessional": "profesional",
+  "coverLetterToneConfident": "percaya diri",
+  "coverLetterToneWarm": "hangat",
+  "coverLetterToneConcise": "ringkas",
+  "coverLetterLengthLabel": "panjang surat",
+  "coverLetterLengthShort": "ringkas",
+  "coverLetterLengthStandard": "standar",
+  "coverLetterLanguageLabel": "bahasa surat",
+  "coverLetterNoteLabel": "poin tambahan (opsional)",
+  "coverLetterNoteHint": "cth. tonjolkan pengalaman redesign checkout",
+  "coverLetterGenerateCta": "tulis surat lamaran",
+  "coverLetterStageAnalyzing": "membaca kebutuhan posisi...",
+  "coverLetterStageMatching": "memilih pencapaian paling relevan...",
+  "coverLetterStageOpening": "merangkai pembuka yang kuat...",
+  "coverLetterStageBody": "menulis paragraf inti...",
+  "coverLetterStagePolishing": "menghaluskan gaya bahasa...",
+  "coverLetterEditorTitle": "tinjau & edit",
+  "coverLetterSubjectLabel": "perihal",
+  "coverLetterSalutationLabel": "salam pembuka",
+  "coverLetterOpeningLabel": "pembuka",
+  "coverLetterBodyLabel": "isi surat",
+  "coverLetterClosingLabel": "penutup",
+  "coverLetterSignOffLabel": "salam penutup",
+  "coverLetterRewrite": "tulis ulang",
+  "coverLetterRewriteTitle": "tulis ulang & atur nada",
+  "coverLetterRewriteConcise": "lebih ringkas",
+  "coverLetterRewriteFormal": "lebih formal",
+  "coverLetterRewriteConfident": "lebih percaya diri",
+  "coverLetterRewriteWarm": "lebih hangat",
+  "coverLetterRewriteCustomHint": "atau tulis instruksi sendiri...",
+  "coverLetterRewriteApply": "terapkan tulisan",
+  "coverLetterPreviewCta": "pratinjau & ekspor",
+  "coverLetterPreviewTitle": "pratinjau & ekspor",
+  "coverLetterCopyText": "salin teks",
+  "coverLetterCopied": "surat lamaran disalin ke clipboard",
+  "coverLetterSendEmail": "kirim lewat email",
+  "coverLetterExportPdf": "ekspor PDF A4 senada",
+  "coverLetterExportingPdf": "membuat PDF A4...",
+  "coverLetterPdfSaved": "PDF tersimpan dan siap dibuka",
+  "coverLetterOpenPdf": "buka PDF",
+  "coverLetterTemplateLabel": "template A4 senada",
+  "coverLetterWordsCount": "{count} kata",
+  "@coverLetterWordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "coverLetterFolderSectionTitle": "surat lamaran",
+  "coverLetterFolderEmpty": "belum ada surat lamaran di folder ini",
+  "coverLetterFolderAddCta": "buat surat lamaran",
+  "coverLetterCountChip": "{count} surat",
+  "@coverLetterCountChip": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "coverLetterDeleteConfirmTitle": "hapus surat lamaran?",
+  "coverLetterDeleteConfirmMessage": "surat lamaran dan PDF yang tersimpan akan dihapus.",
+  "coverLetterBadge": "surat"
 }

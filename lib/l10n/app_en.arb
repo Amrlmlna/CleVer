@@ -1541,5 +1541,106 @@
   "profilePromoCountdownPill": "offer · ",
   "profilePromoSpinReadyPill": "1× discount spin",
   "profilePromoCtaClaim": "claim Pro discount",
-  "profilePromoCtaSpin": "spin & unlock Pro discount"
+  "profilePromoCtaSpin": "spin & unlock Pro discount",
+  "homeStatusReady": "ready to build your first application",
+  "homeStatusActive": "{pending} pending · {folders} folders",
+  "@homeStatusActive": {
+    "placeholders": {
+      "pending": { "type": "int" },
+      "folders": { "type": "int" }
+    }
+  },
+  "homeStudioCreateCvSub": "tailor to job",
+  "homeStudioCoverLetterTitle": "cover letter",
+  "homeStudioCoverLetterSub": "from your cv",
+  "homeBadgeNew": "new",
+  "homePulseLabel": "application pulse",
+  "homePulseOpen": "open",
+  "homePulseFollowUp": "follow up on {role}",
+  "@homePulseFollowUp": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "homePulseReminderActive": "reminder scheduled · tap to review",
+  "homePulseLatestFolder": "continue {role}",
+  "@homePulseLatestFolder": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "homeImportStripTitle": "have an existing cv?",
+  "homeImportStripSub": "import pdf to auto-fill your career bank",
+  "homeRecentMixedTitle": "recent",
+  "coverLetterTitle": "cover letter",
+  "coverLetterSetupSubtitle": "pick an application folder or type a new target role",
+  "coverLetterPickFolder": "link to application folder",
+  "coverLetterNoFolders": "no folders yet — fill in the job details below",
+  "coverLetterManualOption": "new role (manual)",
+  "coverLetterJobTitleLabel": "target job title",
+  "coverLetterJobTitleHint": "e.g. Product Designer",
+  "coverLetterCompanyLabel": "company",
+  "coverLetterCompanyHint": "e.g. Gojek",
+  "coverLetterRecipientLabel": "recipient name (optional)",
+  "coverLetterRecipientHint": "e.g. Hiring Manager / Ibu Rina",
+  "coverLetterToneLabel": "writing tone",
+  "coverLetterToneProfessional": "professional",
+  "coverLetterToneConfident": "confident",
+  "coverLetterToneWarm": "warm",
+  "coverLetterToneConcise": "concise",
+  "coverLetterLengthLabel": "length",
+  "coverLetterLengthShort": "short",
+  "coverLetterLengthStandard": "standard",
+  "coverLetterLanguageLabel": "letter language",
+  "coverLetterNoteLabel": "extra highlight (optional)",
+  "coverLetterNoteHint": "e.g. emphasize my checkout redesign metrics",
+  "coverLetterGenerateCta": "write cover letter",
+  "coverLetterStageAnalyzing": "reading the role requirements...",
+  "coverLetterStageMatching": "picking your strongest achievements...",
+  "coverLetterStageOpening": "drafting a sharp opening...",
+  "coverLetterStageBody": "writing tailored body paragraphs...",
+  "coverLetterStagePolishing": "polishing tone and flow...",
+  "coverLetterEditorTitle": "review & edit",
+  "coverLetterSubjectLabel": "subject",
+  "coverLetterSalutationLabel": "salutation",
+  "coverLetterOpeningLabel": "opening",
+  "coverLetterBodyLabel": "body",
+  "coverLetterClosingLabel": "closing",
+  "coverLetterSignOffLabel": "sign-off",
+  "coverLetterRewrite": "rewrite",
+  "coverLetterRewriteTitle": "rewrite & adjust tone",
+  "coverLetterRewriteConcise": "more concise",
+  "coverLetterRewriteFormal": "more formal",
+  "coverLetterRewriteConfident": "more confident",
+  "coverLetterRewriteWarm": "warmer",
+  "coverLetterRewriteCustomHint": "or type your own instruction...",
+  "coverLetterRewriteApply": "apply rewrite",
+  "coverLetterPreviewCta": "preview & export",
+  "coverLetterPreviewTitle": "preview & export",
+  "coverLetterCopyText": "copy text",
+  "coverLetterCopied": "cover letter copied to clipboard",
+  "coverLetterSendEmail": "open in email",
+  "coverLetterExportPdf": "export matching A4 PDF",
+  "coverLetterExportingPdf": "generating A4 PDF...",
+  "coverLetterPdfSaved": "PDF saved and ready to open",
+  "coverLetterOpenPdf": "open PDF",
+  "coverLetterTemplateLabel": "matching A4 template",
+  "coverLetterWordsCount": "{count} words",
+  "@coverLetterWordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "coverLetterFolderSectionTitle": "cover letters",
+  "coverLetterFolderEmpty": "no cover letter for this role yet",
+  "coverLetterFolderAddCta": "write cover letter",
+  "coverLetterCountChip": "{count} letter",
+  "@coverLetterCountChip": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "coverLetterDeleteConfirmTitle": "delete cover letter?",
+  "coverLetterDeleteConfirmMessage": "this removes the saved cover letter and its exported PDF.",
+  "coverLetterBadge": "letter"
 }

@@ -1,7 +1,13 @@
 import 'package:intl/intl.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-enum PaywallSource { postExport, templateLocked, wallet, exportLimit402 }
+enum PaywallSource {
+  postExport,
+  templateLocked,
+  wallet,
+  exportLimit402,
+  coverLetterGate,
+}
 
 enum ExportPromptKind { remaining, exhausted, deviceLimit }
 
