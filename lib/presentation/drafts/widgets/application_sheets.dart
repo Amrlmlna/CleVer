@@ -114,7 +114,7 @@ Future<void> showApplicationStatus(
   JobApplication app,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final status = await showWorkspaceSheet<JobApplicationStatus>(
+  final result = await showWorkspaceSheet<Object>(
     context,
     l10n.workspaceStatus,
     Column(
@@ -133,10 +133,37 @@ Future<void> showApplicationStatus(
             trailing: app.status == choice ? const Icon(Icons.check) : null,
             onTap: () => Navigator.pop(context, choice),
           ),
+        if (app.status == JobApplicationStatus.pending) ...[
+          const Divider(height: 16),
+          ListTile(
+            leading: Icon(
+              app.reminderAt == null
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_active_rounded,
+              color: CleverColors.textLink,
+            ),
+            title: Text(
+              app.reminderAt == null
+                  ? l10n.workspaceReminderSet
+                  : l10n.workspaceReminderScheduled,
+            ),
+            subtitle: app.reminderAt == null
+                ? null
+                : Text(reminderLabel(context, app.reminderAt!)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pop(context, 'reminder'),
+          ),
+        ],
       ],
     ),
   );
-  if (status == null || status == app.status || !context.mounted) return;
+  if (!context.mounted || result == null) return;
+  if (result == 'reminder') {
+    await showApplicationReminder(context, ref, app);
+    return;
+  }
+  final status = result as JobApplicationStatus;
+  if (status == app.status) return;
   await runWorkspaceMutation(
     context,
     () => ref.read(applicationLibraryProvider.notifier).updateApplication(app, {

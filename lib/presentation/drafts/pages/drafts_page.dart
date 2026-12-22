@@ -33,6 +33,7 @@ import '../providers/draft_sync_provider.dart';
 import '../providers/workspace_provider.dart';
 import '../../cover_letter/pages/cover_letter_setup_page.dart';
 import '../../cover_letter/providers/cover_letter_provider.dart';
+import '../../cover_letter/utils/cover_letter_actions.dart';
 import '../widgets/application_sheets.dart';
 import '../widgets/draft_folder_pocket.dart';
 import '../widgets/drafts_empty_state.dart';
@@ -555,17 +556,77 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            folder.title.isEmpty ? l10n.untitled : folder.title,
-                            style: CleverTypography.h3,
-                          ),
-                          if (folder.company?.trim().isNotEmpty == true)
-                            Text(
-                              folder.company!,
-                              style: CleverTypography.body.copyWith(
-                                color: CleverColors.textSecondary,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      folder.title.isEmpty
+                                          ? l10n.untitled
+                                          : folder.title,
+                                      style: CleverTypography.h3,
+                                    ),
+                                    if (folder.company?.trim().isNotEmpty ==
+                                        true)
+                                      Text(
+                                        folder.company!,
+                                        style: CleverTypography.body.copyWith(
+                                          color: CleverColors.textSecondary,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
+                              if (!apps.isLoading && !apps.hasError)
+                                Builder(
+                                  builder: (context) {
+                                    final pendingApps = folder.applications
+                                        .where(
+                                          (a) =>
+                                              a.status ==
+                                              JobApplicationStatus.pending,
+                                        )
+                                        .toList();
+                                    if (pendingApps.isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    final hasReminder = pendingApps.any(
+                                      (a) => a.reminderAt != null,
+                                    );
+                                    return Padding(
+                                      padding: const EdgeInsets.only(left: 8),
+                                      child: IconButton.filledTonal(
+                                        onPressed: () {
+                                          if (pendingApps.length == 1) {
+                                            showApplicationReminder(
+                                              context,
+                                              ref,
+                                              pendingApps.single,
+                                            );
+                                          } else {
+                                            _history(context, ref, folder);
+                                          }
+                                        },
+                                        tooltip: hasReminder
+                                            ? l10n.workspaceReminderScheduled
+                                            : l10n.workspaceReminderSet,
+                                        icon: Icon(
+                                          hasReminder
+                                              ? Icons
+                                                    .notifications_active_rounded
+                                              : Icons
+                                                    .notifications_active_outlined,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                            ],
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             draft == null
@@ -615,7 +676,13 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                                         l10n.workspaceNoApplication,
                                         style: CleverTypography.caption,
                                       )
-                                    : _StatusSummary(folder.applications),
+                                    : InkWell(
+                                        onTap: () =>
+                                            _history(context, ref, folder),
+                                        child: _StatusSummary(
+                                          folder.applications,
+                                        ),
+                                      ),
                               ),
                             ],
                           ),
@@ -857,6 +924,8 @@ class _DraftFolderPageState extends ConsumerState<DraftFolderPage> {
                                   AppRoutes.coverLetterEditor,
                                   extra: letter,
                                 ),
+                                onLongPress: () =>
+                                    showCoverLetterActions(context, ref, letter),
                                 child: Row(
                                   children: [
                                     Container(

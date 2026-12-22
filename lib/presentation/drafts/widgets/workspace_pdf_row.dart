@@ -130,6 +130,9 @@ class WorkspacePdfRow extends ConsumerWidget {
     final templateName = templateDisplayName(pdf.templateId, l10n);
     Future<void> open() => handleCompletedCVTap(context, ref, pdf);
     Future<void> showMenu() async {
+      final pendingApp = applications
+          ?.where((a) => a.status == JobApplicationStatus.pending)
+          .firstOrNull;
       final choice = await showWorkspaceSheet<String>(
         context,
         templateName,
@@ -142,6 +145,23 @@ class WorkspacePdfRow extends ConsumerWidget {
               ),
               onTap: () => Navigator.pop(context, 'open'),
             ),
+            if (pendingApp != null)
+              ListTile(
+                title: Text(
+                  pendingApp.reminderAt == null
+                      ? l10n.workspaceReminderSet
+                      : l10n.workspaceReminderScheduled,
+                ),
+                subtitle: pendingApp.reminderAt == null
+                    ? null
+                    : Text(reminderLabel(context, pendingApp.reminderAt!)),
+                leading: Icon(
+                  pendingApp.reminderAt == null
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_active_rounded,
+                ),
+                onTap: () => Navigator.pop(context, 'reminder'),
+              ),
             if (onRecordAnother != null)
               ListTile(
                 title: Text(l10n.workspaceRecordAnother),
@@ -158,6 +178,9 @@ class WorkspacePdfRow extends ConsumerWidget {
       );
       if (!context.mounted) return;
       if (choice == 'open') return open();
+      if (choice == 'reminder' && pendingApp != null) {
+        return showApplicationReminder(context, ref, pendingApp);
+      }
       if (choice == 'record') onRecordAnother?.call();
       if (choice == 'delete') {
         final yes = await CleverConfirmSheet.show(

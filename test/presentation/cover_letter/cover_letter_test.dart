@@ -2,8 +2,10 @@ import 'package:clever/data/datasources/local_cover_letter_datasource.dart';
 import 'package:clever/domain/entities/completed_cv.dart';
 import 'package:clever/domain/entities/cover_letter.dart';
 import 'package:clever/domain/entities/cv_data.dart';
+import 'package:clever/domain/entities/job_application.dart';
 import 'package:clever/domain/entities/user_profile.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_button.dart';
 import 'package:clever/presentation/cover_letter/pages/cover_letter_editor_page.dart';
 import 'package:clever/presentation/cover_letter/pages/cover_letter_preview_page.dart';
 import 'package:clever/presentation/cover_letter/pages/cover_letter_setup_page.dart';
@@ -12,6 +14,9 @@ import 'package:clever/presentation/drafts/providers/application_library_provide
 import 'package:clever/presentation/drafts/providers/completed_cv_provider.dart';
 import 'package:clever/presentation/drafts/providers/draft_provider.dart';
 import 'package:clever/presentation/drafts/providers/workspace_provider.dart';
+import 'package:clever/presentation/drafts/widgets/application_sheets.dart';
+import 'package:clever/presentation/home/widgets/home_studio_cards.dart';
+import 'package:clever/presentation/home/widgets/recent_cover_letter_card.dart';
 import 'package:clever/presentation/profile/providers/profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,10 +99,17 @@ void main() {
 
   group('CoverLetter entity', () {
     test('round-trips JSON and formats plain text cleanly', () {
-      final original = _makeLetter();
+      final original = _makeLetter().copyWith(
+        thumbnailPath: '/tmp/cl-1_thumb.png',
+      );
       final decoded = CoverLetter.fromJson(original.toJson());
 
       expect(decoded, equals(original));
+      expect(decoded.thumbnailPath, '/tmp/cl-1_thumb.png');
+      expect(
+        original.toJson(includeLocalPath: false).containsKey('thumbnailPath'),
+        isFalse,
+      );
       expect(decoded.wordCount, greaterThan(15));
       expect(decoded.hasExportedPdf, isFalse);
 
@@ -201,6 +213,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         for (final label in ['ATS', 'Minimalist', 'Warm', 'Executive', 'Teal']) {
@@ -235,6 +249,105 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'RecentCoverLetterCard uses thumbnail frame and opens hold action sheet on long press',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final letter = _makeLetter();
+        await tester.pumpWidget(
+          wrapWidget(
+            Scaffold(
+              body: SizedBox(
+                height: 264,
+                child: RecentCoverLetterCard(letter: letter),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Product Designer'), findsOneWidget);
+        expect(find.text('surat'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.longPress(find.byType(RecentCoverLetterCard));
+        await tester.pumpAndSettle();
+
+        expect(find.text('hapus'), findsOneWidget);
+        expect(find.text('salin teks'), findsOneWidget);
+        expect(find.text('kirim lewat email'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'showApplicationStatus includes reminder scheduler for pending apps and CleverButton busy renders spinner on inverse fill',
+      (tester) async {
+        final app = JobApplication.fromJson({
+          'id': 'app-pending-1',
+          'jobTitle': 'Product Designer',
+          'company': 'Gojek',
+          'sourceDraftId': 'draft-1',
+          'submittedOn': '2026-12-20',
+          'status': 'pending',
+          'revision': 1,
+          'pdfIds': ['pdf-1'],
+        });
+
+        await tester.pumpWidget(
+          wrapWidget(
+            Scaffold(
+              body: Column(
+                children: [
+                  const CleverButton(label: 'terapkan', busy: true),
+                  Consumer(
+                    builder: (context, ref, _) => ElevatedButton(
+                      onPressed: () => showApplicationStatus(context, ref, app),
+                      child: const Text('open-status'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text('open-status'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.text('Atur pengingat'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'HomeStudioCardsRow renders full buat cv and surat lamaran titles on 360px width without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          wrapWidget(const Scaffold(body: Center(child: HomeStudioCardsRow()))),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('buat cv'), findsOneWidget);
+        expect(find.text('surat lamaran'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
