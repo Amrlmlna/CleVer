@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
@@ -79,57 +81,35 @@ class HomeStudioCardsRow extends StatelessWidget {
               badgeLabel: l10n.homeBadgeNew,
               innerArt: const SizedBox.shrink(),
               breakoutArt: Positioned(
-                top: -12,
+                top: 0,
                 right: -10,
                 child: IgnorePointer(
                   child: SizedBox(
-                    width: 128,
-                    height: 128,
+                    width: 142,
+                    height: 136,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned(
-                          top: 0,
+                          top: -6,
                           right: 0,
                           child: Image.asset(
                             'assets/images/home/send.png',
-                            width: 112,
+                            width: 130,
                             cacheWidth: 320,
                             fit: BoxFit.contain,
                           ),
                         ),
                         Positioned(
-                          top: 50,
-                          left: 4,
-                          child: Image.asset(
-                            'assets/images/home/sticker-pencil.png',
-                            width: 54,
-                            cacheWidth: 180,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        // Seamless Milk depth veil softening lower edge into card
-                        Positioned(
-                          left: 0,
-                          right: 10,
-                          bottom: 4,
-                          height: 46,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  CleverColors.surfaceRaised.withValues(
-                                    alpha: 0,
-                                  ),
-                                  CleverColors.surfaceRaised.withValues(
-                                    alpha: 0.72,
-                                  ),
-                                  CleverColors.surfaceRaised,
-                                ],
-                                stops: const [0.0, 0.58, 1.0],
-                              ),
+                          top: 66,
+                          left: 2,
+                          child: Transform.rotate(
+                            angle: -math.pi / 2,
+                            child: Image.asset(
+                              'assets/images/home/sticker-pencil.png',
+                              width: 54,
+                              cacheWidth: 180,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
@@ -187,13 +167,12 @@ class _StudioActionCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Clipped Milk card body + seamless depth veil
+              // 1. Card base + clipped inner art
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: CleverColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: CleverColors.borderSubtle),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x0F282B4A),
@@ -206,112 +185,129 @@ class _StudioActionCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(28),
                     child: Stack(
                       fit: StackFit.expand,
-                      children: [
-                        innerArt,
-                        // Seamless Milk depth veil integrating inner art into card base
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 72,
-                          bottom: 0,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    CleverColors.surfaceRaised.withValues(
-                                      alpha: 0,
-                                    ),
-                                    CleverColors.surfaceRaised.withValues(
-                                      alpha: 0.86,
-                                    ),
-                                    CleverColors.surfaceRaised,
-                                  ],
-                                  stops: const [0.0, 0.42, 0.72],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (badgeLabel != null)
-                          Positioned(
-                            top: 14,
-                            left: 14,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: CleverColors.surfaceSuccess,
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              child: Text(
-                                badgeLabel!,
-                                style: CleverTypography.micro.copyWith(
-                                  color: CleverColors.textSuccess,
-                                ),
-                              ),
-                            ),
-                          ),
-                        Positioned(
-                          left: 16,
-                          right: 14,
-                          bottom: 16,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      title,
-                                      style: CleverTypography.h4.copyWith(
-                                        color: CleverColors.textPrimary,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      subtitle,
-                                      style: CleverTypography.caption.copyWith(
-                                        color: CleverColors.textSecondary,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: const BoxDecoration(
-                                  color: CleverColors.surfaceInverse,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 18,
-                                  color: CleverColors.textOnInverse,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      children: [innerArt],
                     ),
                   ),
                 ),
               ),
-              // Unclipped 4th-wall sticker breaking the card border
+              // 2. Unclipped 4th-wall sticker breaking the top/right card edges
               breakoutArt,
+              // 3. Full-card-width clipped Milk depth veil melting lower art into card base
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: FractionallySizedBox(
+                        heightFactor: 0.64,
+                        widthFactor: 1.0,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                CleverColors.surfaceRaised.withValues(alpha: 0),
+                                CleverColors.surfaceRaised.withValues(
+                                  alpha: 0.85,
+                                ),
+                                CleverColors.surfaceRaised,
+                              ],
+                              stops: const [0.0, 0.42, 0.70],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // 4. Crisp card hairline border above the veil
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: CleverColors.borderSubtle),
+                    ),
+                  ),
+                ),
+              ),
+              // 5. Foreground badge + full-width title + subtitle/arrow row
+              if (badgeLabel != null)
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: CleverColors.surfaceSuccess,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      badgeLabel!,
+                      style: CleverTypography.micro.copyWith(
+                        color: CleverColors.textSuccess,
+                      ),
+                    ),
+                  ),
+                ),
+              Positioned(
+                left: 16,
+                right: 14,
+                bottom: 14,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        style: CleverTypography.h4.copyWith(
+                          color: CleverColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            subtitle,
+                            style: CleverTypography.caption.copyWith(
+                              color: CleverColors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: CleverColors.surfaceInverse,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 17,
+                            color: CleverColors.textOnInverse,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
