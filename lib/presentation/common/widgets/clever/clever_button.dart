@@ -87,7 +87,14 @@ class _CleverButtonState extends State<CleverButton> {
     final content = ButtonStates(
       controller: _states,
       duration: const Duration(milliseconds: 200),
-      loadingBuilder: (_) => Center(
+      loadingBuilder: (_) => Container(
+        height: widget.height,
+        padding: EdgeInsets.symmetric(horizontal: widget.horizontalPadding),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(CleverRadius.button),
+        ),
         child: SizedBox.square(
           dimension: widget.height * 0.44,
           child: CircularProgressIndicator(
