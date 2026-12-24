@@ -72,7 +72,6 @@ class TemplateGridItem extends StatelessWidget {
                     children: [
                       CachedNetworkImage(
                         imageUrl: template.thumbnailUrl,
-                        cacheKey: template.id,
                         fit: BoxFit.cover,
                         memCacheHeight: 600,
                         maxHeightDiskCache: 800,
