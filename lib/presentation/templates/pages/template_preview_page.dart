@@ -371,7 +371,6 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isIndonesian = Localizations.localeOf(context).languageCode == 'id';
     final templatesAsync = ref.watch(templatesProvider);
     final creationState = ref.watch(cvCreationProvider);
     final downloadState = ref.watch(cvDownloadProvider);
@@ -543,7 +542,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  templateFormatSpec(template, isIndonesian: isIndonesian),
+                  templateFormatSpec(template, l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
@@ -555,10 +554,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  templateLocalizedDescription(
-                    template,
-                    isIndonesian: isIndonesian,
-                  ),
+                  templateLocalizedDescription(template, l10n),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(

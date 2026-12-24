@@ -1,4 +1,7 @@
+import 'package:clever/core/utils/template_display_name.dart';
 import 'package:clever/domain/entities/cv_template.dart';
+import 'package:clever/l10n/generated/app_localizations_en.dart';
+import 'package:clever/l10n/generated/app_localizations_id.dart';
 import 'package:clever/presentation/templates/utils/template_catalog_meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,7 +44,7 @@ List<CVTemplate> _catalog() => [
     CVTemplate(
       id: id,
       name: id,
-      description: 'English desc for $id',
+      description: 'Fallback desc for $id',
       thumbnailUrl: '',
       tags: id == 'ats' ? const ['ATS', 'Simple'] : const ['Corporate'],
       supportsPhoto: const {
@@ -60,6 +63,9 @@ List<CVTemplate> _catalog() => [
 ];
 
 void main() {
+  final l10nId = AppLocalizationsId();
+  final l10nEn = AppLocalizationsEn();
+
   test('ATS Harvard is always #1 in spotlight and popular filter', () {
     final reversed = _catalog().reversed.toList();
 
@@ -72,18 +78,35 @@ void main() {
     expect(popular.map((t) => t.id), popularTemplateIds);
   });
 
-  test('every known template ID has Indonesian description and short meta', () {
+  test('every template ID resolves localized ARB name, meta, spec, and desc in ID and EN', () {
     for (final template in _catalog()) {
-      final descId = templateLocalizedDescription(template, isIndonesian: true);
-      expect(
-        descId,
-        isNot(template.description),
-        reason: 'Missing Indonesian description for ${template.id}',
-      );
-      expect(templateShortMeta(template, isIndonesian: true), isNotEmpty);
-      expect(templateShortMeta(template, isIndonesian: false), isNotEmpty);
-      expect(templateFormatSpec(template, isIndonesian: true), isNotEmpty);
+      for (final l10n in [l10nId, l10nEn]) {
+        expect(
+          templateDisplayName(template.id, l10n),
+          isNot(template.id),
+          reason: 'Missing ARB display name for ${template.id} (${l10n.localeName})',
+        );
+        expect(templateShortMeta(template, l10n), isNotEmpty);
+        expect(templateFormatSpec(template, l10n), isNotEmpty);
+        expect(
+          templateLocalizedDescription(template, l10n),
+          isNot(template.description),
+          reason: 'Missing ARB description for ${template.id} (${l10n.localeName})',
+        );
+      }
     }
+  });
+
+  test('English locale uses internationalized names without Indonesian leaks', () {
+    expect(templateDisplayName('biodata_id', l10nEn), 'Formal Biodata');
+    expect(templateDisplayName('biodata_id', l10nId), 'Daftar Riwayat Hidup');
+    expect(templateDisplayName('lpdp', l10nEn), 'LPDP Scholarship');
+    expect(templateDisplayName('offshore', l10nEn), 'Offshore & Oil/Gas');
+    expect(templateDisplayName('healthcare', l10nEn), 'Healthcare & Clinical');
+    expect(templateDisplayName('educator', l10nEn), 'Teacher & Educator');
+    expect(templateDisplayName('hospitality', l10nEn), 'Hospitality & Cruise');
+    expect(templateDisplayName('big4', l10nId), 'Big 4 Audit & Pajak');
+    expect(templateDisplayName('big4', l10nEn), 'Big 4 Audit & Tax');
   });
 
   test('category filters include expected flagship templates', () {
@@ -106,7 +129,7 @@ void main() {
     );
   });
 
-  test('unknown template ID falls back gracefully', () {
+  test('unknown template ID falls back gracefully in both locales', () {
     const unknown = CVTemplate(
       id: 'future_custom',
       name: 'Future Custom',
@@ -116,18 +139,19 @@ void main() {
       supportsPhoto: true,
     );
 
+    expect(templateDisplayName(unknown.id, l10nEn), 'future_custom');
     expect(
-      templateLocalizedDescription(unknown, isIndonesian: true),
+      templateLocalizedDescription(unknown, l10nId),
       'Fallback description',
     );
     expect(
-      templateShortMeta(unknown, isIndonesian: true),
-      'modern · pas foto',
+      templateLocalizedDescription(unknown, l10nEn),
+      'Fallback description',
     );
-    expect(
-      templateFormatSpec(unknown, isIndonesian: true),
-      contains('pas foto 3×4'),
-    );
+    expect(templateShortMeta(unknown, l10nId), 'modern · pas foto');
+    expect(templateShortMeta(unknown, l10nEn), 'modern · photo');
+    expect(templateFormatSpec(unknown, l10nId), contains('pas foto 3×4'));
+    expect(templateFormatSpec(unknown, l10nEn), contains('3×4 photo'));
     expect(spotlightTemplates([unknown]).single.id, 'future_custom');
   });
 }

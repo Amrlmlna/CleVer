@@ -94,7 +94,6 @@ class _StyleSelectionContentState extends ConsumerState<StyleSelectionContent> {
   Widget build(BuildContext context) {
     final state = ref.watch(templateSelectionControllerProvider);
     final l10n = AppLocalizations.of(context)!;
-    final isIndonesian = Localizations.localeOf(context).languageCode == 'id';
 
     if (state.isLoading) {
       return CleverLoadingScreen(
@@ -213,13 +212,10 @@ class _StyleSelectionContentState extends ConsumerState<StyleSelectionContent> {
                       return _SpotlightCard(
                         template: template,
                         displayName: _resolveDisplayName(template, l10n),
-                        eyebrow: templateShortMeta(
-                          template,
-                          isIndonesian: isIndonesian,
-                        ),
+                        eyebrow: templateShortMeta(template, l10n),
                         description: templateLocalizedDescription(
                           template,
-                          isIndonesian: isIndonesian,
+                          l10n,
                         ),
                         isSelected: isSelected,
                         enableHero: isSelected && heroInSpotlight,
@@ -296,10 +292,7 @@ class _StyleSelectionContentState extends ConsumerState<StyleSelectionContent> {
                     return TemplateGridItem(
                       template: template,
                       displayName: _resolveDisplayName(template, l10n),
-                      subtitle: templateShortMeta(
-                        template,
-                        isIndonesian: isIndonesian,
-                      ),
+                      subtitle: templateShortMeta(template, l10n),
                       isSelected: isSelected,
                       enableHero:
                           isSelected && !heroInSpotlight && !template.isLocked,

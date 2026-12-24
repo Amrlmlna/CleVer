@@ -1,3 +1,5 @@
+import 'package:clever/l10n/generated/app_localizations.dart';
+
 import '../../../domain/entities/cv_template.dart';
 
 enum TemplateCategory { all, popular, bumnBank, campus, global, roles }
@@ -147,186 +149,103 @@ bool _matches(CVTemplate template, Set<String> ids, Set<String> tags) {
   return template.tags.any((tag) => tags.contains(tag.trim().toLowerCase()));
 }
 
-String templateShortMeta(CVTemplate template, {required bool isIndonesian}) {
-  final id = template.id.trim().toLowerCase();
-  if (isIndonesian) {
-    final mapped = _shortMetaId[id];
-    if (mapped != null) return mapped;
-    final tag = template.tags.isNotEmpty
-        ? template.tags.first.toLowerCase()
-        : 'format cv';
-    return template.supportsPhoto ? '$tag · pas foto' : '$tag · 1 kolom';
-  }
-  final mapped = _shortMetaEn[id];
-  if (mapped != null) return mapped;
-  final tag = template.tags.isNotEmpty
-      ? template.tags.first.toLowerCase()
-      : 'cv format';
-  return template.supportsPhoto ? '$tag · photo' : '$tag · 1-col';
+String templateShortMeta(CVTemplate template, AppLocalizations l10n) {
+  return switch (template.id.trim().toLowerCase()) {
+    'ats' => l10n.templateMetaAts,
+    'teal' => l10n.templateMetaTeal,
+    'bumn' => l10n.templateMetaBumn,
+    'big4' => l10n.templateMetaBig4,
+    'wall_street' => l10n.templateMetaWallStreet,
+    'stanford' => l10n.templateMetaStanford,
+    'banking_odp' => l10n.templateMetaBankingOdp,
+    'swe_tech' => l10n.templateMetaSweTech,
+    'data_analyst' => l10n.templateMetaDataAnalyst,
+    'mbb_consulting' => l10n.templateMetaMbbConsulting,
+    'wharton' => l10n.templateMetaWharton,
+    'mit' => l10n.templateMetaMit,
+    'lbs' => l10n.templateMetaLbs,
+    'oxbridge' => l10n.templateMetaOxbridge,
+    'europass' => l10n.templateMetaEuropass,
+    'lebenslauf' => l10n.templateMetaLebenslauf,
+    'lpdp' => l10n.templateMetaLpdp,
+    'biodata_id' => l10n.templateMetaBiodataId,
+    'offshore' => l10n.templateMetaOffshore,
+    'healthcare' => l10n.templateMetaHealthcare,
+    'educator' => l10n.templateMetaEducator,
+    'hospitality' => l10n.templateMetaHospitality,
+    'sales_growth' => l10n.templateMetaSalesGrowth,
+    'legal' => l10n.templateMetaLegal,
+    'executive' => l10n.templateMetaExecutive,
+    'corporate' => l10n.templateMetaCorporate,
+    'minimalist' => l10n.templateMetaMinimalist,
+    'academic' => l10n.templateMetaAcademic,
+    'warm' => l10n.templateMetaWarm,
+    'compact' => l10n.templateMetaCompact,
+    'timeline' => l10n.templateMetaTimeline,
+    _ => (() {
+      final tag = template.tags.isNotEmpty
+          ? template.tags.first.toLowerCase()
+          : l10n.templateMetaDefaultTag;
+      return template.supportsPhoto
+          ? l10n.templateMetaFallbackPhoto(tag)
+          : l10n.templateMetaFallbackSingle(tag);
+    })(),
+  };
 }
 
-String templateFormatSpec(CVTemplate template, {required bool isIndonesian}) {
+String templateFormatSpec(CVTemplate template, AppLocalizations l10n) {
   final tagsLower = {for (final tag in template.tags) tag.trim().toLowerCase()};
   final id = template.id.trim().toLowerCase();
   final isTwoCol = {'teal', 'europass', 'hospitality'}.contains(id);
   final isAtsFriendly = !isTwoCol && (tagsLower.contains('ats') || id == 'ats');
 
-  if (isIndonesian) {
-    final layoutPart = isAtsFriendly
-        ? 'ramah ATS'
-        : isTwoCol
-        ? '2 kolom'
-        : '1 kolom rapi';
-    final photoPart = template.supportsPhoto ? 'pas foto 3×4' : 'tanpa foto';
-    return '1 halaman A4 · $layoutPart · $photoPart';
-  }
   final layoutPart = isAtsFriendly
-      ? 'ATS-friendly'
+      ? l10n.templateSpecAts
       : isTwoCol
-      ? '2-column'
-      : 'single-column';
-  final photoPart = template.supportsPhoto ? '3×4 photo' : 'no photo';
-  return '1-page A4 · $layoutPart · $photoPart';
+      ? l10n.templateSpecTwoCol
+      : l10n.templateSpecSingleCol;
+  final photoPart = template.supportsPhoto
+      ? l10n.templateSpecWithPhoto
+      : l10n.templateSpecNoPhoto;
+  return '${l10n.templateSpecOnePage} · $layoutPart · $photoPart';
 }
 
 String templateLocalizedDescription(
-  CVTemplate template, {
-  required bool isIndonesian,
-}) {
-  if (!isIndonesian) return template.description;
-  return _descriptionsId[template.id.trim().toLowerCase()] ??
-      template.description;
+  CVTemplate template,
+  AppLocalizations l10n,
+) {
+  return switch (template.id.trim().toLowerCase()) {
+    'ats' => l10n.templateDescAts,
+    'teal' => l10n.templateDescTeal,
+    'bumn' => l10n.templateDescBumn,
+    'big4' => l10n.templateDescBig4,
+    'wall_street' => l10n.templateDescWallStreet,
+    'stanford' => l10n.templateDescStanford,
+    'banking_odp' => l10n.templateDescBankingOdp,
+    'swe_tech' => l10n.templateDescSweTech,
+    'data_analyst' => l10n.templateDescDataAnalyst,
+    'mbb_consulting' => l10n.templateDescMbbConsulting,
+    'wharton' => l10n.templateDescWharton,
+    'mit' => l10n.templateDescMit,
+    'lbs' => l10n.templateDescLbs,
+    'oxbridge' => l10n.templateDescOxbridge,
+    'europass' => l10n.templateDescEuropass,
+    'lebenslauf' => l10n.templateDescLebenslauf,
+    'lpdp' => l10n.templateDescLpdp,
+    'biodata_id' => l10n.templateDescBiodataId,
+    'offshore' => l10n.templateDescOffshore,
+    'healthcare' => l10n.templateDescHealthcare,
+    'educator' => l10n.templateDescEducator,
+    'hospitality' => l10n.templateDescHospitality,
+    'sales_growth' => l10n.templateDescSalesGrowth,
+    'legal' => l10n.templateDescLegal,
+    'executive' => l10n.templateDescExecutive,
+    'corporate' => l10n.templateDescCorporate,
+    'minimalist' => l10n.templateDescMinimalist,
+    'academic' => l10n.templateDescAcademic,
+    'warm' => l10n.templateDescWarm,
+    'compact' => l10n.templateDescCompact,
+    'timeline' => l10n.templateDescTimeline,
+    _ => template.description,
+  };
 }
-
-const Map<String, String> _shortMetaId = {
-  'ats': 'standar ats · global',
-  'teal': 'modern · pas foto',
-  'bumn': 'bumn · pas foto',
-  'big4': 'akuntansi · 1 kolom',
-  'wall_street': 'keuangan · 1 kolom',
-  'stanford': 'kampus · standar ats',
-  'banking_odp': 'perbankan · pas foto',
-  'swe_tech': 'teknologi · 1 halaman',
-  'data_analyst': 'data · analitik',
-  'mbb_consulting': 'konsultan · ats',
-  'wharton': 'mba · keuangan',
-  'mit': 'teknik · kampus',
-  'lbs': 'mba · internasional',
-  'oxbridge': 'akademik · global',
-  'europass': 'eropa · pas foto',
-  'lebenslauf': 'jerman · pas foto',
-  'lpdp': 'beasiswa · akademik',
-  'biodata_id': 'nasional · pas foto',
-  'offshore': 'migas · sertifikasi',
-  'healthcare': 'nakes · pas foto',
-  'educator': 'pengajar · pas foto',
-  'hospitality': 'hotel · pas foto',
-  'sales_growth': 'sales · kpi',
-  'legal': 'hukum · formal',
-  'executive': 'pimpinan · formal',
-  'corporate': 'korporat · pas foto',
-  'minimalist': 'ringkas · modern',
-  'academic': 'fresh grad · riset',
-  'warm': 'editorial · hangat',
-  'compact': 'padat · 1 halaman',
-  'timeline': 'linimasa · modern',
-};
-
-const Map<String, String> _shortMetaEn = {
-  'ats': 'ats standard · global',
-  'teal': 'modern · photo',
-  'bumn': 'bumn · photo',
-  'big4': 'audit · 1-column',
-  'wall_street': 'finance · 1-column',
-  'stanford': 'university · ats',
-  'banking_odp': 'banking · photo',
-  'swe_tech': 'tech · 1-page',
-  'data_analyst': 'data · analytics',
-  'mbb_consulting': 'consulting · ats',
-  'wharton': 'mba · finance',
-  'mit': 'engineering · campus',
-  'lbs': 'mba · international',
-  'oxbridge': 'academic · global',
-  'europass': 'europe · photo',
-  'lebenslauf': 'german · photo',
-  'lpdp': 'scholarship · academic',
-  'biodata_id': 'indonesia · photo',
-  'offshore': 'offshore · tickets',
-  'healthcare': 'clinical · photo',
-  'educator': 'teaching · photo',
-  'hospitality': 'cruise · photo',
-  'sales_growth': 'sales · kpi',
-  'legal': 'legal · formal',
-  'executive': 'leadership · formal',
-  'corporate': 'enterprise · photo',
-  'minimalist': 'clean · modern',
-  'academic': 'fresh grad · research',
-  'warm': 'editorial · warm',
-  'compact': 'dense · 1-page',
-  'timeline': 'timeline · modern',
-};
-
-const Map<String, String> _descriptionsId = {
-  'ats':
-      'Mengikuti pedoman Harvard OCS. Tipografi klasik yang mudah dibaca perekrut global maupun sistem ATS.',
-  'teal':
-      'Tata letak dua kolom khas dengan sidebar gelap elegan dan opsi pas foto untuk tampil profesional.',
-  'bumn':
-      'Format satu kolom formal sesuai standar BUMN. Pendidikan, IPK, dan pengalaman tersusun rapi agar mudah dipindai HRD.',
-  'big4':
-      'Struktur tegas bernuansa charcoal-slate untuk peran audit, pajak, akuntansi, dan advisory.',
-  'wall_street':
-      'Format klasik padat hitam-putih bergaya investment banking untuk menonjolkan transaksi dan angka.',
-  'stanford':
-      'Header serif asimetris dengan fokus pengalaman di atas, terinspirasi standar Stanford GSB.',
-  'banking_odp':
-      'Format navy dan emas berwibawa khusus program ODP, MT perbankan, dan korporat nasional.',
-  'swe_tech':
-      'Tata letak ringkas mengutamakan tech stack, proyek, dan dampak teknis yang mudah dipindai.',
-  'data_analyst':
-      'Desain indigo-slate bersih dengan pemetaan alat analitik dan keahlian data yang terstruktur.',
-  'mbb_consulting':
-      'Format monokrom super tajam bergaya konsultan manajemen dengan sorotan hasil terukur.',
-  'wharton':
-      'Satu halaman serif klasik rata tengah, cocok untuk pelamar MBA, strategi, dan keuangan.',
-  'mit':
-      'CV sans-serif teknis yang menonjolkan pendidikan, riset, dan kemampuan rekayasa.',
-  'lbs':
-      'Tata letak MBA Eropa dengan kolom tanggal di kiri dan hierarki perusahaan yang tegas.',
-  'oxbridge':
-      'CV serif akademik bergaya Inggris yang menempatkan kredensial di atas riwayat karier.',
-  'europass':
-      'Standar Eropa dua kolom dengan sidebar sejuk, aksen biru kobalt, dan opsi pas foto.',
-  'lebenslauf':
-      'CV tabular terinspirasi DIN 5008 Jerman dengan garis seksi bersih dan opsi foto formal.',
-  'lpdp':
-      'Format serif ilmiah yang menonjolkan pendidikan, IPK, prestasi, dan kepemimpinan untuk beasiswa.',
-  'biodata_id':
-      'Daftar riwayat hidup formal Indonesia dengan bingkai ganda, tabel biodata, pas foto, dan tanda tangan.',
-  'offshore':
-      'Format maritim dan migas dengan tabel sertifikat keselamatan serta tiket kompetensi di bagian atas.',
-  'healthcare':
-      'Tata letak klinis bernuansa petrol yang menonjolkan STR/SIP, lisensi medis, dan opsi foto formal.',
-  'educator':
-      'CV serif bernuansa burgundy-slate hangat untuk guru, dosen, dan pengajar dengan opsi pas foto.',
-  'hospitality':
-      'Desain dua kolom sand-slate untuk industri perhotelan, F&B, layanan, dan kapal pesiar.',
-  'sales_growth':
-      'Resume komersial beraksen emerald dengan kotak ringkasan KPI untuk menonjolkan capaian target.',
-  'legal':
-      'CV serif bermargin lapang dan berwibawa untuk firma hukum, legal counsel, dan kepatuhan.',
-  'executive':
-      'Tipografi serif halus dengan kolom tanggal bergaya konsultan untuk posisi pimpinan dan manajerial.',
-  'corporate':
-      'Header slate-navy rapi untuk kebutuhan korporat, perbankan, dan instansi dengan opsi foto.',
-  'minimalist':
-      'Sans-serif modern bergaya Swiss dengan ruang napas lega dan hierarki informasi yang bersih.',
-  'academic':
-      'Format serif bergaya LaTeX yang mengutamakan pendidikan, ideal untuk fresh graduate dan riset.',
-  'warm':
-      'Nuansa kertas ivory hangat dipadukan aksen terracotta lembut untuk kesan ramah dan editorial.',
-  'compact':
-      'Tata letak padat satu halaman yang dirancang khusus untuk pengalaman karier panjang.',
-  'timeline':
-      'Aksen garis linimasa vertikal tipis untuk menampilkan progres karier secara runtut dan modern.',
-};
