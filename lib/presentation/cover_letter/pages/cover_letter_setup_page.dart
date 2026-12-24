@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/providers/locale_provider.dart';
@@ -12,18 +13,22 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
+import '../../../core/theme/clever/clever_motion.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../../../data/datasources/remote_cv_datasource.dart';
 import '../../../domain/entities/cover_letter.dart';
 import '../../../domain/entities/user_profile.dart';
+import '../../common/widgets/clever/clever_atmospheric_card.dart';
 import '../../common/widgets/clever/clever_button.dart';
 import '../../common/widgets/clever/clever_loading_screen.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
 import '../../common/widgets/clever_page_scaffold.dart';
 import '../../drafts/providers/workspace_provider.dart';
+import '../../drafts/widgets/workspace_pdf_row.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../providers/cover_letter_provider.dart';
+import '../widgets/cover_letter_folder_picker_sheet.dart';
 
 class CoverLetterSetupArgs {
   const CoverLetterSetupArgs({this.folderKey});
@@ -268,10 +273,23 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
     }
   }
 
+  Future<void> _openFolderPicker(List<WorkspaceFolder> folders) async {
+    final result = await showCoverLetterFolderPickerSheet(
+      context,
+      folders: folders,
+      selectedFolderKey: _selectedFolderKey,
+    );
+    if (!mounted || result == null) return;
+    _applyFolder(result.isManual ? null : result.folder);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final folders = ref.watch(workspaceProvider).folders;
+    final selectedFolder = _selectedFolderKey == null
+        ? null
+        : folders.where((f) => f.key == _selectedFolderKey).firstOrNull;
 
     return CleverPageScaffold(
       title: l10n.coverLetterTitle,
@@ -286,26 +304,155 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.coverLetterSetupSubtitle,
-            style: CleverTypography.bodySm.copyWith(
+            l10n.coverLetterSourceLabel,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              height: 18 / 13,
+              fontWeight: FontWeight.w500,
               color: CleverColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.coverLetterPickFolder,
-            style: CleverTypography.label.copyWith(
-              color: CleverColors.textPrimary,
+          const SizedBox(height: 6),
+          if (selectedFolder != null) ...[
+            TapFeedback.scale(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _openFolderPicker(folders),
+                child: CleverAtmosphericCard(
+                  borderRadius: 20,
+                  skyOpacity: 0.30,
+                  goldOpacity: 0.36,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      _MiniDocPreview(folder: selectedFolder),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              selectedFolder.title.isEmpty
+                                  ? l10n.untitled
+                                  : selectedFolder.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 15,
+                                height: 20 / 15,
+                                fontWeight: FontWeight.w600,
+                                color: CleverColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              [
+                                if (selectedFolder.company?.trim().isNotEmpty ==
+                                    true)
+                                  selectedFolder.company!.trim(),
+                                '${selectedFolder.pdfs.length} PDF',
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                height: 16 / 12,
+                                fontWeight: FontWeight.w400,
+                                color: CleverColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: CleverColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          if (folders.isEmpty)
+            const SizedBox(height: 6),
+            Text(
+              l10n.coverLetterSourceHelper,
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                height: 16 / 12,
+                fontWeight: FontWeight.w400,
+                color: CleverColors.textSecondary,
+              ),
+            ),
+          ] else if (folders.isNotEmpty)
+            TapFeedback.scale(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _openFolderPicker(folders),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: CleverColors.surfaceSelected,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.folder_outlined,
+                        size: 22,
+                        color: CleverColors.textPrimary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.coverLetterPickFolderAction,
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                height: 20 / 14,
+                                fontWeight: FontWeight.w600,
+                                color: CleverColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.coverLetterPickFolderActionSub,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                height: 16 / 12,
+                                fontWeight: FontWeight.w400,
+                                color: CleverColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: CleverColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: CleverColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: CleverColors.borderSubtle),
+                color: CleverColors.surfaceSelected,
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
                 l10n.coverLetterNoFolders,
@@ -313,39 +460,10 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
                   color: CleverColors.textSecondary,
                 ),
               ),
-            )
-          else
-            SizedBox(
-              height: 44,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: folders.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return _SelectChip(
-                      label: l10n.coverLetterManualOption,
-                      selected: _selectedFolderKey == null,
-                      onTap: () => _applyFolder(null),
-                    );
-                  }
-                  final folder = folders[index - 1];
-                  final label = [
-                    folder.title.isEmpty ? l10n.untitled : folder.title,
-                    if (folder.company?.trim().isNotEmpty == true)
-                      folder.company!,
-                  ].join(' · ');
-                  return _SelectChip(
-                    label: label,
-                    selected: _selectedFolderKey == folder.key,
-                    onTap: () => _applyFolder(folder),
-                  );
-                },
-              ),
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Text(l10n.coverLetterJobTitleLabel, style: CleverTypography.label),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           CleverTextField(
             controller: _jobTitleController,
             hintText: l10n.coverLetterJobTitleHint,
@@ -354,7 +472,7 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
           ),
           const SizedBox(height: 14),
           Text(l10n.coverLetterCompanyLabel, style: CleverTypography.label),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           CleverTextField(
             controller: _companyController,
             hintText: l10n.coverLetterCompanyHint,
@@ -363,37 +481,37 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
           ),
           const SizedBox(height: 14),
           Text(l10n.coverLetterRecipientLabel, style: CleverTypography.label),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           CleverTextField(
             controller: _recipientController,
             hintText: l10n.coverLetterRecipientHint,
             surface: CleverFieldSurface.raised,
             textInputAction: TextInputAction.next,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Text(l10n.coverLetterToneLabel, style: CleverTypography.label),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              _SelectChip(
+              _ToneChip(
                 label: l10n.coverLetterToneProfessional,
                 selected: _tone == CoverLetterTone.professional,
                 onTap: () =>
                     setState(() => _tone = CoverLetterTone.professional),
               ),
-              _SelectChip(
+              _ToneChip(
                 label: l10n.coverLetterToneConfident,
                 selected: _tone == CoverLetterTone.confident,
                 onTap: () => setState(() => _tone = CoverLetterTone.confident),
               ),
-              _SelectChip(
+              _ToneChip(
                 label: l10n.coverLetterToneWarm,
                 selected: _tone == CoverLetterTone.warm,
                 onTap: () => setState(() => _tone = CoverLetterTone.warm),
               ),
-              _SelectChip(
+              _ToneChip(
                 label: l10n.coverLetterToneConcise,
                 selected: _tone == CoverLetterTone.concise,
                 onTap: () => setState(() => _tone = CoverLetterTone.concise),
@@ -401,61 +519,48 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
             ],
           ),
           const SizedBox(height: 18),
-          Row(
+          Wrap(
+            spacing: 20,
+            runSpacing: 14,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.coverLetterLengthLabel,
-                      style: CleverTypography.label,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        _SelectChip(
-                          label: l10n.coverLetterLengthShort,
-                          selected: _length == CoverLetterLength.short,
-                          onTap: () =>
-                              setState(() => _length = CoverLetterLength.short),
-                        ),
-                        _SelectChip(
-                          label: l10n.coverLetterLengthStandard,
-                          selected: _length == CoverLetterLength.standard,
-                          onTap: () => setState(
-                            () => _length = CoverLetterLength.standard,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.coverLetterLengthLabel,
+                    style: CleverTypography.label,
+                  ),
+                  const SizedBox(height: 8),
+                  _SegmentedTrack<CoverLetterLength>(
+                    value: _length,
+                    items: [
+                      (CoverLetterLength.short, l10n.coverLetterLengthShort),
+                      (
+                        CoverLetterLength.standard,
+                        l10n.coverLetterLengthStandard,
+                      ),
+                    ],
+                    onChanged: (val) => setState(() => _length = val),
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     l10n.coverLetterLanguageLabel,
                     style: CleverTypography.label,
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _SelectChip(
-                        label: 'ID',
-                        selected: _letterLocale == 'id',
-                        onTap: () => setState(() => _letterLocale = 'id'),
-                      ),
-                      const SizedBox(width: 6),
-                      _SelectChip(
-                        label: 'EN',
-                        selected: _letterLocale == 'en',
-                        onTap: () => setState(() => _letterLocale = 'en'),
-                      ),
-                    ],
+                  _SegmentedTrack<String>(
+                    value: _letterLocale,
+                    items: const [('id', 'ID'), ('en', 'EN')],
+                    horizontalPadding: 16,
+                    onChanged: (val) => setState(() => _letterLocale = val),
                   ),
                 ],
               ),
@@ -463,7 +568,7 @@ class _CoverLetterSetupPageState extends ConsumerState<CoverLetterSetupPage> {
           ),
           const SizedBox(height: 18),
           Text(l10n.coverLetterNoteLabel, style: CleverTypography.label),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           CleverTextField(
             controller: _noteController,
             hintText: l10n.coverLetterNoteHint,
@@ -481,8 +586,56 @@ extension on AppLocalizations {
       l10n.coverLetterStageBody;
 }
 
-class _SelectChip extends StatelessWidget {
-  const _SelectChip({
+class _MiniDocPreview extends StatelessWidget {
+  const _MiniDocPreview({required this.folder});
+
+  final WorkspaceFolder folder;
+
+  @override
+  Widget build(BuildContext context) {
+    final latestPdf = folder.pdfs.firstOrNull;
+    final hasThumb = latestPdf?.thumbnailPath?.isNotEmpty == true;
+    return Container(
+      width: 34,
+      height: 48,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(4),
+        boxShadow: [
+          BoxShadow(
+            color: CleverColors.surfaceInverse.withValues(alpha: 0.12),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: hasThumb
+          ? WorkspacePdfThumbnail(pdf: latestPdf!)
+          : Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final w in [18.0, 22.0, 16.0, 20.0, 14.0])
+                    Container(
+                      width: w,
+                      height: 2,
+                      margin: const EdgeInsets.only(bottom: 3.5),
+                      decoration: BoxDecoration(
+                        color: CleverColors.borderSubtle,
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+class _ToneChip extends StatelessWidget {
+  const _ToneChip({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -500,30 +653,102 @@ class _SelectChip extends StatelessWidget {
           CleverFeedback.selection();
           onTap();
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: AnimatedContainer(
+          duration: CleverMotion.fast,
+          curve: CleverMotion.easeOut,
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: selected
                 ? CleverColors.surfaceInverse
-                : CleverColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(
-              color: selected
-                  ? CleverColors.surfaceInverse
-                  : CleverColors.borderSubtle,
-            ),
+                : CleverColors.surfaceSelected,
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Text(
-            label,
-            style: CleverTypography.label.copyWith(
-              color: selected
-                  ? CleverColors.textOnDark
-                  : CleverColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  height: 18 / 13,
+                  fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                  color: selected
+                      ? CleverColors.textOnInverse
+                      : CleverColors.textPrimary,
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SegmentedTrack<T> extends StatelessWidget {
+  const _SegmentedTrack({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.horizontalPadding = 14,
+  });
+
+  final T value;
+  final List<(T, String)> items;
+  final ValueChanged<T> onChanged;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: CleverColors.surfaceSelected,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (itemValue, label) in items)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                if (itemValue == value) return;
+                CleverFeedback.selection();
+                onChanged(itemValue);
+              },
+              child: AnimatedContainer(
+                duration: CleverMotion.fast,
+                curve: CleverMotion.easeOut,
+                height: 32,
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: itemValue == value
+                      ? CleverColors.surfaceInverse
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    height: 18 / 13,
+                    fontWeight: itemValue == value
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: itemValue == value
+                        ? CleverColors.textOnInverse
+                        : CleverColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
