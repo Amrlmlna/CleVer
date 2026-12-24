@@ -138,8 +138,6 @@ abstract final class AccountActions {
       isSubscribed: isSubscribed,
       onManageSubscription: () =>
           PaymentService.openSubscriptionManagement(context),
-      onReauthenticatePassword: authRepo.reauthenticateWithPassword,
-      onReauthenticateGoogle: authRepo.reauthenticateWithGoogle,
       onConfirmDelete: ({
         required bool confirmSubscriptionLoss,
         required bool keepLocalData,

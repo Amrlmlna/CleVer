@@ -1813,11 +1813,8 @@
   "deleteAccountAckSubscription": "i understand access ends immediately and i must cancel my store subscription separately",
   "keepLocalDataOnSubtitle": "career bank, drafts, and local files stay on this device",
   "keepLocalDataOffSubtitle": "all local data and files on this device will also be deleted (full reset)",
-  "deleteAccountStep2Title": "verify before deleting",
-  "deleteAccountStep2Description": "for your security, verify your identity and type the confirmation keyword below.",
-  "deleteAccountPasswordPrompt": "enter your current password",
-  "deleteAccountGooglePrompt": "verify with google",
-  "deleteAccountGoogleVerified": "google identity verified",
+  "deleteAccountStep2Title": "confirm deletion",
+  "deleteAccountStep2Description": "type the confirmation keyword below to permanently delete your account.",
   "deleteAccountTypeKeywordLabel": "type {keyword} to confirm",
   "@deleteAccountTypeKeywordLabel": {
     "placeholders": {

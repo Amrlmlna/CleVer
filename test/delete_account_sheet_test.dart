@@ -8,7 +8,6 @@ import 'package:clever/domain/entities/cover_letter.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/auth/widgets/delete_account_sheet.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_button.dart';
-import 'package:clever/presentation/common/widgets/clever/clever_google_button.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_text_field.dart';
 import 'package:clever/presentation/cover_letter/providers/cover_letter_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
@@ -53,7 +52,6 @@ void main() {
             sheetOpener: (context) => DeleteAccountSheet.show(
               context,
               isSubscribed: false,
-              authMethod: DeleteAccountAuthMethod.password,
               userEmail: 'alice@example.com',
               onConfirmDelete: ({
                 required confirmSubscriptionLoss,
@@ -94,7 +92,6 @@ void main() {
             sheetOpener: (context) => DeleteAccountSheet.show(
               context,
               isSubscribed: true,
-              authMethod: DeleteAccountAuthMethod.password,
               userEmail: 'pro@example.com',
               onManageSubscription: () => manageTapped++,
               onConfirmDelete: ({
@@ -113,10 +110,7 @@ void main() {
         )!;
 
         final nextBtn = find.widgetWithText(CleverButton, l10n.next);
-        expect(
-          tester.widget<CleverButton>(nextBtn).onTap,
-          isNull,
-        );
+        expect(tester.widget<CleverButton>(nextBtn).onTap, isNull);
 
         await tester.ensureVisible(
           find.text(l10n.deleteAccountManageSubscription),
@@ -129,10 +123,7 @@ void main() {
         await tester.tap(find.byType(CheckboxListTile));
         await tester.pumpAndSettle();
 
-        expect(
-          tester.widget<CleverButton>(nextBtn).onTap,
-          isNotNull,
-        );
+        expect(tester.widget<CleverButton>(nextBtn).onTap, isNotNull);
 
         await tester.tap(nextBtn);
         await tester.pumpAndSettle();
@@ -142,10 +133,9 @@ void main() {
     );
 
     testWidgets(
-      'Step 2 password flow enforces password + keyword, keeps sheet open on error, and calls reauth before delete',
+      'Step 2 EN gates delete on keyword, keeps sheet open on error, and passes flags on retry',
       (tester) async {
-        final events = <String>[];
-        var shouldFailReauth = true;
+        var attempts = 0;
         bool? confirmedSubLoss;
         bool? confirmedKeepLocal;
 
@@ -154,19 +144,15 @@ void main() {
             sheetOpener: (context) => DeleteAccountSheet.show(
               context,
               isSubscribed: true,
-              authMethod: DeleteAccountAuthMethod.password,
-              userEmail: 'pw@example.com',
-              onReauthenticatePassword: (password) async {
-                events.add('reauth:$password');
-                if (shouldFailReauth) {
-                  throw DataError('Invalid password', code: 'invalid-credential');
-                }
-              },
+              userEmail: 'user@example.com',
               onConfirmDelete: ({
                 required confirmSubscriptionLoss,
                 required keepLocalData,
               }) async {
-                events.add('delete');
+                attempts++;
+                if (attempts == 1) {
+                  throw DataError('Server error', code: 'server_error');
+                }
                 confirmedSubLoss = confirmSubscriptionLoss;
                 confirmedKeepLocal = keepLocalData;
               },
@@ -193,33 +179,29 @@ void main() {
         );
         expect(tester.widget<CleverButton>(deleteBtn).onTap, isNull);
 
-        final fields = find.byType(CleverTextField);
-        await tester.enterText(fields.at(0), 'wrong-pass');
+        // Wrong keyword stays disabled
+        await tester.enterText(find.byType(CleverTextField), 'nope');
         await tester.pump();
         expect(tester.widget<CleverButton>(deleteBtn).onTap, isNull);
 
-        // Case-insensitive keyword
-        await tester.enterText(fields.at(1), 'delete');
+        // Case-insensitive keyword enables submit
+        await tester.enterText(find.byType(CleverTextField), 'delete');
         await tester.pump();
         expect(tester.widget<CleverButton>(deleteBtn).onTap, isNotNull);
 
-        // First attempt fails reauth -> stays open with inline error
+        // First attempt fails -> sheet stays open with inline error
         await tester.tap(deleteBtn);
         await tester.pumpAndSettle();
 
         expect(find.byType(DeleteAccountSheet), findsOneWidget);
-        expect(find.text('Invalid password'), findsOneWidget);
-        expect(events, ['reauth:wrong-pass']);
+        expect(find.text('Server error'), findsOneWidget);
+        expect(attempts, 1);
 
         // Second attempt succeeds
-        shouldFailReauth = false;
-        events.clear();
-        await tester.enterText(fields.at(0), 'right-pass');
-        await tester.pump();
         await tester.tap(deleteBtn);
         await tester.pumpAndSettle();
 
-        expect(events, ['reauth:right-pass', 'delete']);
+        expect(attempts, 2);
         expect(confirmedSubLoss, isTrue);
         expect(confirmedKeepLocal, isFalse);
         expect(find.byType(DeleteAccountSheet), findsNothing);
@@ -227,9 +209,8 @@ void main() {
     );
 
     testWidgets(
-      'Step 2 Google flow requires both Google re-auth and keyword',
+      'Step 2 ID accepts case-insensitive HAPUS keyword and triggers delete',
       (tester) async {
-        var reauthCalls = 0;
         var deleteCalls = 0;
 
         await tester.pumpWidget(
@@ -238,11 +219,7 @@ void main() {
             sheetOpener: (context) => DeleteAccountSheet.show(
               context,
               isSubscribed: false,
-              authMethod: DeleteAccountAuthMethod.google,
-              userEmail: 'g@example.com',
-              onReauthenticateGoogle: () async {
-                reauthCalls++;
-              },
+              userEmail: 'id@example.com',
               onConfirmDelete: ({
                 required confirmSubscriptionLoss,
                 required keepLocalData,
@@ -271,15 +248,6 @@ void main() {
 
         await tester.enterText(find.byType(CleverTextField), 'hapus');
         await tester.pump();
-        // Still disabled until Google re-auth finishes
-        expect(tester.widget<CleverButton>(deleteBtn).onTap, isNull);
-
-        await tester.ensureVisible(find.byType(CleverGoogleButton));
-        await tester.tap(find.byType(CleverGoogleButton));
-        await tester.pumpAndSettle();
-
-        expect(reauthCalls, 1);
-        expect(find.text(l10n.deleteAccountGoogleVerified), findsOneWidget);
         expect(tester.widget<CleverButton>(deleteBtn).onTap, isNotNull);
 
         await tester.tap(deleteBtn);
@@ -292,13 +260,7 @@ void main() {
   });
 
   group('DataErrorMapper delete account codes', () {
-    test('maps REAUTH_REQUIRED, ACTIVE_SUBSCRIPTION_GUARD, invalid-credential, and user-mismatch', () {
-      final reauthErr = DataErrorMapper.map(
-        ApiException(401, responseBody: jsonEncode({'code': 'REAUTH_REQUIRED'})),
-      );
-      expect(reauthErr.code, 'reauth_required');
-      expect(reauthErr.statusCode, 401);
-
+    test('maps ACTIVE_SUBSCRIPTION_GUARD and invalid-credential', () {
       final subErr = DataErrorMapper.map(
         ApiException(
           400,
@@ -312,11 +274,6 @@ void main() {
         fb.FirebaseAuthException(code: 'invalid-credential'),
       );
       expect(invalidCred.code, 'invalid-credential');
-
-      final mismatch = DataErrorMapper.map(
-        fb.FirebaseAuthException(code: 'user-mismatch'),
-      );
-      expect(mismatch.code, 'user-mismatch');
     });
   });
 

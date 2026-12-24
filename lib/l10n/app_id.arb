@@ -1609,11 +1609,8 @@
   "deleteAccountAckSubscription": "saya mengerti akses pass berakhir segera dan saya harus membatalkan langganan di store secara terpisah",
   "keepLocalDataOnSubtitle": "career bank, draf, dan file lokal tetap disimpan di perangkat ini",
   "keepLocalDataOffSubtitle": "semua data dan file lokal di perangkat ini ikut dihapus (reset total)",
-  "deleteAccountStep2Title": "verifikasi sebelum menghapus",
-  "deleteAccountStep2Description": "demi keamanan, konfirmasi identitasmu lalu ketik kata konfirmasi di bawah.",
-  "deleteAccountPasswordPrompt": "masukkan kata sandi saat ini",
-  "deleteAccountGooglePrompt": "verifikasi dengan google",
-  "deleteAccountGoogleVerified": "identitas google terverifikasi",
+  "deleteAccountStep2Title": "konfirmasi penghapusan",
+  "deleteAccountStep2Description": "ketik kata konfirmasi di bawah untuk menghapus akunmu secara permanen.",
   "deleteAccountTypeKeywordLabel": "ketik {keyword} untuk mengonfirmasi",
   "@deleteAccountTypeKeywordLabel": {
     "placeholders": {

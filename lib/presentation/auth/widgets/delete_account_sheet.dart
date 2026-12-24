@@ -6,11 +6,8 @@ import '../../../core/theme/clever/clever_colors.dart';
 import '../../../core/theme/clever/clever_dimensions.dart';
 import '../../../core/theme/clever/clever_typography.dart';
 import '../../common/widgets/clever/clever_button.dart';
-import '../../common/widgets/clever/clever_google_button.dart';
 import '../../common/widgets/clever/clever_sheet.dart';
 import '../../common/widgets/clever/clever_text_field.dart';
-
-enum DeleteAccountAuthMethod { password, google, other }
 
 typedef DeleteAccountConfirmCallback =
     Future<void> Function({
@@ -24,37 +21,28 @@ typedef DeleteAccountConfirmCallback =
 /// (with direct store management shortcut + explicit acknowledgement checkbox),
 /// and local-data retention toggle.
 ///
-/// Step 2 enforces identity proof (password or interactive Google re-auth)
-/// plus a typed confirmation keyword before calling the destructive endpoint.
+/// Step 2 requires typing the localized confirmation keyword before calling
+/// the destructive delete endpoint.
 class DeleteAccountSheet extends StatefulWidget {
   const DeleteAccountSheet({
     super.key,
     required this.isSubscribed,
     required this.onConfirmDelete,
-    this.authMethod,
     this.userEmail,
     this.onManageSubscription,
-    this.onReauthenticatePassword,
-    this.onReauthenticateGoogle,
   });
 
   final bool isSubscribed;
-  final DeleteAccountAuthMethod? authMethod;
   final String? userEmail;
   final VoidCallback? onManageSubscription;
-  final Future<void> Function(String password)? onReauthenticatePassword;
-  final Future<void> Function()? onReauthenticateGoogle;
   final DeleteAccountConfirmCallback onConfirmDelete;
 
   static Future<void> show(
     BuildContext context, {
     required bool isSubscribed,
     required DeleteAccountConfirmCallback onConfirmDelete,
-    DeleteAccountAuthMethod? authMethod,
     String? userEmail,
     VoidCallback? onManageSubscription,
-    Future<void> Function(String password)? onReauthenticatePassword,
-    Future<void> Function()? onReauthenticateGoogle,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -68,11 +56,8 @@ class DeleteAccountSheet extends StatefulWidget {
       ),
       builder: (_) => DeleteAccountSheet(
         isSubscribed: isSubscribed,
-        authMethod: authMethod,
         userEmail: userEmail,
         onManageSubscription: onManageSubscription,
-        onReauthenticatePassword: onReauthenticatePassword,
-        onReauthenticateGoogle: onReauthenticateGoogle,
         onConfirmDelete: onConfirmDelete,
       ),
     );
@@ -86,31 +71,12 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   int _step = 0;
   bool _keepLocalData = false;
   bool _ackSubscriptionLoss = false;
-  bool _googleReauthenticated = false;
-  bool _isVerifyingGoogle = false;
   bool _isDeleting = false;
   String? _errorMessage;
 
-  final _passwordController = TextEditingController();
   final _keywordController = TextEditingController();
 
-  late final DeleteAccountAuthMethod _authMethod = _resolveAuthMethod();
   late final String _userEmail = _resolveUserEmail();
-
-  DeleteAccountAuthMethod _resolveAuthMethod() {
-    if (widget.authMethod != null) return widget.authMethod!;
-    try {
-      final providers =
-          fb.FirebaseAuth.instance.currentUser?.providerData ?? const [];
-      if (providers.any((p) => p.providerId == 'password')) {
-        return DeleteAccountAuthMethod.password;
-      }
-      if (providers.any((p) => p.providerId == 'google.com')) {
-        return DeleteAccountAuthMethod.google;
-      }
-    } catch (_) {}
-    return DeleteAccountAuthMethod.other;
-  }
 
   String _resolveUserEmail() {
     if (widget.userEmail != null) return widget.userEmail!;
@@ -124,15 +90,12 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   @override
   void initState() {
     super.initState();
-    _passwordController.addListener(_onInputChanged);
     _keywordController.addListener(_onInputChanged);
   }
 
   @override
   void dispose() {
-    _passwordController.removeListener(_onInputChanged);
     _keywordController.removeListener(_onInputChanged);
-    _passwordController.dispose();
     _keywordController.dispose();
     super.dispose();
   }
@@ -142,39 +105,9 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   }
 
   bool _canSubmitDelete(AppLocalizations l10n) {
-    if (_isDeleting || _isVerifyingGoogle) return false;
-    final keywordMatch =
-        _keywordController.text.trim().toUpperCase() ==
+    if (_isDeleting) return false;
+    return _keywordController.text.trim().toUpperCase() ==
         l10n.deleteAccountConfirmKeyword.toUpperCase();
-    if (!keywordMatch) return false;
-
-    return switch (_authMethod) {
-      DeleteAccountAuthMethod.password => _passwordController.text.isNotEmpty,
-      DeleteAccountAuthMethod.google => _googleReauthenticated,
-      DeleteAccountAuthMethod.other => true,
-    };
-  }
-
-  Future<void> _verifyGoogle() async {
-    if (_isVerifyingGoogle || _isDeleting) return;
-    setState(() {
-      _isVerifyingGoogle = true;
-      _errorMessage = null;
-    });
-    try {
-      await widget.onReauthenticateGoogle?.call();
-      if (!mounted) return;
-      setState(() {
-        _googleReauthenticated = true;
-        _isVerifyingGoogle = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isVerifyingGoogle = false;
-        _errorMessage = e.toString();
-      });
-    }
   }
 
   Future<void> _handleDelete() async {
@@ -184,9 +117,6 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       _errorMessage = null;
     });
     try {
-      if (_authMethod == DeleteAccountAuthMethod.password) {
-        await widget.onReauthenticatePassword?.call(_passwordController.text);
-      }
       await widget.onConfirmDelete(
         confirmSubscriptionLoss: widget.isSubscribed && _ackSubscriptionLoss,
         keepLocalData: _keepLocalData,
@@ -539,57 +469,6 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
               ),
             ),
           ),
-        ],
-        if (_authMethod == DeleteAccountAuthMethod.password) ...[
-          const SizedBox(height: CleverSpacing.space24),
-          Text(
-            l10n.deleteAccountPasswordPrompt,
-            style: CleverTypography.bodyStrong.copyWith(
-              color: CleverColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: CleverSpacing.space8),
-          CleverTextField(
-            controller: _passwordController,
-            hintText: l10n.password,
-            obscureText: true,
-            surface: CleverFieldSurface.inset,
-            enabled: !_isDeleting,
-            textInputAction: TextInputAction.next,
-          ),
-        ] else if (_authMethod == DeleteAccountAuthMethod.google) ...[
-          const SizedBox(height: CleverSpacing.space24),
-          if (_googleReauthenticated)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: CleverColors.surfaceSelected,
-                borderRadius: BorderRadius.circular(CleverRadius.card),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: CleverColors.textSuccess,
-                    size: 20,
-                  ),
-                  const SizedBox(width: CleverSpacing.space12),
-                  Expanded(
-                    child: Text(
-                      l10n.deleteAccountGoogleVerified,
-                      style: CleverTypography.bodyStrong.copyWith(
-                        color: CleverColors.textSuccess,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            CleverGoogleButton(
-              label: l10n.deleteAccountGooglePrompt,
-              onTap: (_isVerifyingGoogle || _isDeleting) ? null : _verifyGoogle,
-            ),
         ],
         const SizedBox(height: CleverSpacing.space24),
         Text(

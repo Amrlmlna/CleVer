@@ -40,15 +40,6 @@ class DataErrorMapper {
           statusCode: error.statusCode,
         );
       }
-      if (errorCode == 'REAUTH_REQUIRED') {
-        return DataError(
-          isId
-              ? 'Silakan verifikasi ulang identitas Anda sebelum menghapus akun.'
-              : 'Please re-verify your identity before deleting your account.',
-          code: 'reauth_required',
-          statusCode: error.statusCode,
-        );
-      }
       if (errorCode == 'ACTIVE_SUBSCRIPTION_GUARD') {
         return DataError(
           isId
@@ -117,16 +108,6 @@ class DataErrorMapper {
           message = isId
               ? 'Kata sandi atau kredensial tidak valid.'
               : 'Invalid password or credential.';
-          break;
-        case 'user-mismatch':
-          message = isId
-              ? 'Akun Google tidak cocok dengan akun yang sedang masuk.'
-              : 'Selected Google account does not match the signed-in account.';
-          break;
-        case 'requires-recent-login':
-          message = isId
-              ? 'Silakan verifikasi ulang identitas Anda sebelum melanjutkan.'
-              : 'Please re-verify your identity before continuing.';
           break;
         case 'too-many-requests':
           message = isId
