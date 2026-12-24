@@ -1136,7 +1136,7 @@
   "templateQuotaRemaining": "{count} gratis",
   "templateUnlockProBadge": "buka Pro",
   "templateLockedBannerTitle": "kuota gratis sudah habis",
-  "templateLockedBannerSubtitle": "aktifkan Pro untuk pakai semua 9 template tanpa batas",
+  "templateLockedBannerSubtitle": "aktifkan Pro untuk pakai semua template tanpa batas",
   "templateUnlockAllCta": "buka semua template · Pro",
   "aiTailoringAnalyzingMatch": "menganalisa kecocokan profil",
   "aiTailoringMatchingKeywords": "menyesuaikan keyword ATS",
@@ -1438,5 +1438,55 @@
   },
   "coverLetterDeleteConfirmTitle": "hapus surat lamaran?",
   "coverLetterDeleteConfirmMessage": "surat lamaran dan PDF yang tersimpan akan dihapus.",
-  "coverLetterBadge": "surat"
+  "coverLetterBadge": "surat",
+  "templateQuotaProgress": "{remaining} dari {max} ekspor gratis tersisa",
+  "@templateQuotaProgress": {
+    "placeholders": {
+      "remaining": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "templateProUnlocked": "{count} template terbuka",
+  "@templateProUnlocked": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templateProActiveDays": "aktif {remaining}",
+  "@templateProActiveDays": {
+    "placeholders": {
+      "remaining": { "type": "String" }
+    }
+  },
+  "templateTabAll": "semua",
+  "templateTabPopular": "populer",
+  "templateTabBumnBank": "bumn & bank",
+  "templateTabCampus": "kampus",
+  "templateTabGlobal": "global",
+  "templateTabRoles": "profesi",
+  "templateSpotlightTitle": "paling sering dipilih",
+  "templateAllSectionTitle": "semua template",
+  "templateFormatCount": "{count} format",
+  "@templateFormatCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "previewNamedTemplate": "pratinjau {name}",
+  "@previewNamedTemplate": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "templateProExportSubLabel": "Pro · ekspor tanpa batas",
+  "templateZoomTooltip": "perbesar pratinjau",
+  "coverLetterSourceLabel": "sumber data cv",
+  "coverLetterSourceHelper": "posisi, perusahaan & riwayat cv terisi otomatis",
+  "coverLetterPickFolderTitle": "pilih folder cv",
+  "coverLetterPickFolderSubtitle": "posisi, perusahaan & riwayat cv langsung terisi",
+  "coverLetterPickFolderAction": "ambil dari folder cv",
+  "coverLetterPickFolderActionSub": "isi otomatis dari cv yang pernah dibuat",
+  "coverLetterPickFolderSearchHint": "cari posisi atau perusahaan",
+  "coverLetterPickFolderManualRow": "tulis manual untuk lowongan baru",
+  "coverLetterPickFolderConfirm": "pakai folder ini"
 }

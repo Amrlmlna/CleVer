@@ -1261,7 +1261,7 @@
   },
   "templateUnlockProBadge": "get Pro",
   "templateLockedBannerTitle": "free exports used up",
-  "templateLockedBannerSubtitle": "go Pro to unlock all 9 templates with unlimited exports",
+  "templateLockedBannerSubtitle": "go Pro to unlock every template with unlimited exports",
   "templateUnlockAllCta": "unlock all templates · Pro",
   "aiTailoringAnalyzingMatch": "analyzing profile match",
   "aiTailoringMatchingKeywords": "matching ATS keywords",
@@ -1642,5 +1642,55 @@
   },
   "coverLetterDeleteConfirmTitle": "delete cover letter?",
   "coverLetterDeleteConfirmMessage": "this removes the saved cover letter and its exported PDF.",
-  "coverLetterBadge": "letter"
+  "coverLetterBadge": "letter",
+  "templateQuotaProgress": "{remaining} of {max} free exports left",
+  "@templateQuotaProgress": {
+    "placeholders": {
+      "remaining": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "templateProUnlocked": "{count} templates unlocked",
+  "@templateProUnlocked": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templateProActiveDays": "active {remaining}",
+  "@templateProActiveDays": {
+    "placeholders": {
+      "remaining": { "type": "String" }
+    }
+  },
+  "templateTabAll": "all",
+  "templateTabPopular": "popular",
+  "templateTabBumnBank": "bumn & bank",
+  "templateTabCampus": "university",
+  "templateTabGlobal": "global",
+  "templateTabRoles": "roles",
+  "templateSpotlightTitle": "most popular",
+  "templateAllSectionTitle": "all templates",
+  "templateFormatCount": "{count} formats",
+  "@templateFormatCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "previewNamedTemplate": "preview {name}",
+  "@previewNamedTemplate": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "templateProExportSubLabel": "Pro · unlimited exports",
+  "templateZoomTooltip": "expand preview",
+  "coverLetterSourceLabel": "cv data source",
+  "coverLetterSourceHelper": "role, company & cv summary auto-filled",
+  "coverLetterPickFolderTitle": "choose cv folder",
+  "coverLetterPickFolderSubtitle": "role, company & cv history will fill automatically",
+  "coverLetterPickFolderAction": "use a cv folder",
+  "coverLetterPickFolderActionSub": "auto-fill from an existing cv folder",
+  "coverLetterPickFolderSearchHint": "search role or company",
+  "coverLetterPickFolderManualRow": "write manually for a new job",
+  "coverLetterPickFolderConfirm": "use this folder"
 }
