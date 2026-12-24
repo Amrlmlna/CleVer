@@ -302,78 +302,114 @@ class _CleverSubjectsSheetState extends ConsumerState<CleverSubjectsSheet> {
     final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
+      top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const CleverSheetHandle(),
-              const SizedBox(height: CleverSpacing.space16),
-              Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(31, 12, 33, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.addSubject,
-                      style: CleverTypography.h3.copyWith(
-                        color: CleverColors.textPrimary,
+                  const CleverSheetHandle(),
+                  const SizedBox(height: CleverSpacing.space16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.addSubject,
+                          style: CleverTypography.h3.copyWith(
+                            color: CleverColors.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => _showScanOptions(context),
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(
-                        Icons.document_scanner_outlined,
-                        size: 24,
-                        color: CleverColors.textPrimary,
+                      GestureDetector(
+                        onTap: () => _showScanOptions(context),
+                        behavior: HitTestBehavior.opaque,
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(
+                            Icons.document_scanner_outlined,
+                            size: 24,
+                            color: CleverColors.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: CleverSpacing.space16),
-              if (_subjects.isNotEmpty) ...[
-                for (var i = 0; i < _subjects.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: CleverSpacing.space8),
-                    child: _SubjectRow(
-                      subject: _subjects[i],
-                      onDelete: () => _removeSubject(i),
+            ),
+            Container(
+              height: 1,
+              color: CleverColors.borderSubtle.withValues(alpha: 0.35),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(31, 16, 33, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_subjects.isNotEmpty) ...[
+                      for (var i = 0; i < _subjects.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: CleverSpacing.space8,
+                          ),
+                          child: _SubjectRow(
+                            subject: _subjects[i],
+                            onDelete: () => _removeSubject(i),
+                          ),
+                        ),
+                      const SizedBox(height: CleverSpacing.space8),
+                    ],
+                    CleverTextField(
+                      controller: _nameCtrl,
+                      hintText: l10n.subjectName,
+                      surface: CleverFieldSurface.inset,
+                      textInputAction: TextInputAction.next,
                     ),
+                    const SizedBox(height: CleverSpacing.space12),
+                    CleverTextField(
+                      controller: _descCtrl,
+                      hintText: l10n.whatDidYouLearn,
+                      surface: CleverFieldSurface.inset,
+                      maxLines: 2,
+                    ),
+                    const SizedBox(height: CleverSpacing.space12),
+                    CleverTextField(
+                      controller: _gradeCtrl,
+                      hintText: l10n.gradeOptional,
+                      surface: CleverFieldSurface.inset,
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: CleverColors.bgCanvas,
+                border: Border(
+                  top: BorderSide(
+                    color: CleverColors.borderSubtle.withValues(alpha: 0.35),
+                    width: 1,
                   ),
-                const SizedBox(height: CleverSpacing.space8),
-              ],
-              CleverTextField(
-                controller: _nameCtrl,
-                hintText: l10n.subjectName,
-                surface: CleverFieldSurface.inset,
-                textInputAction: TextInputAction.next,
+                ),
               ),
-              const SizedBox(height: CleverSpacing.space12),
-              CleverTextField(
-                controller: _descCtrl,
-                hintText: l10n.whatDidYouLearn,
-                surface: CleverFieldSurface.inset,
-                maxLines: 2,
-              ),
-              const SizedBox(height: CleverSpacing.space12),
-              CleverTextField(
-                controller: _gradeCtrl,
-                hintText: l10n.gradeOptional,
-                surface: CleverFieldSurface.inset,
-                textInputAction: TextInputAction.done,
-              ),
-              const SizedBox(height: CleverSpacing.space16),
-              CleverButton(label: l10n.add, onTap: _addSubject),
-            ],
-          ),
+              padding: const EdgeInsets.fromLTRB(31, 12, 33, 20),
+              child: CleverButton(label: l10n.add, onTap: _addSubject),
+            ),
+          ],
         ),
       ),
     );

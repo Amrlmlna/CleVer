@@ -12,6 +12,7 @@ import '../../common/widgets/clever/clever_confirm_sheet.dart';
 import '../../common/widgets/clever/clever_form_toggle.dart';
 import '../../common/widgets/clever/clever_nav_action_bar.dart';
 import '../../common/widgets/clever/clever_rewrite_trigger.dart';
+import '../../common/widgets/clever/clever_sheet.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 
 /// Shared modal launcher for Career Bank item sheets (experience, education,
@@ -148,48 +149,78 @@ class ProfileEntrySheetScaffold extends StatelessWidget {
       child: CleverToastInset(
         bottomOffset: 92,
         child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(31, 16, 33, 24),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CleverFormToggle(
-                      activeIndex: isVoiceMode ? 1 : 0,
-                      onChanged: (i) => onVoiceModeChanged(i == 1),
-                      segments: [
-                        CleverToggleSegment(
-                          label: l10n.cleverToggleType,
-                          icon: Icons.edit_outlined,
+          top: false,
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(31, 12, 33, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const CleverSheetHandle(),
+                      const SizedBox(height: CleverSpacing.space12),
+                      CleverFormToggle(
+                        activeIndex: isVoiceMode ? 1 : 0,
+                        onChanged: (i) => onVoiceModeChanged(i == 1),
+                        segments: [
+                          CleverToggleSegment(
+                            label: l10n.cleverToggleType,
+                            icon: Icons.edit_outlined,
+                          ),
+                          CleverToggleSegment(
+                            label: l10n.cleverToggleDictate,
+                            icon: Icons.graphic_eq,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: CleverSpacing.space16),
+                      Text(
+                        title,
+                        style: CleverTypography.h1.copyWith(
+                          color: CleverColors.textPrimary,
                         ),
-                        CleverToggleSegment(
-                          label: l10n.cleverToggleDictate,
-                          icon: Icons.graphic_eq,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  height: 1,
+                  color: CleverColors.borderSubtle.withValues(alpha: 0.35),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(31, 16, 33, 20),
+                    child: body,
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: CleverColors.bgCanvas,
+                    border: Border(
+                      top: BorderSide(
+                        color: CleverColors.borderSubtle.withValues(
+                          alpha: 0.35,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: CleverSpacing.space24),
-                    Text(
-                      title,
-                      style: CleverTypography.h1.copyWith(
-                        color: CleverColors.textPrimary,
+                        width: 1,
                       ),
                     ),
-                    const SizedBox(height: CleverSpacing.space24),
-                    body,
-                    const SizedBox(height: CleverSpacing.space24),
-                    CleverNavActionBar(
-                      tone: CleverNavTone.midnight,
-                      onBack: onBack,
-                      nextLabel: l10n.save,
-                      onNext: onSave,
-                    ),
-                  ],
+                  ),
+                  padding: const EdgeInsets.fromLTRB(31, 12, 33, 20),
+                  child: CleverNavActionBar(
+                    tone: CleverNavTone.midnight,
+                    onBack: onBack,
+                    nextLabel: l10n.save,
+                    onNext: onSave,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

@@ -3,6 +3,8 @@ import 'package:clever/domain/entities/user_profile.dart';
 import 'package:clever/domain/utils/profile_merger.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:clever/presentation/auth/providers/auth_state_provider.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_form_toggle.dart';
+import 'package:clever/presentation/common/widgets/clever/clever_nav_action_bar.dart';
 import 'package:clever/presentation/common/widgets/clever/clever_pill.dart';
 import 'package:clever/presentation/cv/pages/user_data_form_page.dart';
 import 'package:clever/presentation/profile/providers/profile_provider.dart';
@@ -171,6 +173,64 @@ void main() {
         'Profesi Teknik Informatika',
       );
     });
+
+    testWidgets(
+      'keeps toggle, title, and nav bar pinned while form body scrolls on 390x700',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 700);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        late AppLocalizations l10n;
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('id'),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    l10n = AppLocalizations.of(context)!;
+                    return TextButton(
+                      onPressed: () => EducationBottomSheet.show(context),
+                      child: const Text('OPEN_EDU'),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('OPEN_EDU'));
+        await tester.pumpAndSettle();
+
+        final toggleBefore = tester.getTopLeft(find.byType(CleverFormToggle));
+        final titleBefore = tester.getTopLeft(find.text(l10n.addEducation));
+        final navBefore = tester.getTopLeft(find.byType(CleverNavActionBar));
+
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getTopLeft(find.byType(CleverFormToggle)).dy,
+          toggleBefore.dy,
+        );
+        expect(
+          tester.getTopLeft(find.text(l10n.addEducation)).dy,
+          titleBefore.dy,
+        );
+        expect(
+          tester.getTopLeft(find.byType(CleverNavActionBar)).dy,
+          navBefore.dy,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('UserDataFormPage scoped Career Bank write-back', () {
