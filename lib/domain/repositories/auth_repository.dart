@@ -14,5 +14,7 @@ abstract class AuthRepository {
   Future<void> sendEmailVerification();
   Future<void> sendPasswordResetEmail(String email);
   Future<void> reloadUser();
+  Future<void> reauthenticateWithPassword(String password);
+  Future<void> reauthenticateWithGoogle();
   Future<void> deleteAccount({bool confirmSubscriptionLoss = false});
 }

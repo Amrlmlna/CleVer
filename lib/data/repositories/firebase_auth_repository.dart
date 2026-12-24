@@ -254,6 +254,49 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> reauthenticateWithPassword(String password) async {
+    try {
+      final user = _firebaseAuth.currentUser;
+      final email = user?.email;
+      if (user == null || email == null || email.isEmpty) {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+      await user.getIdToken(true);
+    } catch (e) {
+      throw DataErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<void> reauthenticateWithGoogle() async {
+    try {
+      final user = _firebaseAuth.currentUser;
+      if (user == null) {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
+      await _ensureGoogleSignInInitialized();
+      final googleUser = await _googleSignIn.authenticate();
+      final googleAuth = googleUser.authentication;
+      final authorization = await googleUser.authorizationClient
+          .authorizeScopes(['email']);
+
+      final credential = GoogleAuthProvider.credential(
+        accessToken: authorization.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await user.reauthenticateWithCredential(credential);
+      await user.getIdToken(true);
+    } catch (e) {
+      throw DataErrorMapper.map(e);
+    }
+  }
+
+  @override
   Future<void> deleteAccount({bool confirmSubscriptionLoss = false}) async {
     try {
       await remoteDataSource.deleteAccount(

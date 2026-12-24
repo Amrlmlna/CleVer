@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../datasources/remote_cv_datasource.dart';
 
 class DataError {
@@ -36,6 +37,24 @@ class DataErrorMapper {
               ? 'Silakan verifikasi email Anda terlebih dahulu untuk menggunakan fitur ini.'
               : 'Please verify your email address first to use this feature.',
           code: 'email_not_verified',
+          statusCode: error.statusCode,
+        );
+      }
+      if (errorCode == 'REAUTH_REQUIRED') {
+        return DataError(
+          isId
+              ? 'Silakan verifikasi ulang identitas Anda sebelum menghapus akun.'
+              : 'Please re-verify your identity before deleting your account.',
+          code: 'reauth_required',
+          statusCode: error.statusCode,
+        );
+      }
+      if (errorCode == 'ACTIVE_SUBSCRIPTION_GUARD') {
+        return DataError(
+          isId
+              ? 'Konfirmasi penghentian akses langganan aktif terlebih dahulu untuk melanjutkan.'
+              : 'Please acknowledge the loss of your active subscription before continuing.',
+          code: 'active_subscription_guard',
           statusCode: error.statusCode,
         );
       }
@@ -94,6 +113,21 @@ class DataErrorMapper {
         case 'wrong-password':
           message = isId ? 'Password salah.' : 'Wrong password provided.';
           break;
+        case 'invalid-credential':
+          message = isId
+              ? 'Kata sandi atau kredensial tidak valid.'
+              : 'Invalid password or credential.';
+          break;
+        case 'user-mismatch':
+          message = isId
+              ? 'Akun Google tidak cocok dengan akun yang sedang masuk.'
+              : 'Selected Google account does not match the signed-in account.';
+          break;
+        case 'requires-recent-login':
+          message = isId
+              ? 'Silakan verifikasi ulang identitas Anda sebelum melanjutkan.'
+              : 'Please re-verify your identity before continuing.';
+          break;
         case 'too-many-requests':
           message = isId
               ? 'Terlalu banyak percobaan masuk. Silakan coba lagi nanti.'
@@ -125,6 +159,18 @@ class DataErrorMapper {
               (isId ? 'Autentikasi gagal.' : 'Authentication failed.');
       }
       return DataError(message, code: error.code);
+    } else if (error is GoogleSignInException) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        return DataError(
+          isId ? 'Verifikasi Google dibatalkan.' : 'Google verification canceled.',
+          code: 'canceled',
+        );
+      }
+      return DataError(
+        error.description ??
+            (isId ? 'Verifikasi Google gagal.' : 'Google verification failed.'),
+        code: error.code.name,
+      );
     } else if (error is FormatException) {
       return DataError(
         isId
