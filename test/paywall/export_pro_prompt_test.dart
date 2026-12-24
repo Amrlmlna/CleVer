@@ -826,7 +826,9 @@ void main() {
       },
     );
 
-    testWidgets('shows job hunter pass for Pro subscribers', (tester) async {
+    testWidgets('shows Pro unlimited export label for Pro subscribers', (
+      tester,
+    ) async {
       await pumpPreviewWithTemplate(
         tester,
         const CVTemplate(
@@ -839,7 +841,7 @@ void main() {
           isSubscribed: true,
         ),
       );
-      expect(find.text('job hunter pass'), findsOneWidget);
+      expect(find.text('Pro · ekspor tanpa batas'), findsOneWidget);
     });
   });
 

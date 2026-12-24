@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/clever/clever_colors.dart';
-import '../../../../core/theme/clever/clever_dimensions.dart';
-import '../../paywall/widgets/paywall_visuals.dart';
 
-/// Matte paper veil + minimalist `Pro` pill for gated templates.
-/// Keeps the CV preview crisp and readable with zero frosted blur or padlocks.
+/// Matte paper veil with a quiet monochrome lock icon for gated templates.
+/// Zero frosted blur and zero pill badges.
 class LockedOverlay extends StatelessWidget {
   const LockedOverlay({super.key});
 
@@ -21,46 +18,21 @@ class LockedOverlay extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                CleverColors.bgCanvas.withValues(alpha: 0.12),
-                CleverColors.bgCanvas.withValues(alpha: 0.06),
-                CleverColors.bgCanvas.withValues(alpha: 0.78),
+                CleverColors.bgCanvas.withValues(alpha: 0.20),
+                CleverColors.bgCanvas.withValues(alpha: 0.14),
+                CleverColors.bgCanvas.withValues(alpha: 0.72),
               ],
-              stops: const [0.0, 0.58, 1.0],
+              stops: const [0.0, 0.56, 1.0],
             ),
           ),
         ),
-        Positioned(
+        const Positioned(
           top: 10,
-          left: 10,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: PaywallPalette.ctaEspresso,
-              borderRadius: BorderRadius.circular(CleverRadius.chip),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: const BoxDecoration(
-                    color: PaywallPalette.mintAccent,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  'Pro',
-                  style: GoogleFonts.inter(
-                    fontSize: 10.5,
-                    height: 12 / 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: CleverColors.textOnDark,
-                  ),
-                ),
-              ],
-            ),
+          right: 10,
+          child: Icon(
+            Icons.lock_outline_rounded,
+            size: 16,
+            color: CleverColors.textPrimary,
           ),
         ),
       ],

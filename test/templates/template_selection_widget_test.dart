@@ -16,10 +16,11 @@ List<CVTemplate> _sampleTemplates({
 }) {
   return [
     CVTemplate(
-      id: 'ats_clean',
-      name: 'Clean ATS',
-      description: 'Minimalist layout',
+      id: 'ats',
+      name: 'ATS Harvard',
+      description: 'Clean Harvard standard built for maximum ATS readability.',
       thumbnailUrl: '',
+      tags: const ['ATS', 'Simple'],
       currentUsage: currentUsage,
       maxFreeGenerations: 2,
       isSubscribed: isSubscribed,
@@ -27,11 +28,24 @@ List<CVTemplate> _sampleTemplates({
       supportsPhoto: false,
     ),
     CVTemplate(
-      id: 'executive_photo',
-      name: 'Executive',
-      description: 'Executive profile',
+      id: 'bumn',
+      name: 'ATS BUMN',
+      description: 'Formal single-column Indonesian ATS.',
+      thumbnailUrl: '',
+      tags: const ['ATS', 'BUMN', 'Photo'],
+      currentUsage: currentUsage,
+      maxFreeGenerations: 2,
+      isSubscribed: isSubscribed,
+      subscriptionExpiry: expiry,
+      supportsPhoto: true,
+    ),
+    CVTemplate(
+      id: 'banking_odp',
+      name: 'Banking & ODP',
+      description: 'Executive format for banking ODP and MT programs.',
       thumbnailUrl: '',
       isPremium: true,
+      tags: const ['Banking', 'Corporate', 'Photo'],
       currentUsage: currentUsage,
       maxFreeGenerations: 2,
       isSubscribed: isSubscribed,
@@ -70,7 +84,7 @@ void main() {
   }
 
   testWidgets(
-    'LockedOverlay uses matte paper veil and Pro pill with zero blur or padlock',
+    'LockedOverlay uses matte paper veil and monochrome lock icon with zero blur or Pro pill',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -86,14 +100,13 @@ void main() {
       await tester.pump();
 
       expect(find.byType(BackdropFilter), findsNothing);
-      expect(find.byIcon(Icons.lock_rounded), findsNothing);
-      expect(find.byIcon(Icons.lock), findsNothing);
-      expect(find.text('Pro'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.text('Pro'), findsNothing);
     },
   );
 
   testWidgets(
-    'unlocked gallery shows remaining free quota, selected check, and preview CTA',
+    'unlocked gallery shows quota progress, ATS Harvard #1 spotlight, and borderless grid',
     (tester) async {
       await tester.pumpWidget(
         wrapGallery(
@@ -104,18 +117,43 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(find.text('2 gratis'), findsOneWidget);
-      expect(find.text('kuota gratis sudah habis'), findsNothing);
+      expect(find.text('2 dari 2 ekspor gratis tersisa'), findsOneWidget);
+      expect(find.text('paling sering dipilih'), findsOneWidget);
+      expect(find.text('pratinjau ATS Harvard'), findsOneWidget);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(find.byType(LockedOverlay), findsNothing);
-      expect(find.byIcon(Icons.star_rounded), findsNothing);
+      expect(find.text('semua template'), findsOneWidget);
+      expect(find.text('3 format'), findsOneWidget);
+      expect(find.byType(TemplateGridItem), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'category tab filters grid cleanly and hides spotlight shelf',
+    (tester) async {
+      await tester.pumpWidget(
+        wrapGallery(
+          tester,
+          templates: _sampleTemplates(currentUsage: 0, isSubscribed: false),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      await tester.tap(find.text('bumn & bank'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.text('paling sering dipilih'), findsNothing);
+      expect(find.text('2 format'), findsOneWidget);
       expect(find.byType(TemplateGridItem), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'locked gallery renders banner, buka Pro badge, Pro pills, and fits 360x640 cleanly',
+    'locked gallery shows upgrade strip, monochrome lock overlays, and fits 360x640 cleanly',
     (tester) async {
       await tester.pumpWidget(
         wrapGallery(
@@ -128,19 +166,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.text('kuota gratis sudah habis'), findsOneWidget);
-      expect(find.text('buka Pro'), findsNWidgets(2));
       expect(find.text('buka semua template · Pro'), findsOneWidget);
-      expect(find.byType(LockedOverlay), findsNWidgets(2));
-      expect(find.text('Pro'), findsNWidgets(2));
+      expect(find.byType(LockedOverlay), findsWidgets);
       expect(find.byType(BackdropFilter), findsNothing);
-      expect(find.byIcon(Icons.lock_rounded), findsNothing);
       expect(find.byIcon(Icons.check_rounded), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'subscribed gallery hides lock overlays and displays active Pro pill',
+    'subscribed gallery hides lock overlays and shows active Pro strip',
     (tester) async {
       await tester.pumpWidget(
         wrapGallery(
@@ -157,7 +192,7 @@ void main() {
 
       expect(find.byType(LockedOverlay), findsNothing);
       expect(find.text('kuota gratis sudah habis'), findsNothing);
-      expect(find.textContaining('Pro'), findsOneWidget);
+      expect(find.textContaining('3 template terbuka'), findsOneWidget);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

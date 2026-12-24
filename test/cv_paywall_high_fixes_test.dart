@@ -172,7 +172,7 @@ void main() {
 
   group('Templates High fixes', () {
     testWidgets(
-      'TemplatePreviewPage shows job hunter pass (not free exports left) for Pro users with <2 exports',
+      'TemplatePreviewPage shows Pro unlimited exports (not free exports left) for Pro users with <2 exports',
       (tester) async {
         const proTemplateWithUnusedFree = CVTemplate(
           id: 'ats',
@@ -210,7 +210,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
 
-        expect(find.text('job hunter pass'), findsOneWidget);
+        expect(find.text('Pro · unlimited exports'), findsOneWidget);
         expect(find.textContaining('free exports left'), findsNothing);
       },
     );

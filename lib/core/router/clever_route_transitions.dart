@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/clever/clever_motion.dart';
 
-enum CleverTransitionKind { push, modal, fade, folder }
+enum CleverTransitionKind { push, modal, fade, folder, template }
 
 CustomTransitionPage<void> buildCleverPage({
   required Widget child,
@@ -24,7 +24,7 @@ CustomTransitionPage<void> buildCleverPage({
       const Duration(milliseconds: 220),
       CleverMotion.fast,
     ),
-    CleverTransitionKind.folder =>
+    CleverTransitionKind.folder || CleverTransitionKind.template =>
       reduceMotion
           ? (CleverMotion.reduced, CleverMotion.reduced)
           : (
@@ -103,6 +103,11 @@ Widget _buildTransition({
     case CleverTransitionKind.folder:
       return FadeTransition(
         opacity: animation.drive(CurveTween(curve: const Interval(.25, 1))),
+        child: child,
+      );
+    case CleverTransitionKind.template:
+      return FadeTransition(
+        opacity: animation.drive(CurveTween(curve: const Interval(.22, 1))),
         child: child,
       );
     case CleverTransitionKind.fade:

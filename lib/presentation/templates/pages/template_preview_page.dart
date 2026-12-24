@@ -1,6 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clever/l10n/generated/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_micro_interactions/flutter_micro_interactions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -11,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/clever/clever_colors.dart';
 import '../../../../core/theme/clever/clever_dimensions.dart';
+import '../../../../core/utils/template_display_name.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/utils/auth_guard.dart';
@@ -26,6 +29,7 @@ import '../../paywall/models/paywall_models.dart';
 import '../../paywall/widgets/export_pro_prompt_dialog.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../providers/template_provider.dart';
+import '../utils/template_catalog_meta.dart';
 import '../utils/template_photo_uploader.dart';
 import '../widgets/photo_required_bottom_sheet.dart';
 import '../widgets/photo_toggle_settings.dart';
@@ -289,18 +293,125 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
         );
   }
 
+  void _openFullscreenPreview(BuildContext context, String imageUrl) {
+    if (imageUrl.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: l10n.close,
+      barrierColor: CleverColors.surfaceInverse.withValues(alpha: 0.85),
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (dialogContext, _, _) => SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 56,
+                ),
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: AspectRatio(
+                    aspectRatio: 794 / 1123,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: ColoredBox(
+                        color: Colors.white,
+                        child: CachedNetworkImage(
+                          imageUrl: imageUrl,
+                          fit: BoxFit.contain,
+                          errorWidget: (_, _, _) => const Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              color: CleverColors.textSecondary,
+                              size: 32,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 16,
+              child: Semantics(
+                button: true,
+                label: l10n.close,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(dialogContext).pop(),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: CleverColors.bgCanvas,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: CleverColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isIndonesian = Localizations.localeOf(context).languageCode == 'id';
     final templatesAsync = ref.watch(templatesProvider);
     final creationState = ref.watch(cvCreationProvider);
     final downloadState = ref.watch(cvDownloadProvider);
     final profile = ref.watch(profileControllerProvider).currentProfile;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
+    final loadedTemplates = templatesAsync.valueOrNull ?? const [];
+    final headerTemplate = loadedTemplates.isEmpty
+        ? null
+        : loadedTemplates.firstWhere(
+            (t) => t.id == creationState.selectedStyle,
+            orElse: () => loadedTemplates.first,
+          );
+    final activePreviewUrl = headerTemplate == null
+        ? ''
+        : (headerTemplate.previewUrls.isEmpty
+              ? headerTemplate.thumbnailUrl
+              : (headerTemplate.supportsPhoto &&
+                        headerTemplate.previewUrls.length > 1 &&
+                        _usePhoto
+                    ? headerTemplate.previewUrls[1]
+                    : headerTemplate.previewUrls.first));
+
     return CleverPageScaffold(
       title: l10n.previewCV,
       showBack: true,
+      headerTrailing: activePreviewUrl.isEmpty
+          ? null
+          : TapFeedback.scale(
+              child: IconButton(
+                tooltip: l10n.templateZoomTooltip,
+                onPressed: () =>
+                    _openFullscreenPreview(context, activePreviewUrl),
+                icon: const Icon(
+                  Icons.open_in_full_rounded,
+                  size: 20,
+                  color: CleverColors.textOnInverse,
+                ),
+              ),
+            ),
       body: templatesAsync.when(
         data: (templates) {
           if (templates.isEmpty) {
@@ -333,6 +444,9 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
             (t) => t.id == creationState.selectedStyle,
             orElse: () => templates.first,
           );
+          final mappedName = templateDisplayName(template.id, l10n);
+          final displayName =
+              mappedName == template.id ? template.name : mappedName;
 
           if (!_didSyncInitialPage) {
             _didSyncInitialPage = true;
@@ -352,54 +466,34 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
           }
 
           return Padding(
-            padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  template.name.toLowerCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 22,
-                    height: 28 / 22,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.5,
-                    color: CleverColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  template.description.toLowerCase(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    height: 19 / 13,
-                    fontWeight: FontWeight.w400,
-                    color: CleverColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 14),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: CleverColors.surfaceSelected,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: CleverColors.borderSubtle,
-                        width: CleverStrokes.hairline,
-                      ),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                     child: Column(
                       children: [
                         Expanded(
                           child: TemplateCarouselPreview(
+                            templateId: template.id,
                             previewUrls: template.previewUrls,
                             thumbnailUrl: template.thumbnailUrl,
                             supportsPhoto: template.supportsPhoto,
                             usePhoto: _usePhoto,
                             pageController: _pageController,
+                            onTapPreview: activePreviewUrl.isEmpty
+                                ? null
+                                : () => _openFullscreenPreview(
+                                    context,
+                                    activePreviewUrl,
+                                  ),
                             onPageChanged: (index) {
                               if (template.supportsPhoto &&
                                   template.previewUrls.length > 1) {
@@ -410,32 +504,74 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
                         ),
                         if (template.supportsPhoto) ...[
                           const SizedBox(height: 12),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: PhotoToggleSettings(
-                              photoUrl: profile.photoUrl,
-                              usePhoto: _usePhoto,
-                              userInitials: _initials(profile.fullName),
-                              onUploadingChanged: (val) =>
-                                  setState(() => _isUploading = val),
-                              onToggleChanged: (val) {
-                                setState(() => _usePhoto = val);
-                                if (template.supportsPhoto &&
-                                    template.previewUrls.length > 1 &&
-                                    _pageController.hasClients) {
-                                  _pageController.animateToPage(
-                                    val ? 1 : 0,
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                  );
-                                }
-                              },
-                            ),
+                          PhotoToggleSettings(
+                            photoUrl: profile.photoUrl,
+                            usePhoto: _usePhoto,
+                            userInitials: _initials(profile.fullName),
+                            onUploadingChanged: (val) =>
+                                setState(() => _isUploading = val),
+                            onToggleChanged: (val) {
+                              setState(() => _usePhoto = val);
+                              if (template.supportsPhoto &&
+                                  template.previewUrls.length > 1 &&
+                                  _pageController.hasClients) {
+                                _pageController.animateToPage(
+                                  val ? 1 : 0,
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                );
+                              }
+                            },
                           ),
                         ],
                       ],
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    height: 26 / 22,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.44,
+                    color: CleverColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  templateFormatSpec(template, isIndonesian: isIndonesian),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w400,
+                    color: CleverColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  templateLocalizedDescription(
+                    template,
+                    isIndonesian: isIndonesian,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    height: 19 / 13,
+                    fontWeight: FontWeight.w400,
+                    color: CleverColors.textPrimary.withValues(alpha: 0.85),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  height: 1,
+                  color: CleverColors.borderSubtle.withValues(alpha: 0.55),
                 ),
               ],
             ),
@@ -538,7 +674,7 @@ class _TemplatePreviewPageState extends ConsumerState<TemplatePreviewPage> {
     String? subLabel;
     if (currentTemplate != null) {
       if (currentTemplate.isSubscribed) {
-        subLabel = l10n.jobHunterPass.toLowerCase();
+        subLabel = l10n.templateProExportSubLabel;
       } else if (currentTemplate.deviceLimitReached || sessionDeviceLimited) {
         subLabel = l10n.deviceQuotaExhaustedSubLabel;
       } else {

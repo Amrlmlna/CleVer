@@ -418,7 +418,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildCleverPage(
           child: const TemplatePreviewPage(),
           state: state,
-          kind: CleverTransitionKind.push,
+          kind: CleverTransitionKind.template,
+          reduceMotion: CleverMotion.reduceMotion(context),
         ),
       ),
       GoRoute(
