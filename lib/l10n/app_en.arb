@@ -525,7 +525,7 @@
   "noCompletedCVs": "no generated cvs yet",
   "deleteAccount": "delete account",
   "deleteAccountQuestion": "delete account?",
-  "deleteAccountWarning": "this action is irreversible. all your data, including generated cvs and active subscriptions, will be permanently deleted.",
+  "deleteAccountWarning": "this action is permanent and cannot be undone. all of your account data will be deleted from clever.",
   "editExperienceTitle": "edit experience",
   "faqDataAnswer": "your data is stored locally (career bank). data sent to ai is processed briefly and not stored.",
   "faqDataQuestion": "is my data safe?",
@@ -1803,5 +1803,27 @@
   "templateDescAcademic": "Education-first LaTeX-inspired serif ideal for fresh graduates and research.",
   "templateDescWarm": "Soft ivory editorial paper paired with terracotta serif accents.",
   "templateDescCompact": "High-density single-page layout engineered for extensive experience.",
-  "templateDescTimeline": "Subtle vertical accent rail highlighting career progression cleanly."
+  "templateDescTimeline": "Subtle vertical accent rail highlighting career progression cleanly.",
+  "deleteAccountImpactTitle": "permanently deleted",
+  "deleteAccountImpactProfile": "profile and career bank data",
+  "deleteAccountImpactDocuments": "all drafts, exported cv pdfs, and cover letters",
+  "deleteAccountImpactTracker": "application history and reminders",
+  "deleteAccountBillingWarning": "deleting your account does not cancel google play / app store auto-renewal. cancel directly in store settings to avoid future charges.",
+  "deleteAccountManageSubscription": "manage store subscription",
+  "deleteAccountAckSubscription": "i understand access ends immediately and i must cancel my store subscription separately",
+  "keepLocalDataOnSubtitle": "career bank, drafts, and local files stay on this device",
+  "keepLocalDataOffSubtitle": "all local data and files on this device will also be deleted (full reset)",
+  "deleteAccountStep2Title": "verify before deleting",
+  "deleteAccountStep2Description": "for your security, verify your identity and type the confirmation keyword below.",
+  "deleteAccountPasswordPrompt": "enter your current password",
+  "deleteAccountGooglePrompt": "verify with google",
+  "deleteAccountGoogleVerified": "google identity verified",
+  "deleteAccountTypeKeywordLabel": "type {keyword} to confirm",
+  "@deleteAccountTypeKeywordLabel": {
+    "placeholders": {
+      "keyword": { "type": "String" }
+    }
+  },
+  "deleteAccountConfirmKeyword": "DELETE",
+  "deleteAccountPermanently": "delete account permanently"
 }

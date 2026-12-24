@@ -7,7 +7,7 @@ import '../../../../core/theme/clever/clever_dimensions.dart';
 import '../../../../core/theme/clever/clever_motion.dart';
 import '../../../../core/theme/clever/clever_typography.dart';
 
-enum CleverButtonStyle { inverse, canvas }
+enum CleverButtonStyle { inverse, canvas, danger }
 
 class CleverButton extends StatefulWidget {
   const CleverButton({
@@ -76,8 +76,13 @@ class _CleverButtonState extends State<CleverButton> {
         CleverColors.bgCanvas,
         CleverColors.textPrimary,
       ),
+      CleverButtonStyle.danger => (
+        CleverColors.bgDanger,
+        CleverColors.textOnDark,
+      ),
     };
-    final overlay = widget.style == CleverButtonStyle.inverse
+    final overlay = (widget.style == CleverButtonStyle.inverse ||
+            widget.style == CleverButtonStyle.danger)
         ? CleverColors.textOnDark.withValues(alpha: 0.15)
         : CleverColors.surfaceInverse.withValues(alpha: 0.12);
 

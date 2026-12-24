@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +9,10 @@ import 'package:clever/core/utils/custom_snackbar.dart';
 
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/services/payment_service.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/providers/auth_state_provider.dart';
-import '../../auth/widgets/email_verification_bottom_sheet.dart';
-import '../../auth/widgets/delete_account_verification_content.dart';
+import '../../auth/widgets/delete_account_sheet.dart';
 import '../../cover_letter/providers/cover_letter_provider.dart';
 import '../../cv/providers/cv_generation_provider.dart';
 import '../../drafts/providers/completed_cv_provider.dart';
@@ -40,7 +41,9 @@ abstract final class AccountActions {
   static Future<void> clearLocalUserData(
     ProviderContainer container, {
     bool keepProfileAndLibrary = false,
+    String? uid,
   }) async {
+    final photoUrl = container.read(masterProfileProvider)?.photoUrl;
     await container.read(onboardingProvider.notifier).resetOnboarding();
     await container.read(profileSyncProvider).clearLocalCache();
     await container.read(draftSyncProvider).clearLocalCache();
@@ -50,6 +53,9 @@ abstract final class AccountActions {
     final prefs = await SharedPreferences.getInstance();
     for (final key in _transientPrefsKeys) {
       await prefs.remove(key);
+    }
+    if (uid != null && uid.isNotEmpty) {
+      await prefs.remove('application_reminder_opt_in_$uid');
     }
 
     await container.read(cleverWelcomeProvider.notifier).reset();
@@ -65,6 +71,12 @@ abstract final class AccountActions {
       await container.read(completedCVProvider.notifier).clearAllLocal();
       await container.read(coverLettersProvider.notifier).clearAllLocal();
       container.invalidate(profileControllerProvider);
+      try {
+        if (photoUrl != null && photoUrl.isNotEmpty) {
+          await CachedNetworkImage.evictFromCache(photoUrl);
+        }
+        PaintingBinding.instance.imageCache.clear();
+      } catch (_) {}
     }
   }
 
@@ -102,10 +114,10 @@ abstract final class AccountActions {
     BuildContext context,
     WidgetRef ref,
   ) async {
-    bool keepData = true;
     final container = ProviderScope.containerOf(context, listen: false);
     final rootNav = Navigator.of(context, rootNavigator: true);
     final router = GoRouter.of(context);
+    final uid = fb.FirebaseAuth.instance.currentUser?.uid;
 
     // Try fresh fetch for destructive action; fall back to cached value when offline.
     final templates = await (() async {
@@ -119,56 +131,34 @@ abstract final class AccountActions {
 
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
+    final authRepo = container.read(authRepositoryProvider);
 
-    // DeleteAccountVerificationContent renders the subscriptionWarning card
-    // when subscribed, so avoid repeating it in the sheet description.
-    final description = l10n.deleteAccountWarning;
-
-    final fbUser = fb.FirebaseAuth.instance.currentUser;
-    final isUnverifiedPassword =
-        fbUser != null &&
-        fbUser.providerData.any((p) => p.providerId == 'password') &&
-        !fbUser.emailVerified;
-
-    await EmailVerificationBottomSheet.show(
+    await DeleteAccountSheet.show(
       context,
-      title: l10n.deleteAccountQuestion,
-      description: description,
-      primaryButtonLabel: isUnverifiedPassword ? null : l10n.deleteAccount,
-      showEmailHelpers: isUnverifiedPassword,
-      requireEmailVerification: isUnverifiedPassword,
-      showVerifiedSnackbar: false,
-      extensionContent: StatefulBuilder(
-        builder: (context, setInternalState) =>
-            DeleteAccountVerificationContent(
-              keepLocalData: keepData,
-              onRetentionChanged: (val) {
-                setInternalState(() => keepData = val);
-              },
-            ),
-      ),
-      onVerified: () async {
-        try {
-          await container
-              .read(authRepositoryProvider)
-              .deleteAccount(confirmSubscriptionLoss: isSubscribed);
-          await clearLocalUserData(container, keepProfileAndLibrary: keepData);
-          if (context.mounted) {
-            CustomSnackBar.showSuccess(context, l10n.accountDeletedGoodbye);
-          }
-          if (rootNav.mounted && rootNav.canPop()) {
-            rootNav.popUntil((route) => route.isFirst);
-          }
-          router.go(AppRoutes.signup);
-        } catch (e) {
-          if (context.mounted) {
-            CustomSnackBar.showError(
-              context,
-              l10n.accountDeleteError(e.toString()),
-            );
-          }
-          rethrow;
+      isSubscribed: isSubscribed,
+      onManageSubscription: () =>
+          PaymentService.openSubscriptionManagement(context),
+      onReauthenticatePassword: authRepo.reauthenticateWithPassword,
+      onReauthenticateGoogle: authRepo.reauthenticateWithGoogle,
+      onConfirmDelete: ({
+        required bool confirmSubscriptionLoss,
+        required bool keepLocalData,
+      }) async {
+        await authRepo.deleteAccount(
+          confirmSubscriptionLoss: confirmSubscriptionLoss,
+        );
+        await clearLocalUserData(
+          container,
+          keepProfileAndLibrary: keepLocalData,
+          uid: uid,
+        );
+        if (context.mounted) {
+          CustomSnackBar.showSuccess(context, l10n.accountDeletedGoodbye);
         }
+        if (rootNav.mounted && rootNav.canPop()) {
+          rootNav.popUntil((route) => route.isFirst);
+        }
+        router.go(AppRoutes.signup);
       },
     );
   }

@@ -511,7 +511,7 @@
   "noCompletedCVs": "belum ada cv yang dihasilkan",
   "deleteAccount": "hapus akun",
   "deleteAccountQuestion": "hapus akun?",
-  "deleteAccountWarning": "tindakan ini tidak dapat dibatalkan. semua data anda, termasuk cv yang dihasilkan dan langganan aktif, akan dihapus secara permanen.",
+  "deleteAccountWarning": "tindakan ini permanen dan tidak dapat dibatalkan. semua data akun anda akan dihapus dari clever.",
   "editExperienceTitle": "edit pengalaman",
   "faqDataAnswer": "data disimpan lokal. data ke ai hanya diproses sesaat dan tidak disimpan pihak ketiga.",
   "faqDataQuestion": "apakah data saya aman?",
@@ -1599,5 +1599,27 @@
   "templateDescAcademic": "Format serif bergaya LaTeX yang mengutamakan pendidikan, ideal untuk fresh graduate dan riset.",
   "templateDescWarm": "Nuansa kertas ivory hangat dipadukan aksen terracotta lembut untuk kesan ramah dan editorial.",
   "templateDescCompact": "Tata letak padat satu halaman yang dirancang khusus untuk pengalaman karier panjang.",
-  "templateDescTimeline": "Aksen garis linimasa vertikal tipis untuk menampilkan progres karier secara runtut dan modern."
+  "templateDescTimeline": "Aksen garis linimasa vertikal tipis untuk menampilkan progres karier secara runtut dan modern.",
+  "deleteAccountImpactTitle": "yang akan dihapus permanen",
+  "deleteAccountImpactProfile": "profil dan data career bank",
+  "deleteAccountImpactDocuments": "semua draf, cv pdf, dan surat lamaran",
+  "deleteAccountImpactTracker": "riwayat lamaran dan pengingat",
+  "deleteAccountBillingWarning": "menghapus akun tidak membatalkan tagihan otomatis di google play / app store. batalkan langganan langsung melalui pengaturan store agar tidak tertagih lagi.",
+  "deleteAccountManageSubscription": "kelola langganan di store",
+  "deleteAccountAckSubscription": "saya mengerti akses pass berakhir segera dan saya harus membatalkan langganan di store secara terpisah",
+  "keepLocalDataOnSubtitle": "career bank, draf, dan file lokal tetap disimpan di perangkat ini",
+  "keepLocalDataOffSubtitle": "semua data dan file lokal di perangkat ini ikut dihapus (reset total)",
+  "deleteAccountStep2Title": "verifikasi sebelum menghapus",
+  "deleteAccountStep2Description": "demi keamanan, konfirmasi identitasmu lalu ketik kata konfirmasi di bawah.",
+  "deleteAccountPasswordPrompt": "masukkan kata sandi saat ini",
+  "deleteAccountGooglePrompt": "verifikasi dengan google",
+  "deleteAccountGoogleVerified": "identitas google terverifikasi",
+  "deleteAccountTypeKeywordLabel": "ketik {keyword} untuk mengonfirmasi",
+  "@deleteAccountTypeKeywordLabel": {
+    "placeholders": {
+      "keyword": { "type": "String" }
+    }
+  },
+  "deleteAccountConfirmKeyword": "HAPUS",
+  "deleteAccountPermanently": "hapus akun permanen"
 }

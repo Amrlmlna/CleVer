@@ -31,7 +31,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('lanjut'), findsNWidgets(2));
+    expect(find.text('lanjut'), findsNWidgets(CleverButtonStyle.values.length));
     await tester.tap(find.byType(CleverButton).first);
     expect(taps, 1);
   });

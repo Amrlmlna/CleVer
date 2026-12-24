@@ -74,6 +74,24 @@ class CoverLettersNotifier extends AsyncNotifier<List<CoverLetter>> {
   }
 
   Future<void> clearAllLocal() async {
+    try {
+      final current = await _local.getCoverLetters();
+      for (final letter in current) {
+        for (final filePath in [letter.pdfPath, letter.thumbnailPath]) {
+          if (filePath != null && filePath.isNotEmpty) {
+            final file = File(filePath);
+            if (await file.exists()) await file.delete();
+          }
+        }
+      }
+      final dir = await getApplicationDocumentsDirectory();
+      final thumbDir = Directory('${dir.path}/cl_thumbs');
+      if (await thumbDir.exists()) {
+        await thumbDir.delete(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('[CoverLettersNotifier] Failed clearing local files: $e');
+    }
     await _local.clearAll();
     state = const AsyncData([]);
   }
