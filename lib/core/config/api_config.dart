@@ -23,10 +23,15 @@ class ApiConfig {
     } catch (_) {}
 
     String? deviceId;
+    String? deviceIdVersion;
     try {
-      deviceId = await (deviceIdProvider != null
-          ? deviceIdProvider()
-          : DeviceIdService.getDeviceId());
+      if (deviceIdProvider != null) {
+        deviceId = await deviceIdProvider();
+      } else {
+        final identity = await DeviceIdService.getDeviceIdentity();
+        deviceId = identity?.id;
+        deviceIdVersion = identity?.version.toString();
+      }
     } catch (_) {}
 
     return {
@@ -34,6 +39,7 @@ class ApiConfig {
       'Accept': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
       if (deviceId != null) 'X-Device-Id': deviceId,
+      if (deviceIdVersion != null) 'X-Device-Id-Version': deviceIdVersion,
     };
   }
 }

@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/services/ad_service.dart';
+import '../../../core/services/app_update_service.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/theme/clever/clever_colors.dart';
@@ -232,6 +233,10 @@ class _CoverLetterPreviewPageState
             openSpinImmediately: action == ExportPromptAction.openSpin,
           );
         }
+      } else if ((e.statusCode == 426 || e.errorCode == 'UPDATE_REQUIRED') &&
+          mounted) {
+        CustomSnackBar.showError(context, e.errorMessage);
+        unawaited(AppUpdateService().checkForUpdate());
       } else if (mounted) {
         CustomSnackBar.showError(context, e.errorMessage);
       }

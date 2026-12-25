@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -7,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../../../core/services/ad_service.dart';
+import '../../../core/services/app_update_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../domain/entities/notification_entity.dart';
@@ -477,6 +479,20 @@ class CVDownloadNotifier extends Notifier<CVDownloadState> {
         }
         return;
       }
+    }
+
+    // Detect update-required gate for un-updated clients on free exports
+    if (e is DataError &&
+        (e.statusCode == 426 || e.code == 'UPDATE_REQUIRED')) {
+      state = state.copyWith(
+        status: DownloadStatus.error,
+        errorMessage: e.message,
+      );
+      if (context.mounted) {
+        CustomSnackBar.showError(context, e.message);
+      }
+      unawaited(AppUpdateService().checkForUpdate());
+      return;
     }
 
     // Generic fallback for all other errors
